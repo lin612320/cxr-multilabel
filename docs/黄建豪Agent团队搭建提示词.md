@@ -137,11 +137,22 @@ EOF
 git clone git@github-cxr:lin612320/cxr-multilabel.git
 ```
 
+> ⚠️ **如果 22 端口被封**：把第 4️⃣ 步的 `HostName github.com` 改成 `HostName ssh.github.com`，
+> 并补一行 `Port 443`。这是 GitHub 官方的 SSH 备用通道。
+>
+> **实测记录（2026-10-16，本项目林子航侧）**：中国大陆网络更常见的情况是
+> **HTTPS 443 被掐、SSH 反而通畅** —— 当时 `github.com:443` 连不上，
+> 而 `github.com:22` 与 `ssh.github.com:443` 都可用。所以遇到推送失败，
+> 先换 SSH，不要想当然认为 HTTPS 更可靠。
+
 ⚠️ **私钥 `~/.ssh/cxr_deploy` 只留在服务器上**，权限 600。不得提交、不得外发、不得贴进任何文档或聊天。
 
 ### 2.3 备选方案：HTTPS + PAT
 
-如果学校网络屏蔽了 SSH（22 端口）：
+只有当 SSH **完全**不可用（22 与 443 端口都不通）时才走这条路。
+
+⚠️ **不要默认 HTTPS 更可靠。** 实测中国大陆网络更常见的是 HTTPS 443 被阻断、而 SSH 通畅。
+先按 2.2 配 SSH，失败了再考虑这里。
 
 **1️⃣ 林子航**创建一个 **fine-grained PAT**，只授权 `cxr-multilabel` 这一个仓库的 `Contents: Read and write`
 

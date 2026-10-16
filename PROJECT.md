@@ -320,7 +320,11 @@ results_batch_YYYYMMDD_x/
     └── train.log       ← 原始日志，禁止摘要
 ```
 
-**回传通道**：git。L2 只能推 `results/<batch_id>` 分支，**禁止推 `main`**。
+**回传通道**：git over **SSH**（`git@github.com:lin612320/cxr-multilabel.git`）。L2 只能推 `results/<batch_id>` 分支，**禁止推 `main`**。
+
+> ⚠️ 实测（2026-10-16）：本机所在网络下 `github.com:443` 被阻断，而 `github.com:22`
+> 与 `ssh.github.com:443` 均可用。**优先用 SSH，不要默认 HTTPS 更可靠。**
+> 若 22 端口也被封，改用 `ssh.github.com` + `Port 443`。
 
 | 内容 | 走 git？ | 原因 |
 |---|---|---|

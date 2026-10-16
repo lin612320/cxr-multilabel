@@ -1,0 +1,105 @@
+{
+  "jpeg_census": {
+    "n_images": 2218,
+    "parse_ok": {
+      "true": 2218
+    },
+    "sof_variant": {
+      "SOF0 baseline": 2218
+    },
+    "precision_bits": {
+      "8": 2218
+    },
+    "components": {
+      "1": 2218
+    },
+    "app_blocks": {
+      "('APP0',)": 2218
+    },
+    "dqt_segments": {
+      "1": 2218
+    },
+    "view_position": {
+      "LL": 217,
+      "PA": 402,
+      "NaN": 139,
+      "AP": 1090,
+      "LATERAL": 370
+    },
+    "distinct_hw_pairs": 486,
+    "top_sizes": [
+      {
+        "rows": 3056,
+        "cols": 2544,
+        "n": 875
+      },
+      {
+        "rows": 2544,
+        "cols": 3056,
+        "n": 313
+      },
+      {
+        "rows": 2140,
+        "cols": 1760,
+        "n": 106
+      },
+      {
+        "rows": 2021,
+        "cols": 2021,
+        "n": 80
+      },
+      {
+        "rows": 2022,
+        "cols": 1736,
+        "n": 79
+      },
+      {
+        "rows": 2539,
+        "cols": 3050,
+        "n": 47
+      },
+      {
+        "rows": 2022,
+        "cols": 2022,
+        "n": 41
+      },
+      {
+        "rows": 3050,
+        "cols": 2539,
+        "n": 38
+      },
+      {
+        "rows": 1760,
+        "cols": 2140,
+        "n": 28
+      },
+      {
+        "rows": 1736,
+        "cols": 2022,
+        "n": 13
+      }
+    ],
+    "landscape": 560,
+    "portrait": 1532,
+    "square": 126
+  },
+  "sample_measurements": {
+    "n": 25,
+    "pil_modes": {
+      "L": 25
+    },
+    "all_grayscale": true,
+    "csv_matches_pixels": {
+      "true": 25
+    },
+    "unique_levels_min": 236,
+    "unique_levels_max": 256,
+    "with_any_border": 16,
+    "border_max_px": {
+      "top": 121,
+      "bottom": 63,
+      "left": 349,
+      "right": 73
+    }
+  }
+}

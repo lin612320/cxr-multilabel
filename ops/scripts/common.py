@@ -49,7 +49,14 @@ def now_iso() -> str:
 
 
 def log(msg: str) -> None:
-    print(msg, flush=True)
+    """打印一行。对控制台编码做兜底 —— Windows 默认 GBK 控制台遇到非 GBK 字符
+    （全角标点、BOM、emoji）会抛 UnicodeEncodeError 把脚本整个打崩。
+    这类崩溃看起来像「工具坏了」，实际只是显示层问题，必须区分开。"""
+    try:
+        print(msg, flush=True)
+    except UnicodeEncodeError:
+        enc = sys.stdout.encoding or "utf-8"
+        print(msg.encode(enc, "replace").decode(enc, "replace"), flush=True)
 
 
 def flush_stdout_utf8() -> None:

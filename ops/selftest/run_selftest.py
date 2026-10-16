@@ -95,11 +95,29 @@ def main() -> int:
     reset_results()
     r = run([sys.executable, "ops/scripts/gate.py", "--batch", str(BATCH), "--expect", str(ENV_LOCK)])
     record("门卫放过正常批次（退出码 0）", r.returncode == 0, f"exit={r.returncode}")
-    state = json.loads((BATCH / "state.json").read_text(encoding="utf-8"))
+    sp = BATCH / "state.json"
+    if not sp.exists():
+        # 退出码 3 = 门卫自身异常，此时它不会写 state.json。
+        # 硬往下读只会炸出一个与真实原因无关的 FileNotFoundError。
+        print(r.stdout[-2000:] if r.stdout else "")
+        print("-" * 72)
+        print("SELFTEST ABORTED —— 门卫没有写出 state.json（退出码非 0/1，属脚本异常）。")
+        print("上面是门卫的原始输出，请整体回传。")
+        return 1
+    state = json.loads(sp.read_text(encoding="utf-8"))
     record("state.json 记录 gate.status=ready", state["gate"]["status"] == "ready",
            state["gate"]["status"])
     record("门卫记录了 4 个 config 的 md5", len(state["gate"]["config_md5"]) == 4,
            f"{len(state['gate']['config_md5'])} 个")
+
+    # 门卫没放行时提前收尾：后面每一步都依赖「批次已开工」，
+    # 硬跑下去只会在一堆无关的地方炸出难懂的异常，掩盖真正的原因。
+    if r.returncode != 0 or state["gate"]["status"] != "ready":
+        print("-" * 72)
+        print("SELFTEST ABORTED —— 门卫未放行，后续断言无意义。")
+        print("注意：门卫拦下批次本身是**正确行为**，请看上面的 FAIL 项定位真正原因")
+        print("（最常见的是 env.lock 里声明的包在当前解释器里没有安装）。")
+        return 1
 
     # ---------- 2. 门卫：坏 md5 应拦住 ----------
     build_batch(BAD_BATCH, split_md5_override="0" * 32)
@@ -130,6 +148,12 @@ def main() -> int:
     record("审计员对干净产物判定 CLEAN（退出码 0）", r.returncode == 0, f"exit={r.returncode}")
 
     mp = ROOT / "results" / BATCH_ID / "04_tamper" / "metrics.json"
+    if not mp.exists():
+        record("04_tamper 产物存在（篡改测试的前置）", False, str(mp))
+        print("-" * 72)
+        print("SELFTEST ABORTED —— 执行员未产出 04_tamper 的 metrics.json，")
+        print("审计与汇总两项无法验证。请看上面「执行员」一节的 FAIL 项。")
+        return 1
     m = json.loads(mp.read_text(encoding="utf-8"))
     m["config_md5"] = "deadbeef" * 4          # 篡改
     mp.write_text(json.dumps(m, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -173,4 +197,16 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except SystemExit:
+        raise
+    except Exception as exc:
+        # 自检脚本自己崩了，必须说清楚是「工具坏了」而不是「断言失败」，
+        # 否则会被误读成流水线有问题。
+        import traceback
+        traceback.print_exc()
+        print("-" * 72)
+        print(f"SELFTEST CRASHED —— 自检脚本自身异常: {type(exc).__name__}: {exc}")
+        print("这属于脚本缺陷，不是被测流水线的问题，请把完整输出回传。")
+        sys.exit(3)

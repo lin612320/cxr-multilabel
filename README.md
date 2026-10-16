@@ -82,6 +82,7 @@
 ├── src/                    训练与推理代码（待实现）
 ├── configs/                实验配置（每个 run 一个 yaml，进 git 后冻结）
 ├── experiments/            上行给 L2 的实验包（batch_YYYYMMDD_x/）
+├── ops/                    ★ L2 执行侧运维包（门卫 / 执行员 / 审计员 / 汇总员 + 自检）
 └── scripts/                数据与归档处理工具
     ├── cxr_zip.py              从「下载未完成」的 zip 直读条目（无需中央目录）
     ├── jpeg_header_census.py   批量读 JPEG 文件头，不解码

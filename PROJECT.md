@@ -431,7 +431,7 @@ results_batch_YYYYMMDD_x/
 - 对外方法 `try/except`，异常打印 traceback 并返回结构化失败结果
 - 单次失败不中断整体流程，最后统一生成回复
 - 长耗时任务用后台 job，不阻塞；结束后主动汇报
-- **脚本源码保持 ASCII 注释**（Windows PowerShell 5.1 会把无 BOM 的 UTF-8 当 ANSI 读，中文路径会被写坏——本项目已踩过这个坑）
+- **PowerShell 脚本源码保持 ASCII**（Windows PowerShell 5.1 会把无 BOM 的 UTF-8 当 ANSI 读，含中文的脚本会写坏中文路径——本项目已实际触发过一次）；Python 源码无此限制，可正常使用中文
 
 ## 5.7 与 agent 团队协作规则
 

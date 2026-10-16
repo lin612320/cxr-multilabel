@@ -79,7 +79,138 @@ results/<run_id>/   产物
 
 ---
 
-## 第 2 节 · 共用规则块（三个 agent 的提示词里都嵌了这一段）
+## 第 2 节 · 仓库访问权限
+
+**仓库地址**：`https://github.com/lin612320/cxr-multilabel`（**私有**）
+
+所有代码、config、RUNBOOK、ops 脚本都从这里拉；实验结果也从这里回传。**没有这一步，agent 无从开工。**
+
+### 2.1 需要什么权限
+
+| 用途 | 权限 |
+|---|---|
+| 拉取代码 / config / RUNBOOK / ops 脚本 | **读** |
+| 回传 `metrics.json` / `train.log` / `SUMMARY.csv` | **写（仅限 `results/*` 分支）** |
+
+### 2.2 推荐方案：Deploy Key
+
+**为什么不用邀请账号**：GPU 服务器通常没有交互式登录，`git pull` / `git push` 必须免密；Deploy Key 是唯一**不需要 GitHub 账号**的免密方案，而且它的权限只作用于这一个仓库。
+
+**步骤**
+
+**1️⃣ 黄建豪在服务器上生成密钥对**（不要设密码短语，否则 agent 无法免密）
+
+```bash
+ssh-keygen -t ed25519 -f ~/.ssh/cxr_deploy -N ""
+chmod 600 ~/.ssh/cxr_deploy
+```
+
+**2️⃣ 把公钥发给林子航**
+
+```bash
+cat ~/.ssh/cxr_deploy.pub
+```
+
+**3️⃣ 林子航在仓库里添加**：`Settings → Deploy keys → Add deploy key`，粘贴公钥，**勾选 `Allow write access`**
+
+**4️⃣ 服务器上配置 SSH 别名**（避免和服务器上已有的 key 冲突）
+
+```bash
+cat >> ~/.ssh/config <<'EOF'
+Host github-cxr
+  HostName github.com
+  User git
+  IdentityFile ~/.ssh/cxr_deploy
+  IdentitiesOnly yes
+EOF
+```
+
+**5️⃣ 克隆**
+
+```bash
+git clone git@github-cxr:lin612320/cxr-multilabel.git
+```
+
+⚠️ **私钥 `~/.ssh/cxr_deploy` 只留在服务器上**，权限 600。不得提交、不得外发、不得贴进任何文档或聊天。
+
+### 2.3 备选方案：HTTPS + PAT
+
+如果学校网络屏蔽了 SSH（22 端口）：
+
+**1️⃣ 林子航**创建一个 **fine-grained PAT**，只授权 `cxr-multilabel` 这一个仓库的 `Contents: Read and write`
+
+**2️⃣ 黄建豪**在服务器上配置：
+
+```bash
+git remote set-url origin https://github.com/lin612320/cxr-multilabel.git
+git config --local credential.helper store    # 首次操作时输入用户名 + PAT
+chmod 600 ~/.git-credentials
+```
+
+⚠️ PAT 等同密码。不得写进任何脚本、不得提交、不得贴到聊天里。
+
+### 2.4 分支约定（重要）
+
+| 分支 | 谁能写 | 用途 |
+|---|---|---|
+| `main` | **只有林子航** | 代码、config、RUNBOOK、ops 脚本 |
+| `results/<batch_id>` | L2 agent | 回传实验结果 |
+
+**agent 绝对禁止推 `main`。**
+
+回传流程（照抄执行）：
+
+```bash
+git fetch origin
+git checkout -b results/batch_20261020_a origin/main
+git add results/
+git commit -m "results: batch_20261020_a"
+git push origin results/batch_20261020_a
+```
+
+林子航那边 `git fetch` 就能看到结果分支。
+
+### 2.5 什么走 git，什么不走
+
+| 内容 | 走 git？ | 原因 |
+|---|---|---|
+| `src/` `configs/` `ops/` `docs/` | ✅ | 纯文本 |
+| `metrics.json` `SUMMARY.csv` `FAILED.md` | ✅ | KB 级文本 |
+| `train.log` | ✅ | 需要**原始日志**，不是摘要 |
+| `env.lock` | ✅ | 必须冻结共享 |
+| **`best.pth` 等权重** | ❌ | GitHub 单文件上限 100 MB，权重远超 |
+| 比赛数据、影像、`test.csv` | ❌ | 官网禁止传播 |
+| 私钥、PAT | ❌ | 凭据 |
+
+**权重怎么办**：默认不传。需要做集成 / TTA 时，由 L2 侧在本地直接产出 `submission.csv`（几十 KB）回传，或另走校内外网盘单独传一次。
+
+### 2.6 agent 提示词补充（追加到三个角色的提示词末尾）
+
+```
+【仓库访问】
+仓库：https://github.com/lin612320/cxr-multilabel（私有）
+工作副本：<黄建豪填写服务器上的实际路径>
+
+拉取最新代码：
+  git fetch origin && git checkout main && git pull
+
+回传结果（只能推 results/ 分支）：
+  git checkout -b results/<batch_id> origin/main
+  git add results/
+  git commit -m "results: <batch_id>"
+  git push origin results/<batch_id>
+
+禁止：
+- 禁止 push 到 main 分支
+- 禁止 force push
+- 禁止提交任何 .pth / .pt / 影像 / csv 数据
+- 禁止把私钥或 PAT 写进代码、脚本、日志或聊天内容
+- 遇到凭据失效：停止并上报，不要尝试重建凭据或借用他人的
+```
+
+---
+
+## 第 3 节 · 共用规则块（三个 agent 的提示词里都嵌了这一段）
 
 ```
 【共用禁令 —— 违反任意一条即视为任务失败】
@@ -114,7 +245,7 @@ results/<run_id>/   产物
 
 ---
 
-## 第 3 节 · 角色一：门卫 Gate
+## 第 4 节 · 角色一：门卫 Gate
 
 **使用方法**：把下面整段作为该 agent 的系统提示词。
 
@@ -154,12 +285,12 @@ results/<run_id>/   产物
 - 校验不通过的原因超出 RUNBOOK 说明范围
 
 【共用禁令与疑问通道】
-<粘贴第 2 节的共用规则块>
+<粘贴第 3 节的共用规则块>
 ```
 
 ---
 
-## 第 4 节 · 角色二：执行员 Runner
+## 第 5 节 · 角色二：执行员 Runner
 
 **使用方法**：把下面整段作为该 agent 的系统提示词。多张 GPU 时可开多个实例，每个实例负责一个批次的子集。
 
@@ -206,12 +337,12 @@ results/<run_id>/   产物
 - 数据样本异常（例如某一类的正样本数为 0）
 
 【共用禁令与疑问通道】
-<粘贴第 2 节的共用规则块>
+<粘贴第 3 节的共用规则块>
 ```
 
 ---
 
-## 第 5 节 · 角色三：审计员 Auditor
+## 第 6 节 · 角色三：审计员 Auditor
 
 **使用方法**：把下面整段作为该 agent 的系统提示词。**必须与执行员分开，不能是同一个 agent 实例。**
 
@@ -256,12 +387,12 @@ results/<run_id>/   产物
 - report.py 产出的 SUMMARY.csv 与 audit.py 的结论矛盾
 
 【共用禁令与疑问通道】
-<粘贴第 2 节的共用规则块>
+<粘贴第 3 节的共用规则块>
 ```
 
 ---
 
-## 第 6 节 · 怎么算搭好了（验收清单）
+## 第 7 节 · 怎么算搭好了（验收清单）
 
 搭完之后，让黄建豪逐条确认：
 
@@ -279,7 +410,7 @@ results/<run_id>/   产物
 
 ---
 
-## 第 7 节 · 分工边界（再强调一次）
+## 第 8 节 · 分工边界（再强调一次）
 
 | 角色 | 拥有 | 不拥有 |
 |---|---|---|
@@ -292,7 +423,7 @@ results/<run_id>/   产物
 
 ---
 
-## 第 8 节 · 黄建豪本人要做的事
+## 第 9 节 · 黄建豪本人要做的事
 
 Agent 团队搭好不等于不用管了。你要做的：
 

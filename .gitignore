@@ -44,15 +44,24 @@ labels*.parquet
 *.bin
 
 # ---------- 实验产物 ----------
-results/
+# results/ 不整体忽略：metrics.json / train.log 需要经 git 回传给林子航。
+# 只排除其中的二进制产物——权重的体积远超 GitHub 单文件上限，不走 git。
+results/**/*.pth
+results/**/*.pt
+results/**/*.ckpt
+results/**/*.safetensors
+results/**/*.npy
+results/**/*.npz
+results/**/*.onnx
 outputs/
 runs/
 checkpoints/
 experiments/*/outputs/
 experiments/*/checkpoints/
-*.log
 wandb/
 lightning_logs/
+*.log
+!results/**/*.log
 
 # ---------- 预处理缓存 ----------
 *.npy

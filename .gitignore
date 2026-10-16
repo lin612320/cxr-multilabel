@@ -1,0 +1,111 @@
+# =============================================================================
+# .gitignore · NCCcu 2026 人工智能挑战赛
+#
+# ⚠️ 最高原则：比赛数据、患者影像、模型权重一律不得入库。
+#    官网明确：「本次大赛提供的全部数据、信息等，未经允许，任何人不可以
+#    任何形式使用、传播、披露、授权他人使用。」
+#    入库即等于「披露」。宁可漏掉该提交的文件，也不要多提交一个。
+# =============================================================================
+
+# ---------- 比赛数据（绝对禁止） ----------
+data/
+data_probe/
+*.zip
+*.qkdownloading
+*.part
+*.tar
+*.tar.gz
+
+# ---------- 影像与医学数据（绝对禁止） ----------
+*.jpg
+*.jpeg
+*.png
+*.bmp
+*.tif
+*.tiff
+*.dcm
+*.dicom
+*.nii
+
+# ---------- 标注与元数据（含患者/检查 id） ----------
+test.csv
+train.csv
+val.csv
+labels*.csv
+labels*.parquet
+
+# ---------- 模型权重 ----------
+*.pth
+*.pt
+*.ckpt
+*.safetensors
+*.onnx
+*.h5
+*.bin
+
+# ---------- 实验产物 ----------
+results/
+outputs/
+runs/
+checkpoints/
+experiments/*/outputs/
+experiments/*/checkpoints/
+*.log
+wandb/
+lightning_logs/
+
+# ---------- 预处理缓存 ----------
+*.npy
+*.npz
+*.pkl
+*.pickle
+*.lmdb
+*.arrow
+cache/
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# ---------- 虚拟环境 ----------
+.venv/
+venv/
+env/
+ENV/
+.conda/
+.venv*/
+
+# ---------- 编辑器 / 系统 ----------
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------- 凭据（绝对禁止） ----------
+.env
+.env.*
+*.pem
+*.key
+secrets/
+token*.txt
+
+# ---------- 临时 ----------
+tmp/
+temp/
+*.tmp
+*.bak

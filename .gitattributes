@@ -1,0 +1,22 @@
+# 统一换行符：仓库内存 LF，检出时按平台转换
+* text=auto eol=lf
+
+# Windows 脚本保持 CRLF，避免 PowerShell 解析异常
+*.ps1  text eol=crlf
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+
+# 明确二进制，避免 git 尝试做文本 diff
+*.jpg  binary
+*.jpeg binary
+*.png  binary
+*.pth  binary
+*.pt   binary
+*.npy  binary
+*.npz  binary
+*.zip  binary
+
+# 生成文件不计入语言统计
+reports/*.json  linguist-generated=true
+*_measurements.json linguist-generated=true
+*_census.json       linguist-generated=true

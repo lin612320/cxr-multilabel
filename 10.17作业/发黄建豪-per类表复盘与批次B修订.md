@@ -110,7 +110,44 @@ c1/c4/c8 三类差，且六个 run 排序完全一致、换 backbone 没改变�
 3. gate → submit.sh → 8 个 run，约 125 分钟
 4. ⭐ 用批次A-04 的权重生成 sub_20261018_swin384.csv（命令在 RUNBOOK 第 5 节）
    这份最急，子航那边等它上线，一个真实的线上读数比再跑 8 个 run 值钱
-5. 跑完传回 SUMMARY.csv + 8 个 metrics.json + 8 个 val_pred.npz + 那份 csv
+
+═══════════════════════════════
+⑦ 交付：我要的是文件，不是汇总
+═══════════════════════════════
+这次你补发的 zip 我照单全收，做法对，就是我要的样子：
+14 个原文件 + SHA256SUMS + 一个 zip。以后每批都按这个格式。
+
+之所以这次要写死：上一轮你只发了消息正文里的汇总表，
+我拿到的是一张 6 行 × 4 列的字，核不了，也没有 per-class AUC。
+这不是你的错，是我的交付清单只写了「传回 SUMMARY.csv」，
+没写「原文件、不许摘抄、传给我不是传你的本机」。这次补齐。
+
+批次B 跑完要这 10 样，一个不能少：
+
+  #   文件                                        数量  用途
+  1   results/<batch>/<run_id>/metrics.json        8   指标 + per-class AUC
+  2   results/<batch>/<run_id>/val_pred.npz         8   图级验证概率，本地复算集成
+  3   results/<batch>/<run_id>/train.log           8   逐 epoch 曲线
+  4   experiments/<batch>/SUMMARY.csv               1   原文件
+  5   experiments/<batch>/state.json                1   audit 第 3 项要用
+  6   experiments/<batch>/FAILED.md                 1   原文件
+  7   per_class_auc.csv                             1   10 类 × 8 run + 验证正例数
+  8   submission/sub_20261018_swin384.csv           1   ⭐ 子航上传用
+  9   submission/submission_meta.json               1   ⭐ 同上
+  10  SHA256SUMS.txt                                1   以上全部哈希
+
+四条硬要求：
+· **原文件，不许摘抄、不许截图、不许「我算了一下是 0.79」。**
+  汇总表可以有，但得附在文件后面，不能替代文件。
+· **打包成一个 zip 发给我（林子航）**，不要放你自己机器上再告诉我路径。
+  上一轮那句「本机已取回 D:\Matchs\...」，在我这边是不存在的。
+· 打包前逐个对：zip 内哈希 == 服务器 `sha256sum` 输出。
+· `per_class_auc.csv` 格式跟这次一样（每类一行，最后一列验证正例数），
+  批次B 的也要，我要看 c1 / c4 / c8 到底有没有动。
+
+判断标准就一句：**拿到东西之后，我要能在本地把表里每一个数重算出来。**
+有了 val_pred.npz，per-class AUC 和宏平均我自己就能算，不用信任何人。
+算不出来，就是没交付。
 
 还有一句：你说「要判断是否显著，得等 val_pred.npz 下来做 bootstrap」——
 这个判断完全正确，比我快一步。以后就按这个标准来。

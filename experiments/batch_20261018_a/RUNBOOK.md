@@ -110,18 +110,35 @@ source experiments/batch_20261018_a/l2_paths.env
 - 传回给林子航：`sub_20261018_swin384.csv` + `submission_meta.json` + 脚本完整 stdout。
   他负责上传（账号在他那儿）。
 
-## 6. 回传清单
+## 6. 交付清单（本批未交齐，不得开下一批）
 
-| 文件 | 说明 |
-|---|---|
-| `results/batch_20261018_a/<run_id>/metrics.json` | 8 份，指标 + 耗时 + per-class AUC |
-| `results/batch_20261018_a/<run_id>/val_pred.npz` | **新增**，图级验证概率，用于离线复算聚合/阈值/集成 |
-| `experiments/batch_20261018_a/{SUMMARY.csv,FAILED.md,state.json}` | 汇总与审计 |
-| `experiments/batch_20261018_a/logs/*.log` | Slurm 原始日志，别删 |
-| `submission/sub_20261018_swin384.csv` | ⭐ 交给林子航上传 |
-| `submission/submission_meta.json` | ⭐ 同上 |
+| # | 文件 | 数量 | 用途 |
+|---:|---|---:|---|
+| 1 | `results/batch_20261018_a/<run_id>/metrics.json` | 8 | 指标 + per-class AUC |
+| 2 | `results/batch_20261018_a/<run_id>/val_pred.npz` | 8 | 图级验证概率，L1 侧离线复算集成/聚合 |
+| 3 | `results/batch_20261018_a/<run_id>/train.log` | 8 | 逐 epoch 曲线，判 schedule |
+| 4 | `experiments/batch_20261018_a/SUMMARY.csv` | 1 | 原文件 |
+| 5 | `experiments/batch_20261018_a/state.json` | 1 | audit 第 3 项比对 config md5 |
+| 6 | `experiments/batch_20261018_a/FAILED.md` | 1 | 原文件 |
+| 7 | `per_class_auc.csv` | 1 | 10 类 × 8 run + 验证正例数 |
+| 8 | `submission/sub_20261018_swin384.csv` | 1 | ⭐ 林子航上传用 |
+| 9 | `submission/submission_meta.json` | 1 | ⭐ 同上 |
+| 10 | `SHA256SUMS.txt` | 1 | 以上全部哈希 |
+
+**四条硬要求（PROJECT.md 4.4「交付纪律」的落地版）：**
+
+- **原文件，不许摘抄、截图、「我算了一下是 0.79」。** 汇总表可以有，
+  但要附在文件后面，不能替代文件。
+- **打包成一个 zip 交给林子航**，不要放执行方自己机器上再报路径
+  （批次A 就栽在这里：「本机已取回 D:\Matchs\...」在 L1 侧不存在）。
+- 打包前逐个对：`zip 内哈希 == 服务器 sha256sum 输出`。
+- `per_class_auc.csv` 格式同批次A（每类一行，最后一列验证正例数）。
+
+**验收判据一句话**：林子航拿到之后，要能在本地把表里每一个数重算出来。
+有了 `val_pred.npz`，per-class AUC 与宏平均都能自己算 —— **算不出来就是没交付**。
 
 `best.pth` 照旧**不回传**。`val_pred.npz` 每个约 60 KB，8 个一起回传。
+
 
 ## 7. 怎么读结果（判据）
 

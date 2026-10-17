@@ -28,6 +28,26 @@
 
 ## 1. 前置条件（缺一个都别提交作业）
 
+### 1.0 装依赖（首次才需要）
+
+系统 python3.12 **没有 numpy**，必须先建 venv 并装依赖：
+
+```bash
+python3 -m venv ~/projects/cxr-venv
+~/projects/cxr-venv/bin/pip install -r requirements.txt
+```
+
+`requirements.txt` 里锁的是官方镜像版本（torch 2.10.0 / torchvision 0.25.0 /
+Python 3.12）。装完自检：
+
+```bash
+~/projects/cxr-venv/bin/python -c "import torch, torchvision, numpy; \
+print(torch.__version__, torchvision.__version__, numpy.__version__); \
+print('cuda:', torch.version.cuda, 'gpu:', torch.cuda.get_device_name(0))"
+```
+
+⚠️ `torch.cuda.get_device_name` 要求在有 GPU 的节点上跑；登录节点会报无设备。
+
 ### 1.1 填 `l2_paths.env`
 
 ```bash
@@ -37,6 +57,9 @@ vi experiments/batch_20261017_a/l2_paths.env
 
 要确认的四个路径：`CXR_DATA`、`CXR_CACHE_384`、`CXR_CACHE_320`、`CXR_SPLIT`。
 
+⚠️ 当前实测 `CXR_CONCURRENCY=1`、`CXR_CPUS=2` —— 因为 `MaxTRESPU` 是
+**每用户总量**，同时只能占 1 张卡（详见 `PROJECT.md` 2.9 探针结论）。
+
 ### 1.2 生成切分文件（如果还没有）
 
 ```bash
@@ -45,17 +68,19 @@ mkdir -p "$(dirname "$CXR_SPLIT")"
 $CXR_PYTHON scripts/make_splits.py --data "$CXR_DATA" --out "$CXR_SPLIT"
 ```
 
+`--data` 传**父目录或 `cxr_first` 目录都可以**，脚本会自动识别（2026-10-17 修）。
+
 **输出里必须看到 `MD5 bb6f3d283154c2aee6cf898dd9db33cd`。**
 不是这个值 → **停下，把实际值报回来**，不要继续。
 
 ### 1.3 生成缓存（如果还没有）
 
 ```bash
-python scripts/make_cache.py --data "$CXR_DATA" --out "$CXR_CACHE_384" --size 384 --workers 8
-python scripts/make_cache.py --data "$CXR_DATA" --out "$CXR_CACHE_320" --size 320 --workers 8
+$CXR_PYTHON scripts/make_cache.py --data "$CXR_DATA" --out "$CXR_CACHE_384" --size 384 --workers 8
+$CXR_PYTHON scripts/make_cache.py --data "$CXR_DATA" --out "$CXR_CACHE_320" --size 320 --workers 8
 ```
 
-每档约 5–6 分钟。生成完核对图片数：
+每档约 5–8 分钟（实测 384 档 4.9 分钟、320 档 8.2 分钟）。生成完核对图片数：
 
 ```
 train 30,344 / valid 1,422 / test 2,218
@@ -63,14 +88,22 @@ train 30,344 / valid 1,422 / test 2,218
 
 ### 1.4 门卫自检 —— 不通过就别提交
 
+🔴 **门卫必须在 GPU 节点跑。登录节点没有 GPU，直接跑必然失败。**
+
 ```bash
 source experiments/batch_20261017_a/l2_paths.env
-$CXR_PYTHON ops/scripts/gate.py --batch experiments/batch_20261017_a --expect ops/env.lock
+srun -p Students --gres=gpu:1 --cpus-per-task=2 --mem=8G -t 00:10:00 \
+  $CXR_PYTHON ops/scripts/gate.py \
+  --batch experiments/batch_20261017_a --expect ops/env.lock
 ```
 
 - 退出码 **0** → `GATE PASS`，继续
 - 退出码 **1** → 产出 `BLOCKED.md`，**停下回报，不要修任何东西**
 - 退出码 **3** → 工具自身异常，**停下提问**
+
+> `ops/env.lock` 描述的是**训练环境**，刻意不限定 GPU 型号（A100 / 5090 都允许）。
+> 门卫会把实际用的卡记进 `state.json` 的 `gate.gpu_name`。
+> 复赛 T4 那条约束属于交付检查，不在门卫范围内。
 
 ---
 
@@ -81,21 +114,32 @@ cd ~/projects/cxr-multilabel
 bash experiments/batch_20261017_a/submit.sh
 ```
 
-它会用 `sbatch --array=0-5%4` 一次性提交 6 个 run，**Slurm 自动限流 4 个并发**——
-不需要常驻调度进程。
+会用 `sbatch --array=0-5%1` 提交 6 个 run。
 
-### ⚠️ 如果作业长时间不开始
+### 🔴 重要：6 个 run 是**串行**的，不是并行
 
-很可能是 `MaxTRESPU=cpu=4, gres/gpu=1, mem=16G` 这个「每用户总量」在起作用
-—— 那意味着你只能同时占 1 张卡。
+2026-10-17 探针实测确认：`MaxTRESPU = cpu=4, gres/gpu=1, mem=16G` 是
+**每用户总量**，不是每作业上限。两个各要 1 GPU 的作业，后者会一直
+`PENDING (QOSMaxGRESPerUser)` 直到前者结束。
 
-处理：编辑 `l2_paths.env` 把 `CXR_CONCURRENCY` 改成 `1`、`CXR_CPUS` 改成 `2`，重提。
-**并把实测结论写进 `QUESTIONS.md`** —— 这个数直接决定我们整个吞吐规划。
+> **同一用户同时只能占 1 张 GPU。**
 
-### 单 run 预估
+所以：
 
-`densenet121 @384` / 25 epoch / 24,283 张训练图，A100 上估计 **40–70 分钟**。
-作业时限 4 小时，有充足余量。
+| 项 | 值 |
+|---|---|
+| 并发 | **1**（`CXR_CONCURRENCY=1`） |
+| 单 run 预估 | `densenet121@384` / 25 epoch / 24,283 图 → **40–70 分钟** |
+| 整批 6 个 | **约 4–7 小时** |
+| 作业时限 | 4 小时，单 run 余量充足 |
+
+**不需要常驻调度进程** —— Slurm 自己排队，跑完一个自动起下一个。
+你只要每隔一段时间 `squeue -u $USER` 看一眼进度即可。
+
+### 单 run 实际耗时
+
+跑完第一个 run 后，从 `train.log` 里读出实际耗时并记下来 ——
+后面排批次要用。这个数值比任何估算都准。
 
 ---
 

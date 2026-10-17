@@ -75,9 +75,15 @@ def main() -> int:
     args = ap.parse_args()
 
     root = Path(args.data)
+    # 兼容两种传法：给父目录（含 cxr_first/）或直接给 cxr_first 本身。
+    # make_cache.py / train.py 要的是父目录，这里自动对齐，免得每个站点都要
+    # 踩一次「路径多一层 / 少一层」。
+    if (root / "cxr_first" / "train.csv").exists():
+        root = root / "cxr_first"
     train_csv = root / "train.csv"
     if not train_csv.exists():
         log(f"[FAIL] 找不到 {train_csv}")
+        log(f"       检查 --data 指向的是否为数据根目录或 cxr_first 目录")
         return 2
 
     studies = load_studies(train_csv)

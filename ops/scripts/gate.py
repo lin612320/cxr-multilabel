@@ -79,6 +79,8 @@ def check_env_lock(rules, checks: Checks) -> None:
             continue
         checks.add(f"env.{name} {op} {expected}", ok, f"实际 {actual}")
 
+    return actuals
+
 
 def git_head_commit() -> str | None:
     try:
@@ -126,10 +128,11 @@ def main() -> int:
         return EXIT_INTERNAL
 
     # ---------- 1. 环境 ----------
+    env_actuals: dict = {}
     try:
         rules = parse_env_lock(env_lock)
         checks.add(f"env.lock 可读 ({env_lock.name})", True, f"{len(rules)} 条规则")
-        check_env_lock(rules, checks)
+        env_actuals = check_env_lock(rules, checks) or {}
     except Exception as exc:
         checks.add("env.lock 校验", False, f"{type(exc).__name__}: {exc}")
 
@@ -204,6 +207,12 @@ def main() -> int:
                 # 记录**运行时实际 HEAD**。审计拿它与 metrics.git_commit 比对，
                 # 比与 manifest 比对更可靠 —— 后者会因为后续提交而漂移。
                 "git_commit": head,
+                # 记录实际 GPU：env.lock 刻意不限定型号（A100 / 5090 都允许），
+                # 那「这个 run 跑在哪张卡上」就必须留痕，否则日后无法判断两个
+                # 分数是否可比。
+                "gpu_name": env_actuals.get("gpu_name"),
+                "vram_gb": env_actuals.get("vram_gb"),
+                "host": __import__("platform").node(),
             }
             save_state(batch_dir, state)
         except Exception as exc:

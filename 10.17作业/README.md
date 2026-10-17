@@ -86,3 +86,67 @@ MM.DD作业/
 - 代码、脚本、配置 → 进仓库对应目录（`src/` `scripts/` `ops/` `experiments/`）
 - 数据、缓存、切分文件、提交文件、权重 → 一律不入库
 - 长期有效的文档 → `docs/`
+
+---
+
+# 📋 提交检查清单（每次提交前逐条过，不能跳）
+
+> 依据：官网「**上一个作品若没评分成功，后续不可提交**」。
+> 一次提交失败，不只是浪费一天，可能**卡住后面所有提交**。
+
+## ① 出分前：确认时机
+
+- [ ] 今天还没提交过（每天 1 次）
+- [ ] 距 11/13 23:59 留足时间 —— **出分要 5–15 小时**
+- [ ] 若这是最后一次提交：**日期不晚于 11/12**
+
+## ② 生成：用审计过的权重
+
+- [ ] 该 run 的 `audit.py` 结果是 `AUDIT CLEAN`（不是 `suspicious`）
+- [ ] 记录权重来源（run_id + 本地 CV 的 macro_auc）
+
+```bash
+python src/make_submission.py \
+    --ckpt results/<batch>/<run_id>/best.pth \
+    --cache-dir cache/v1_384 \
+    --out submission/submission.csv \
+    --test-csv D:/cxr_data/cxr_first/test.csv
+```
+
+- [ ] 输出末尾是 **`SUBMISSION OK`**（生成器自检通过才会打印）
+
+## ③ 格式校验：独立再跑一遍
+
+```bash
+python -m src.submission --check submission/submission.csv \
+    --test-csv D:/cxr_data/cxr_first/test.csv
+```
+
+- [ ] 输出 **`SUBMISSION OK`**
+- [ ] 数据行 = **14,140**（1414 study × 10 类）
+- [ ] 无 UTF-8 BOM
+- [ ] 抽看一眼文件头 3 行 + 尾部 2 行
+
+```
+Subject_id,Study_id,Predict_class,Probability
+subject_12061,study_20938,1,0.066770
+subject_12061,study_20938,2,0.346240
+```
+
+## ④ 上传
+
+- [ ] 文件名必须是 **`submission.csv`**（一字不差，不能是 `submission(1).csv`）
+- [ ] 上传后确认系统返回**成功**提示
+- [ ] **记录**：提交时间、权重来源、本地 CV 分数（这是校准曲线的原料）
+
+## ⑤ 出分后
+
+- [ ] 5–15 小时内查分
+- [ ] 结果记入 `PROJECT.md` 2.10 提交记录（含**本地预期 vs 线上实际**）
+- [ ] 若报错：当天还有 1 次机会，但**先查清原因再交**，别盲目重传
+
+## ❌ 三条红线
+
+1. **不跑格式校验就提交** —— 可能卡住后续所有提交
+2. **用没审计过的权重生成提交** —— 分数不可信，白占一天
+3. **11/13 当天才做最后一次提交** —— 出分来不及

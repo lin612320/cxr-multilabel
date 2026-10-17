@@ -1,0 +1,32 @@
+# 本地 CPU 冒烟配置 —— 只用来验证流程通不通，不产生有意义的结果。
+# 真正跑在 L2 的配置另建，且必须显式声明 pretrained: true/false（Q1 未定）。
+
+data_dir: D:/cxr_data
+cache_dir: cache/v1_320
+
+model: densenet121
+pretrained: false          # 本地冒烟不下预训练权重，避免联网依赖
+
+size: 320
+epochs: 2
+batch_size: 8
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: false                 # CPU 上 AMP 无意义
+
+seed: 42
+fold: 0
+valid_official: false
+agg: max
+
+workers: 2                 # Windows 上 worker 起得慢，冒烟用小值
+
+# 冒烟专用：截断数据量，让 CPU 也能在几分钟内跑完
+max_train_images: 240
+max_val_images: 120

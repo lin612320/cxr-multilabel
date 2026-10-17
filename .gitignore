@@ -116,7 +116,9 @@ token*.txt
 # ---------- 自检产物（可随时重新生成，不入库） ----------
 experiments/_selftest*/
 experiments/_selftest_bad*/
+experiments/_smoke*/
 results/_selftest*/
+results/_smoke*/
 
 # ---------- 切分文件（含 Study_id，属比赛元数据，禁止入库） ----------
 # 脚本 scripts/make_splits.py 入库，产物不入库；

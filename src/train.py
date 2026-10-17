@@ -1,0 +1,504 @@
+#!/usr/bin/env python3
+"""src/train.py — 训练入口。
+
+严格遵守 ops/README.md 里定义的契约：
+
+    python src/train.py --config <yaml> --out <dir> --run-id <id> --data-split <path>
+
+    必须产出：
+        <out>/train.log      每个 epoch 至少一行 "[epoch N/M] ..."
+        <out>/metrics.json   含 run_id, git_commit, config_md5, data_split_md5,
+                             macro_auc, macro_f1, per_class_auc, epochs, minutes
+        <out>/best.pth       最优权重
+    退出码 0 = 成功
+
+审计员（ops/scripts/audit.py）靠 "[epoch N/M]" 这行核对日志与 metrics 是否
+自洽，格式不能改。
+
+设计取舍
+--------
+- 灰度图在 forward 前复制成 3 通道，而不是改第一层卷积。这样 ImageNet 预训练
+  权重可以原样使用，不破坏第一层的统计。
+- 评测在 **study 级**做：先图级预测，再按 study_idx 聚合。提交是 study 级，
+  训练和评测的粒度必须对齐，否则本地分数和线上不是一回事。
+- 预处理（裁黑边、缩放）已在 make_cache.py 完成，这里只做增强与归一化。
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import random
+import subprocess
+import sys
+import time
+import warnings
+from pathlib import Path
+
+import numpy as np
+import torch
+import torch.nn as nn
+import yaml
+from sklearn.metrics import f1_score, roc_auc_score
+from torch.utils.data import DataLoader
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from src.dataset import CXRDataset, build_datasets  # noqa: E402
+
+NUM_CLASSES = 10
+MB_LIMIT = 500          # 官方「模型文件压缩前总大小」上限
+
+
+# --------------------------------------------------------------------------
+# 基础工具
+# --------------------------------------------------------------------------
+
+def log(msg: str) -> None:
+    try:
+        print(msg, flush=True)
+    except UnicodeEncodeError:
+        enc = sys.stdout.encoding or "utf-8"
+        print(msg.encode(enc, "replace").decode(enc, "replace"), flush=True)
+
+
+def md5_file(p: str | Path) -> str:
+    h = hashlib.md5()
+    with open(p, "rb") as f:
+        for blk in iter(lambda: f.read(1 << 20), b""):
+            h.update(blk)
+    return h.hexdigest()
+
+
+def git_commit() -> str:
+    try:
+        r = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True,
+                           text=True, timeout=30)
+        return r.stdout.strip() if r.returncode == 0 else "0" * 40
+    except Exception:
+        return "0" * 40
+
+
+def set_seed(seed: int) -> None:
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+
+
+def json_safe(obj):
+    """把 NaN / Inf 换成 null。
+
+    NaN 不是合法 JSON —— Python 的 json 默认会写出裸 `NaN`，严格解析器会报错，
+    审计脚本和其他语言的消费方都可能挂掉。写盘前必须清干净。
+    """
+    if isinstance(obj, float):
+        return None if (obj != obj or obj in (float("inf"), float("-inf"))) else obj
+    if isinstance(obj, dict):
+        return {k: json_safe(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [json_safe(v) for v in obj]
+    return obj
+
+
+# --------------------------------------------------------------------------
+# 模型
+# --------------------------------------------------------------------------
+
+def _replace_head(model: nn.Module, name: str, num_classes: int) -> nn.Module:
+    """按 backbone 类型换掉分类头。只依赖 torchvision 的结构名，不引额外库。"""
+    if name.startswith("densenet"):
+        in_f = model.classifier.in_features
+        model.classifier = nn.Linear(in_f, num_classes)
+    elif name.startswith("resnet") or name.startswith("resnext") or name.startswith("wide_resnet"):
+        in_f = model.fc.in_features
+        model.fc = nn.Linear(in_f, num_classes)
+    elif name.startswith("convnext"):
+        # Sequential(LayerNorm2d, Flatten, Linear)
+        in_f = model.classifier[-1].in_features
+        model.classifier[-1] = nn.Linear(in_f, num_classes)
+    elif name.startswith("swin"):
+        in_f = model.head.in_features
+        model.head = nn.Linear(in_f, num_classes)
+    elif name.startswith("efficientnet") or name.startswith("regnet") or name.startswith("mobilenet"):
+        in_f = model.classifier[-1].in_features
+        model.classifier[-1] = nn.Linear(in_f, num_classes)
+    elif name.startswith("vit") or name.startswith("maxvit"):
+        in_f = model.heads.head.in_features
+        model.heads.head = nn.Linear(in_f, num_classes)
+    else:
+        raise ValueError(f"不认识的 backbone: {name}")
+    return model
+
+
+def build_model(name: str, num_classes: int, pretrained: bool) -> nn.Module:
+    import torchvision.models as tvm
+
+    if not hasattr(tvm, name):
+        raise ValueError(f"torchvision 没有模型 {name}")
+    weights = "DEFAULT" if pretrained else None
+    model = getattr(tvm, name)(weights=weights)
+    return _replace_head(model, name, num_classes)
+
+
+def model_report(model: nn.Module) -> tuple[int, float]:
+    n = sum(p.numel() for p in model.parameters())
+    mb = n * 4 / 2**20      # fp32
+    return n, mb
+
+
+# --------------------------------------------------------------------------
+# 损失
+# --------------------------------------------------------------------------
+
+class AsymmetricLoss(nn.Module):
+    """ASL（Ben-Baruch et al.）——多标签长尾常用的重加权损失。
+
+    注意：本项目实测长尾比仅 10.7:1，并不极端。ASL 是加分项而非必需，
+    默认仍是 BCE；是否值得用要由对照实验回答。
+    """
+
+    def __init__(self, gamma_neg: float = 4.0, gamma_pos: float = 0.0,
+                 clip: float = 0.05, eps: float = 1e-8) -> None:
+        super().__init__()
+        self.gamma_neg, self.gamma_pos = gamma_neg, gamma_pos
+        self.clip, self.eps = clip, eps
+
+    def forward(self, logits: torch.Tensor, targets: torch.Tensor) -> torch.Tensor:
+        x_sig = torch.sigmoid(logits)
+        x_pos = x_sig
+        x_neg = 1 - x_sig
+        if self.clip > 0:
+            x_neg = (x_neg + self.clip).clamp(max=1.0)     # 非对称概率移位
+        los_pos = targets * torch.log(x_pos.clamp(min=self.eps))
+        los_neg = (1 - targets) * torch.log(x_neg.clamp(min=self.eps))
+        with torch.no_grad():
+            w_pos = torch.pow(1 - x_pos, self.gamma_pos)
+            w_neg = torch.pow(x_pos, self.gamma_neg)
+        loss = los_pos * w_pos + los_neg * w_neg
+        return -loss.sum(dim=1).mean()
+
+
+def compute_pos_weight(ds: CXRDataset) -> torch.Tensor:
+    """按训练集的正负比给出每类的 pos_weight。"""
+    pos = torch.from_numpy(ds.labels.sum(axis=0)).double()
+    neg = len(ds) - pos
+    w = (neg / pos.clamp(min=1.0)).float()
+    return w.clamp(max=20.0)
+
+
+# --------------------------------------------------------------------------
+# 评测
+# --------------------------------------------------------------------------
+
+@torch.no_grad()
+def evaluate(model: nn.Module, loader: DataLoader, device: torch.device,
+             study_labels: np.ndarray, agg: str = "max") -> dict:
+    model.eval()
+    probs_chunks: list[np.ndarray] = []
+    sidx_chunks: list[np.ndarray] = []
+
+    for batch in loader:
+        x = batch["image"].to(device, non_blocking=True)
+        if x.shape[1] == 1:
+            x = x.repeat(1, 3, 1, 1)
+        with torch.amp.autocast("cuda", dtype=torch.float16, enabled=device.type == "cuda"):
+            logits = model(x)
+        probs_chunks.append(torch.sigmoid(logits).float().cpu().numpy())
+        sidx_chunks.append(batch["study_idx"].numpy())
+
+    probs = np.concatenate(probs_chunks)
+    sidx = np.concatenate(sidx_chunks)
+    n_study = int(sidx.max()) + 1
+
+    if agg == "mean":
+        acc = np.zeros((n_study, NUM_CLASSES), dtype=np.float64)
+        cnt = np.zeros(n_study, dtype=np.float64)
+        np.add.at(acc, sidx, probs)
+        np.add.at(cnt, sidx, 1.0)
+        study_probs = (acc / np.maximum(cnt, 1)[:, None]).astype(np.float32)
+    else:                                     # max
+        study_probs = np.zeros((n_study, NUM_CLASSES), dtype=np.float32)
+        np.maximum.at(study_probs, sidx, probs.astype(np.float32))
+
+    per_class: dict[str, float] = {}
+    for c in range(NUM_CLASSES):
+        y = study_labels[:, c]
+        if y.sum() == 0 or y.sum() == len(y):
+            per_class[str(c + 1)] = float("nan")
+            continue
+        per_class[str(c + 1)] = float(roc_auc_score(y, study_probs[:, c]))
+
+    vals = [v for v in per_class.values() if not np.isnan(v)]
+    macro_auc = float(np.mean(vals)) if vals else float("nan")
+
+    pred = (study_probs >= 0.5).astype(np.int32)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        macro_f1 = float(f1_score(study_labels, pred, average="macro", zero_division=0))
+
+    return {"macro_auc": macro_auc, "macro_f1": macro_f1, "per_class_auc": per_class,
+            "n_study": n_study}
+
+
+def study_labels_from(ds: CXRDataset) -> np.ndarray:
+    """从图级数据集提取 study 级标签（同 study 多图标签一致，已在校验中确认）。"""
+    out = np.zeros((len(ds.study_list), NUM_CLASSES), dtype=np.float32)
+    for k in range(len(ds)):
+        out[ds.study_idx[k]] = ds.labels[k]
+    return out
+
+
+# --------------------------------------------------------------------------
+# 主流程
+# --------------------------------------------------------------------------
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="CXR 多标签训练")
+    ap.add_argument("--config", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--run-id", required=True)
+    ap.add_argument("--data-split", required=True)
+    ap.add_argument("--data-dir", default=None, help="覆盖 config 里的 data_dir")
+    ap.add_argument("--cache-dir", default=None, help="覆盖 config 里的 cache_dir")
+    args = ap.parse_args()
+
+    out_dir = Path(args.out)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    log_path = out_dir / "train.log"
+    log_fh = open(log_path, "w", encoding="utf-8", buffering=1)
+
+    def llog(msg: str) -> None:
+        log(msg)
+        log_fh.write(msg + "\n")
+
+    t_start = time.time()
+    cfg_path = Path(args.config)
+    cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
+
+    data_dir = Path(args.data_dir or cfg["data_dir"])
+    cache_dir = Path(args.cache_dir or cfg["cache_dir"])
+    seed = int(cfg.get("seed", 42))
+    set_seed(seed)
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+    llog("=" * 78)
+    llog(f"RUN {args.run_id}    device={device}    seed={seed}")
+    llog("=" * 78)
+    for k in sorted(cfg):
+        llog(f"  cfg.{k} = {cfg[k]}")
+
+    # ---- 数据 ----
+    ds_kwargs = {"fold": int(cfg.get("fold", 0))} if not cfg.get("valid_official") else {}
+    ds = build_datasets(cache_dir, data_dir, args.data_split,
+                        valid_official=bool(cfg.get("valid_official", False)), **ds_kwargs)
+    tr, va = ds["train"], ds["valid"]
+
+    if cfg.get("max_train_images"):
+        n = int(cfg["max_train_images"])
+        tr.indices, tr.labels = tr.indices[:n], tr.labels[:n]
+        tr.study_idx = tr.study_idx[:n]
+        tr.study_list = sorted({ds["cache"].study_of[i] for i in tr.indices})
+        llog(f"[smoke] 训练集截断到 {n} 图")
+    if cfg.get("max_val_images"):
+        n = int(cfg["max_val_images"])
+        va.indices, va.labels = va.indices[:n], va.labels[:n]
+        va.study_idx = va.study_idx[:n]
+        va.study_list = sorted({ds["cache"].study_of[i] for i in va.indices})
+        llog(f"[smoke] 验证集截断到 {n} 图")
+
+    llog(f"train {len(tr):,} 图 / {len(tr.study_list):,} study")
+    llog(f"valid {len(va):,} 图 / {len(va.study_list):,} study")
+
+    workers = int(cfg.get("workers", 8))
+    bs = int(cfg.get("batch_size", 32))
+    tr_loader = DataLoader(tr, batch_size=bs, shuffle=True, num_workers=workers,
+                           pin_memory=(device.type == "cuda"), drop_last=True,
+                           persistent_workers=workers > 0)
+    va_loader = DataLoader(va, batch_size=bs, shuffle=False, num_workers=workers,
+                           pin_memory=(device.type == "cuda"),
+                           persistent_workers=workers > 0)
+    va_labels = study_labels_from(va)
+
+    # ---- 模型 ----
+    name = str(cfg.get("model", "densenet121"))
+    if "pretrained" not in cfg:
+        raise ValueError(
+            "config 必须显式声明 pretrained: true/false —— "
+            "官网是否允许 ImageNet 预训练权重尚未确认（PROJECT.md Q1），"
+            "不能替你默认。")
+    pretrained = bool(cfg["pretrained"])
+    if pretrained:
+        llog("")
+        llog("⚠️  pretrained=true：使用 ImageNet 预训练权重。")
+        llog("    PROJECT.md Q1 尚未确认这是否算「外部标注数据」，请留意规则风险。")
+
+    model = build_model(name, NUM_CLASSES, pretrained).to(device)
+    n_par, mb = model_report(model)
+    llog(f"model {name}: {n_par / 1e6:.2f}M 参数，fp32 约 {mb:.0f} MB "
+         f"（上限 {MB_LIMIT} MB）")
+    if mb > MB_LIMIT:
+        llog(f"⚠️  模型 fp32 体积 {mb:.0f} MB 已超 {MB_LIMIT} MB 上限，"
+             f"复赛提交前必须处理（fp16 保存 / 换小模型）")
+
+    # ---- 损失与优化器 ----
+    loss_name = str(cfg.get("loss", "bce")).lower()
+    pos_weight = None
+    pw_cfg = cfg.get("pos_weight", "auto")
+    if loss_name == "bce":
+        if pw_cfg == "auto":
+            pos_weight = compute_pos_weight(tr).to(device)
+            llog("pos_weight(auto): " + " ".join(f"c{i+1}={v:.1f}"
+                                                 for i, v in enumerate(pos_weight.cpu())))
+        elif isinstance(pw_cfg, (int, float)):
+            pos_weight = torch.full((NUM_CLASSES,), float(pw_cfg), device=device)
+        criterion: nn.Module = nn.BCEWithLogitsLoss(pos_weight=pos_weight)
+    elif loss_name == "asl":
+        criterion = AsymmetricLoss(gamma_neg=float(cfg.get("asl_gamma_neg", 4.0)),
+                                   gamma_pos=float(cfg.get("asl_gamma_pos", 0.0)),
+                                   clip=float(cfg.get("asl_clip", 0.05)))
+    else:
+        raise ValueError(f"未知 loss: {loss_name}")
+
+    epochs = int(cfg.get("epochs", 30))
+    lr = float(cfg.get("lr", 1e-4))
+    wd = float(cfg.get("weight_decay", 1e-4))
+    warmup = int(cfg.get("warmup_epochs", 2))
+    best_metric = -1.0
+
+    head_prefix = ("head", "classifier", "fc")
+    head_params, base_params = [], []
+    for pname, p in model.named_parameters():
+        (head_params if any(pname.startswith(h) for h in head_prefix) else base_params).append(p)
+
+    opt = torch.optim.AdamW([
+        {"params": base_params, "lr": lr},
+        {"params": head_params, "lr": lr * float(cfg.get("head_lr_mult", 10.0))},
+    ], weight_decay=wd)
+
+    steps_per_epoch = max(len(tr_loader), 1)
+    total_steps = steps_per_epoch * epochs
+    warm_steps = steps_per_epoch * warmup
+
+    def lr_lambda(step: int) -> float:
+        if step < warm_steps:
+            return (step + 1) / max(warm_steps, 1)
+        prog = (step - warm_steps) / max(total_steps - warm_steps, 1)
+        return 0.5 * (1 + np.cos(np.pi * min(prog, 1.0)))
+
+    sched = torch.optim.lr_scheduler.LambdaLR(opt, lr_lambda)
+    scaler = torch.amp.GradScaler("cuda", enabled=device.type == "cuda")
+    use_amp = bool(cfg.get("amp", True)) and device.type == "cuda"
+
+    # ---- 训练 ----
+    gstep = 0
+    for epoch in range(1, epochs + 1):
+        model.train()
+        t_ep = time.time()
+        run_loss = 0.0
+        n_seen = 0
+
+        for batch in tr_loader:
+            x = batch["image"].to(device, non_blocking=True)
+            y = batch["label"].to(device, non_blocking=True)
+            if x.shape[1] == 1:
+                x = x.repeat(1, 3, 1, 1)
+
+            opt.zero_grad(set_to_none=True)
+            with torch.amp.autocast("cuda", dtype=torch.float16, enabled=use_amp):
+                logits = model(x)
+                loss = criterion(logits, y)
+            scaler.scale(loss).backward()
+            scaler.unscale_(opt)
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 5.0)
+            scaler.step(opt)
+            scaler.update()
+            sched.step()
+            gstep += 1
+
+            run_loss += float(loss.detach()) * x.shape[0]
+            n_seen += x.shape[0]
+
+        tr_loss = run_loss / max(n_seen, 1)
+
+        ev = evaluate(model, va_loader, device, va_labels, str(cfg.get("agg", "max")))
+        dt = time.time() - t_ep
+        llog(f"[epoch {epoch}/{epochs}] train_loss={tr_loss:.4f} "
+             f"val_macro_auc={ev['macro_auc']:.4f} val_macro_f1={ev['macro_f1']:.4f} "
+             f"lr={sched.get_last_lr()[0]:.2e} time={dt:.0f}s")
+
+        if not np.isnan(ev["macro_auc"]) and ev["macro_auc"] > best_metric:
+            best_metric = ev["macro_auc"]
+            torch.save({
+                "model": model.state_dict(),
+                "epoch": epoch,
+                "macro_auc": best_metric,
+                "run_id": args.run_id,
+                "model_name": name,
+                "size": int(ds["cache"].size),
+                "pretrained": pretrained,
+                "config": cfg,
+            }, out_dir / "best.pth")
+            llog(f"         └─ 新的最佳，已保存 best.pth（macro_auc={best_metric:.4f}）")
+
+        if np.isnan(tr_loss) or np.isnan(ev["macro_auc"]):
+            llog("检测到 NaN，终止训练")
+            log_fh.close()
+            return 1
+
+    # ---- 收尾：用最优权重复评一次 ----
+    ckpt = out_dir / "best.pth"
+    final_ev = {"macro_auc": float("nan"), "macro_f1": float("nan"), "per_class_auc": {}}
+    if ckpt.exists():
+        state = torch.load(ckpt, map_location=device, weights_only=False)
+        model.load_state_dict(state["model"])
+        final_ev = evaluate(model, va_loader, device, va_labels, str(cfg.get("agg", "max")))
+        llog("")
+        llog(f"最佳 epoch={state['epoch']}  macro_auc={final_ev['macro_auc']:.4f}")
+        llog("per-class AUC: " + " ".join(
+            f"c{k}={v:.4f}" for k, v in final_ev["per_class_auc"].items()))
+
+    minutes = (time.time() - t_start) / 60
+    metrics = {
+        "run_id": args.run_id,
+        "git_commit": git_commit(),
+        "config_md5": md5_file(cfg_path),
+        "data_split_md5": md5_file(args.data_split),
+        "macro_auc": final_ev["macro_auc"],
+        "macro_f1": final_ev["macro_f1"],
+        "per_class_auc": final_ev["per_class_auc"],
+        "epochs": epochs,
+        "minutes": round(minutes, 2),
+        "model": name,
+        "size": int(ds["cache"].size),
+        "pretrained": pretrained,
+        "loss": loss_name,
+        "n_params": n_par,
+        "fp32_mb": round(mb, 1),
+        "train_images": len(tr),
+        "val_studies": len(va.study_list),
+    }
+    (out_dir / "metrics.json").write_text(
+        json.dumps(json_safe(metrics), ensure_ascii=False, indent=2, allow_nan=False),
+        encoding="utf-8")
+
+    llog("")
+    llog(f"完成，用时 {minutes:.1f} 分钟")
+    llog(f"-> {out_dir / 'metrics.json'}")
+    log_fh.close()
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except SystemExit:
+        raise
+    except Exception as exc:
+        import traceback
+        traceback.print_exc()
+        log(f"[INTERNAL] train.py 异常: {type(exc).__name__}: {exc}")
+        sys.exit(3)

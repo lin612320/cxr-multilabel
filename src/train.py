@@ -240,7 +240,10 @@ def evaluate(model: nn.Module, loader: DataLoader, device: torch.device,
         macro_f1 = float(f1_score(study_labels, pred, average="macro", zero_division=0))
 
     return {"macro_auc": macro_auc, "macro_f1": macro_f1, "per_class_auc": per_class,
-            "n_study": n_study}
+            "n_study": n_study,
+            # 原始图级概率与 study 索引一并交还：调用方可以离线复算
+            # max/mean/top-k 聚合、每类阈值、多模型集成，不必重跑训练。
+            "img_probs": probs, "img_sidx": sidx}
 
 
 def study_labels_from(ds: CXRDataset) -> np.ndarray:
@@ -460,6 +463,24 @@ def main() -> int:
         llog(f"最佳 epoch={state['epoch']}  macro_auc={final_ev['macro_auc']:.4f}")
         llog("per-class AUC: " + " ".join(
             f"c{k}={v:.4f}" for k, v in final_ev["per_class_auc"].items()))
+
+        # ---- 存图级验证预测，供离线复算 ----
+        # 为什么必须存：best epoch 是「25 次带噪声的验证里取最大」，
+        # 859 个 study 上 AUC 的波动约 ±0.01，所以这个 max 自带乐观偏差。
+        # 存下原始概率后，聚合方式（max/mean/top2）、每类阈值、
+        # 多模型平均都能事后复算，不占新的训练预算。
+        if "img_probs" in final_ev:
+            np.savez_compressed(
+                out_dir / "val_pred.npz",
+                img_probs=final_ev["img_probs"].astype(np.float32),
+                img_sidx=final_ev["img_sidx"].astype(np.int32),
+                study_ids=np.array(list(va.study_list), dtype=str),
+                labels=va_labels.astype(np.float32),
+                best_epoch=np.int64(state["epoch"]),
+                size=np.int64(ds["cache"].size),
+            )
+            llog(f"        └─ 已存 val_pred.npz（{len(final_ev['img_probs']):,} 图 / "
+                 f"{len(va.study_list):,} study）")
 
     minutes = (time.time() - t_start) / 60
     metrics = {

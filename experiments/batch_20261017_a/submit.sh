@@ -4,8 +4,9 @@
 #   cd <仓库根>
 #   bash experiments/batch_20261017_a/submit.sh
 #
-# 会用 sbatch --array=0-5%4 一次性提交全部 run，Slurm 自动限流 4 个并发
-# —— 不需要常驻调度进程。
+# 会用 sbatch --array=0-N%1 一次性提交全部 run，Slurm 自动限流。
+# ⚠️ 并发必须是 1：MaxTRESPU 是每用户 1 张卡，%4 只会让作业排队。
+# ⚠️ GPU 型号钉死 A100（实测 gres 名为 gpu:A100），否则可能落到 5090。
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -30,8 +31,8 @@ echo "=============================================================="
 echo " 提交 $BATCH_ID"
 echo "   run 数     : $N"
 echo "   分区       : ${CXR_PARTITION:-Students}"
-echo "   每作业资源 : ${CXR_CPUS:-4} CPU / ${CXR_MEM:-16G} / 1 GPU / 4:00:00"
-echo "   并发上限   : ${CXR_CONCURRENCY:-4}（sbatch --array 的 %N）"
+echo "   每作业资源 : ${CXR_CPUS:-4} CPU / ${CXR_MEM:-16G} / ${CXR_GRES:-gpu:A100:1} / 4:00:00"
+echo "   并发上限   : ${CXR_CONCURRENCY:-1}（sbatch --array 的 %N，每用户只有 1 卡）"
 echo "   python     : ${CXR_PYTHON:-python3}"
 echo "   切分文件   : $CXR_SPLIT"
 echo "=============================================================="
@@ -47,11 +48,11 @@ echo "期望     md5: bb6f3d283154c2aee6cf898dd9db33cd"
 sbatch \
   --job-name="cxr" \
   --partition="${CXR_PARTITION:-Students}" \
-  --gres=gpu:1 \
+  --gres="${CXR_GRES:-gpu:A100:1}" \
   --cpus-per-task="${CXR_CPUS:-4}" \
   --mem="${CXR_MEM:-16G}" \
   --time=4:00:00 \
-  --array="0-$((N - 1))%${CXR_CONCURRENCY:-4}" \
+  --array="0-$((N - 1))%${CXR_CONCURRENCY:-1}" \
   --output="$HERE/logs/%x_%A_%a.log" \
   --export=ALL \
   "$HERE/job.sh"

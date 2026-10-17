@@ -1,0 +1,31 @@
+# 【批次B 补空格】Swin-T @320 —— 批次A 里 swin_t 只在 384 跑过（0.796671，全批最高）
+#
+# 为什么要这一格：320 对 densenet / convnext 都几乎不掉点而快 20–25%，
+# 但 swin 的 320 从没测过。如果 swin@320 也守住，就用它当日常迭代主力。
+#
+# 本文件进入 git 后冻结。要改就是新的 run，不是改这个文件。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: swin_t
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: max
+workers: 3

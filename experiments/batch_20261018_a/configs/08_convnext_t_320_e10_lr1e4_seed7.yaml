@@ -1,0 +1,35 @@
+# 【批次B 噪声基线】01 号的换种子复跑（seed 7）—— 唯一目的：量出噪声底噪
+#
+# 为什么必须有这一格：验证集只有 859 个 study，宏平均 AUC 的逐 epoch 波动
+# 大约 ±0.01。批次A 里 02 和 05 差 0.0000、03 和 04 差 0.0003，
+# 这些差异到底是真信号还是随机波动，现在没人知道。
+# 没有这一格，后面所有「A 比 B 好 0.002」的结论都是自欺欺人。
+#
+# 判据：|01 - 08| 就是单次 run 的重复性误差。小于它的差值一律当噪声。
+#
+# 本文件进入 git 后冻结。要改就是新的 run，不是改这个文件。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_tiny
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 7
+fold: 0
+valid_official: false
+agg: max
+workers: 3

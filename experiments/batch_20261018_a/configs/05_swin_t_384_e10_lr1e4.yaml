@@ -1,0 +1,32 @@
+# 【批次B 冠军复跑】Swin-T @384，10 epoch —— 批次A-04（0.796671）的短 schedule 版
+#
+# 为什么要这一格：批次A 全批最高就是它。本 run 用来确认
+# 「缩短 schedule 不掉点」在最好的那个配置上也成立；
+# 成立就用它产第一批真实线上成绩。
+#
+# 本文件进入 git 后冻结。要改就是新的 run，不是改这个文件。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_384}
+
+model: swin_t
+pretrained: true
+size: 384
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: max
+workers: 3

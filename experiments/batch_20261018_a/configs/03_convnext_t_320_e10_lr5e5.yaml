@@ -1,0 +1,31 @@
+# 【批次B 学习率下探】ConvNeXt-T @320，10 epoch，lr=5e-5（其余同 01）
+#
+# 为什么试：批次A 最佳 epoch 集中在 3–8，说明模型很早就进入平台期，
+# 有可能是学习率对这批数据的规模来说偏大。下探到 5e-5 看是否更稳。
+#
+# 本文件进入 git 后冻结。要改就是新的 run，不是改这个文件。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_tiny
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 5.0e-5
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: max
+workers: 3

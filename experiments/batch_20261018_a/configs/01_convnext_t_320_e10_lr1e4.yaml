@@ -1,0 +1,33 @@
+# 【批次B 对照组】ConvNeXt-T @320，10 epoch，lr=1e-4
+#
+# 为什么是这一行：批次A 的 06 号（同模型同分辨率，25 epoch / warmup 2）
+# 验证集最佳出现在第 4 个 epoch，之后 21 个 epoch 全在高学习率上空转。
+# 本 run 只改「epochs 25→10、warmup 2→1」，其余逐字相同。
+# 判据：与批次A-06 的 0.794350 直接对比，看缩短 schedule 是升是平是降。
+#
+# 本文件进入 git 后冻结。要改就是新的 run，不是改这个文件。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_tiny
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: max
+workers: 3

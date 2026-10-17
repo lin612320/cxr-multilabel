@@ -1,0 +1,34 @@
+# 【批次B 损失函数】ConvNeXt-T @320，10 epoch，Asymmetric Loss（其余同 01）
+#
+# 为什么试：src/train.py 里 AsymmetricLoss 早就写好了但一次没跑过。
+# 多标签里 BCE + pos_weight 会把正样本压得很重，ASL 的思路相反：
+# 压掉简单负样本、不压正样本。这是现成的、零代码改动的对照。
+#
+# 本文件进入 git 后冻结。要改就是新的 run，不是改这个文件。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_tiny
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: asl
+asl_gamma_neg: 4.0
+asl_gamma_pos: 0.0
+asl_clip: 0.05
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: max
+workers: 3

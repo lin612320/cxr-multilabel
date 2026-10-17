@@ -125,6 +125,9 @@ results/_smoke*/
 # 双方各跑一次、种子相同 ⇒ 文件逐字节一致 ⇒ md5 相同 ⇒ gate.py 校验通过。
 splits/
 
+# ---------- 提交文件（含 Study_id，不入库） ----------
+submission/
+
 # ---------- 临时 ----------
 tmp/
 temp/

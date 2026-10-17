@@ -91,6 +91,16 @@ def git_head_commit() -> str | None:
         return None
 
 
+def git_is_ancestor(commit: str, of: str) -> bool:
+    """commit 是否为 of 的祖先（或相等）。用于容忍批次之上的追加提交。"""
+    try:
+        r = subprocess.run(["git", "merge-base", "--is-ancestor", commit, of],
+                           cwd=repo_root(), capture_output=True, timeout=30)
+        return r.returncode == 0
+    except Exception:
+        return False
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="L2 门卫：实验包开工前三重校验")
     ap.add_argument("--batch", required=True, help="实验包目录")
@@ -124,17 +134,24 @@ def main() -> int:
         checks.add("env.lock 校验", False, f"{type(exc).__name__}: {exc}")
 
     # ---------- 2. 代码 commit ----------
+    # 不要求 HEAD 严格等于 manifest.git_commit —— 那是做不到的：manifest 自己
+    # 也要进 git，一提交就会把 HEAD 推走。改为要求「声明的 commit 是 HEAD 的
+    # 祖先」：既能确认代码版本没被换掉，又允许在批次之上追加文档提交。
     head = git_head_commit()
     expected_commit = str(manifest["git_commit"]).strip()
-    checks.add(
-        "git HEAD == manifest.git_commit",
-        head == expected_commit,
-        f"实际 {head} / 期望 {expected_commit}",
-    )
+    if head == expected_commit:
+        commit_ok, commit_why = True, "HEAD == 声明的 commit"
+    elif head and git_is_ancestor(expected_commit, head):
+        commit_ok, commit_why = True, "声明的 commit 是 HEAD 的祖先（其后只有追加提交）"
+    else:
+        commit_ok, commit_why = False, f"HEAD {head} 与声明的 {expected_commit} 无祖先关系"
+    checks.add("git commit 可从 HEAD 追溯", commit_ok, commit_why)
 
     # ---------- 3. 数据切分 ----------
+    # 路径允许写成 ${VAR}，由环境变量注入 —— 实验包要在两台机器上跑，数据位置
+    # 不同，而 manifest 必须冻结、不能各自改。
     ds = manifest.get("data_split") or {}
-    ds_path = Path(str(ds.get("path", "")))
+    ds_path = Path(os.path.expandvars(str(ds.get("path", ""))))
     if not ds_path.is_absolute():
         ds_path = (repo_root() / ds_path).resolve()
     if not ds_path.exists():
@@ -184,6 +201,9 @@ def main() -> int:
                 "checked_at": now_iso(),
                 "failures": checks.failures,
                 "config_md5": cfg_md5,
+                # 记录**运行时实际 HEAD**。审计拿它与 metrics.git_commit 比对，
+                # 比与 manifest 比对更可靠 —— 后者会因为后续提交而漂移。
+                "git_commit": head,
             }
             save_state(batch_dir, state)
         except Exception as exc:

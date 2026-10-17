@@ -66,8 +66,11 @@ def audit_one(run_id: str, batch_id: str, cfg_name: str, manifest: dict,
         return problems            # 后面几项都依赖这些字段，先返回
 
     # ---- 2. git_commit ----
-    if str(metrics["git_commit"]).strip() != str(manifest["git_commit"]).strip():
-        problems.append(f"git_commit 不符: 产物 {metrics['git_commit']} / 期望 {manifest['git_commit']}")
+    # 与门卫记录的「运行时 HEAD」比对，而不是与 manifest 比对 ——
+    # manifest 里的 commit 会因为后续追加提交而落后，运行时 HEAD 才是实际跑的版本。
+    expected_commit = (state.get("gate", {}) or {}).get("git_commit") or manifest["git_commit"]
+    if str(metrics["git_commit"]).strip() != str(expected_commit).strip():
+        problems.append(f"git_commit 不符: 产物 {metrics['git_commit']} / 期望 {expected_commit}")
 
     # ---- 3. config_md5 ----
     recorded = (state.get("gate", {}).get("config_md5") or {}).get(cfg_name)

@@ -1,0 +1,18 @@
+{
+    "batch_id":  "batch_20261017_a",
+    "created_at":  "2026-10-17T16:35:36+08:00",
+    "git_commit":  "d103786a8e4447c3a3ad05732477130d91b7ccec",
+    "estimate_minutes":  70,
+    "data_split":  {
+                       "path":  "${CXR_SPLIT}",
+                       "md5":  "bb6f3d283154c2aee6cf898dd9db33cd"
+                   },
+    "configs":  [
+                    "01_densenet121_384_scratch.yaml",
+                    "02_densenet121_384_pretrained.yaml",
+                    "03_convnext_t_384_pretrained.yaml",
+                    "04_swin_t_384_pretrained.yaml",
+                    "05_densenet121_320_pretrained.yaml",
+                    "06_convnext_t_320_pretrained.yaml"
+                ]
+}

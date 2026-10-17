@@ -278,8 +278,8 @@ def main() -> int:
     cfg_path = Path(args.config)
     cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
 
-    data_dir = Path(args.data_dir or cfg["data_dir"])
-    cache_dir = Path(args.cache_dir or cfg["cache_dir"])
+    data_dir = Path(os.path.expandvars(str(args.data_dir or cfg["data_dir"])))
+    cache_dir = Path(os.path.expandvars(str(args.cache_dir or cfg["cache_dir"])))
     seed = int(cfg.get("seed", 42))
     set_seed(seed)
 

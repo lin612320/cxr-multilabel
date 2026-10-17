@@ -120,6 +120,14 @@ experiments/_smoke*/
 results/_selftest*/
 results/_smoke*/
 
+# ---------- 实验包的运行时状态（每台机器各不相同，不入库） ----------
+experiments/*/state.json
+experiments/*/BLOCKED.md
+experiments/*/QUESTIONS.md
+experiments/*/SUMMARY.csv
+experiments/*/FAILED.md
+experiments/*/logs/
+
 # ---------- 切分文件（含 Study_id，属比赛元数据，禁止入库） ----------
 # 脚本 scripts/make_splits.py 入库，产物不入库；
 # 双方各跑一次、种子相同 ⇒ 文件逐字节一致 ⇒ md5 相同 ⇒ gate.py 校验通过。

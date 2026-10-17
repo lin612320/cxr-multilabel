@@ -1,0 +1,27 @@
+# 从零训练的锚点 —— 用来回答「预训练到底贡献了多少」
+# 本文件进入 git 后冻结。要改就是新的 run，不是改这个文件。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_384}
+
+model: densenet121
+pretrained: false
+size: 384
+
+epochs: 25
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 2
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: max
+workers: 3

@@ -1,0 +1,10 @@
+# cRT 映射表：制表符分隔，两列
+#   第 1 列 = 阶段 1 产出的 run 目录名（相对 results/batch_20261020_a/）
+#   第 2 列 = cRT 输出目录名
+#
+# 顺序即 sbatch --array 的任务序号（第 1 行 = task 0）。
+# 本文件进入 git 后冻结。
+01_rs_swin_t_320_e14_seed42	crt_01_rs_swin_seed42
+02_rs_swin_t_320_e14_seed7	crt_02_rs_swin_seed7
+03_rs_convnext_t_320_e10_seed42	crt_03_rs_convnext_seed42
+04_rs_convnext_t_320_e10_seed7	crt_04_rs_convnext_seed7

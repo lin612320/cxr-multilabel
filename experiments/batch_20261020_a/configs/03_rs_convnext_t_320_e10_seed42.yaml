@@ -1,0 +1,35 @@
+# 重采样实验 · convnext_tiny @320 seed42
+#
+# 唯一变量：resample: test_matched
+# 其余参数与 batch_20261018_a/configs/01_convnext_t_320_e10_lr1e4.yaml 一致
+# （该 run 的 fold0 是 0.796802）。
+#
+# 预计约 10.2 分钟。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_tiny
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: max
+workers: 3
+
+# ⭐ 唯一变量
+resample: test_matched

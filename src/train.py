@@ -193,6 +193,61 @@ def compute_pos_weight(ds: CXRDataset) -> torch.Tensor:
 # 评测
 # --------------------------------------------------------------------------
 
+def compute_view_resample_weights(ds: "CXRDataset", data_dir: Path,
+                                  floor: float = 0.25,
+                                  return_cells: bool = False):
+    """按 test 的「体位 × 图数」组成，给训练样本算重采样权重。
+
+    动机：test 里只AP/单图占 51.8%，fold-0 只有 46.0%；而同一份权重在
+    只AP/单图上 0.7430、含PA/多图上 0.8439（差 10 分）。让训练分布贴近
+    test 分布，是 5.87 分折扣里已被量化出的 43% 的直接对策。
+
+    w_cell = test_share / train_share，并对过低权重设下限 floor，
+    避免把某个 cell 完全采不到、丢失信息。
+
+    return_cells=True 时额外返回每个样本所属的 cell 名（仅用于打印日志）。
+    """
+    import pandas as pd
+    from collections import Counter
+
+    from src.calibrate import study_view_groups
+
+    csv_dir = Path(data_dir) / "cxr_first"
+    g_train = study_view_groups(csv_dir / "train.csv")
+    g_test = study_view_groups(csv_dir / "test.csv")
+
+    n_study = len(ds.study_list)
+    cnt = np.bincount(ds.study_idx, minlength=n_study)
+
+    def _cell(view: str, n_img: int) -> str:
+        return f"{view}/{'单图' if n_img == 1 else '多图'}"
+
+    cells_by_study = [_cell(g_train.get(str(s), "未知"), cnt[i])
+                      for i, s in enumerate(ds.study_list)]
+
+    d_test = pd.read_csv(csv_dir / "test.csv", dtype=str)
+    test_cnt = d_test.groupby("Study_id").size().to_dict()
+    cells_test = [_cell(g_test[s], test_cnt[s]) for s in g_test]
+
+    tr_share = Counter(cells_by_study)
+    te_share = Counter(cells_test)
+    n_tr, n_te = sum(tr_share.values()), max(sum(te_share.values()), 1)
+
+    w_cell: dict[str, float] = {}
+    for c, n_c in tr_share.items():
+        s_tr = n_c / n_tr
+        s_te = te_share.get(c, 0) / n_te
+        w_cell[c] = max(s_te / s_tr, floor) if s_tr > 0 else floor
+
+    cells_of_sample = [cells_by_study[si] for si in ds.study_idx]
+    w = np.array([w_cell[c] for c in cells_of_sample], dtype=np.float64)
+    if not np.isfinite(w).all() or w.sum() <= 0:
+        w = np.ones(len(ds), dtype=np.float64)
+    if return_cells:
+        return w, cells_of_sample
+    return w
+
+
 @torch.no_grad()
 def evaluate(model: nn.Module, loader: DataLoader, device: torch.device,
              study_labels: np.ndarray, agg: str = "max") -> dict:
@@ -318,9 +373,28 @@ def main() -> int:
 
     workers = int(cfg.get("workers", 8))
     bs = int(cfg.get("batch_size", 32))
-    tr_loader = DataLoader(tr, batch_size=bs, shuffle=True, num_workers=workers,
-                           pin_memory=(device.type == "cuda"), drop_last=True,
-                           persistent_workers=workers > 0)
+    resample = str(cfg.get("resample") or "").strip()
+    if resample == "test_matched":
+        from torch.utils.data import WeightedRandomSampler
+        w_rs, cell_of_sample = compute_view_resample_weights(
+            tr, data_dir, return_cells=True)
+        sampler = WeightedRandomSampler(
+            torch.as_tensor(w_rs, dtype=torch.double),
+            num_samples=len(tr), replacement=True)
+        tr_loader = DataLoader(tr, batch_size=bs, sampler=sampler,
+                               num_workers=workers,
+                               pin_memory=(device.type == "cuda"), drop_last=True,
+                               persistent_workers=workers > 0)
+        llog("")
+        llog("⚠️  resample=test_matched：按 test 的体位×图数组成重采样训练集")
+        llog(f"    样本权重范围 {w_rs.min():.3f} .. {w_rs.max():.3f}")
+        for c in sorted(set(cell_of_sample)):
+            i = cell_of_sample.index(c)
+            llog(f"    {c:<14} 权重 {w_rs[i]:.3f}")
+    else:
+        tr_loader = DataLoader(tr, batch_size=bs, shuffle=True, num_workers=workers,
+                               pin_memory=(device.type == "cuda"), drop_last=True,
+                               persistent_workers=workers > 0)
     va_loader = DataLoader(va, batch_size=bs, shuffle=False, num_workers=workers,
                            pin_memory=(device.type == "cuda"),
                            persistent_workers=workers > 0)

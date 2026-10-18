@@ -113,6 +113,10 @@ def main() -> int:
     ap.add_argument("--agg", default="max", choices=["max", "mean"])
     ap.add_argument("--max-train-images", type=int, default=0, help="仅自检用；0=全量")
     ap.add_argument("--max-val-images", type=int, default=0, help="仅自检用；0=全量")
+    ap.add_argument("--save-val-pred-dir", default=None,
+                    help="存 best 模型验证集图级预测的目录；缺省存到 <out>/val_pred")
+    ap.add_argument("--no-save-val-pred", action="store_true",
+                    help="不保存验证集逐样本预测（默认保存）")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
 
@@ -274,6 +278,30 @@ def main() -> int:
     }
     torch.save(payload_state, out_dir / out_name)
 
+    # ---- 用 best 模型重算验证集预测并存 npz（供离线复算集成）
+    val_pred_path = None
+    if not args.no_save_val_pred:
+        if improved and best.get("state") is not None:
+            model.load_state_dict({k: v.to(device) for k, v in best["state"].items()})
+        model.eval()
+        res_final = evaluate(model, va_loader, device, va_labels, agg=args.agg)
+        pred_dir = (Path(args.save_val_pred_dir) if args.save_val_pred_dir
+                    else (out_dir / "val_pred"))
+        pred_dir.mkdir(parents=True, exist_ok=True)
+        val_pred_path = pred_dir / f"{out_dir.name}.npz"
+        np.savez_compressed(
+            val_pred_path,
+            img_probs=np.asarray(res_final["img_probs"], dtype=np.float32),
+            img_sidx=np.asarray(res_final["img_sidx"], dtype=np.int32),
+            labels=np.asarray(va_labels, dtype=np.float32),
+            model=name, size=ck_size, fold=args.fold,
+            macro_auc=np.float32(res_final["macro_auc"]),
+            kind="crt",
+        )
+        llog("")
+        llog(f"  val_pred -> {val_pred_path}  "
+             f"(macro_auc={res_final['macro_auc']:.6f})")
+
     metrics = {
         "source_ckpt": str(ck_path), "model": name, "size": ck_size,
         "fold": args.fold, "agg": args.agg,
@@ -287,6 +315,7 @@ def main() -> int:
         "n_train_img": int(len(tr)), "n_val_img": int(len(va)),
         "seconds": round(time.time() - t0, 1),
         "saved": out_name,
+        "val_pred": (str(val_pred_path) if val_pred_path else None),
     }
     with open(out_dir / "crt_metrics.json", "w", encoding="utf-8") as f:
         json.dump(metrics, f, ensure_ascii=False, indent=2)

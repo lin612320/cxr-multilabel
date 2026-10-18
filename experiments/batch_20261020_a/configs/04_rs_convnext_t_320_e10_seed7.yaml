@@ -1,0 +1,34 @@
+# 重采样实验 · convnext_tiny @320 seed7
+#
+# 与 03 号同配置、只换种子。
+# 唯一变量：resample: test_matched
+#
+# 预计约 10.2 分钟。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_tiny
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 7
+fold: 0
+valid_official: false
+agg: max
+workers: 3
+
+# ⭐ 唯一变量
+resample: test_matched

@@ -1,0 +1,34 @@
+# 重采样实验 · swin_t @320 seed7
+#
+# 与 01 号同配置、只换种子，用于估计种子噪声（本项目实测约 0.005）。
+# 唯一变量：resample: test_matched
+#
+# 预计约 15.6 分钟。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: swin_t
+pretrained: true
+size: 320
+
+epochs: 14
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 7
+fold: 0
+valid_official: false
+agg: max
+workers: 3
+
+# ⭐ 唯一变量
+resample: test_matched

@@ -58,7 +58,7 @@ if [ "$NEED384" -gt 0 ]; then
   if [ ! -d "$CXR_CACHE_384" ]; then
     echo "[FAIL] 384 缓存不存在: $CXR_CACHE_384（有 $NEED384 个 run 需要它）" >&2; exit 2
   fi
-  echo "384 缓存 meta: $(python3 -c "import json;print(json.load(open('$CXR_CACHE_384/meta.json'))['size'])" 2>/dev/null || echo '<读不到>')"
+  echo "384 缓存 meta: $("${CXR_PYTHON:-python3}" -c "import json;print(json.load(open('$CXR_CACHE_384/meta.json'))['size'])" 2>/dev/null || echo '<读不到>')"
 fi
 
 echo "切分文件 md5: $(md5sum "$CXR_SPLIT" | cut -d' ' -f1)"

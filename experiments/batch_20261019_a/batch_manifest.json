@@ -1,0 +1,27 @@
+{
+    "batch_id":  "batch_20261019_a",
+    "created_at":  "2026-10-18T09:45:00+08:00",
+    "git_commit":  "2f36a61f91c1eb632826d947111ff3a8a43f2902",
+    "estimate_minutes":  105,
+    "reuses":  {
+                   "note":  "fold 0 的两个格子由 batch_20261018_a 提供，本批不重复训练",
+                   "runs":  [
+                                "batch_20261018_a/04_swin_t_320_e14_lr1e4",
+                                "batch_20261018_a/01_convnext_t_320_e10_lr1e4"
+                            ]
+               },
+    "data_split":  {
+                       "path":  "${CXR_SPLIT}",
+                       "md5":  "bb6f3d283154c2aee6cf898dd9db33cd"
+                   },
+    "configs":  [
+                    "01_swin_t_320_e14_f1.yaml",
+                    "02_convnext_t_320_e10_f1.yaml",
+                    "03_swin_t_320_e14_f2.yaml",
+                    "04_convnext_t_320_e10_f2.yaml",
+                    "05_swin_t_320_e14_f3.yaml",
+                    "06_convnext_t_320_e10_f3.yaml",
+                    "07_swin_t_320_e14_f4.yaml",
+                    "08_convnext_t_320_e10_f4.yaml"
+                ]
+}

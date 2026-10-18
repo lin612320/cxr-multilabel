@@ -141,3 +141,8 @@ tmp/
 temp/
 *.tmp
 *.bak
+
+# ---------- 收到的回传交付包（含提交文件与 npz，按 PROJECT.md 4.4 不入库） ----------
+# 里面一定有 sub_*.csv（含 Study_id）和 val_pred.npz，两者都禁止入库。
+# 证据留在本地磁盘，需要追溯时看 10.18作业/README.md 记的 sha256。
+**/cxr_batch*_delivery_*/

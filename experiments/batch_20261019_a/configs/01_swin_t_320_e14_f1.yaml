@@ -1,0 +1,42 @@
+# 【批次C 跨折 f1】swin_t @320，14 epoch，fold 1
+#
+# 本批目的：把「同折集成 0.809」升级成**跨折集成**。
+# 批次B 的 8 个模型全部训练在 fold 0 的同一份 80% 数据上，
+# 多样性只来自架构/学习率/种子；跨折模型各自看过不同的 80%，
+# 集成收益通常比同折再高一截。
+#
+# 为什么只跑 fold 1-4：fold 0 的两个格子批次B 已经跑过且 audit 干净 ——
+#   04_swin_t_320_e14_lr1e4      (0.797631)
+#   01_convnext_t_320_e10_lr1e4  (0.796802)
+# 复用它们，本批 8 个 run 就能凑齐「5 折 × 2 架构 = 10 个模型」，不重复烧卡。
+#
+# 本批同时给出**真正的 5 折 CV**：五折 macro_auc 取平均，误差按 √5 缩小，
+# 比现在依赖 fold 0 一个数可靠得多。
+#
+# 预计 15.6 分钟。
+# 本文件进入 git 后冻结。要改就是新的 run，不是改这个文件。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: swin_t
+pretrained: true
+size: 320
+
+epochs: 14
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 1
+valid_official: false
+agg: max
+workers: 3

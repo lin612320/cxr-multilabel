@@ -1,0 +1,29 @@
+# 【批次C 跨折 f2】swin_t @320，14 epoch，fold 2
+#
+# 预计 15.6 分钟。
+# 本文件进入 git 后冻结。要改就是新的 run，不是改这个文件。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: swin_t
+pretrained: true
+size: 320
+
+epochs: 14
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 2
+valid_official: false
+agg: max
+workers: 3

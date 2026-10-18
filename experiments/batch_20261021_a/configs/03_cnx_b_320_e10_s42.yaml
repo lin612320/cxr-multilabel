@@ -1,0 +1,34 @@
+# 容量阶梯 · 顶档：ConvNeXt-Base @320
+#
+# 目的：探到 500MB 上限附近的单模型能力上限
+# 基线：ConvNeXt-Tiny @320 = 0.796802
+# 判据：> 0.82 说明值得走「单车 Base」路线（Base 太大，只能集成 1 个）
+#
+# 合规：87.6M 参数 = 334 MB fp32（500MB 内只能放 1 个 Base）
+# 预计：约 28 分钟
+# 本文件进入 git 后冻结。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_base
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: max
+workers: 3

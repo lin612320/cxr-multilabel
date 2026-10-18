@@ -1,0 +1,30 @@
+# 容量阶梯 · 第 1 档 seed7 —— 用于估计种子噪声（本项目实测约 0.005）
+#
+# 与 01 号同配置，唯一变量 seed。
+# 基线：ConvNeXt-Tiny seed7 = 0.801855（批次B 08）
+# 预计：约 17 分钟
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_small
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 7
+fold: 0
+valid_official: false
+agg: max
+workers: 3

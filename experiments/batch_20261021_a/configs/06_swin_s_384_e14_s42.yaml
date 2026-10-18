@@ -1,0 +1,33 @@
+# 分辨率 · Swin-Small @384
+#
+# 目的：分辨率结论跨架构复核。与 04 号（同模型 @320）唯一差 size。
+# 判据：比 04 号高 0.005 以上说明分辨率对 Swin 也有效
+#
+# ⚠️ 用 CXR_CACHE_384
+# 预计：约 32 分钟
+# 本文件进入 git 后冻结。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_384}
+
+model: swin_s
+pretrained: true
+size: 384
+
+epochs: 14
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: max
+workers: 3

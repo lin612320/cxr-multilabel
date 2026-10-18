@@ -1,0 +1,33 @@
+# 分辨率 · ConvNeXt-Small @384
+#
+# 目的：在「容量已提升」的前提下验分辨率。与 01 号（同模型 @320）唯一差 size。
+# 判据：比 01 号高 0.005 以上说明分辨率有用
+#
+# ⚠️ 用 CXR_CACHE_384，与 size 必须一致，混了会静默算错
+# 预计：约 25 分钟
+# 本文件进入 git 后冻结。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_384}
+
+model: convnext_small
+pretrained: true
+size: 384
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: max
+workers: 3

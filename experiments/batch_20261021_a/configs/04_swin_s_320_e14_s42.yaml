@@ -1,0 +1,33 @@
+# 容量阶梯 · Swin 家族：Swin-Small @320
+#
+# 目的：验证容量结论是否与架构无关。Swin-Small = 48.8M / 186 MB，可集成 2 个
+# 基线：Swin-Tiny @320 e14 = 0.797631（批次B 04）
+# 判据：> 0.805 说明容量结论跨架构成立
+#
+# 预计：约 25 分钟
+# 本文件进入 git 后冻结。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: swin_s
+pretrained: true
+size: 320
+
+epochs: 14
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: max
+workers: 3

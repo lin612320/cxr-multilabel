@@ -1,0 +1,34 @@
+# 容量阶梯 · 第 1 档：ConvNeXt-Small @320
+#
+# 目的：回答「模型容量是不是瓶颈」
+# 基线：ConvNeXt-Tiny @320 e10 = 0.796802（批次B 01）
+# 判据：> 0.805 说明容量有用；> 0.81 说明是主要瓶颈
+#
+# 合规：49.5M 参数 = 189 MB fp32（500MB 上限内，可集成 2 个）
+# 预计：约 17 分钟
+# 本文件进入 git 后冻结。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_small
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: max
+workers: 3

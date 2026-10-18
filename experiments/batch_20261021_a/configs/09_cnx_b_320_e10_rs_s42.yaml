@@ -1,0 +1,38 @@
+# 容量 × 体位重采样 · ConvNeXt-Base @320 + resample
+#
+# 目的：单模型上限 + 已验证方法，两条一起上
+# 对照：03 号（同模型、同尺寸、同轮数，唯一差 resample）
+#
+# ⚠️ 判据用 test 配平口径
+# ⚠️ Base = 334 MB，500MB 内无法与其他模型集成。这个 run 的价值是
+#    回答「最强单体 + 重采样能到多少」，而不是进集成
+# 预计：约 28 分钟
+# 本文件进入 git 后冻结。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_base
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: max
+workers: 3
+
+# ⭐ 唯一变量
+resample: test_matched

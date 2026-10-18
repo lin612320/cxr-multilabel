@@ -1,0 +1,36 @@
+# 是否欠训练 · ConvNeXt-Base @320，20 轮
+#
+# 目的：回答「之前的 10/14 轮是不是训练不够」
+# 对照：03 号（同模型同配置，唯一差 epochs = 10）
+#
+# 背景：我们所有模型的 best epoch 都落在第 3–8 轮，看起来很快就到顶。
+#      但 CheXpert 用 224k 图只训 3 轮，而 CXR-LT 队伍训 50 轮 ——
+#      说明轮数与数据量强相关。我们 30k 图，10 轮可能确实不够。
+# 判据：若 20 轮明显高于 03 号（> 0.01），说明后续全部要加长训练
+# 预计：约 56 分钟（本批最长的一个）
+# 本文件进入 git 后冻结。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_base
+pretrained: true
+size: 320
+
+epochs: 20
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 2
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: max
+workers: 3

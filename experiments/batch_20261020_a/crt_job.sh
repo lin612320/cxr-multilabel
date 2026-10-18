@@ -14,7 +14,10 @@ REPO="$(cd "$BATCH_DIR/../.." && pwd)"
 cd "$REPO"
 
 TASK_ID="${SLURM_ARRAY_TASK_ID:-0}"
-LINE="$(sed -n "$((TASK_ID + 1))p" "$BATCH_DIR/crt_pairs.tsv")"
+# ⚠️ 必须排除 # 注释行与空行再按序号取，否则 task 0 会读到注释行。
+LINE="$(grep -v '^[[:space:]]*#' "$BATCH_DIR/crt_pairs.tsv" \
+        | grep -v '^[[:space:]]*$' \
+        | sed -n "$((TASK_ID + 1))p")"
 if [ -z "${LINE:-}" ]; then
   echo "[crt] 找不到 task ${TASK_ID} 对应的映射行" >&2
   exit 2

@@ -23,26 +23,29 @@ if [ ! -f "$PAIRS" ]; then
   echo "[FAIL] 缺少 $PAIRS" >&2
   exit 2
 fi
-N=$(grep -c . "$PAIRS" || true)
+# ⚠️ 必须排除 # 注释行与空行：tsv 头部有说明块，按原始行号取会把注释当数据。
+PAIRS_DATA="$(grep -v '^[[:space:]]*#' "$PAIRS" | grep -v '^[[:space:]]*$')"
+N=$(printf '%s\n' "$PAIRS_DATA" | grep -c . || true)
 if [ "$N" -eq 0 ]; then
-  echo "[FAIL] $PAIRS 是空的" >&2
+  echo "[FAIL] $PAIRS 去掉注释后是空的" >&2
   exit 2
 fi
 
 echo "=============================================================="
 echo " 提交 $BATCH_ID （阶段 2：cRT 分类器重训）"
-echo "   run 数     : $N"
+echo "   run 数     : $N（已排除注释行）"
 echo "=============================================================="
 
-# ---- 前置检查：4 个 best.pth 都要在
+# ---- 前置检查：每个源 run 的 best.pth 都要在
 MISSING=0
 while IFS=$'\t' read -r SRC DST; do
   [ -z "${SRC:-}" ] && continue
+  case "$SRC" in \#*) continue ;; esac
   if [ ! -f "$REPO/results/$BATCH_ID/$SRC/best.pth" ]; then
     echo "[MISSING] results/$BATCH_ID/$SRC/best.pth" >&2
     MISSING=$((MISSING + 1))
   fi
-done < "$PAIRS"
+done <<< "$PAIRS_DATA"
 
 if [ "$MISSING" -gt 0 ]; then
   echo "" >&2
@@ -75,10 +78,10 @@ cat <<EOF
   squeue -u \$USER
 
 全部跑完后，逐个确认产物（缺任何一项都算未完成）：
-$(while IFS=$'\t' read -r SRC DST; do
+$(printf '%s\n' "$PAIRS_DATA" | while IFS=$'\t' read -r SRC DST; do
     [ -z "${SRC:-}" ] && continue
     echo "  results/$BATCH_ID/$DST/   -> crt.pth 或 crt_no_gain.pth + crt_metrics.json + crt.log + val_pred/$DST.npz"
-  done < "$PAIRS")
+  done)
 
 然后回到提示词第 3 阶段（生成 2 个候选提交文件）。
 EOF

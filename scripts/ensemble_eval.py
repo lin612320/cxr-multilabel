@@ -81,17 +81,67 @@ def load_models(val_pred_dir: Path) -> dict[str, dict]:
 
 
 def study_aggregate(d: dict, how: str = "max") -> np.ndarray:
-    """图级概率 → study 级概率。how = max | mean。"""
+    """图级概率 → study 级概率。how = max | mean | top2。
+
+    一个 study 通常只有 1–3 张图（test 是 2,218 图 / 1,414 study）。
+    聚合方式直接影响 AUC，而且是**免费**的 —— 不用重训，只要换一个函数。
+    """
     n_study = len(d["study_ids"])
     probs, sidx = d["img_probs"], d["img_sidx"]
+
     if how == "mean":
         acc = np.zeros((n_study, NUM_CLASSES))
         cnt = np.zeros(n_study)
         np.add.at(acc, sidx, probs)
         np.add.at(cnt, sidx, 1.0)
         return acc / np.maximum(cnt, 1.0)[:, None]
+
     out = np.zeros((n_study, NUM_CLASSES))
-    np.maximum.at(out, sidx, probs)
+    if how == "max":
+        np.maximum.at(out, sidx, probs)
+        return out
+
+    if how == "top2":
+        # 每个 study、每个类，取最大的两张图求平均；只有一图的 study 等于原值。
+        # 比 max 稳（不被单张图带跑），比 mean 敏感（不被无关的第二张图稀释）。
+        order = np.argsort(-probs, axis=0)              # 每类按概率降序
+        best = np.full((n_study, NUM_CLASSES), -1.0)
+        second = np.full((n_study, NUM_CLASSES), -1.0)
+        for c in range(NUM_CLASSES):
+            for rank, k in enumerate(order[:, c]):
+                s = sidx[k]
+                v = probs[k, c]
+                if v > best[s, c]:
+                    second[s, c] = best[s, c]
+                    best[s, c] = v
+                elif v > second[s, c]:
+                    second[s, c] = v
+            second[:, c] = np.where(second[:, c] < 0, best[:, c], second[:, c])
+            out[:, c] = (best[:, c] + second[:, c]) / 2.0
+        return out
+
+    raise ValueError(f"未知聚合方式: {how}")
+
+
+def rank_normalize(p: np.ndarray) -> np.ndarray:
+    """把每个类的分数换成 [0,1] 分位排名。
+
+    AUC 只看排序，所以「跨模型平均分位」比「平均概率」更稳 ——
+    概率的标定不同、尺度不同，直接平均会让某个模型的口径主导结果。
+    """
+    out = np.empty_like(p)
+    for c in range(p.shape[1]):
+        col = p[:, c]
+        order = np.argsort(col, kind="mergesort")
+        r = np.empty(len(col), dtype=np.float64)
+        r[order] = np.arange(len(col), dtype=np.float64)
+        # 并列取平均排名
+        uniq, inv, cnt = np.unique(col, return_inverse=True, return_counts=True)
+        if len(uniq) != len(col):
+            sums = np.zeros(len(uniq))
+            np.add.at(sums, inv, r)
+            r = (sums / cnt)[inv]
+        out[:, c] = r / max(len(col) - 1, 1)
     return out
 
 
@@ -155,6 +205,66 @@ def paired_bootstrap(labels: np.ndarray, probs_a: np.ndarray, probs_b: np.ndarra
             "boot_mean": float(diffs.mean()), "boot_sd": float(diffs.std())}
 
 
+def bootstrap_systems(labels: np.ndarray, systems: dict[str, np.ndarray],
+                      boot: int, seed: int = 42) -> dict[str, np.ndarray]:
+    """在一次重采样里同时算全部系统的宏平均。
+
+    比逐对 bootstrap 快一个数量级，而且天然配对：所有系统用同一批 study。
+    返回 {系统名: 长度 boot 的宏平均数组}。
+    """
+    rng = np.random.default_rng(seed)
+    n = len(labels)
+    names = list(systems)
+    res = {k: np.empty(boot, dtype=np.float64) for k in names}
+    for i in range(boot):
+        idx = rng.integers(0, n, size=n)
+        y = labels[idx]
+        for k in names:
+            res[k][i] = macro(per_class_auc(y, systems[k][idx]))
+    return res
+
+
+def run_sweep(models: dict[str, dict], labels: np.ndarray, boot: int,
+              seed: int, add) -> None:
+    """扫「聚合方式 × 跨模型合并方式」，用共享 bootstrap 判显著。"""
+    names = list(models)
+    aggs = ["max", "mean", "top2"]
+    combines = ["prob", "rank"]
+
+    systems: dict[str, np.ndarray] = {}
+    for how in aggs:
+        per_model = [study_aggregate(models[n], how) for n in names]
+        for cb in combines:
+            if cb == "prob":
+                ens = np.mean(per_model, axis=0)
+            else:
+                ens = np.mean([rank_normalize(p) for p in per_model], axis=0)
+            systems[f"{len(names)}模型 · {how} · {cb}"] = ens
+
+    ref = f"{len(names)}模型 · max · prob"      # 当前提交口径
+    obs = {k: macro(per_class_auc(labels, v)) for k, v in systems.items()}
+    boot_vals = bootstrap_systems(labels, systems, boot, seed)
+
+    add(f"## 聚合方式扫描（{len(names)} 个模型全集，不做任何选择）")
+    add("")
+    add(f"基准口径 = `{ref}`（当前 make_submission.py 的硬编码行为）。"
+        f"bootstrap {boot} 次，共用同一批重采样。")
+    add("")
+    add("| 系统 | macro_auc | Δ vs 基准 | 95% CI | 判定 |")
+    add("|---|---:|---:|---|---|")
+    for k in systems:
+        d = boot_vals[k] - boot_vals[ref]
+        center = obs[k] - obs[ref]
+        lo, hi = np.percentile(d - d.mean() + center, [2.5, 97.5])
+        verdict = "显著更好" if lo > 0 else ("显著更差" if hi < 0 else "不显著")
+        add(f"| {k} | {obs[k]:.6f} | {center:+.6f} | [{lo:+.6f}, {hi:+.6f}] | {verdict} |")
+    add("")
+    best = max(systems, key=lambda k: obs[k])
+    add(f"**观测最优**：`{best}`（{obs[best]:.6f}）。"
+        f"若它相对基准的置信区间跨 0，则说明「换聚合」也是噪声内，按基准走、不改代码。")
+    add("")
+
+
 # --------------------------------------------------------------------------
 # 主流程
 # --------------------------------------------------------------------------
@@ -168,6 +278,8 @@ def main() -> int:
     ap.add_argument("--out", default=None, help="把 markdown 报告写到这里")
     ap.add_argument("--pair", action="append", default=None,
                     help="要比较的组合，逗号分隔的模型名前缀（可多次给）；不给就自动组")
+    ap.add_argument("--sweep", action="store_true",
+                    help="扫「聚合方式 × 跨模型合并方式」，用共享 bootstrap 判显著")
     args = ap.parse_args()
 
     models = load_models(Path(args.val_pred_dir))
@@ -295,6 +407,11 @@ def main() -> int:
         add("")
 
     text = "\n".join(lines)
+    if args.sweep:
+        lines_sweep: list[str] = []
+        run_sweep(models, labels, args.boot, args.seed, lines_sweep.append)
+        text = text + "\n" + "\n".join(lines_sweep)
+
     print(text)
     if args.out:
         out = Path(args.out)

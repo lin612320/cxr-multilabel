@@ -1,0 +1,48 @@
+# F3 · Swin-T @320 e14 seed42 + test_matched 重采样（全量重训）
+#
+# 【全量数据重训 · 最终提交用】不是验证实验
+# # 对应 fold-0 版本：experiments/batch_20261020_a/configs/01_rs_swin_t_320_e14_seed42.yaml
+# fold-0 test配平 = 0.770850；带 test_matched 重采样，与其余 3 个形成取样多样性
+# 体积 105MB
+#
+# 与 fold-0 版本的唯一差别：valid_official: false → true
+#   fold-0 版本：训练 24,283 图（CV 折），验证 fold-0 的 3,703 study
+#   本配置    ：训练 30,344 图（全部），验证官方 valid 的 859 study
+#   数据量 +25%
+#
+# ⚠️ 本模型的分数【不能与 fold-0 的那些数字直接比】：
+#    - 训练集包含了 fold-0 的验证部分，fold-0 上评估会泄漏
+#    - train.log 里的 macro_auc 是【官方 valid】的分数，量纲不同
+#    - 判断它好不好，看「同配置 fold-0 版 vs 全量版」在官方 valid 上的对比
+#
+# 估计耗时：20 分钟（A100，全量数据）
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: swin_t
+pretrained: true
+size: 320
+
+epochs: 14
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+# ⚠️ 全量训练：valid_official=true 时 train.py 不切 CV 折，
+#    训练集 = train.csv 全部，验证 = 官方 valid.csv（只用于挑 best epoch，不参与梯度）
+valid_official: true
+agg: max
+workers: 3
+resample: test_matched
+
+# 本文件进入 git 后冻结。

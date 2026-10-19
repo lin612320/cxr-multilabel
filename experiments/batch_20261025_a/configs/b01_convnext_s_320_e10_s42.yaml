@@ -1,0 +1,35 @@
+# B1 · ConvNeXt-Small @320（容量 ↑1.8×）
+#
+# 组别：B · 容量天花板
+# 目的：【本批最重要的一条】容量到底是不是我们的天花板。
+# 变量：只有模型容量。ConvNeXt-Tiny 27.8M → Small 50M，其余全同。
+# 对照：old01_convnext_t_320_e10_lr1e4（同 seed42，fold0 0.796802）。
+# 判据：≥0.812（等于我们 6 模型集成）→ 容量是瓶颈，全力上大模型；<0.805 → 容量不是瓶颈。
+# 估计耗时：19 分钟（A100）
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_small
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

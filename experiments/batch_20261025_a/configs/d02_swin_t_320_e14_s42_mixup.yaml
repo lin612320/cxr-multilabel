@@ -1,0 +1,38 @@
+# D2 · Swin-Tiny @320 + MixUp(0.2)（第二条增强基线）
+#
+# 组别：D · 增强基线
+# 目的：增强效果的第二个独立证据。
+# 变量：只有 MixUp。对照 01_rs_swin_t_320_e14_seed42（0.793085）。
+# 注意：该对照带重采样（rs），本配置不带。两者差异在这条上不算干净对照，
+#       只作为方向参考；真正干净的 Swin 对照是 B3（不带重采样）。
+# 判据：方向性参考，不作硬判据。
+# 估计耗时：16 分钟（A100）
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: swin_t
+pretrained: true
+mixup: 0.2
+mix_prob: 0.5
+size: 320
+
+epochs: 14
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

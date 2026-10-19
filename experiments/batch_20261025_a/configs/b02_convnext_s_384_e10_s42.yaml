@@ -1,0 +1,35 @@
+# B2 · ConvNeXt-Small @384（在 B1 基础上只改分辨率）
+#
+# 组别：B · 容量天花板
+# 目的：容量提升后，分辨率还能不能再加一层。
+# 变量：只有分辨率。与 B1 同模型同 seed，只差 320→384。
+# ⚠️ 需要 CXR_CACHE_384。
+# 判据：比 B1 高 >0.005 说明分辨率还没吃满，值得全面铺 @384。
+# 估计耗时：27 分钟（A100）
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_384}
+
+model: convnext_small
+pretrained: true
+size: 384
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

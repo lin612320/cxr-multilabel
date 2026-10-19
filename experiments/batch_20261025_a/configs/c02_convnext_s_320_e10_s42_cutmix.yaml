@@ -1,0 +1,37 @@
+# C2 · ConvNeXt-Small @320 + CutMix(1.0)
+#
+# 组别：C · 增强解锁容量
+# 目的：CutMix 与 MixUp 二选一，决定主增强用哪个。
+# 变量：只有增强方式。与 B1 同配置，cutmix_alpha=1.0 / p=0.5。
+# 注意：CutMix 在胸片上可能把两张片拼一起，语义不如 MixUp 自然，需要实测。
+# 判据：与 C1 较高者作为主增强方案。
+# 估计耗时：19 分钟（A100）
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_small
+pretrained: true
+cutmix: 1.0
+mix_prob: 0.5
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

@@ -1,0 +1,36 @@
+# A2 · DenseNet121 + ImageNet 权重（xrv / MoCo 的对照）
+#
+# 组别：A · 胸片权重对照
+# 目的：DenseNet121 是唯一有 3 种权重（ImageNet / xrv / MoCo）的架构，
+#       这条能把「权重质量」这件事彻底定性。
+# 变量：只有权重来源。对照 batch24-07（MoCo 0.7918）、09（xrv-all 0.7868）、
+#       08（xrv-chex 0.7712），三者权重不同、配置完全相同。
+# 判据：fold0 若明显低于 0.7918，则胸片权重确实有收益；若≈0.79 则无收益。
+# 估计耗时：13 分钟（A100）
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: densenet121
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

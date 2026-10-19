@@ -1,0 +1,34 @@
+# A3 · ResNet18 + ImageNet 权重（MoCo-ResNet18 的对照）
+#
+# 组别：A · 胸片权重对照
+# 目的：第三组权重对照，样本量大、训练最快，几乎零成本。
+# 变量：只有权重来源。对照 batch24-06（MoCo-ResNet18 0.7871）。
+# 判据：同 A1。三组对照方向一致才算可信。
+# 估计耗时：6 分钟（A100）
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: resnet18
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

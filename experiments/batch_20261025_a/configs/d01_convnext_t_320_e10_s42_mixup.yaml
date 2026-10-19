@@ -1,0 +1,37 @@
+# D1 · ConvNeXt-Tiny @320 + MixUp(0.2)（小模型上的增强基线）
+#
+# 组别：D · 增强基线
+# 目的：把「增强本身有没有用」和「增强是否能解锁容量」分开。
+# 变量：只有 MixUp。对照 old01_convnext_t_320_e10_lr1e4 同 seed42（0.796802）。
+# 如果 D1 就涨 → 增强是通用杠杆；如果 D1 不涨但 C1 涨 → 增强是在解锁容量。
+# 判据：比 0.796802 高 >0.005 → 增强是独立杠杆，应全面铺开。
+# 估计耗时：9 分钟（A100）
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_tiny
+pretrained: true
+mixup: 0.2
+mix_prob: 0.5
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

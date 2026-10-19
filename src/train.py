@@ -181,6 +181,51 @@ class AsymmetricLoss(nn.Module):
         return -loss.sum(dim=1).mean()
 
 
+def mix_batch(x: torch.Tensor, y: torch.Tensor, mixup_alpha: float = 0.0,
+              cutmix_alpha: float = 0.0, p: float = 0.5
+              ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, float]:
+    """对一批 (x, y) 做 MixUp 或 CutMix。
+
+    返回 (x_mixed, y_a, y_b, lam)；lam=1.0 表示未混合（此时 y_b 是占位）。
+    两个 alpha 都为 0、批内样本 < 2、或抛硬币未命中时原样返回。
+
+    多标签语义：软目标为 lam*y_a + (1-lam)*y_b。因为 BCE 对标签是线性的，
+    调用方按 lam 加权两个 BCE 与对软目标算一次 BCE 等价。
+
+    注意：x 是 (B, 3, S, S)，通道维已在 batch 内复制过，这里只动空间/混值。
+    """
+    if (mixup_alpha <= 0 and cutmix_alpha <= 0) or y.shape[0] < 2:
+        return x, y, y, 1.0
+    if p < 1.0 and float(np.random.rand()) > p:
+        return x, y, y, 1.0
+
+    # 两个都开时各 50% 概率；只开一个就用那个
+    use_cutmix = cutmix_alpha > 0 and (mixup_alpha <= 0 or np.random.rand() >= 0.5)
+    alpha = cutmix_alpha if use_cutmix else mixup_alpha
+    lam = float(np.random.beta(alpha, alpha))
+
+    perm = torch.randperm(x.shape[0], device=x.device)
+    y_a, y_b = y, y[perm]
+    x2 = x[perm]
+
+    if use_cutmix:
+        h, w = int(x.shape[-2]), int(x.shape[-1])
+        cut_ratio = float(np.sqrt(max(1.0 - lam, 0.0)))
+        ch, cw = int(round(h * cut_ratio)), int(round(w * cut_ratio))
+        ch = min(max(ch, 1), h)
+        cw = min(max(cw, 1), w)
+        cy = int(np.random.randint(0, h - ch + 1))
+        cx = int(np.random.randint(0, w - cw + 1))
+        x_new = x.clone()
+        x_new[..., cy:cy + ch, cx:cx + cw] = x2[..., cy:cy + ch, cx:cx + cw]
+        # lam 按真实粘贴面积修正（取整会让它偏离 beta 采样值）
+        lam = 1.0 - (ch * cw) / float(h * w)
+        return x_new, y_a, y_b, lam
+
+    lam_t = torch.tensor(lam, dtype=x.dtype, device=x.device)
+    return lam_t * x + (1.0 - lam_t) * x2, y_a, y_b, lam
+
+
 def compute_pos_weight(ds: CXRDataset) -> torch.Tensor:
     """按训练集的正负比给出每类的 pos_weight。"""
     pos = torch.from_numpy(ds.labels.sum(axis=0)).double()
@@ -496,6 +541,15 @@ def main() -> int:
     scaler = torch.amp.GradScaler("cuda", enabled=device.type == "cuda")
     use_amp = bool(cfg.get("amp", True)) and device.type == "cuda"
 
+    # ---- 混合增强（MixUp / CutMix）----
+    mixup_alpha = float(cfg.get("mixup", 0.0) or 0.0)
+    cutmix_alpha = float(cfg.get("cutmix", 0.0) or 0.0)
+    mix_p = float(cfg.get("mix_prob", 0.5))
+    use_mix = (mixup_alpha > 0 or cutmix_alpha > 0)
+    if use_mix:
+        llog(f"混合增强: mixup_alpha={mixup_alpha} cutmix_alpha={cutmix_alpha} "
+             f"p={mix_p}（仅训练期生效，评测不受影响）")
+
     # ---- 训练 ----
     gstep = 0
     for epoch in range(1, epochs + 1):
@@ -510,10 +564,19 @@ def main() -> int:
             if x.shape[1] == 1:
                 x = x.repeat(1, 3, 1, 1)
 
+            if use_mix:
+                x, y_a, y_b, lam = mix_batch(x, y, mixup_alpha, cutmix_alpha, mix_p)
+            else:
+                y_a, y_b, lam = y, y, 1.0
+
             opt.zero_grad(set_to_none=True)
             with torch.amp.autocast("cuda", dtype=torch.float16, enabled=use_amp):
                 logits = model(x)
-                loss = criterion(logits, y)
+                if lam >= 1.0:
+                    loss = criterion(logits, y_a)
+                else:
+                    loss = (lam * criterion(logits, y_a) +
+                            (1.0 - lam) * criterion(logits, y_b))
             scaler.scale(loss).backward()
             scaler.unscale_(opt)
             torch.nn.utils.clip_grad_norm_(model.parameters(), 5.0)

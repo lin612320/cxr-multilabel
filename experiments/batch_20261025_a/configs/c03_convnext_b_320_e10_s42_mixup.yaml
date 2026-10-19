@@ -1,0 +1,36 @@
+# C3 · ConvNeXt-Base @320 + MixUp(0.2)
+#
+# 组别：C · 增强解锁容量
+# 目的：如果 B4 因为过拟合没跑好，加了增强能不能救回来。
+# 变量：只有 MixUp。与 B4 同配置，只加 mixup_alpha=0.2。
+# 判据：B4 若是过拟合退步（<B1），C3 明显高于 B4 → 容量+增强组合可行。
+# 估计耗时：33 分钟（A100）
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_base
+pretrained: true
+mixup: 0.2
+mix_prob: 0.5
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

@@ -1,0 +1,35 @@
+# A1 · ResNet50 + ImageNet 权重（MoCo-ResNet50 的对照）
+#
+# 组别：A · 胸片权重对照
+# 目的：回答「胸片自监督到底比 ImageNet 强多少」。
+# 变量：只有权重来源 —— 本配置用 torchvision ImageNet，对照 batch24-01 用 MoCo-CXR ResNet50。
+# 其余完全一致：resnet50 / @320 / e10 / seed42 / bs32 / lr1e-4。
+# 判据：fold0 与本配置的差 >0.005 才说明胸片自监督真有收益。
+# 估计耗时：10 分钟（A100）
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: resnet50
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

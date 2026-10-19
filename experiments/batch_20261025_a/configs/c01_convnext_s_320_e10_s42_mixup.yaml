@@ -1,0 +1,37 @@
+# C1 · ConvNeXt-Small @320 + MixUp(0.2)
+#
+# 组别：C · 增强解锁容量
+# 目的：增强能不能把大模型的过拟合压下去，把容量变成真收益。
+# 变量：只有 MixUp。与 B1 完全同配置，只加 mixup_alpha=0.2 / p=0.5。
+# 需求：src/train.py 已支持 mixup / cutmix / mix_prob 三个键（本批新增）。
+# 判据：比 B1 高 >0.005 → 增强有用，大模型路线可行。
+# 估计耗时：19 分钟（A100）
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_small
+pretrained: true
+mixup: 0.2
+mix_prob: 0.5
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

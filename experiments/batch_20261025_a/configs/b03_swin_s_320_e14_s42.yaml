@@ -1,0 +1,35 @@
+# B3 · Swin-Small @320（Swin 线容量 ↑1.8×）
+#
+# 组别：B · 容量天花板
+# 目的：Swin 线是否也有容量收益（独立于 ConvNeXt 的第二证据）。
+# 变量：只有容量。Swin-T 27.5M → Small 50M。
+# 对照：01_rs_swin_t_320_e14_seed42（同 seed42 e14，fold0 0.793085）。
+# 判据：同 B1。若 ConvNeXt 和 Swin 两条线都涨，容量结论才扎实。
+# 估计耗时：29 分钟（A100）
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: swin_s
+pretrained: true
+size: 320
+
+epochs: 14
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

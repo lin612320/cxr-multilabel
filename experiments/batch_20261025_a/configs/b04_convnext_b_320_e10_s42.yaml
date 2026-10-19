@@ -1,0 +1,37 @@
+# B4 · ConvNeXt-Base @320（容量 ↑3.2×，334MB 只能放 1 个）
+#
+# 组别：B · 容量天花板
+# 目的：容量曲线的上端。也是「单大模型 vs 小模型集成」的直接答案。
+# 变量：只有容量。Tiny 27.8M → Base 89M。
+# ⚠️ 体积 334MB，500MB 上限下只能放 1 个，不能做集成。
+# ⚠️ 30k 图上 89M 参数有明确过拟合风险（ResNet50 加 epoch 已见退步），
+#    所以本条的收益要配合 C 组的增强一起看。
+# 判据：≥0.812 → 单大模型路线成立；明显低于 B1 → 过拟合，容量此路不通。
+# 估计耗时：33 分钟（A100）
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_base
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

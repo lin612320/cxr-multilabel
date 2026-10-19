@@ -1,0 +1,48 @@
+# V1 · ViT-B/16 @320 e12 lr=2e-5（保守档）
+#
+# 【ViT-B/16 探针】第一次走出 CNN 家族
+#
+# 模型：torchvision vit_b_16，weights=IMAGENET1K_V1
+#   ⚠️ 这个 V1 权重是在 ImageNet-21k 上预训练过再微调的，不是纯 1k
+# 位置编码：torchvision 的 ViT 有 image_size 断言且没有 interpolate_pos_encoding，
+#   已在 src/train.py 的 _resize_vit_pos_embed 里做双三次插值（224→320，197→401 tokens），
+#   本地已验证：前向/反传/预训练权重加载/其他架构回归全部通过
+# 体积：86.0M 参数 / 328 MB（500MB 下可再配 1 个 ConvNeXt-T 106MB）
+#
+# 本配置只有学习率不同 —— ViT 微调对 lr 极敏感，跑 3 个档位避免一次定生死：
+#   lr=2.0e-5   （CNN 主配置是 1.0e-4，ViT 通常需要低 3~5 倍）
+# 其余全部一致：e12 / bs32 / wd0.05 / warmup2 / seed42 / fold-0
+#
+# 判据（fold-0，与 30 多个历史结果同一口径）：
+#   ≥0.805 → 有戏，立刻用全量数据重训并纳入集成
+#   0.795~0.805 → 平庸，和 ConvNeXt-T(0.7968) 一个水平，不值得占 328MB
+#   <0.795 → 这条路线到此为止
+#
+# 估计耗时：38 分钟（A100，fold-0 的 24,283 图）
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: vit_b_16
+pretrained: true
+size: 320
+
+epochs: 12
+batch_size: 32
+lr: 2.0e-5
+head_lr_mult: 10.0
+weight_decay: 0.05
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 2
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

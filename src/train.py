@@ -133,14 +133,61 @@ def _replace_head(model: nn.Module, name: str, num_classes: int) -> nn.Module:
     return model
 
 
-def build_model(name: str, num_classes: int, pretrained: bool) -> nn.Module:
+def _resize_vit_pos_embed(model: nn.Module, new_size: int) -> nn.Module:
+    """把 ViT 固定尺寸的位置编码插值到 new_size，使它接受非 224 的输入。
+
+    torchvision 的 VisionTransformer 有两个限制：
+      1. _process_input 里有 `torch._assert(h == self.image_size)`，直接送 320 会 AssertionError
+      2. 没有 timm 那样的 interpolate_pos_encoding，只把 image_size 改成 320 会因为
+         pos_embedding 是 197（196 patch + 1 class token）而输入产生 401 个 token 而报形状错误
+
+    这里按 timm 的标准做法，把 patch 部分双三次插值到新网格，class token 保持原样，
+    然后把结果写回 encoder.pos_embedding 并把 image_size 一起改成 new_size。
+    这样后续 forward 走原生实现，不需要重写前向。
+    """
+    import torch.nn.functional as F
+
+    old_size = int(model.image_size)
+    p = int(model.patch_size)
+    if old_size == new_size:
+        return model
+    old_n = (old_size // p) ** 2
+    new_n = (new_size // p) ** 2
+    pe = model.encoder.pos_embedding                     # (1, old_n+1, D)
+    if pe.shape[1] != old_n + 1:
+        raise ValueError(f"pos_embedding 长度 {pe.shape[1]} 与推算的 {old_n + 1} 不符")
+    cls_pe, patch_pe = pe[:, :1], pe[:, 1:]
+    d = patch_pe.shape[-1]
+    g = int(round(old_n ** 0.5))
+    ng = new_size // p
+
+    patch_pe = patch_pe.reshape(1, g, g, d).permute(0, 3, 1, 2)
+    patch_pe = F.interpolate(patch_pe, size=(ng, ng), mode="bicubic",
+                             align_corners=False)
+    patch_pe = patch_pe.permute(0, 2, 3, 1).reshape(1, new_n, d)
+
+    with torch.no_grad():
+        new_pe = torch.cat([cls_pe, patch_pe], dim=1)
+        model.encoder.pos_embedding = nn.Parameter(new_pe.clone())
+    model.image_size = new_size
+    return model
+
+
+def build_model(name: str, num_classes: int, pretrained: bool,
+                size: int | None = None) -> nn.Module:
     import torchvision.models as tvm
 
     if not hasattr(tvm, name):
         raise ValueError(f"torchvision 没有模型 {name}")
     weights = "DEFAULT" if pretrained else None
     model = getattr(tvm, name)(weights=weights)
-    return _replace_head(model, name, num_classes)
+    model = _replace_head(model, name, num_classes)
+    # ViT / MaxViT 位置编码是固定尺寸的，必须插值到实际输入分辨率
+    if size is not None and (name.startswith("vit") or name.startswith("maxvit")):
+        model = _resize_vit_pos_embed(model, int(size))
+        log(f"    ViT 位置编码已插值：{int(size)}x{int(size)} → "
+            f"{((int(size) // int(model.patch_size)) ** 2) + 1} tokens")
+    return model
 
 
 def model_report(model: nn.Module) -> tuple[int, float]:
@@ -462,7 +509,8 @@ def main() -> int:
         llog("")
         llog(f"⚠️  init_from = {init_from}（本地骨干权重，会覆盖上面的初始化）")
 
-    model = build_model(name, NUM_CLASSES, pretrained).to(device)
+    model = build_model(name, NUM_CLASSES, pretrained,
+                        size=int(ds["cache"].size)).to(device)
 
     # ---- 可选：从本地权重初始化骨干（如 torchxrayvision 胸片预训练）
     # config 里写 init_from: weights/xrv_densenet121_all.pth

@@ -106,7 +106,8 @@ def main() -> int:
                 f"混用分辨率会静默算错，拒绝继续。")
             return 2
 
-        model = build_model(name, NUM_CLASSES, pretrained=False).to(device)
+        model = build_model(name, NUM_CLASSES, pretrained=False,
+                            size=cache_size).to(device)
         model.load_state_dict(state["model"])
         model.eval()
         n_par, mb = model_report(model)

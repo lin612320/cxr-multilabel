@@ -62,7 +62,9 @@ def predict(ckpts: list[Path], cache_dir: Path, batch_size: int,
         name = state.get("model_name") or state.get("config", {}).get("model")
         if not name:
             raise ValueError(f"{ck} 里找不到 model_name，无法重建结构")
-        model = build_model(name, NUM_CLASSES, pretrained=False).to(device)
+        # ViT 的位置编码是固定尺寸的，必须按缓存分辨率插值后再载入权重
+        model = build_model(name, NUM_CLASSES, pretrained=False,
+                            size=int(cache.size)).to(device)
         model.load_state_dict(state["model"])
         model.eval()
         info["models"].append({"ckpt": str(ck), "model": name,

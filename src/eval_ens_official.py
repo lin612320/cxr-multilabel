@@ -174,7 +174,8 @@ def main() -> int:
                 f"混分辨率会静默算错，拒绝继续。")
             return 2
 
-        model = build_model(name, NUM_CLASSES, pretrained=False).to(device)
+        model = build_model(name, NUM_CLASSES, pretrained=False,
+                            size=cache_size).to(device)
         model.load_state_dict(state["model"])
         img_p, img_s = infer_img_level(model, loader, device)
         if sidx_img is None:

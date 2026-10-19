@@ -177,7 +177,8 @@ def main() -> int:
                            persistent_workers=args.workers > 0)
 
     # ---- 模型：先冻结全部，再换头（新头自动可训）
-    model = build_model(name, NUM_CLASSES, pretrained=False).to(device)
+    model = build_model(name, NUM_CLASSES, pretrained=False,
+                            size=int(ds["cache"].size)).to(device)
     model.load_state_dict(state["model"])
 
     llog("")

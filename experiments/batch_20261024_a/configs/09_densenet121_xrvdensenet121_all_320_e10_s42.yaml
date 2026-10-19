@@ -1,0 +1,38 @@
+# 09 · densenet121 + xrv_densenet121_all @320 e10 seed42
+#
+# 目的：权重变体对照：xrv-all 与 xrv-chex 谁更好（对照 08）
+# 变量：init_from=xrv-all（对照 08 的 chex）
+#
+# 权重来源：torchxrayvision DenseNet121（5 个数据集联合，有监督）
+#   由 scripts/convert_xrv_weights.py 转换，features/骨干全量搬入，分类头为 10 类随机初始化。
+#   官方 FAQ 已确认：「可以用外部开源的预训练模型权重，不限制」；
+#   「外部无标注胸片做自监督」明确允许。推理时不需要原始库（权重已是标准 torchvision 格式）。
+#
+# 规模：7.0M 参数 / 27 MB
+# 本文件进入 git 后冻结。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: densenet121
+pretrained: false
+init_from: weights/xrv_densenet121_all.pth
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: max
+workers: 3

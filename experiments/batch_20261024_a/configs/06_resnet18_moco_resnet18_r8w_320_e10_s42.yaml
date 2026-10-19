@@ -1,0 +1,38 @@
+# 06 · resnet18 + mocoxr_resnet18_r8w @320 e10 seed42
+#
+# 目的：容量档：11.2M，介于 DenseNet121(7M) 与 ResNet50(23.6M) 之间，用来判断容量曲线在本任务上是否还在上升
+# 变量：model=resnet18 + init_from=MoCo-ResNet18
+#
+# 权重来源：MoCo-CXR ResNet18（同批胸片自监督）
+#   由 scripts/convert_moco_weights.py 转换，features/骨干全量搬入，分类头为 10 类随机初始化。
+#   官方 FAQ 已确认：「可以用外部开源的预训练模型权重，不限制」；
+#   「外部无标注胸片做自监督」明确允许。推理时不需要原始库（权重已是标准 torchvision 格式）。
+#
+# 规模：11.2M 参数 / 43 MB（可集成 11 个）
+# 本文件进入 git 后冻结。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: resnet18
+pretrained: false
+init_from: weights/mocoxr_resnet18_r8w.pth
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: max
+workers: 3

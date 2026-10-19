@@ -1,0 +1,38 @@
+# 02 · resnet50 + mocoxr_resnet50_r5w @320 e10 seed7
+#
+# 目的：种子噪声：与 01 同配置换种子，本项目实测种子差约 0.005
+# 变量：seed=7（对照 01）
+#
+# 权重来源：MoCo-CXR ResNet50
+#   由 scripts/convert_moco_weights.py 转换，features/骨干全量搬入，分类头为 10 类随机初始化。
+#   官方 FAQ 已确认：「可以用外部开源的预训练模型权重，不限制」；
+#   「外部无标注胸片做自监督」明确允许。推理时不需要原始库（权重已是标准 torchvision 格式）。
+#
+# 规模：23.6M 参数 / 90 MB
+# 本文件进入 git 后冻结。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: resnet50
+pretrained: false
+init_from: weights/mocoxr_resnet50_r5w.pth
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 7
+fold: 0
+valid_official: false
+agg: max
+workers: 3

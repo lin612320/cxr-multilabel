@@ -408,12 +408,38 @@ def main() -> int:
             "官网是否允许 ImageNet 预训练权重尚未确认（PROJECT.md Q1），"
             "不能替你默认。")
     pretrained = bool(cfg["pretrained"])
+    init_from = cfg.get("init_from")
     if pretrained:
         llog("")
         llog("⚠️  pretrained=true：使用 ImageNet 预训练权重。")
-        llog("    PROJECT.md Q1 尚未确认这是否算「外部标注数据」，请留意规则风险。")
+        llog("    官方 FAQ 已确认允许：『可以用外部开源的预训练模型权重，不限制』。")
+    if init_from:
+        llog("")
+        llog(f"⚠️  init_from = {init_from}（本地骨干权重，会覆盖上面的初始化）")
 
     model = build_model(name, NUM_CLASSES, pretrained).to(device)
+
+    # ---- 可选：从本地权重初始化骨干（如 torchxrayvision 胸片预训练）
+    # config 里写 init_from: weights/xrv_densenet121_all.pth
+    # 官方 FAQ：『可以用外部开源的预训练模型权重，不限制』，并点名 torchxrayvision。
+    # 这里只换骨干，分类头仍是随机初始化的 10 类。
+    if init_from:
+        from pathlib import Path as _P
+        init_path = _P(os.path.expandvars(str(init_from)))
+        if not init_path.exists():
+            raise FileNotFoundError(f"init_from 指向的权重不存在: {init_path}")
+        _st = torch.load(init_path, map_location="cpu", weights_only=False)
+        _sd = _st.get("model", _st) if isinstance(_st, dict) else _st
+        _missing, _unexpected = model.load_state_dict(_sd, strict=False)
+        _src = _st.get("xrv_weights") if isinstance(_st, dict) else None
+        if _src:
+            llog(f"    来源：torchxrayvision / {_src}（胸片预训练）")
+        _bone_missing = [k for k in _missing if not k.startswith("classifier")]
+        llog(f"    missing(骨干) = {_bone_missing or '无'}")
+        llog(f"    missing(全部) = {list(_missing)}")
+        llog(f"    unexpected    = {list(_unexpected) or '无'}")
+        if _bone_missing:
+            llog("    ⚠️ 骨干有未初始化参数，权重文件可能不匹配")
     n_par, mb = model_report(model)
     llog(f"model {name}: {n_par / 1e6:.2f}M 参数，fp32 约 {mb:.0f} MB "
          f"（上限 {MB_LIMIT} MB）")

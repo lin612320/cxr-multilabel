@@ -1,0 +1,39 @@
+# 10 · xrv-all @384 e14 seed7
+#
+# 目的：组合：384 + 换种子，为集成提供多样性（对照 03）
+# 变量：seed=7（对照 03）
+#
+# 背景（官方 FAQ 已确认合规）：
+#   「可以用外部开源的预训练模型权重，不限制」，并点名 torchxrayvision 合规。
+#   本 config 的骨干来自 torchxrayvision 的 densenet121-res224-all（胸片预训练），
+#   由 scripts/convert_xrv_weights.py 转换：features.* 全量搬入，classifier 换 10 类随机头。
+#   推理时不需要 torchxrayvision —— 权重已是标准 torchvision 格式。
+#
+# 规模：7.0M 参数 / 27 MB（500MB 上限可集成 18 个）
+# 本文件进入 git 后冻结。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_384}
+
+model: densenet121
+pretrained: false
+init_from: weights/xrv_densenet121_all.pth
+size: 384
+
+epochs: 14
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 7
+fold: 0
+valid_official: false
+agg: max
+workers: 3

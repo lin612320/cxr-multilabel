@@ -1,0 +1,48 @@
+# L2 · ConvNeXt-Small + LDAM + DRW(0.6)
+#
+# 【LDAM / DRW 损失实验】同方法换更大容量，看是否叠加
+#
+# 背景：BCE 从头用到尾，loss 侧只试过 ASL（无效）。两篇 CXR-LT 竞赛论文都表明
+#       long-tail 的 CXR 多标签任务上，LDAM+DRW 是比 BCE 和 ASL 更可靠的选择，
+#       而 ASL 在极端不平衡下会直接崩掉（论文里 AUC 0.8410 → 0.5603）。
+#
+# 对照基线：experiments/batch_20261018_a/configs/01_convnext_t_320_e10_lr1e4.yaml
+#           （ConvNeXt-T seed42 + BCE + pos_weight auto，fold-0 = 0.796802）
+# 本配置除 loss 相关键之外，其余与基线完全一致，所以差异可以归因到 loss。
+#
+# # 对照基线是 b01（ConvNeXt-Small seed42 + BCE，fold-0 = 0.801252）
+# 注意这个对照不完全是「只换 loss」—— 基线来自不同批次，
+# 但配置除 loss 外逐项一致，仍可作参考。
+# 若 L2 相对 b01 的增益 > L1 相对 old01 的增益，说明大模型对 LDAM 更吃得住。
+#
+# 体积：188 MB
+# 估计耗时：13 分钟
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_small
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: ldam
+pos_weight: auto
+ldam_max_m: 0.5
+drw_epoch: 0.6
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

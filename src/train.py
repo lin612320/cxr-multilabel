@@ -40,6 +40,7 @@ from pathlib import Path
 import numpy as np
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 import yaml
 from sklearn.metrics import f1_score, roc_auc_score
 from torch.utils.data import DataLoader
@@ -226,6 +227,73 @@ class AsymmetricLoss(nn.Module):
             w_neg = torch.pow(x_pos, self.gamma_neg)
         loss = los_pos * w_pos + los_neg * w_neg
         return -loss.sum(dim=1).mean()
+
+
+class MultiLabelLoss(nn.Module):
+    """可配置的多标签损失，支持 LDAM margin 与 DRW 类权重。
+
+    灵感来自两篇 CXR-LT 竞赛前排方案：
+      · LDAM（Cao et al., NeurIPS 2019）：给少数类更大的决策边界
+        margin_j = C / n_j^(1/4)，只作用在正样本 logit 上（logit - m_j * y）
+      · DRW（Deferred Re-Weighting）：前若干 epoch 用均匀权重先学表示，
+        之后才切到类平衡权重纠偏
+
+    pos_weight 与 LDAM 的 margins 相互独立：
+      · pos_weight 治「正负样本不平衡」（每类正例远少于负例）
+      · margins     治「类间不平衡」（稀有类的正例数远少于常见类）
+
+    实现注意：BCE 对每个元素独立，所以先 reduction="none" 再逐类加权，与
+    一次性算完全等价；margins 用 `margins * target` 保证只惩罚正样本。
+    """
+
+    def __init__(self, margins: torch.Tensor | None = None,
+                 pos_weight: torch.Tensor | None = None) -> None:
+        super().__init__()
+        self.use_margin = margins is not None
+        self.register_buffer(
+            "margins",
+            torch.zeros(NUM_CLASSES) if margins is None else margins.float())
+        self.register_buffer(
+            "pos_weight",
+            torch.ones(NUM_CLASSES) if pos_weight is None else pos_weight.float())
+        self.register_buffer("cls_w", torch.ones(NUM_CLASSES))
+        self._reweighted = False
+
+    def set_class_weights(self, w: torch.Tensor) -> None:
+        with torch.no_grad():
+            self.cls_w.copy_(w.to(self.cls_w.device).float())
+        self._reweighted = True
+
+    def forward(self, logits: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
+        if self.use_margin:
+            logits = logits - self.margins * target
+        loss = F.binary_cross_entropy_with_logits(
+            logits, target, pos_weight=self.pos_weight, reduction="none")
+        if self._reweighted:
+            loss = loss * self.cls_w
+        return loss.mean()
+
+
+def compute_ldam_margins(ds: CXRDataset, max_m: float = 0.5) -> torch.Tensor:
+    """LDAM 的每类 margin：1 / n^(1/4)，按最大类归一化到 max_m。
+
+    正例越少的类 margin 越大，要求模型给它留更宽的决策边界。
+    """
+    counts = np.maximum(ds.labels.sum(axis=0).astype(np.float64), 1.0)
+    m = 1.0 / np.power(counts, 0.25)
+    m = m * (float(max_m) / m.max())
+    return torch.tensor(m, dtype=torch.float32)
+
+
+def compute_drw_weights(ds: CXRDataset) -> torch.Tensor:
+    """DRW 的类平衡权重：与每类正例数成反比，归一化到均值 1。
+
+    归一化到均值 1 是为了让总 loss 量级不随加权变化，学习率不用重调。
+    """
+    counts = np.maximum(ds.labels.sum(axis=0).astype(np.float64), 1.0)
+    w = 1.0 / counts
+    w = w / w.mean()
+    return torch.tensor(w, dtype=torch.float32)
 
 
 def mix_batch(x: torch.Tensor, y: torch.Tensor, mixup_alpha: float = 0.0,
@@ -556,6 +624,25 @@ def main() -> int:
         criterion = AsymmetricLoss(gamma_neg=float(cfg.get("asl_gamma_neg", 4.0)),
                                    gamma_pos=float(cfg.get("asl_gamma_pos", 0.0)),
                                    clip=float(cfg.get("asl_clip", 0.05)))
+    elif loss_name in ("ldam", "bce_w"):
+        # pos_weight 与 bce 分支同源，保证「只换 loss 不换其他」的对照干净
+        if pw_cfg == "auto":
+            pos_weight = compute_pos_weight(tr).to(device)
+        else:
+            pos_weight = torch.full((NUM_CLASSES,), float(pw_cfg), device=device)
+        if loss_name == "ldam":
+            max_m = float(cfg.get("ldam_max_m", 0.5))
+            margins = compute_ldam_margins(tr, max_m).to(device)
+            criterion = MultiLabelLoss(margins=margins, pos_weight=pos_weight)
+            llog("")
+            llog(f"⚠️  loss=ldam：每类 margin = {max_m} * (n_max/n)^0.25，只作用在正样本")
+            _cnt = tr.labels.sum(axis=0).astype(int)
+            for i in range(NUM_CLASSES):
+                llog(f"    c{i+1}: n={_cnt[i]:>5}  margin={float(margins[i]):.4f}")
+        else:
+            criterion = MultiLabelLoss(pos_weight=pos_weight)
+            llog("")
+            llog("⚠️  loss=bce_w：BCE + 可选的 DRW 类平衡权重")
     else:
         raise ValueError(f"未知 loss: {loss_name}")
 
@@ -564,6 +651,23 @@ def main() -> int:
     wd = float(cfg.get("weight_decay", 1e-4))
     warmup = int(cfg.get("warmup_epochs", 2))
     best_metric = -1.0
+
+    # ---- DRW：前若干 epoch 均匀权重，之后切类平衡权重 ----
+    drw_w = None
+    drw_start = 0
+    drw_frac = float(cfg.get("drw_epoch", 0.0) or 0.0)
+    if drw_frac > 0:
+        if isinstance(criterion, MultiLabelLoss):
+            drw_start = int(round(epochs * drw_frac))
+            drw_w = compute_drw_weights(tr).to(device)
+            llog("")
+            llog(f"⚠️  DRW 启用：前 {drw_start} 个 epoch 均匀权重，"
+                 f"第 {drw_start + 1} 个 epoch 起切类平衡权重")
+            _cnt = tr.labels.sum(axis=0).astype(int)
+            llog("    类平衡权重（均值归一化到 1）: " + " ".join(
+                f"c{i+1}={float(drw_w[i]):.3f}(n={_cnt[i]})" for i in range(NUM_CLASSES)))
+        else:
+            llog(f"⚠️  配置里 drw_epoch={drw_frac}，但 loss={loss_name} 不支持 DRW，已忽略")
 
     head_prefix = ("head", "classifier", "fc")
     head_params, base_params = [], []
@@ -601,6 +705,10 @@ def main() -> int:
     # ---- 训练 ----
     gstep = 0
     for epoch in range(1, epochs + 1):
+        # DRW：到点后切类平衡权重（只在第 drw_start+1 个 epoch 触发一次）
+        if drw_w is not None and epoch == drw_start + 1:
+            criterion.set_class_weights(drw_w)
+            llog(f"[DRW] epoch {epoch}: 已切换到类平衡权重")
         model.train()
         t_ep = time.time()
         run_loss = 0.0

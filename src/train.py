@@ -670,7 +670,11 @@ def main() -> int:
     if mil_on and resample == "test_matched":
         raise ValueError("mil 与 resample=test_matched 不能同时用："
                          "重采样的样本权重是按图算的，MIL 需要成组采样，两者冲突")
-    if mil_on and (mixup_alpha > 0 or cutmix_alpha > 0):
+    if mil_on and (float(cfg.get("mixup", 0.0) or 0.0) > 0
+                   or float(cfg.get("cutmix", 0.0) or 0.0) > 0):
+        # 注意：这里必须从 cfg 重新取，不能用后面的 mixup_alpha / cutmix_alpha 变量 ——
+        # 它们在「混合增强」段才赋值，提前引用会 UnboundLocalError
+        # （2026-10-20 批次30 就是这样让 c01/c02 两个 run 秒退的）
         raise ValueError("mil 与 mixup/cutmix 不能同时用："
                          "混合图像会破坏 study 结构，聚合出来的 study 没有意义")
     if mil_on:

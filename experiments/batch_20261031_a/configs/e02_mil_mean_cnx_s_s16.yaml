@@ -1,0 +1,40 @@
+# E2 · ConvNeXt-Small + study-level MIL
+#
+# 组别：E · MIL 重跑（上次秒退）
+# # 与 E1 唯一差别是容量（27.8M → 50M）。
+# 判断 MIL 的收益是否随容量放大：E1 无增益而 E2 有 → 小模型承载不了 study 级监督；
+# 两者都无 → MIL 本身没用。
+#
+# 判据：fold-0 ≥ 0.8063（ConvNeXt-Small = 0.801252，+0.005）
+# 体积：188 MB    估计耗时：26 分钟
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_small
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+mil: true
+mil_studies_per_batch: 16
+mil_aux_weight: 0.5
+mil_agg: mean
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

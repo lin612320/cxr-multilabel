@@ -1,0 +1,43 @@
+# D3 · 同 D1，α=0.95（几乎只学 teacher）
+#
+# 组别：D · α 扫描（探边界）
+# # 极端档：真实标签只占 5% 权重。
+# 主要作用是把 α 曲线的形状画完 —— 如果 α 单调上升到这里还没拐，
+# 说明还有空间（比如换更强的 teacher）；如果这里明显掉，拐点就在 0.85~0.9。
+#
+# 判据：只看趋势，不单独作为候选
+# 体积：106 MB    估计耗时：18 分钟
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_tiny
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+distill_from:
+  - results/batch_20261026_a/f01_convnext_t_320_e10_s7_full/best.pth
+  - results/batch_20261026_a/f02_convnext_s_320_e10_s42_full/best.pth
+  - results/batch_20261026_a/f03_swin_t_320_e14_s42_rs_full/best.pth
+  - results/batch_20261026_a/f04_resnet50_moco_320_e10_s7_full/best.pth
+distill_alpha: 0.95
+distill_T: 2.0
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

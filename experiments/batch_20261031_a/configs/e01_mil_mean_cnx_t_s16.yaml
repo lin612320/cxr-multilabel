@@ -1,0 +1,43 @@
+# E1 · ConvNeXt-T + study-level MIL（mean 聚合）
+#
+# 组别：E · MIL 重跑（上次秒退）
+# # 批次30 里这个 run 秒退，原因是我的变量顺序 bug：
+#   UnboundLocalError: cannot access local variable 'mixup_alpha'
+# MIL 的互斥检查写在 mixup_alpha 赋值之前。已修（改为从 cfg 直接取）。
+# 本配置与批次30 的 c01 完全相同，只是代码修好了。
+# ⚠️ 期望已下修：多图 study 的最低图/max 平均 0.725（不是 0.3），
+#    说明当前模型没被严重扭曲，预期 +0~0.004。
+#
+# 判据：fold-0 ≥ 0.8018（同架构 ConvNeXt-T seed42 = 0.796802，+0.005）
+# 体积：106 MB    估计耗时：20 分钟
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_tiny
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+mil: true
+mil_studies_per_batch: 16
+mil_aux_weight: 0.5
+mil_agg: mean
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

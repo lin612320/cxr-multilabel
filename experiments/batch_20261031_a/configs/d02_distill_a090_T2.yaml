@@ -1,0 +1,43 @@
+# D2 · 同 D1，α=0.90
+#
+# 组别：D · α 扫描（探边界）
+# # 探 α 的上界。风险：学生过度跟随 teacher 会学到它的错误，
+# 而且 teacher 自己在官方 valid 上只有 0.8066，软标签并非无噪声。
+# 如果 D2 < D1，说明 0.85 附近就是拐点，α 不用再往上推。
+#
+# 判据：与 D1 取高者
+# 体积：106 MB    估计耗时：18 分钟
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_tiny
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+distill_from:
+  - results/batch_20261026_a/f01_convnext_t_320_e10_s7_full/best.pth
+  - results/batch_20261026_a/f02_convnext_s_320_e10_s42_full/best.pth
+  - results/batch_20261026_a/f03_swin_t_320_e14_s42_rs_full/best.pth
+  - results/batch_20261026_a/f04_resnet50_moco_320_e10_s7_full/best.pth
+distill_alpha: 0.9
+distill_T: 2.0
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

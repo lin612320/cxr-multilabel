@@ -44,8 +44,16 @@ from src.train import build_model, log  # noqa: E402
 
 @torch.no_grad()
 def predict(ckpts: list[Path], cache_dir: Path, batch_size: int,
-            workers: int) -> tuple[np.ndarray, list[str], list[str], dict]:
-    """返回 (study 级概率 (N,10), study_ids, study_subjects, 信息)。"""
+            workers: int, agg_mode: str = "max"
+            ) -> tuple[np.ndarray, list[str], list[str], dict]:
+    """返回 (study 级概率 (N,10), study_ids, study_subjects, 信息)。
+
+    agg_mode：study 内多图的聚合方式。"max" 取最大值（病灶存在性语义），
+    "mean" 取平均（对噪声更平滑）。2026-10-20 起两者都可用，
+    之前 --agg 参数存在但内部硬编码 max，传 mean 不生效。
+    """
+    if agg_mode not in ("max", "mean"):
+        raise ValueError(f"agg_mode 只能是 max/mean，收到 {agg_mode}")
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     cache = CXRCache(cache_dir)
     mean, std = compute_stats(cache, "train")
@@ -88,7 +96,14 @@ def predict(ckpts: list[Path], cache_dir: Path, batch_size: int,
 
         n_study = int(sidx_all.max()) + 1
         agg = np.zeros((n_study, NUM_CLASSES), dtype=np.float64)
-        np.maximum.at(agg, sidx_all, img_probs.astype(np.float64))
+        if agg_mode == "mean":
+            np.add.at(agg, sidx_all, img_probs.astype(np.float64))
+            cnt = np.bincount(sidx_all, minlength=n_study)[:, None]
+            agg = agg / np.maximum(cnt, 1)
+        elif agg_mode == "max":
+            np.maximum.at(agg, sidx_all, img_probs.astype(np.float64))
+        else:
+            raise ValueError(f"未知 agg: {agg_mode}")
         probs_sum = agg if probs_sum is None else probs_sum + agg
         log(f"  已预测 {ck.name}（{name}）")
 
@@ -116,7 +131,9 @@ def main() -> int:
     ap.add_argument("--thresholds", default=None,
                     help="10 个逗号分隔的每类阈值，优先于 --threshold")
     ap.add_argument("--agg", default="max", choices=["max", "mean"],
-                    help="多图聚合方式（当前实现内部固定 max）")
+                    help="study 内多图聚合方式：max=取最大（默认，病灶存在性语义），"
+                         "mean=取平均（对噪声更平滑）。2026-10-20 前该参数是死参数，"
+                         "内部恒为 max")
     args = ap.parse_args()
 
     ckpts = [Path(p) for p in args.ckpt]
@@ -139,7 +156,8 @@ def main() -> int:
     log(f"MAKE SUBMISSION  集成 {len(ckpts)} 个权重")
     log("=" * 74)
     probs, study_ids, study_subjects, info = predict(
-        ckpts, Path(args.cache_dir), args.batch_size, args.workers)
+        ckpts, Path(args.cache_dir), args.batch_size, args.workers,
+        agg_mode=args.agg)
 
     log("")
     log(f"study 数 {info['n_studies']:,}   预计写出 "

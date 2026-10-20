@@ -633,14 +633,18 @@ def main() -> int:
         if loss_name == "ldam":
             max_m = float(cfg.get("ldam_max_m", 0.5))
             margins = compute_ldam_margins(tr, max_m).to(device)
-            criterion = MultiLabelLoss(margins=margins, pos_weight=pos_weight)
+            # ⚠️ 必须 .to(device)：cls_w 是 register_buffer，默认建在 CPU，
+            #    不加这行会在 DRW 第一次 set_class_weights 后崩在
+            #    `loss * self.cls_w`（cuda:0 与 cpu 混算）
+            criterion = MultiLabelLoss(margins=margins,
+                                       pos_weight=pos_weight).to(device)
             llog("")
             llog(f"⚠️  loss=ldam：每类 margin = {max_m} * (n_max/n)^0.25，只作用在正样本")
             _cnt = tr.labels.sum(axis=0).astype(int)
             for i in range(NUM_CLASSES):
                 llog(f"    c{i+1}: n={_cnt[i]:>5}  margin={float(margins[i]):.4f}")
         else:
-            criterion = MultiLabelLoss(pos_weight=pos_weight)
+            criterion = MultiLabelLoss(pos_weight=pos_weight).to(device)
             llog("")
             llog("⚠️  loss=bce_w：BCE + 可选的 DRW 类平衡权重")
     else:

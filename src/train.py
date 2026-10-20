@@ -197,6 +197,132 @@ def model_report(model: nn.Module) -> tuple[int, float]:
     return n, mb
 
 
+def load_teachers(paths: list[str], device: torch.device,
+                  input_size: int) -> tuple[list[nn.Module], list[str]]:
+    """加载一组 teacher 用于蒸馏。全部冻结、eval 模式。
+
+    关键前提：500MB 限制的是**提交的模型**，不是训练时用的模型。
+    所以 teacher 可以是多个模型的集成（哪怕合计超过 500MB），
+    student 只需要满足体积约束即可。
+
+    返回 (teacher 列表, 每个的简述)。任何一个加载失败都直接抛错 ——
+    蒸馏时静默少一个 teacher 会让 experiment 结论变得无法解释。
+    """
+    teachers, notes = [], []
+    for p in paths:
+        p = os.path.expandvars(str(p))
+        if not Path(p).exists():
+            raise FileNotFoundError(f"distill_from 指向的权重不存在: {p}")
+        st = torch.load(p, map_location="cpu", weights_only=False)
+        nm = st.get("model_name") or st.get("config", {}).get("model")
+        if not nm:
+            raise ValueError(f"{p} 里没有 model_name，无法重建 teacher")
+        sz = int(st.get("size") or input_size)
+        t = build_model(nm, NUM_CLASSES, pretrained=False).to(device)
+        if sz != input_size:
+            log(f"    ⚠️ teacher {Path(p).name} 的 size={sz} 与当前输入 {input_size} 不同")
+        t.load_state_dict(st["model"])
+        t.eval()
+        for prm in t.parameters():
+            prm.requires_grad_(False)
+        teachers.append(t)
+        notes.append(f"{nm}@{sz} e{st.get('epoch')} val={st.get('macro_auc')}")
+    return teachers, notes
+
+
+@torch.no_grad()
+def teacher_soft_targets(teachers: list[nn.Module], x: torch.Tensor,
+                         temperature: float) -> torch.Tensor:
+    """一组 teacher 的平均软目标。返回 sigmoid(mean_logits / T)。
+
+    用 logits 平均再 sigmoid，而不是 sigmoid 后平均 —— 前者等价于
+    「先在 logit 空间集成，再给软标签」，与推理时概率平均略有不同，
+    但对蒸馏更稳（避免多个 teacher 都极自信时软标签饱和在 0/1）。
+    """
+    acc = None
+    for t in teachers:
+        lg = t(x)
+        acc = lg if acc is None else acc + lg
+    return torch.sigmoid(acc / len(teachers) / temperature)
+
+
+class StudyBatchSampler(torch.utils.data.Sampler):
+    """按 study 成组采样的 batch sampler，供 study-level MIL 训练用。
+
+    普通 DataLoader 是「一个 batch = B 张图」，图级监督。
+    但标签本身是 study 级的：一个 study 可能有 1~2 张不同体位的片子，
+    把 study 标签复制给每张图，等于强迫模型从证据弱的视图也学正标签。
+
+    MIL 改成「一个 batch = S 个 study 的全部图」，这样训练时就能先按 study
+    聚合 logits、再算 study 级损失 —— 训练目标和评价口径一致。
+
+    每个 batch 的图数不固定（S 个 study × 1~2 图），这是预期的。
+    """
+
+    def __init__(self, study_idx: np.ndarray, studies_per_batch: int = 16,
+                 shuffle: bool = True, seed: int = 0) -> None:
+        self.studies_per_batch = max(1, int(studies_per_batch))
+        self.shuffle = shuffle
+        self.seed = seed
+        self.epoch = 0
+        buckets: dict[int, list[int]] = {}
+        for i, s in enumerate(np.asarray(study_idx)):
+            buckets.setdefault(int(s), []).append(i)
+        self.study_keys = sorted(buckets)
+        self.buckets = [buckets[k] for k in self.study_keys]
+
+    def set_epoch(self, epoch: int) -> None:
+        self.epoch = epoch
+
+    def __iter__(self):
+        order = np.arange(len(self.buckets))
+        if self.shuffle:
+            rng = np.random.default_rng(self.seed + self.epoch)
+            rng.shuffle(order)
+        S = self.studies_per_batch
+        for start in range(0, len(order), S):
+            idx: list[int] = []
+            for j in order[start:start + S]:
+                idx.extend(self.buckets[j])
+            if idx:
+                yield idx
+
+    def __len__(self) -> int:
+        return int(np.ceil(len(self.buckets) / self.studies_per_batch))
+
+
+def study_level_aggregate(logits: torch.Tensor, sidx: torch.Tensor,
+                          agg: str = "mean"
+                          ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    """把 batch 内的图片级 logits 按 study 聚合成 study 级。
+
+    返回 (study_logits, uniq_study_ids, inv)。
+      uniq_study_ids[k] 是第 k 行对应的全局 study 序号
+      inv[i] 是第 i 张图属于第几个 study（batch 内局部序号）
+
+    用 scatter_reduce 做聚合；"mean" 时先求和再除以计数。
+    注意：对 logits 直接聚合（而不是先 sigmoid 再聚合再取 logit），
+    这样保持可微且与 criterion 的 logits 输入一致；
+    sigmoid 单调，max 聚合下与「概率取 max」等价。
+    """
+    uniq, inv = torch.unique(sidx, return_inverse=True)
+    n_st, n_cls = len(uniq), logits.shape[1]
+    idx = inv[:, None].expand(-1, n_cls)
+    if agg == "max":
+        out = torch.full((n_st, n_cls), -1e9, dtype=logits.dtype, device=logits.device)
+        out = out.scatter_reduce(0, idx, logits, reduce="amax", include_self=True)
+    elif agg == "mean":
+        summ = torch.zeros((n_st, n_cls), dtype=logits.dtype, device=logits.device)
+        summ = summ.scatter_reduce(0, idx, logits, reduce="sum", include_self=True)
+        cnt = torch.zeros(n_st, dtype=logits.dtype, device=logits.device)
+        cnt = cnt.scatter_reduce(0, inv, torch.ones_like(inv, dtype=logits.dtype),
+                                 reduce="sum", include_self=True)
+        out = summ / cnt[:, None].clamp(min=1)
+    else:
+        raise ValueError(f"未知 mil_agg: {agg}")
+    return out, uniq, inv
+
+
 # --------------------------------------------------------------------------
 # 损失
 # --------------------------------------------------------------------------
@@ -534,7 +660,32 @@ def main() -> int:
     workers = int(cfg.get("workers", 8))
     bs = int(cfg.get("batch_size", 32))
     resample = str(cfg.get("resample") or "").strip()
-    if resample == "test_matched":
+    # ---- study-level MIL ----
+    # 普通训练：一个 batch = B 张图，图级监督
+    # MIL 训练：一个 batch = S 个 study 的全部图，先按 study 聚合再算损失
+    mil_on = bool(cfg.get("mil", False))
+    mil_spb = int(cfg.get("mil_studies_per_batch", 16))
+    mil_aux = float(cfg.get("mil_aux_weight", 0.5))
+    mil_agg = str(cfg.get("mil_agg", "mean")).lower()
+    if mil_on and resample == "test_matched":
+        raise ValueError("mil 与 resample=test_matched 不能同时用："
+                         "重采样的样本权重是按图算的，MIL 需要成组采样，两者冲突")
+    if mil_on and (mixup_alpha > 0 or cutmix_alpha > 0):
+        raise ValueError("mil 与 mixup/cutmix 不能同时用："
+                         "混合图像会破坏 study 结构，聚合出来的 study 没有意义")
+    if mil_on:
+        mil_sampler = StudyBatchSampler(tr.study_idx, studies_per_batch=mil_spb,
+                                        shuffle=True, seed=seed)
+        tr_loader = DataLoader(tr, batch_sampler=mil_sampler, num_workers=workers,
+                               pin_memory=(device.type == "cuda"),
+                               persistent_workers=workers > 0)
+        llog("")
+        llog(f"⚠️  study-level MIL：每 batch 采 {mil_spb} 个 study（约 "
+             f"{len(tr) / max(len(tr.study_list), 1) * mil_spb:.0f} 图）")
+        llog(f"    聚合方式={mil_agg}   图像级辅助损失权重={mil_aux}")
+        llog(f"    loss = BCE(study级聚合) + {mil_aux}·BCE(图像级)")
+        llog(f"    batch 数={len(mil_sampler)}（图数不固定，是预期的）")
+    elif resample == "test_matched":
         from torch.utils.data import WeightedRandomSampler
         w_rs, cell_of_sample = compute_view_resample_weights(
             tr, data_dir, return_cells=True)
@@ -706,6 +857,32 @@ def main() -> int:
         llog(f"混合增强: mixup_alpha={mixup_alpha} cutmix_alpha={cutmix_alpha} "
              f"p={mix_p}（仅训练期生效，评测不受影响）")
 
+    # ---- 知识蒸馏 ----
+    # 配置：distill_from: [路径, ...]、distill_alpha、distill_T
+    # 前提：500MB 限制的是提交的模型，不是训练时用的模型，所以 teacher 可以任意大。
+    distill_paths = cfg.get("distill_from") or []
+    if isinstance(distill_paths, str):
+        distill_paths = [distill_paths]
+    distill_alpha = float(cfg.get("distill_alpha", 0.5))
+    distill_T = float(cfg.get("distill_T", 2.0))
+    teachers: list[nn.Module] = []
+    if distill_paths:
+        llog("")
+        llog(f"⚠️  知识蒸馏：{len(distill_paths)} 个 teacher，"
+             f"alpha={distill_alpha} T={distill_T}")
+        teachers, tnotes = load_teachers(list(distill_paths), device,
+                                         int(ds["cache"].size))
+        for nt in tnotes:
+            llog(f"    teacher: {nt}")
+        if not (0.0 <= distill_alpha <= 1.0):
+            raise ValueError(f"distill_alpha 必须 ∈[0,1]，收到 {distill_alpha}")
+        if distill_T <= 0:
+            raise ValueError(f"distill_T 必须 >0，收到 {distill_T}")
+        llog(f"    loss = {1 - distill_alpha:.2f}·BCE(gt) + "
+             f"{distill_alpha:.2f}·{distill_T}²·BCE(student/T, teacher_soft)")
+        llog("    ⚠️ teacher 吃的是和 student 同一个 batch（含增强后的图像），"
+             "不是缓存的原图软标签")
+
     # ---- 训练 ----
     gstep = 0
     for epoch in range(1, epochs + 1):
@@ -713,6 +890,8 @@ def main() -> int:
         if drw_w is not None and epoch == drw_start + 1:
             criterion.set_class_weights(drw_w)
             llog(f"[DRW] epoch {epoch}: 已切换到类平衡权重")
+        if mil_on:
+            mil_sampler.set_epoch(epoch)      # 每个 epoch 重新按 study 洗牌
         model.train()
         t_ep = time.time()
         run_loss = 0.0
@@ -721,6 +900,7 @@ def main() -> int:
         for batch in tr_loader:
             x = batch["image"].to(device, non_blocking=True)
             y = batch["label"].to(device, non_blocking=True)
+            sidx_b = batch["study_idx"].to(device, non_blocking=True)
             if x.shape[1] == 1:
                 x = x.repeat(1, 3, 1, 1)
 
@@ -732,11 +912,33 @@ def main() -> int:
             opt.zero_grad(set_to_none=True)
             with torch.amp.autocast("cuda", dtype=torch.float16, enabled=use_amp):
                 logits = model(x)
-                if lam >= 1.0:
-                    loss = criterion(logits, y_a)
+                if mil_on:
+                    # 先按 study 聚合，再算 study 级损失；图像级损失作为辅助
+                    st_logits, st_uniq, st_inv = study_level_aggregate(
+                        logits.float(), sidx_b, mil_agg)
+                    first = torch.full((len(st_uniq),), 10 ** 9, dtype=torch.long,
+                                       device=logits.device)
+                    first = first.scatter_reduce(
+                        0, st_inv,
+                        torch.arange(len(st_inv), device=logits.device),
+                        reduce="amin", include_self=True)
+                    st_y = y_a[first]           # 同一 study 内各图标签相同
+                    loss_gt = (criterion(st_logits, st_y)
+                               + mil_aux * criterion(logits, y_a))
+                elif lam >= 1.0:
+                    loss_gt = criterion(logits, y_a)
                 else:
-                    loss = (lam * criterion(logits, y_a) +
-                            (1.0 - lam) * criterion(logits, y_b))
+                    loss_gt = (lam * criterion(logits, y_a) +
+                               (1.0 - lam) * criterion(logits, y_b))
+                if teachers:
+                    # teacher 吃同一个 x（含 mixup 之后的图像），
+                    # 避免「缓存原图软标签」与实际输入不匹配
+                    soft = teacher_soft_targets(teachers, x, distill_T)
+                    loss_kd = F.binary_cross_entropy_with_logits(
+                        logits / distill_T, soft) * (distill_T ** 2)
+                    loss = (1.0 - distill_alpha) * loss_gt + distill_alpha * loss_kd
+                else:
+                    loss = loss_gt
             scaler.scale(loss).backward()
             scaler.unscale_(opt)
             torch.nn.utils.clip_grad_norm_(model.parameters(), 5.0)

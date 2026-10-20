@@ -1,0 +1,44 @@
+# C1 · ConvNeXt-T + study-level MIL（mean 聚合，16 study/batch）
+#
+# 组别：C · study-level MIL（新）
+# # 现状：训练是图级 BCE（study 标签复制给每张图），推理是图级预测再按 study 聚合。
+#       训练目标和评价口径不一致。
+# 本配置：每 batch 采 16 个 study 的全部图（约 24 图），先按 study 聚合 logits
+#         再算 study 级 BCE，另加 0.5 权重的图级辅助 BCE。
+# 聚合用 mean 而不是经典的 max —— 因为我们实测 mean 在 32/32 个模型上都更好。
+# ⚠️ 已验证的局限：多图 study 里最低图/max 平均 0.725，不是 0.3，
+#    说明当前模型没有被严重扭曲。所以期望收益不高（GPT6 已把预期从 0.010 下修）。
+#
+# 判据：fold-0 高 0.005 才算有效；若弱类提升但其他类明显下降则不采用
+# 体积：106 MB    估计耗时：13 分钟
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_tiny
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+mil: true
+mil_studies_per_batch: 16
+mil_aux_weight: 0.5
+mil_agg: mean
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

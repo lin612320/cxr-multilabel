@@ -1,0 +1,40 @@
+# A1 · ConvNeXt-T + LDAM + DRW
+#
+# 组别：A · 重跑（上次崩溃）
+# # 上次（batch_20261029_a）在第 7 个 epoch 切换 DRW 时崩在
+#   RuntimeError: found at least two devices, cuda:0 and cpu
+# 原因是 MultiLabelLoss 从未 .to(device)，cls_w 这个 buffer 留在 CPU。
+# 已在 e3615eb 修复，本配置是修复后的重跑。
+# 这段 epoch 1-6 的曲线和 L04（纯 LDAM）完全同值，所以有效信息只有 epoch 7-10。
+#
+# 判据：fold-0 ≥ 0.802（基线 old01 = 0.796802）才算有效
+# 体积：106 MB    估计耗时：10 分钟
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_tiny
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: ldam
+pos_weight: auto
+ldam_max_m: 0.5
+drw_epoch: 0.6
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

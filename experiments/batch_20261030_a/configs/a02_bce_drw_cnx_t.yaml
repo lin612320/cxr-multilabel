@@ -1,0 +1,40 @@
+# A2 · ConvNeXt-T + BCE + DRW（无 LDAM margin）
+#
+# 组别：A · 重跑（上次未启动）
+# # 上次这个 task 在 pending 时被一起取消，从没跑过。
+# 作用：把 DRW 的贡献从 LDAM 里拆出来。
+#   A2 - old01 = DRW 单独的贡献
+#   A1 - A2    = LDAM margin 在 DRW 之上的额外贡献
+# 已知 L04（纯 LDAM，无 DRW）只有 +0.00045，所以如果 A1 有收益，
+# 大概率来自 DRW 而不是 LDAM。
+#
+# 判据：fold-0 ≥ 0.802 才算有效
+# 体积：106 MB    估计耗时：10 分钟
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_tiny
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce_w
+pos_weight: auto
+drw_epoch: 0.6
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

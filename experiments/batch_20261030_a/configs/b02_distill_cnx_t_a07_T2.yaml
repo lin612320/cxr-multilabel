@@ -1,0 +1,43 @@
+# B2 · 同 B1，但 α=0.7（更依赖 teacher）
+#
+# 组别：B · 蒸馏（新）
+# # 与 B1 唯一的差别是 alpha 0.5 → 0.7，即软目标权重更高。
+# GPT6 提醒过一个风险：学生太像 teacher，进集成时反而降低多样性。
+# 所以 alpha 不要一路往上推 —— 如果 B1 已经好于 B2，说明 0.5 附近就够。
+#
+# 判据：与 B1 较高者作为后续方向；若两者都无增益，蒸馏放弃
+# 体积：106 MB    估计耗时：14 分钟
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_tiny
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+distill_from:
+  - results/batch_20261026_a/f01_convnext_t_320_e10_s7_full/best.pth
+  - results/batch_20261026_a/f02_convnext_s_320_e10_s42_full/best.pth
+  - results/batch_20261026_a/f03_swin_t_320_e14_s42_rs_full/best.pth
+  - results/batch_20261026_a/f04_resnet50_moco_320_e10_s7_full/best.pth
+distill_alpha: 0.7
+distill_T: 2.0
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

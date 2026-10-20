@@ -97,9 +97,11 @@ echo ""
 echo "将执行："
 i=0
 for f in $(ls "$HERE"/configs/*.yaml | sort); do
-  MM=$(grep -E '^model:' "$f" | head -1 | awk '{print $2}')
-  MA=$(grep -E '^distill_alpha:' "$f" | head -1 | awk '{print $2}')
-  MMIL=$(grep -E '^mil:' "$f" | head -1 | awk '{print $2}')
+  # ⚠️ 每条 grep 后面必须跟 || true：配置里没有该键时 grep 返回 1，
+  #    在 set -euo pipefail 下会让整个脚本静默退出（2026-10-20 就是这样没提交成）
+  MM=$(grep -E '^model:' "$f" | head -1 | awk '{print $2}' || true)
+  MA=$(grep -E '^distill_alpha:' "$f" | head -1 | awk '{print $2}' || true)
+  MMIL=$(grep -E '^mil:' "$f" | head -1 | awk '{print $2}' || true)
   echo "  [$i] $(basename "$f" .yaml)  ($MM, alpha=${MA:-无}, mil=${MMIL:-无})"
   i=$((i + 1))
 done

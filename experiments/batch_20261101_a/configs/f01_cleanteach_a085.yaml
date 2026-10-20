@@ -1,0 +1,57 @@
+# F1 · α=0.85，teacher 用 fold-0 模型（干净）
+#
+# 【泄漏验证 · 干净 teacher】α=0.85
+#
+# 为什么这批重要：
+#   批次31 的 α 扫描（0.85/0.90/0.95）在 fold-0 上给出 0.8350/0.8389/0.8425，
+#   单调上升，看着像大突破。但 teacher 是 f01~f04 —— 它们用 valid_official: true
+#   训的，训练集是全部 30,344 图，fold-0 的验证集 6,061 图就在里面。
+#   所以 teacher 见过 fold-0 的答案，student 学它的软标签再用 fold-0 评分 = 泄漏。
+#
+# 本配置：换成 4 个 fold: 0 训出来的模型做 teacher
+#   old01 ConvNeXt-T seed42   0.7968024
+#   old08 ConvNeXt-T seed7    0.8018552
+#   old04 Swin-T e14          0.7976308
+#   b01   ConvNeXt-Small s42  0.8012525
+#   它们的训练集是 24,283 图，**不含** fold-0 的验证集 → 软标签对 fold-0 干净。
+#
+# 判读：
+#   f02 ≈ 0.84  → 趋势真实，批次31 可以直接用
+#   f02 ≈ 0.81  → 泄漏严重，批次31 的 0.8425 作废，真实水平约 0.81
+#   f02 ≈ 0.80  → 连 α 趋势都是假的，蒸馏要重新评估
+#
+# 体积：106 MB    估计耗时：18 分钟
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_tiny
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+distill_from:
+  - results/batch_20261018_a/01_convnext_t_320_e10_lr1e4/best.pth
+  - results/batch_20261018_a/08_convnext_t_320_e10_lr1e4_seed7/best.pth
+  - results/batch_20261018_a/04_swin_t_320_e14_lr1e4/best.pth
+  - results/batch_20261025_a/b01_convnext_s_320_e10_s42/best.pth
+distill_alpha: 0.85
+distill_T: 2.0
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

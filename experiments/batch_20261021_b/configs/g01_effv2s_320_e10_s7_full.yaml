@@ -1,0 +1,45 @@
+# G1 · EfficientNetV2-S @320 e10 seed7（全量重训）
+#
+# 【全量数据重训】训练集 = train.csv 全部 30,344 图，验证 = 官方 valid 859 study
+# 官方 valid 不在训练集里 ⇒ 本配置在官方 valid 上的分数是【干净的】
+# 但 fold-0 已被训练集覆盖 ⇒ fold-0 数字对这批模型一律无意义，不要拿来比
+#
+# 为什么试它：集成是唯一已验证有效的大杠杆（+0.009），而它的上限卡在
+# 「成员太像」，不是卡在 500MB（1,062MB 的 31 模型池只比 495MB 的 4 模型多 0.0001）。
+# 现有 4 成员 = ConvNeXt-T / ConvNeXt-S / Swin-T(v1) / ResNet50-MoCo。
+# EfficientNetV2-S 属【深度可分离卷积 + SE】族，这四个里一个都没有。
+# 体积只有 77MB，是本批最省的。
+#
+# 本地冒烟（torch 2.10.0+cpu / torchvision 0.25.0）：
+#   build_model('efficientnet_v2_s', 10, size=320)
+#   → params 20.19M, fp32 77.0MB, forward out=(2,10)  ✅
+#
+# 判据：官方 valid 单模型 ≥ 0.790，且与现有 4 成员在官方 valid 上的预测相关性 < 0.85
+# 估计耗时：约 18 分钟（A100，全量数据）
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: efficientnet_v2_s
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 7
+fold: 0
+valid_official: true
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

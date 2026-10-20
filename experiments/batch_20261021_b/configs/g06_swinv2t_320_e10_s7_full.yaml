@@ -1,0 +1,38 @@
+# G6 · Swin-V2-T @320 e10 seed7（全量重训，无重采样）
+#
+# 与 g05 配对：架构相同，配方换成《其余 4 个成员通用的那一套》（e10 / 无重采样 / seed7）。
+# 两个一起跑才能回答两个问题：
+#   g05 vs g06 → 在 swin_v2_t 上，e14+test_matched 这个配方还值不值
+#   g06 vs f01 → 同配方下，swin_v2_t 打不打得过 ConvNeXt-T
+#
+# 【全量数据重训】⇒ fold-0 无意义，只看官方 valid
+#
+# 本地冒烟：params 27.59M, fp32 105.2MB, 320 forward ✅
+# 估计耗时：约 22 分钟（A100）
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: swin_v2_t
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 7
+fold: 0
+valid_official: true
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

@@ -1,0 +1,38 @@
+# G2 · EfficientNetV2-S @320 e10 seed42（全量重训）
+#
+# 与 g01 同参、只换种子。两个种子的作用不是「取平均涨分」，
+# 而是判断这个族在本数据上的【方差有多大】：
+#   若 s7 与 s42 的官方 valid 差 > 0.005 ⇒ 单跑一个种子没有说服力，
+#   后面这个族要么放弃，要么必须跑够 3 个种子再谈。
+#
+# 【全量数据重训】训练集 = train.csv 全部 30,344 图 ⇒ fold-0 无意义，只看官方 valid
+#
+# 本地冒烟：params 20.19M, fp32 77.0MB, 320 forward ✅
+# 估计耗时：约 18 分钟（A100）
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: efficientnet_v2_s
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: true
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

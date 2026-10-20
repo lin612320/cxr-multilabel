@@ -1,0 +1,41 @@
+# G3 · DenseNet121 @320 e10 seed7（全量重训）
+#
+# 为什么试它：致密连接（每一层都吃前面所有层的输出）跟现有四个成员
+# 的「单一路径前向」结构差异最大，参数还特别少（6.96M / 26.6MB）。
+# 小体积给它一个额外优势：进集成的边际体积成本只有 26.6MB。
+#
+# ⚠️ 已知风险：DenseNet 在 CXR 上是十几年的老基线，容量可能不够。
+# 如果官方 valid 上只有 0.77 出头，那是容量不足，不是「集成多样性」能救的，
+# 直接判死，不要为了「家族不同」硬塞进集成。
+#
+# 【全量数据重训】⇒ fold-0 无意义，只看官方 valid
+#
+# 本地冒烟：params 6.96M, fp32 26.6MB, 320 forward ✅
+# 估计耗时：约 20 分钟（A100，DenseNet 显存效率低，比同级模型慢）
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: densenet121
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 7
+fold: 0
+valid_official: true
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

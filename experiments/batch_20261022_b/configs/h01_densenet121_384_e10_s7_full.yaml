@@ -1,0 +1,42 @@
+# H1 · DenseNet121 @384 e10 seed7（全量重训）
+#
+# 【A 组 · 384 分辨率成员】
+#
+# 为什么值：改分辨率不增加参数量 —— densenet121 在 320 和 384 都是 26.6MB。
+# 分辨率是唯一「不占 500MB 预算」的多样性来源。
+# 当前最佳组合 f01+f03+f04+g02+g04 = 447.1MB，还剩 52.9MB；
+# 26.6MB 的 384 版正好塞得进去，等于白得一个不同尺度的成员。
+#
+# 已有证据：@384 单模型在 fold-0 上比 @320 高 +0.0021（批25 b01 vs b02）
+# 未验证：@384 作为【集成成员】能不能提供互补 —— 本 run 就是为了回答这个
+#
+# 【全量数据重训】⇒ fold-0 无意义，只看官方 valid
+# 本地冒烟：densenet121 @384 → 6.96M / 26.6MB / out=(1,10) ✅
+# 估计耗时：约 28 分钟（A100，384 比 320 慢约 1.4 倍）
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_384}
+
+model: densenet121
+pretrained: true
+size: 384
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 7
+fold: 0
+valid_official: true
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

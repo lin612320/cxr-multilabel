@@ -1,0 +1,49 @@
+# I4 · ConvNeXt-Tiny 蒸馏 student（老师 = 当前最佳 5 成员集成）
+#
+# 【B 组 · 蒸馏当体积压缩器】详见 i01 的文件头。
+#
+# 为什么还要一个 ConvNeXt-T student：它是「同架构对照」。
+# 批31/32 已经证明 ConvNeXt-T 当 student 时，干净老师下 fold-0 能到 0.809~0.811。
+# 这次老师换成 5 成员集成、且在官方 valid 上评估，
+# 可以和 I1/I2/I3 比较「student 架构差异带来的收益 vs 老师变强带来的收益」。
+#
+# 体积 106.2MB，是四个 student 里最大的一个。
+#
+# 判据：4 个 student 的 mean 集成 > 0.808404 才算压缩方案成立
+# 估计耗时：约 24 分钟（A100，5 个老师）
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_tiny
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+distill_from:
+  - results/batch_20261026_a/f01_convnext_t_320_e10_s7_full/best.pth
+  - results/batch_20261026_a/f03_swin_t_320_e14_s42_rs_full/best.pth
+  - results/batch_20261026_a/f04_resnet50_moco_320_e10_s7_full/best.pth
+  - results/batch_20261021_b/g02_effv2s_320_e10_s42_full/best.pth
+  - results/batch_20261021_b/g04_densenet201_320_e10_s42_full/best.pth
+distill_alpha: 0.90
+distill_T: 2.0
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: true
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

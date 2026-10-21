@@ -1,0 +1,50 @@
+# I2 · DenseNet201 蒸馏 student（老师 = 当前最佳 5 成员集成）
+#
+# 【B 组 · 蒸馏当体积压缩器】详见 i01 的文件头。
+#
+# 为什么选 DenseNet201 当 student：它是新家族里官方 valid 第二好的（0.798128），
+# 体积只有 69.1MB。作为 student，它跟 I1（EfficientNetV2）和 I4（ConvNeXt）
+# 的结构差异足够大，四个学生集成起来才有互补。
+#
+# 老师的 5 个成员里已经包含 g04（DenseNet201 自己，320 版、非蒸馏）。
+# 这不是泄漏，而是「把整个集成的知识收进一个更小的同族模型」——
+# 但要注意它和 g04 会高度相关，评估时要单独看。
+#
+# 判据：4 个 student 的 mean 集成 > 0.808404 才算压缩方案成立
+# 估计耗时：约 26 分钟（A100）
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: densenet201
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+distill_from:
+  - results/batch_20261026_a/f01_convnext_t_320_e10_s7_full/best.pth
+  - results/batch_20261026_a/f03_swin_t_320_e14_s42_rs_full/best.pth
+  - results/batch_20261026_a/f04_resnet50_moco_320_e10_s7_full/best.pth
+  - results/batch_20261021_b/g02_effv2s_320_e10_s42_full/best.pth
+  - results/batch_20261021_b/g04_densenet201_320_e10_s42_full/best.pth
+distill_alpha: 0.90
+distill_T: 2.0
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: true
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

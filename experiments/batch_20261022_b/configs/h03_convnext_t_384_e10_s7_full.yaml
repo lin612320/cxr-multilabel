@@ -1,0 +1,41 @@
+# H3 · ConvNeXt-Tiny @384 e10 seed7（全量重训）
+#
+# 【A 组 · 384 分辨率成员】
+#
+# 对照组。f01 是 320 的 ConvNeXt-T，本 run 只把分辨率换成 384，其余逐项同参。
+#   H3 与 f01 的差 → 纯分辨率效应（同一架构、同种子、同配方）
+#   H3 单独进组合 → 与 f01 的相关性有多高（如果 >0.90，说明 384 并不改变错误模式）
+#
+# 体积 106.2MB，与 @320 完全一样。这条是本组最重要的对照，
+# 因为「384 有没有用」只有同架构同种子才测得干净。
+#
+# 【全量数据重训】⇒ fold-0 无意义，只看官方 valid
+# 本地冒烟：convnext_tiny @384 → 27.83M / 106.2MB / out=(1,10) ✅
+# 估计耗时：约 28 分钟（A100）
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_384}
+
+model: convnext_tiny
+pretrained: true
+size: 384
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 7
+fold: 0
+valid_official: true
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

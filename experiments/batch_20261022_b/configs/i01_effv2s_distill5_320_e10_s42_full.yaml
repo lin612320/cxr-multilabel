@@ -1,0 +1,55 @@
+# I1 · EfficientNetV2-S 蒸馏 student（老师 = 当前最佳 5 成员集成）
+#
+# 【B 组 · 把「蒸馏」换一个用法：当体积压缩器】
+#
+# 之前的结论是「蒸馏只是压缩、不涨分」，那句话对「涨分」成立 —— 但它漏了另一半：
+# 压缩本身就有价值。d03 用 106MB 拿到 0.8021，而 495MB 的 4 模型集成是 0.8066，
+# 体积省 4.7 倍只掉 0.0045。既然 500MB 是硬墙，那「用更小的体积保住分数」
+# 就等于「腾出预算装更多样化的成员」。
+#
+# 老师 = 官方 valid 上最优的 5 成员组合 f01+f03+f04+g02+g04（0.812521）。
+# 注意：老师全部是 valid_official: true，见过整个官方 train，
+# 但【没见过官方 valid】⇒ 学生在这把尺子上评估仍然干净，不存在批32 那种泄漏。
+#
+# 四个 student 故意用【不同架构】，而不是同一个架构换种子：
+# 同一个老师蒸出来的同架构学生彼此太像，集成没有意义。
+# 四者合计 77.0 + 69.1 + 26.6 + 106.2 = 278.9MB，留 221MB 余量。
+#
+# 判据：4 个 student 的 mean 集成 > 0.808404（当前提交），才算压缩方案成立
+# 估计耗时：约 22 分钟（A100，5 个老师要各前向一次，比普通训练慢）
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: efficientnet_v2_s
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+distill_from:
+  - results/batch_20261026_a/f01_convnext_t_320_e10_s7_full/best.pth
+  - results/batch_20261026_a/f03_swin_t_320_e14_s42_rs_full/best.pth
+  - results/batch_20261026_a/f04_resnet50_moco_320_e10_s7_full/best.pth
+  - results/batch_20261021_b/g02_effv2s_320_e10_s42_full/best.pth
+  - results/batch_20261021_b/g04_densenet201_320_e10_s42_full/best.pth
+distill_alpha: 0.90
+distill_T: 2.0
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: true
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

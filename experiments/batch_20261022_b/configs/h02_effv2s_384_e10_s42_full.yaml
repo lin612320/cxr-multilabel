@@ -1,0 +1,41 @@
+# H2 · EfficientNetV2-S @384 e10 seed42（全量重训）
+#
+# 【A 组 · 384 分辨率成员】
+#
+# 与 H1 配对：H1 用最小的家族验「分辨率多样性是否成立」，H2 用当前
+# 官方 valid 上表现最好的新家族（g02 = 0.797988）在 384 上再试一次。
+#
+# 体积 77.0MB —— 单独塞进 447.1MB 的最佳组合会到 524MB，超限。
+# 所以本 run 的用处是「证明 384 对强家族是否也有效」，若有效，
+# 后面用它替换掉组合里体积大又弱的成员（f04 89.8MB）才划算。
+#
+# 【全量数据重训】⇒ fold-0 无意义，只看官方 valid
+# 本地冒烟：efficientnet_v2_s @384 → 20.19M / 77.0MB / out=(1,10) ✅
+# 估计耗时：约 32 分钟（A100）
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_384}
+
+model: efficientnet_v2_s
+pretrained: true
+size: 384
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: true
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

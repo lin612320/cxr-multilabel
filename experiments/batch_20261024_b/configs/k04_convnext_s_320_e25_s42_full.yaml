@@ -1,0 +1,43 @@
+# K4 · ConvNeXt-Small @320 e25 seed42（全量重训）
+#
+# 【核心实验：训练轮数 10 → 25】详见 k01 的文件头。
+#
+# 选它的理由：f02（同架构、同种子、10 轮）mean = 0.802889，是**全场最强单模型**。
+# ConvNeXt-Small 容量 50M 参数（188.7MB），是四个里最大的 ——
+# 大容量模型从长训练里获益通常最明显，也最可能单模型冲上 0.81+。
+#
+# 代价：体积 188.7MB。如果它单独能到 0.815+，那「单模型提交」就是最优解，
+# 连集成都省了，延迟问题一并消失。
+#
+# 干净对照：f02，官方 valid mean = 0.802889。
+#
+# 判据：mean 聚合 ≥ 0.8079（f02 + 0.005）算有效
+#       若 ≥ 0.8150，直接考虑单模型提交，不用集成
+# 估计耗时：约 65 分钟（A100，10 轮时是 27 分钟）
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_small
+pretrained: true
+size: 320
+
+epochs: 25
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 2
+amp: true
+
+seed: 42
+fold: 0
+valid_official: true
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

@@ -131,7 +131,7 @@ JOB_BENCH=$(sbatch --parsable \
 echo "  bench job id = $JOB_BENCH"
 
 echo ""
-echo "============ 再提交训练数组（等 bench 跑完再开始）============"
+echo "============ 再提交训练数组（等 bench 结束就开工，不看成败）============"
 JOB_TRAIN=$(sbatch --parsable \
   --job-name="cxr23a" \
   --partition="${CXR_PARTITION:-Students}" \
@@ -140,11 +140,16 @@ JOB_TRAIN=$(sbatch --parsable \
   --mem="${CXR_MEM:-16G}" \
   --time=4:00:00 \
   --array="0-$((N - 1))%1" \
-  --dependency="afterok:$JOB_BENCH" \
+  --dependency="afterany:$JOB_BENCH" \
   --output="$HERE/logs/%x_%A_%a.log" \
   --export=ALL \
   "$HERE/job.sh")
 echo "  train job id = $JOB_TRAIN"
+echo ""
+echo "  ⚠️ 依赖用的是 afterany 而不是 afterok："
+echo "     bench 脚本在「没有任何合规方案」时会 exit 1（这是它该做的判断），"
+echo "     若用 afterok，训练数组就会被永久卡住、白等 140 分钟。"
+echo "     bench 的好坏由人看读数决定，不能让它当训练的闸门。"
 
 cat <<EOF
 

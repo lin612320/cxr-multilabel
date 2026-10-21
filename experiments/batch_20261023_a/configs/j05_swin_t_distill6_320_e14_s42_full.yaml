@@ -1,0 +1,51 @@
+# J5 · Swin-T 蒸馏 student（老师 = 6 成员集成 0.813258）
+#
+# 【补一个新架构进 student 池】
+#
+# 现有四个 student 覆盖 ConvNeXt-T / ConvNeXt-S / EfficientNetV2 / DenseNet201。
+# 唯一在集成长名单里但没当过 student 的家族是 Swin —— 它的窗口注意力在前向结构上
+# 跟卷积族差异最大，做学生的收益不确定，但作为「2 成员组合」的搭档，相关性可能最低。
+#
+# ⚠️ 已知风险：批31 里 Swin-V2 当直接训练的模型时彻底失败（官方 valid 0.71），
+# 但那是从 ImageNet 权重直接训 10-14 epoch；本 run 有 6 个老师的软标签带着走，
+# 起点完全不同。若仍失败（< 0.79），说明 Swin 在这份数据上就是不行，与蒸馏无关。
+#
+# 判据：≥ 0.8133 算成功；0.79~0.8133 可用；< 0.79 判死
+# 估计耗时：约 26 分钟（A100）
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: swin_t
+pretrained: true
+size: 320
+
+epochs: 14
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+distill_from:
+  - results/batch_20261021_b/g02_effv2s_320_e10_s42_full/best.pth
+  - results/batch_20261021_b/g03_densenet121_320_e10_s7_full/best.pth
+  - results/batch_20261021_b/g04_densenet201_320_e10_s42_full/best.pth
+  - results/batch_20261022_b/i01_effv2s_distill5_320_e10_s42_full/best.pth
+  - results/batch_20261026_a/f01_convnext_t_320_e10_s7_full/best.pth
+  - results/batch_20261026_a/f03_swin_t_320_e14_s42_rs_full/best.pth
+distill_alpha: 0.90
+distill_T: 2.0
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: true
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

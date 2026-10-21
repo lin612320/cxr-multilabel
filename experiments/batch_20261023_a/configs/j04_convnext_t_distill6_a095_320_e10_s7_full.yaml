@@ -1,0 +1,50 @@
+# J4 · ConvNeXt-Tiny 蒸馏 student，α=0.95、seed 7（老师 = 6 成员集成 0.813258）
+#
+# 【换种子 + 拉高蒸馏强度】
+#
+# i04（同架构、5 成员老师、α=0.90、seed 42）拿到 0.805417。
+# j04 同时改三处：老师 5→6 成员、α 0.90→0.95、seed 42→7。
+#
+# 目的：给 2 成员组合准备一个「和 j01 不同种子、不同蒸馏强度」的搭档。
+# 如果 j01（188.7MB）与 j04（106.2MB）的相关性 < 0.90，
+# 那 j01+j04（294.9MB，2 次前向）就是延迟最友好的高分方案。
+#
+# 判据：≥ 0.8133 算成功；≥ 0.8054（i04 的水平）算持平
+# 估计耗时：约 26 分钟（A100）
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_tiny
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+distill_from:
+  - results/batch_20261021_b/g02_effv2s_320_e10_s42_full/best.pth
+  - results/batch_20261021_b/g03_densenet121_320_e10_s7_full/best.pth
+  - results/batch_20261021_b/g04_densenet201_320_e10_s42_full/best.pth
+  - results/batch_20261022_b/i01_effv2s_distill5_320_e10_s42_full/best.pth
+  - results/batch_20261026_a/f01_convnext_t_320_e10_s7_full/best.pth
+  - results/batch_20261026_a/f03_swin_t_320_e14_s42_rs_full/best.pth
+distill_alpha: 0.95
+distill_T: 2.0
+
+warmup_epochs: 1
+amp: true
+
+seed: 7
+fold: 0
+valid_official: true
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

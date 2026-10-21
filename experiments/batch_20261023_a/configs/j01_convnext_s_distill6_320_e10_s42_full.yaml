@@ -1,0 +1,56 @@
+# J1 · ConvNeXt-Small 蒸馏 student（老师 = 6 成员集成 0.813258）
+#
+# 【主线：用蒸馏把整个集成压进一个大 student】
+#
+# 已知事实（2026-10-21）：
+#   i01（EfficientNetV2-S，77MB）从 0.812521 的 5 成员老师蒸出来，单独拿到 0.811828
+#   —— 只比老师低 0.0007，而体积是老师的 1/6。
+#   这说明蒸馏几乎不损失集成知识，损失的是「学生的容量」。
+#
+# 所以本批的核心假设：**换更大的 student，单个模型就能超过 6 成员集成。**
+#   j01 用 ConvNeXt-Small（188.7MB，是 i01 的 2.4 倍容量）。
+#   如果它单独 ≥ 0.8133，那提交就只需要 1 个前向 —— 延迟问题彻底消失。
+#
+# 老师 = 官方 valid 上最优的 6 成员组合 g02+g03+g04+i01+f01+f03 = 0.813258。
+# 六个老师都是 valid_official: true，见过整个官方 train 但没见过官方 valid，
+# 所以学生在这把尺子上评估仍然干净。
+#
+# 判据：单独 ≥ 0.8133（超过 6 成员集成）算成功
+# 估计耗时：约 32 分钟（A100，188MB 学生 + 6 个老师前向）
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_small
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+distill_from:
+  - results/batch_20261021_b/g02_effv2s_320_e10_s42_full/best.pth
+  - results/batch_20261021_b/g03_densenet121_320_e10_s7_full/best.pth
+  - results/batch_20261021_b/g04_densenet201_320_e10_s42_full/best.pth
+  - results/batch_20261022_b/i01_effv2s_distill5_320_e10_s42_full/best.pth
+  - results/batch_20261026_a/f01_convnext_t_320_e10_s7_full/best.pth
+  - results/batch_20261026_a/f03_swin_t_320_e14_s42_rs_full/best.pth
+distill_alpha: 0.90
+distill_T: 2.0
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: true
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

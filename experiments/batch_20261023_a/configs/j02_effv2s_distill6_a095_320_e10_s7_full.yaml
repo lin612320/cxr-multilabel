@@ -1,0 +1,51 @@
+# J2 · EfficientNetV2-S 蒸馏 student，α=0.95（老师 = 6 成员集成 0.813258）
+#
+# 【对照：同架构、更大蒸馏强度】
+#
+# i01 是 EfficientNetV2-S 在 α=0.90、5 成员老师下蒸出来的（0.811828）。
+# j02 保持架构不变，改两件事：
+#   α 0.90 → 0.95（更贴近老师的软标签）
+#   老师 5 成员 → 6 成员（加入 g03 DenseNet121，官方 valid 从 0.812521 提到 0.813258）
+# 这样能干净地回答：i01 的天花板是被容量限制，还是被蒸馏强度限制。
+#
+# 体积只有 77MB —— 如果它能 ≥ 0.813，那就是「一个 77MB 的模型打平 461MB 的集成」。
+#
+# 判据：≥ 0.8133 算成功；≥ 0.8118（i01 的水平）算持平
+# 估计耗时：约 24 分钟（A100）
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: efficientnet_v2_s
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+distill_from:
+  - results/batch_20261021_b/g02_effv2s_320_e10_s42_full/best.pth
+  - results/batch_20261021_b/g03_densenet121_320_e10_s7_full/best.pth
+  - results/batch_20261021_b/g04_densenet201_320_e10_s42_full/best.pth
+  - results/batch_20261022_b/i01_effv2s_distill5_320_e10_s42_full/best.pth
+  - results/batch_20261026_a/f01_convnext_t_320_e10_s7_full/best.pth
+  - results/batch_20261026_a/f03_swin_t_320_e14_s42_rs_full/best.pth
+distill_alpha: 0.95
+distill_T: 2.0
+
+warmup_epochs: 1
+amp: true
+
+seed: 7
+fold: 0
+valid_official: true
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

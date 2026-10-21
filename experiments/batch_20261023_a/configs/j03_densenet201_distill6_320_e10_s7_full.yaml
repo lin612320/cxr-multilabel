@@ -1,0 +1,50 @@
+# J3 · DenseNet201 蒸馏 student（老师 = 6 成员集成 0.813258）
+#
+# 【补位：69.1MB 的中等容量 student】
+#
+# i02（同架构、5 成员老师、α=0.90）拿到 0.803943。
+# j03 只把老师从 5 成员换成 6 成员，其余同参，用来读「老师变强值多少分」。
+#
+# 作用：如果 j01（188.7MB）成功、j03 也涨，说明容量阶梯有效，
+# 那 2 成员组合就可以用「大 student + 中 student」而不是「大 + 大」，
+# 体积和前向次数都更省。
+#
+# 判据：≥ 0.8133 算成功；≥ 0.8039（i02 的水平）算持平
+# 估计耗时：约 26 分钟（A100）
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: densenet201
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+distill_from:
+  - results/batch_20261021_b/g02_effv2s_320_e10_s42_full/best.pth
+  - results/batch_20261021_b/g03_densenet121_320_e10_s7_full/best.pth
+  - results/batch_20261021_b/g04_densenet201_320_e10_s42_full/best.pth
+  - results/batch_20261022_b/i01_effv2s_distill5_320_e10_s42_full/best.pth
+  - results/batch_20261026_a/f01_convnext_t_320_e10_s7_full/best.pth
+  - results/batch_20261026_a/f03_swin_t_320_e14_s42_rs_full/best.pth
+distill_alpha: 0.90
+distill_T: 2.0
+
+warmup_epochs: 1
+amp: true
+
+seed: 7
+fold: 0
+valid_official: true
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

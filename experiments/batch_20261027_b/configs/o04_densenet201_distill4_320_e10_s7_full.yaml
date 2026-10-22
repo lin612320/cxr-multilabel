@@ -1,0 +1,54 @@
+# O4 · DenseNet201 + 蒸馏（无 BioViL，69.1MB 小体积补位）
+#
+# 【补一个 69.1MB 的小成员】
+#
+# 单独验证过的两件事：
+#   BioViL-T 初始化：resnet50 官方 valid 0.7838 → 0.794989，**+0.0112**（同架构同种子同配方）
+#   蒸馏进 student ：i01(effv2s) 从 0.8125 的老师蒸出 0.811828，只低 0.0007
+# 从没试过把两者放一起。O1 就是叠起来的第一次尝试。
+#
+# 老师 = 当前最优 4 成员集成 g04+i01+k01+n02 = 0.814540（342.1MB）
+# 学生 = resnet50，初始化来自 BioViL-T 胸部预训练，体积只有 89.8MB
+#
+# 为什么还要它：g04（DenseNet201 直训）只有 0.798128。
+# 用 0.814540 的老师蒸一遍，看小容量模型能吃到多少老师的知识。
+# 若到 0.80+，说明 69.1MB 就能顶一个成员，对预算和延迟都友好。
+# 判据：≥ 0.8030（g04 + 0.005）算有效。
+#
+# 判据：官方 valid mean ≥ 0.8050 算成功；≥ 0.8100 算突破
+# 估计耗时：约 26 分钟（A100，4 个老师前向 + 10 轮训练）
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: densenet201
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+distill_from:
+  - results/batch_20261021_b/g04_densenet201_320_e10_s42_full/best.pth
+  - results/batch_20261022_b/i01_effv2s_distill5_320_e10_s42_full/best.pth
+  - results/batch_20261024_b/k01_convnext_t_320_e25_s7_full/best.pth
+  - results/batch_20261026_b/n02_resnet50_biovil_320_e10_s7_full/best.pth
+distill_alpha: 0.90
+distill_T: 2.0
+
+warmup_epochs: 1
+amp: true
+
+seed: 7
+fold: 0
+valid_official: true
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

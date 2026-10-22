@@ -1,0 +1,47 @@
+# O3 · ResNet-50 + BioViL 初始化，**不蒸馏**（seed42）
+#
+# 【对照：只有 BioViL 初始化，没有蒸馏】
+#
+# 单独验证过的两件事：
+#   BioViL-T 初始化：resnet50 官方 valid 0.7838 → 0.794989，**+0.0112**（同架构同种子同配方）
+#   蒸馏进 student ：i01(effv2s) 从 0.8125 的老师蒸出 0.811828，只低 0.0007
+# 从没试过把两者放一起。O1 就是叠起来的第一次尝试。
+#
+# 老师 = 当前最优 4 成员集成 g04+i01+k01+n02 = 0.814540（342.1MB）
+# 学生 = resnet50，初始化来自 BioViL-T 胸部预训练，体积只有 89.8MB
+#
+# 作用：O1/O2（BioViL+蒸馏）减去 O3（只有 BioViL）就是蒸馏单独贡献多少；
+# 同时 O3 与 n02（BioViL, seed7）比较，给出 BioViL 的种子稳健性。
+# 判据：与 n02(0.794989) 相差应在 ±0.006 内，超出说明单种子结论不可信。
+#
+# 判据：官方 valid mean ≥ 0.8050 算成功；≥ 0.8100 算突破
+# 估计耗时：约 26 分钟（A100，4 个老师前向 + 10 轮训练）
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: resnet50
+pretrained: true
+init_from: weights/biovil/biovil_t_resnet50.pth
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: true
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

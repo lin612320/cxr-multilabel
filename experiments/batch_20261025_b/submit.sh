@@ -59,6 +59,28 @@ grep -q 'ssl": True, "partial": True' "$REPO/src/ssl_pretrain.py" 2>/dev/null \
 [ -d "$CXR_CACHE_320" ] || { echo "[FAIL] 320 缓存不存在" >&2; FAIL=1; }
 [ -f "$CXR_SPLIT" ] || { echo "[FAIL] 切分文件不存在" >&2; FAIL=1; }
 
+# ---- 6) 损失函数的 fp16 自检
+# 2026-10-22：nt_xent 里 sim.fill_diagonal_(-1e9) 在 AMP 的 half 张量上溢出
+# （fp16 最大 65504），作业在第一个 step 就崩了。这条自检让同类问题在提交前暴露，
+# 而不是烧掉一次排队 + 半小时集群时间才发现。
+echo ""
+echo "nt_xent 的 fp16 自检（模拟 AMP 下的 half 输入）："
+cd "$REPO"
+"${CXR_PYTHON:-python3}" - <<'PY' || FAIL=1
+import sys
+sys.path.insert(0, ".")
+import torch
+from src.ssl_pretrain import nt_xent
+z = torch.randn(6, 16, dtype=torch.float16)
+try:
+    loss = nt_xent(z, torch.randn(6, 16, dtype=torch.float16), 0.2)
+    assert torch.isfinite(loss), "loss 不是有限值"
+    print(f"  ✅ half 输入不溢出，loss={loss.item():.4f}（内部已转 fp32）")
+except RuntimeError as e:
+    print(f"  [FAIL] half 输入仍然溢出：{e}")
+    raise SystemExit(1)
+PY
+
 [ "$FAIL" -eq 0 ] || { echo ""; echo "[FAIL] 前置检查未通过，未提交" >&2; exit 2; }
 
 N=$(ls "$HERE"/configs/*.yaml | wc -l)

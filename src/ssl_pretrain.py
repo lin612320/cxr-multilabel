@@ -139,7 +139,15 @@ class TwoViewCXR(Dataset):
 
 
 def nt_xent(z1: torch.Tensor, z2: torch.Tensor, temp: float) -> torch.Tensor:
-    """SimCLR 的 NT-Xent。2N 个样本，正样本是同一张图的另一个视图。"""
+    """SimCLR 的 NT-Xent。2N 个样本，正样本是同一张图的另一个视图。
+
+    ⚠️ 必须在 fp32 里算，不能留在 AMP 的 fp16。
+    2026-10-22 的教训：fp16 最大值只有 65504，而屏蔽对角要写 -1e9，
+    直接在 half 张量上 fill_diagonal_ 会抛
+    `RuntimeError: value cannot be converted to type c10::Half without overflow`。
+    SimCLR 原实现也是把损失放在 fp32 —— 对比损失对数值范围很敏感。
+    """
+    z1, z2 = z1.float(), z2.float()
     n = z1.shape[0]
     z = torch.cat([z1, z2], dim=0)
     z = F.normalize(z, dim=1)

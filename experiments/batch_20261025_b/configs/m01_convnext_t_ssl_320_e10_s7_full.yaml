@@ -1,0 +1,47 @@
+# M1 · ConvNeXt-T 微调，骨干来自官方训练集自监督预训练，seed7
+#
+# 【验证 Track B：自监督预训练到底值不值】
+#
+# 唯一变量是初始化：
+#   f01（对照）= ImageNet 初始化，convnext_t @320 e10 s7 全量，mean 0.794103
+#   M1（本 run）= 同一架构/同种子/同配方，但骨干换成在官方 30,344 张训练图
+#                 上做 100 epoch SimCLR 自监督得到的那份
+#
+# 规则依据（答疑 #22 原话）：「仅在官方训练数据上做自监督预训练允许」。
+#
+# ⚠️ 前置条件：results/ssl/cnx_t_ssl.pth 必须已经生成。
+#    如果 SSL 作业到 3.5 小时上限提前退出，它也会存一份【部分】骨干，
+#    本 run 照样能跑，只是初始化质量差一些 —— 日志里 init_from 那几行会标出
+#    missing(骨干) 是否为空，为空说明键名完全对上了。
+#
+# 判据：mean ≥ 0.7991（f01 + 0.005）算这条杠杆成立
+#       若 ≥ 0.805，说明官方数据自监督确实补掉了 ImageNet 的域差，值得全量铺开
+# 估计耗时：约 18 分钟（A100）
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_tiny
+pretrained: true
+init_from: results/ssl/cnx_t_ssl.pth
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 7
+fold: 0
+valid_official: true
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

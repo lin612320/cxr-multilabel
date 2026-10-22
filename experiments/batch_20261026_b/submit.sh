@@ -56,26 +56,32 @@ bash "$HERE/prepare_biovil.sh" || { echo "[FAIL] 权重准备失败，未提交"
 OUT="$REPO/weights/biovil/biovil_t_resnet50.pth"
 [ -f "$OUT" ] || { echo "[FAIL] 转换后的权重不存在" >&2; exit 2; }
 
-# ---- 加载自检：确认 320 个主干键真的能进 torchvision resnet50
+# ---- 加载自检：必须用【真实的 10 类模型】，不能用 1000 类参考模型
+# 2026-10-22 的教训：BioViL 自带 1000 类 fc，若自检用 tvm.resnet50()（1000 类）
+# 会显示"完全对齐"，而真实训练模型是 10 类，load_state_dict 因形状不符崩在集群上。
+# 自检的模型必须和 train.py 实际构造的一模一样。
 echo ""
-echo "加载自检："
+echo "加载自检（用真实的 10 类模型）："
 cd "$REPO"
 "${CXR_PYTHON:-python3}" - <<'PY' || FAIL=1
 import sys
 sys.path.insert(0, ".")
 import torch
+import torch.nn as nn
 import torchvision.models as tvm
 st = torch.load("weights/biovil/biovil_t_resnet50.pth", map_location="cpu", weights_only=False)
 sd = st.get("model", st)
 ref = tvm.resnet50(weights=None)
+ref.fc = nn.Linear(2048, 10)                 # ← 与 train.py 的 10 类分类头一致
 miss, unexp = ref.load_state_dict(sd, strict=False)
 bone_miss = [k for k in miss if not k.startswith("fc.")]
-print(f"  覆盖 {len(ref.state_dict()) - len(miss)}/{len(ref.state_dict())} 键")
+n = len(ref.state_dict())
+print(f"  覆盖 {n - len(miss)}/{n} 键")
 print(f"  missing(骨干) = {bone_miss or '无'}")
 print(f"  unexpected    = {list(unexp) or '无'}")
-if bone_miss or unexp:
+if bone_miss or list(unexp):
     raise SystemExit("[FAIL] 主干没对齐")
-print("  ✅ BioViL-T 主干可以完整装进 torchvision resnet50")
+print("  ✅ BioViL-T 主干可以完整装进 10 类 resnet50（只有 fc.* 是新建的）")
 PY
 
 : "${CXR_CACHE_320:?CXR_CACHE_320 未定义}"

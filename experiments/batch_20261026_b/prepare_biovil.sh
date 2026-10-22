@@ -21,8 +21,25 @@ URL="https://hf-mirror.com/microsoft/BiomedVLP-BioViL-T/resolve/main/biovil_t_im
 mkdir -p "$DIR"
 
 if [ -f "$OUT" ]; then
-  echo "✅ 已存在转换后的权重：$OUT（$(du -h "$OUT" | cut -f1)），跳过"
-  exit 0
+  # ⚠️ 不能只看「文件存在」就跳过：2026-10-22 第一版转换产物混进了 BioViL 自带的
+  #    1000 类 fc，导致下游 10 类模型 load_state_dict 形状不符直接崩溃。
+  #    所以这里校验产物版本号与键数，不合格就删掉重转。
+  VALID="$("${CXR_PYTHON:-python3}" - "$OUT" <<'PY'
+import sys, torch
+st = torch.load(sys.argv[1], map_location="cpu", weights_only=False)
+sd = st.get("model", st)
+ver = st.get("conv_version", 0)
+bad = [k for k in sd if k.startswith("fc.")]
+ok = (ver >= 2) and (not bad) and (len(sd) == 318)
+print("1" if ok else "0:%d键/ver=%s/fc=%d个" % (len(sd), ver, len(bad)))
+PY
+)"
+  if [ "$VALID" = "1" ]; then
+    echo "✅ 已存在且校验通过的转换权重：$OUT（$(du -h "$OUT" | cut -f1)），跳过"
+    exit 0
+  fi
+  echo "⚠️ 旧转换产物不合格（$VALID），重新转换..."
+  rm -f "$OUT"
 fi
 
 if [ ! -f "$SRC" ]; then

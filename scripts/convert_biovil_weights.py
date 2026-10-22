@@ -77,14 +77,28 @@ def main() -> None:
     print(f"剥掉 `{PREFIX}` 后得到 {len(trunk)} 个 ResNet-50 键")
     print(f"非主干键 {len(other)} 个（投影头等，不使用）：{other[:6]}")
 
-    # ---- 对照 torchvision resnet50
+    # ---- 剔除 BioViL 自带的 1000 类分类头
+    # 2026-10-22 的教训：BioViL 图像编码器自身带 fc.weight(1000,2048)/fc.bias(1000,)
+    # 如果保留，下游 10 类模型的 load_state_dict(strict=False) 会因【形状不符】报错
+    # —— strict=False 只忽略缺失/多余键，不忽略形状冲突。
+    # 分类头本来就要按新任务重建，所以直接丢掉。
+    fc_keys = [k for k in trunk if k.startswith("fc.")]
+    for k in fc_keys:
+        trunk.pop(k)
+    if fc_keys:
+        print(f"已剔除 {len(fc_keys)} 个分类头键：{fc_keys}")
+    print(f"最终保存 {len(trunk)} 个纯主干键")
+
+    # ---- 对照 torchvision resnet50（10 类，与真实训练模型一致）
+    import torch.nn as nn
     ref = tvm.resnet50(weights=None)
+    ref.fc = nn.Linear(2048, 10)          # ⚠️ 必须用 10 类，否则自检路径与真实调用不一致
     ref_sd = ref.state_dict()
     missing = [k for k in ref_sd if k not in trunk]
     unexpected = [k for k in trunk if k not in ref_sd]
     shape_bad = [k for k in trunk if k in ref_sd and tuple(trunk[k].shape) != tuple(ref_sd[k].shape)]
 
-    print("\n=== 与 torchvision resnet50 的对照 ===")
+    print("\n=== 与 torchvision resnet50(10 类) 的对照 ===")
     print(f"  覆盖 {len(ref_sd) - len(missing)}/{len(ref_sd)} 键")
     print(f"  missing    = {missing or '无'}")
     print(f"  unexpected = {unexpected or '无'}")
@@ -92,11 +106,12 @@ def main() -> None:
 
     # fc 是我们本来就要换掉的分类头，缺它不算问题
     bone_missing = [k for k in missing if not k.startswith("fc.")]
-    if bone_missing or shape_bad:
-        raise SystemExit(f"[FAIL] 主干没对齐：missing={bone_missing} shape_bad={shape_bad}")
+    if bone_missing or shape_bad or unexpected:
+        raise SystemExit(f"[FAIL] 主干没对齐：missing={bone_missing} "
+                         f"shape_bad={shape_bad} unexpected={unexpected}")
     print("  ✅ 主干全部对齐（只有 fc.* 缺失，分类头本来就要重建）")
 
-    # ---- 真正 load 一遍验证（strict=False）
+    # ---- 真正 load 一遍验证（strict=False），用 10 类模型
     msg = ref.load_state_dict(trunk, strict=False)
     print(f"  torch 层验证：missing={list(msg.missing_keys)} "
           f"unexpected={list(msg.unexpected_keys) or '无'}")
@@ -104,7 +119,9 @@ def main() -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     torch.save({"model": trunk, "model_name": "resnet50",
                 "source": "microsoft/BiomedVLP-BioViL-T",
-                "src_sha256": EXPECT_SHA256, "biovil": True}, out)
+                "src_sha256": EXPECT_SHA256, "biovil": True,
+                # 转换产物版本号：prepare 脚本据此判断旧文件要不要重转
+                "conv_version": 2}, out)
     print(f"\n✅ 已保存：{out}  ({out.stat().st_size/2**20:.1f} MB)")
     print("   下游 train.py 用 init_from 加载它即可")
 

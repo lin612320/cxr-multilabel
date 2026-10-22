@@ -141,20 +141,25 @@ class TwoViewCXR(Dataset):
 def nt_xent(z1: torch.Tensor, z2: torch.Tensor, temp: float) -> torch.Tensor:
     """SimCLR 的 NT-Xent。2N 个样本，正样本是同一张图的另一个视图。
 
-    ⚠️ 必须在 fp32 里算，不能留在 AMP 的 fp16。
-    2026-10-22 的教训：fp16 最大值只有 65504，而屏蔽对角要写 -1e9，
-    直接在 half 张量上 fill_diagonal_ 会抛
-    `RuntimeError: value cannot be converted to type c10::Half without overflow`。
+    ⚠️ 必须在彻底关掉 autocast 的上下文里算。
+
+    2026-10-22 连续踩了两次，记清楚：
+      第一次：直接对 half 张量 fill_diagonal_(-1e9) → fp16 最大只有 65504，溢出。
+      第二次：以为在函数开头加 .float() 就够了 —— **不够**。调用点在
+         `torch.autocast(...)` 里，而 matmul 在 autocast 的降精度名单上，
+         z @ z.t() 会把 fp32 输入重新降成 fp16，sim 又是 half，照样溢出。
+    所以这里用 `torch.autocast(enabled=False)` 把整个计算包住，而不是只转 dtype。
     SimCLR 原实现也是把损失放在 fp32 —— 对比损失对数值范围很敏感。
     """
-    z1, z2 = z1.float(), z2.float()
-    n = z1.shape[0]
-    z = torch.cat([z1, z2], dim=0)
-    z = F.normalize(z, dim=1)
-    sim = z @ z.t() / temp
-    sim.fill_diagonal_(-1e9)
-    tgt = torch.cat([torch.arange(n, 2 * n), torch.arange(0, n)]).to(z.device)
-    return F.cross_entropy(sim, tgt)
+    with torch.autocast(device_type=z1.device.type, enabled=False):
+        z1, z2 = z1.float(), z2.float()
+        n = z1.shape[0]
+        z = torch.cat([z1, z2], dim=0)
+        z = F.normalize(z, dim=1)
+        sim = z @ z.t() / temp
+        sim.fill_diagonal_(-1e9)
+        tgt = torch.cat([torch.arange(n, 2 * n), torch.arange(0, n)]).to(z.device)
+        return F.cross_entropy(sim, tgt)
 
 
 # ---------------------------------------------------------------- 主流程

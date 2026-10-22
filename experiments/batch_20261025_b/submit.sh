@@ -60,24 +60,26 @@ grep -q 'ssl": True, "partial": True' "$REPO/src/ssl_pretrain.py" 2>/dev/null \
 [ -f "$CXR_SPLIT" ] || { echo "[FAIL] 切分文件不存在" >&2; FAIL=1; }
 
 # ---- 6) 损失函数的 fp16 自检
-# 2026-10-22：nt_xent 里 sim.fill_diagonal_(-1e9) 在 AMP 的 half 张量上溢出
-# （fp16 最大 65504），作业在第一个 step 就崩了。这条自检让同类问题在提交前暴露，
-# 而不是烧掉一次排队 + 半小时集群时间才发现。
+# 2026-10-22 连续崩了两次：
+#   第一次：nt_xent 直接对 half 张量 fill_diagonal_(-1e9)，fp16 溢出
+#   第二次：只加了 .float()，但调用点在 autocast 里，matmul 又被降回 fp16
+# 所以自检必须在 **autocast 上下文内** 跑，否则测不到真实路径。
 echo ""
-echo "nt_xent 的 fp16 自检（模拟 AMP 下的 half 输入）："
+echo "nt_xent 的 fp16 自检（在 autocast 上下文内，模拟真实调用）："
 cd "$REPO"
 "${CXR_PYTHON:-python3}" - <<'PY' || FAIL=1
 import sys
 sys.path.insert(0, ".")
 import torch
 from src.ssl_pretrain import nt_xent
-z = torch.randn(6, 16, dtype=torch.float16)
 try:
-    loss = nt_xent(z, torch.randn(6, 16, dtype=torch.float16), 0.2)
+    with torch.autocast(device_type="cpu", dtype=torch.float16):
+        loss = nt_xent(torch.randn(6, 16), torch.randn(6, 16), 0.2)
     assert torch.isfinite(loss), "loss 不是有限值"
-    print(f"  ✅ half 输入不溢出，loss={loss.item():.4f}（内部已转 fp32）")
-except RuntimeError as e:
-    print(f"  [FAIL] half 输入仍然溢出：{e}")
+    assert loss.dtype == torch.float32, f"loss dtype 应为 fp32，实际 {loss.dtype}"
+    print(f"  ✅ autocast 内不溢出，loss={loss.item():.4f}（内部已关 autocast 转 fp32）")
+except Exception as e:
+    print(f"  [FAIL] autocast 内仍然出错：{type(e).__name__}: {e}")
     raise SystemExit(1)
 PY
 

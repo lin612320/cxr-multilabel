@@ -1,0 +1,51 @@
+# N2 · ResNet-50 + BioViL-T 胸部预训练初始化（实验组）
+#
+# 【Track C：第一个真正的胸部基础模型】
+#
+# 与 N1 的唯一差别是初始化：N1 用 ImageNet，N2 用微软 BioViL-T 的图像编码器
+# （在 MIMIC-CXR 上训练过的 ResNet-50）。同架构、同种子、同配方、同数据。
+#
+# 为什么这条值得试（和之前失败的那些不一样）：
+#   - 之前测的是 MoCo-CXR / torchxrayvision 两个【老一代】胸部权重，迁移增益 ±0.0025
+#   - BioViL-T 是带文本监督训出来的新一代胸部基础模型，表示的语义层次不同
+#   - 我们的容器只能用 torchvision 架构，BioViL-T 恰好是标准 ResNet-50，
+#     转换后 320/320 键全对齐（2026-10-22 本地已验证，零损耗）
+#
+# 权重来源与完整性（2026-10-22 已核）：
+#   microsoft/BiomedVLP-BioViL-T 的 biovil_t_image_model_proj_size_128.pt
+#   sha256 = b2399d73dc2a68b9f3a1950e864ae0ecd24093fb07aa459d7e65807ebdc0fb77
+#   与 HF 官方 LFS oid 逐字节一致；prepare_biovil.sh 会在提交前再校验一次
+#
+# 规则依据：答疑 #10/#15/#17/#18/#22 反复确认「可以用外部开源的预训练模型权重，
+#          不限制」，并点名过 RETFound、torchxrayvision 等。
+#
+# 判据：官方 valid mean ≥ N1 + 0.008 才算这条杠杆成立
+# 估计耗时：约 22 分钟（A100）
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: resnet50
+pretrained: true
+init_from: weights/biovil/biovil_t_resnet50.pth
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 7
+fold: 0
+valid_official: true
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

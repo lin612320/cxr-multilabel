@@ -1,0 +1,44 @@
+# N1 · ResNet-50 基线：ImageNet 初始化（对照组）
+#
+# 【Track C 的干净对照】
+#
+# 这一批只测一件事：**BioViL-T 的胸部预训练权重，比 ImageNet 强多少。**
+# 所以必须有同配方、同种子、只有初始化不同的两个 run。N1 是其中的对照。
+#
+# 为什么用 ResNet-50 做载体：BioViL-T 的图像侧就是标准 ResNet-50（MIMIC-CXR 上
+# 继续训练过），键名剥掉 `encoder.encoder.` 前缀后 320/320 全部对齐 torchvision，
+# 转换零损耗。而我们的容器只有 torch + torchvision，没有 timm，
+# 所以只有「骨干本来就在 torchvision 里」的基础模型能用。
+#
+# 参照：f04 是 resnet50 + MoCo-CXR 初始化，官方 valid mean = 0.787605。
+#       如果 N2 明显高于 N1 且高于 f04，说明 BioViL-T 这份胸部预训练确实更值钱。
+#
+# 判据：N2 − N1 ≥ 0.008 才值得把 BioViL-T 铺到别的骨干上
+# 估计耗时：约 22 分钟（A100，10 轮）
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: resnet50
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 7
+fold: 0
+valid_official: true
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

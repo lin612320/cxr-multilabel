@@ -3,8 +3,8 @@
 #
 # 2026-10-22 在 21 个模型上重搜出来的两个最优：
 #   6 成员 g03+g04+i01+k01+k02+f03 = 0.814275（460.9MB）
-#   4 成员 g04+i01+k01+k04         = 0.814248（441.0MB）
-# 两者差 0.00003，但 4 成员的前向次数少 1/3，延迟更友好 —— 取 4 成员。
+#   4 成员 g04+i01+k01+n02         = 0.814540（342.1MB）← 含 BioViL-T，取这个
+# n02 是 BioViL-T 初始化的 resnet50（官方 valid 0.794989，比 ImageNet 版 +0.0112）。
 set -euo pipefail
 
 : "${BATCH_DIR:?缺少 BATCH_DIR}"
@@ -20,7 +20,7 @@ CK=(
   "$REPO/results/batch_20261021_b/g04_densenet201_320_e10_s42_full/best.pth"
   "$REPO/results/batch_20261022_b/i01_effv2s_distill5_320_e10_s42_full/best.pth"
   "$REPO/results/batch_20261024_b/k01_convnext_t_320_e25_s7_full/best.pth"
-  "$REPO/results/batch_20261024_b/k04_convnext_s_320_e25_s42_full/best.pth"
+  "$REPO/results/batch_20261026_b/n02_resnet50_biovil_320_e10_s7_full/best.pth"
 )
 
 echo "=============================================================="
@@ -40,13 +40,13 @@ fi
 "$PY" "$REPO/src/make_submission.py" \
   --ckpt "${CK[@]}" \
   --cache-dir "$CXR_CACHE_320" \
-  --out "$OUT/sub_20261022_4ens.csv" \
+  --out "$OUT/sub_20261027_4ens.csv" \
   --agg mean \
   "${TC[@]}"
 
 echo ""
-wc -l "$OUT/sub_20261022_4ens.csv"
-sha256sum "$OUT/sub_20261022_4ens.csv"
+wc -l "$OUT/sub_20261027_4ens.csv"
+sha256sum "$OUT/sub_20261027_4ens.csv"
 
 # ---- 2) 量延迟：full 与 draft 对比 + 成员数 4/2/1
 echo ""

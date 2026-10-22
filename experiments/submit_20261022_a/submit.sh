@@ -18,15 +18,15 @@ export BATCH_ID
 mkdir -p "$HERE/logs" "$REPO/results/$BATCH_ID"
 
 echo "=============================================================="
-echo " $BATCH_ID · 4 成员提交包（441.0MB）+ 延迟测量"
+echo " $BATCH_ID · 4 成员提交包（342.1MB，含 BioViL-T）+ 延迟测量"
 echo ""
 echo "  g04 DenseNet201      69.1MB"
 echo "  i01 EfficientNetV2   77.0MB  蒸馏"
 echo "  k01 ConvNeXt-T      106.2MB  25 轮"
-echo "  k04 ConvNeXt-S      188.7MB  25 轮"
+echo "  n02 ResNet-50+BioViL  89.8MB  ← 胸部基础模型，今天验证有效"
 echo ""
-echo "  官方 valid mean = 0.814248（当前线上 77.22 那版是 0.813258）"
-echo "  6 成员版本 0.814275，只高 0.00003，但前向多 1/3 —— 取 4 成员"
+echo "  官方 valid mean = 0.814540（当前线上 77.22 那版是 0.813258）"
+echo "  342.1MB 就做到 0.81454，比 460.9MB 那版还高，且前向只有 4 次"
 echo "=============================================================="
 
 FAIL=0
@@ -37,7 +37,7 @@ for t in \
   "results/batch_20261021_b/g04_densenet201_320_e10_s42_full/best.pth" \
   "results/batch_20261022_b/i01_effv2s_distill5_320_e10_s42_full/best.pth" \
   "results/batch_20261024_b/k01_convnext_t_320_e25_s7_full/best.pth" \
-  "results/batch_20261024_b/k04_convnext_s_320_e25_s42_full/best.pth" ; do
+  "results/batch_20261026_b/n02_resnet50_biovil_320_e10_s7_full/best.pth" ; do
   if [ -f "$REPO/$t" ]; then
     echo "  ✅ $(du -h "$REPO/$t" | cut -f1)  $(basename "$(dirname "$t")")"
   else
@@ -74,8 +74,8 @@ cat <<EOF
 RES=$REPO/results/$BATCH_ID
 
 # 1) 提交文件
-wc -l \$RES/sub_20261022_4ens.csv      # 必须 14141
-sha256sum \$RES/sub_20261022_4ens.csv
+wc -l \$RES/sub_20261027_4ens.csv      # 必须 14141
+sha256sum \$RES/sub_20261027_4ens.csv
 
 # 2) 延迟读数（这次一定要拿到，上一批的 bench 没回来）
 cat \$RES/bench4m.txt

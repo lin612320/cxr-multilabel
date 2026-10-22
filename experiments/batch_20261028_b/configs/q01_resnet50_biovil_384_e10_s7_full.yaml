@@ -1,0 +1,43 @@
+# Q1 · ResNet-50 + BioViL 初始化 @384（原生分辨率）
+#
+# 【为什么是 384：BioViL-T 是在 448×448 上训练的，我们一直用 320 喂它】
+#
+# 已经验证：BioViL-T 初始化在 @320 上给 resnet50 带来 +0.0112（0.7838 → 0.794989）。
+# 但那是把 448 预训练的模型压到 320 用 —— 输入分辨率和预训练时差了一倍多，
+# 空间细节被削掉了。而胸片的病灶（结节、渗出）本来就小。
+#
+# 已有的 @384 实验（ImageNet 初始化）是中性甚至略降，但这不能推出
+# "BioViL @384 也没用" —— ImageNet 模型没在 448 上训练过，它是被拉伸的；
+# BioViL 是回到自己的原生尺度。
+#
+# 对照：n02 = resnet50 + BioViL @320 = 0.794989（官方 valid，max 聚合）
+# 判据：≥ 0.8000 说明分辨率对胸部预训练模型确实关键
+# 估计耗时：约 30 分钟（A100，384 比 320 慢约 1.5 倍）
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_384}
+
+model: resnet50
+pretrained: true
+init_from: weights/biovil/biovil_t_resnet50.pth
+size: 384
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 7
+fold: 0
+valid_official: true
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

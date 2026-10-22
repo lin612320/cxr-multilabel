@@ -1,0 +1,47 @@
+# Q2 · ResNet-50 + BioViL @384 + 蒸馏（老师 = 当前最优 4 成员集成 0.814540）
+#
+# 与 Q1 同参，只加蒸馏。用来回答两个问题：
+#   1. 384 + BioViL 单独能给多少（Q1）
+#   2. 再叠上蒸馏能到多少（Q2）
+#
+# 注意：蒸馏的老师都是 @320 训出来的，学生用 @384 输入。
+# 这不是问题 —— teacher 只提供软标签（10 维概率），与输入分辨率无关。
+#
+# 判据：≥ 0.8100 说明 89.8MB 的模型已接近 342MB 集成
+# 估计耗时：约 35 分钟（A100，4 个老师前向 + 384 训练）
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_384}
+
+model: resnet50
+pretrained: true
+init_from: weights/biovil/biovil_t_resnet50.pth
+size: 384
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+distill_from:
+  - results/batch_20261021_b/g04_densenet201_320_e10_s42_full/best.pth
+  - results/batch_20261022_b/i01_effv2s_distill5_320_e10_s42_full/best.pth
+  - results/batch_20261024_b/k01_convnext_t_320_e25_s7_full/best.pth
+  - results/batch_20261026_b/n02_resnet50_biovil_320_e10_s7_full/best.pth
+distill_alpha: 0.90
+distill_T: 2.0
+
+warmup_epochs: 1
+amp: true
+
+seed: 7
+fold: 0
+valid_official: true
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

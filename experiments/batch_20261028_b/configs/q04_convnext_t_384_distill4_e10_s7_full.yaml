@@ -1,0 +1,50 @@
+# Q4 · ConvNeXt-T @384 + 蒸馏（最强家族 × 高分辨率 × 蒸馏）
+#
+# 为什么还要这一条：j04（convnext_t + 蒸馏 @320）是全场最强单模型 **0.810713**。
+# 如果 @384 对它有用，那它可能单独冲上 0.815+，直接顶替 342MB 集成。
+#
+# 与 j04 的差别只有两处：
+#   分辨率 320 → 384
+#   老师换成当前最优 4 成员集成（0.814540），比 j04 当时的 6 成员老师更强
+#
+# 注意：这一条的 @384 是"ImageNet 初始化 + 384"，之前测过是中性（h03 = 0.7932 vs
+# f01 @320 = 0.7941）。所以如果 Q4 比 j04 高，那收益来自【蒸馏 + 更高分辨率】的组合，
+# 而不是分辨率单独。这正是要区分的东西。
+#
+# 判据：≥ 0.8150 就是突破，可以直接单模型提交（106.2MB，延迟也好）
+# 估计耗时：约 38 分钟（A100）
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_384}
+
+model: convnext_tiny
+pretrained: true
+size: 384
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+distill_from:
+  - results/batch_20261021_b/g04_densenet201_320_e10_s42_full/best.pth
+  - results/batch_20261022_b/i01_effv2s_distill5_320_e10_s42_full/best.pth
+  - results/batch_20261024_b/k01_convnext_t_320_e25_s7_full/best.pth
+  - results/batch_20261026_b/n02_resnet50_biovil_320_e10_s7_full/best.pth
+distill_alpha: 0.90
+distill_T: 2.0
+
+warmup_epochs: 1
+amp: true
+
+seed: 7
+fold: 0
+valid_official: true
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

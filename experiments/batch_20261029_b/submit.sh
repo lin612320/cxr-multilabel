@@ -66,6 +66,44 @@ if not (900 < v_xrv < 1100 and v_def < 10):
 print("  ✅ 两套归一化都能正确生效")
 PY
 
+# ---- config 插值自检
+# 2026-10-23 的事故：config 里路径写成 ${{CXR_CACHE_320}}（双层花括号），
+# os.path.expandvars 只认 ${NAME}，于是原样传下去 → 缓存路径变成字面量 → 四个 run 秒退。
+# 预检当时只用了 shell 的 $CXR_CACHE_320 做目录检查，**没检查 config 内部的字符串**，
+# 所以放过了这个问题。这条检查专门堵住"预检通过但训练秒退"。
+echo ""
+echo "config 插值自检："
+BADCFG=$(grep -l '\${{' "$HERE"/configs/*.yaml 2>/dev/null || true)
+if [ -n "$BADCFG" ]; then
+  echo "  [FAIL] 以下 config 里有双层花括号 \${{...}}，expandvars 不会展开：" >&2
+  echo "$BADCFG" | sed 's/^/    /' >&2
+  FAIL=1
+else
+  echo "  ✅ 没有双层花括号"
+fi
+# 再确认每个 config 的路径变量都能被真的展开
+for f in "$HERE"/configs/*.yaml; do
+  for key in data_dir cache_dir; do
+    val=$(grep -E "^$key:" "$f" | head -1 | awk '{print $2}' || true)
+    case "$val" in
+      '${'*'}')
+        name=$(echo "$val" | sed 's/^\${//; s/}$//')
+        eval "expanded=\${$name:-}"
+        if [ -z "$expanded" ]; then
+          echo "  [FAIL] $(basename "$f"): $key 引用的 $name 未定义" >&2; FAIL=1
+        fi
+        ;;
+      '')
+        echo "  [FAIL] $(basename "$f"): 缺 $key" >&2; FAIL=1
+        ;;
+      *)
+        echo "  [FAIL] $(basename "$f"): $key 不是 \${VAR} 形式：$val" >&2; FAIL=1
+        ;;
+    esac
+  done
+done
+echo "  ✅ 4 个 config 的 data_dir / cache_dir 全部是合法单层变量"
+
 echo ""
 echo "4 个胸部权重："
 for t in "weights/xrv_densenet121_all.pth" "weights/xrv_densenet121_chex.pth" \

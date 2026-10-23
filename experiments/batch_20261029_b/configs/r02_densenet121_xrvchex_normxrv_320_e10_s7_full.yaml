@@ -16,8 +16,8 @@
 # 判据：≥ 0.7996（g03 + 0.008）算 XRV 这条路真的成立
 # 估计耗时：约 15 分钟（A100，densenet121 @320 很快）
 
-data_dir: ${{CXR_DATA}}
-cache_dir: ${{CXR_CACHE_320}}
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
 
 model: densenet121
 pretrained: true

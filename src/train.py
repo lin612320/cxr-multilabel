@@ -191,6 +191,39 @@ def build_model(name: str, num_classes: int, pretrained: bool,
     return model
 
 
+def _swa_accumulate(acc: dict | None, n: int, model: nn.Module):
+    """把当前权重按 float32 累加到 CPU，返回 (acc, n+1)。
+
+    SWA（Stochastic Weight Averaging）的廉价版本：末 N 个 epoch 的权重逐元素平均。
+    只累加浮点张量 —— num_batches_tracked 是 int64，直接相加会把 dtype 弄坏。
+    累加放 CPU，避免在 GPU 上多占一份 106MB 以上的显存。
+    """
+    sd = model.state_dict()
+    with torch.no_grad():
+        if acc is None:
+            acc = {k: v.detach().float().cpu().clone()
+                   for k, v in sd.items() if v.is_floating_point()}
+        else:
+            for k, v in sd.items():
+                if k in acc:
+                    acc[k] += v.detach().float().cpu()
+    return acc, n + 1
+
+
+def _swa_average(acc: dict | None, n: int, model: nn.Module) -> nn.Module:
+    """把累积平均原地写回模型。非浮点 buffer（如 num_batches_tracked）保持原值。"""
+    if acc is None or n <= 0:
+        return model
+    new = {}
+    for k, v in model.state_dict().items():
+        if k in acc and v.is_floating_point():
+            new[k] = (acc[k] / n).to(dtype=v.dtype, device=v.device)
+        else:
+            new[k] = v
+    model.load_state_dict(new)
+    return model
+
+
 def model_report(model: nn.Module) -> tuple[int, float]:
     n = sum(p.numel() for p in model.parameters())
     mb = n * 4 / 2**20      # fp32
@@ -637,6 +670,15 @@ def main() -> int:
 
     # ---- 数据 ----
     ds_kwargs = {"fold": int(cfg.get("fold", 0))} if not cfg.get("valid_official") else {}
+    # 归一化覆盖：外部预训练模型可能要求自己的输入口径
+    # （典型：torchxrayvision 期望 [-1024,1024]，即 mean=0.5 / std=1/2048）
+    if cfg.get("norm_mean") is not None:
+        ds_kwargs["mean_override"] = float(cfg["norm_mean"])
+    if cfg.get("norm_std") is not None:
+        ds_kwargs["std_override"] = float(cfg["norm_std"])
+    if ds_kwargs.get("mean_override") is not None:
+        llog(f"⚠️  归一化被覆盖：mean={ds_kwargs['mean_override']} "
+             f"std={ds_kwargs.get('std_override')}（不覆盖则用缓存统计值）")
     ds = build_datasets(cache_dir, data_dir, args.data_split,
                         valid_official=bool(cfg.get("valid_official", False)), **ds_kwargs)
     tr, va = ds["train"], ds["valid"]
@@ -810,6 +852,12 @@ def main() -> int:
     wd = float(cfg.get("weight_decay", 1e-4))
     warmup = int(cfg.get("warmup_epochs", 2))
     best_metric = -1.0
+    # SWA：默认关闭（swa_last_n=0），只有配置里显式写了才启用，
+    # 保证不改变任何历史配置的行为。
+    swa_last_n = int(cfg.get("swa_last_n", 0) or 0)
+    swa_acc, swa_n = None, 0
+    if swa_last_n > 0:
+        llog(f"SWA 已开启：对末 {swa_last_n} 个 epoch 的权重做逐元素平均")
 
     # ---- DRW：前若干 epoch 均匀权重，之后切类平衡权重 ----
     drw_w = None
@@ -976,10 +1024,39 @@ def main() -> int:
             }, out_dir / "best.pth")
             llog(f"         └─ 新的最佳，已保存 best.pth（macro_auc={best_metric:.4f}）")
 
+        if swa_last_n > 0 and epoch > epochs - swa_last_n:
+            swa_acc, swa_n = _swa_accumulate(swa_acc, swa_n, model)
+            llog(f"        └─ SWA 累积 {swa_n}/{swa_last_n}（epoch {epoch}）")
+
         if np.isnan(tr_loss) or np.isnan(ev["macro_auc"]):
             llog("检测到 NaN，终止训练")
             log_fh.close()
             return 1
+
+    # ---- SWA：末 N 个 epoch 的权重平均，比 best.pth 好才覆盖 ----
+    if swa_acc is not None and swa_n > 0:
+        _swa_average(swa_acc, swa_n, model)
+        swa_ev = evaluate(model, va_loader, device, va_labels, str(cfg.get("agg", "max")))
+        llog("")
+        llog(f"SWA（末 {swa_n}/{epochs} 个 epoch 平均）"
+             f"macro_auc={swa_ev['macro_auc']:.4f}  best.pth={best_metric:.4f}")
+        if not np.isnan(swa_ev["macro_auc"]) and swa_ev["macro_auc"] > best_metric:
+            best_metric = swa_ev["macro_auc"]
+            torch.save({
+                "model": model.state_dict(),
+                "epoch": epochs,
+                "macro_auc": best_metric,
+                "run_id": args.run_id,
+                "model_name": name,
+                "size": int(ds["cache"].size),
+                "pretrained": pretrained,
+                "config": cfg,
+                "swa": True,
+                "swa_n": swa_n,
+            }, out_dir / "best.pth")
+            llog(f"        └─ SWA 权重更好，已覆盖 best.pth（macro_auc={best_metric:.4f}）")
+        else:
+            llog("        └─ SWA 未超过 best.pth，保留原权重")
 
     # ---- 收尾：用最优权重复评一次 ----
     ckpt = out_dir / "best.pth"

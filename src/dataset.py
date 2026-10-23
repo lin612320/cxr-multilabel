@@ -257,11 +257,21 @@ class CXRDataset(Dataset):
 
 def build_datasets(cache_dir: str | Path, data_dir: str | Path,
                    folds_file: str | Path | None = None, fold: int = 0,
-                   valid_official: bool = False) -> dict:
+                   valid_official: bool = False,
+                   mean_override: float | None = None,
+                   std_override: float | None = None) -> dict:
     """构造 {train, valid} 两个数据集。
 
     valid_official=False（默认）：用 splits/cv5.json 的第 fold 折做验证
     valid_official=True ：用官方 valid 做验证，训练集用全部 train
+
+    mean_override / std_override：覆盖缓存统计出来的归一化参数。
+    为什么需要：外部预训练模型可能要求自己的输入口径。最典型的是
+    torchxrayvision，它期望像素被映射到 [-1024, 1024]（等价于 mean=0.5,
+    std=1/2048≈0.000488），而我们的默认口径是 mean≈0.5 / std≈0.25。
+    喂错归一化会让预训练特征失效 —— 2026-10-23 复查发现，当年
+    「胸部预训练只有 ±0.0025」的结论可能就是这么来的（不是权重没用，
+    是输入口径不匹配）。BioViL 之所以有效（+0.0112），正因为它用标准 ImageNet 归一化。
     """
     cache = CXRCache(cache_dir)
     data_dir = Path(data_dir)
@@ -271,6 +281,10 @@ def build_datasets(cache_dir: str | Path, data_dir: str | Path,
 
     if valid_official:
         mean, std = compute_stats(cache, "train")
+        if mean_override is not None:
+            mean = float(mean_override)
+        if std_override is not None:
+            std = float(std_override)
         return {
             "train": CXRDataset(cache, "train", train_map, None, True, mean, std),
             "valid": CXRDataset(cache, "valid", valid_map, None, False, mean, std),
@@ -282,6 +296,10 @@ def build_datasets(cache_dir: str | Path, data_dir: str | Path,
     folds = json.loads(Path(folds_file).read_text(encoding="utf-8"))["folds"]
     f = next(x for x in folds if x["fold"] == fold)
     mean, std = compute_stats(cache, "train")
+    if mean_override is not None:
+        mean = float(mean_override)
+    if std_override is not None:
+        std = float(std_override)
     return {
         "train": CXRDataset(cache, "train", train_map, f["train_studies"], True, mean, std),
         "valid": CXRDataset(cache, "train", train_map, f["val_studies"], False, mean, std),

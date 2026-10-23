@@ -1,0 +1,48 @@
+# R4 · DenseNet121 + XRV(all) + **默认归一化**（对照组）
+#
+# 【重测胸部分类预训练：这次用对归一化】
+#
+# 背景：2026-10-23 复查发现一个可能的假阴性。torchxrayvision 的模型期望输入被映射到
+# [-1024, 1024]（等价 mean=0.5 / std=1/2048），而我们一直用缓存统计口径
+# （mean≈0.5 / std≈0.25，数值量级 ±2）。**喂错归一化，预训练特征等于白用。**
+#
+# 这能解释一个反常现象：BioViL（对比学习）给了 +0.0112，而 XRV（分类预训练）
+# 只有 ±0.0025 —— 分类预训练按文献该更强，除非输入口径不匹配。
+# BioViL 用的是标准 ImageNet 归一化，正好跟我们的默认口径相容，所以它有效。
+#
+# 对照：g03 = densenet121 + ImageNet 初始化 + 默认归一化，同架构同种子，
+#       官方 valid 0.791574。
+#
+# 判据：≥ 0.7996（g03 + 0.008）算 XRV 这条路真的成立
+# 估计耗时：约 15 分钟（A100，densenet121 @320 很快）
+
+data_dir: ${{CXR_DATA}}
+cache_dir: ${{CXR_CACHE_320}}
+
+model: densenet121
+pretrained: true
+init_from: weights/xrv_densenet121_all.pth
+size: 320
+
+# ⚠️ 本 run 故意【不设】norm_mean / norm_std，用缓存统计口径（±2 量级）。
+# 它和 R1 的唯一差别就是归一化：若 R1 明显高于 R4，说明当年的假阴性确实是归一化造成的。
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 7
+fold: 0
+valid_official: true
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

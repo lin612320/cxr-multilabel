@@ -1,0 +1,194 @@
+{
+  "split": "test",
+  "members": [
+    {
+      "run_id": "g01_effv2s_320_e10_s7_full",
+      "ckpt": "/home/scc/pb24010438/projects/cxr-multilabel/results/batch_20261021_b/g01_effv2s_320_e10_s7_full/best.pth",
+      "model": "efficientnet_v2_s",
+      "size": 320,
+      "n_params": 20190298,
+      "fp32_mb": 77.02,
+      "fp16_mb": 38.51,
+      "epoch": 3,
+      "val_macro_auc": 0.7903017253646736
+    },
+    {
+      "run_id": "g02_effv2s_320_e10_s42_full",
+      "ckpt": "/home/scc/pb24010438/projects/cxr-multilabel/results/batch_20261021_b/g02_effv2s_320_e10_s42_full/best.pth",
+      "model": "efficientnet_v2_s",
+      "size": 320,
+      "n_params": 20190298,
+      "fp32_mb": 77.02,
+      "fp16_mb": 38.51,
+      "epoch": 5,
+      "val_macro_auc": 0.794939936220478
+    },
+    {
+      "run_id": "g03_densenet121_320_e10_s7_full",
+      "ckpt": "/home/scc/pb24010438/projects/cxr-multilabel/results/batch_20261021_b/g03_densenet121_320_e10_s7_full/best.pth",
+      "model": "densenet121",
+      "size": 320,
+      "n_params": 6964106,
+      "fp32_mb": 26.57,
+      "fp16_mb": 13.28,
+      "epoch": 5,
+      "val_macro_auc": 0.7915742790950804
+    },
+    {
+      "run_id": "g04_densenet201_320_e10_s42_full",
+      "ckpt": "/home/scc/pb24010438/projects/cxr-multilabel/results/batch_20261021_b/g04_densenet201_320_e10_s42_full/best.pth",
+      "model": "densenet201",
+      "size": 320,
+      "n_params": 18112138,
+      "fp32_mb": 69.09,
+      "fp16_mb": 34.55,
+      "epoch": 4,
+      "val_macro_auc": 0.7935077314852237
+    },
+    {
+      "run_id": "g06_swinv2t_320_e10_s7_full",
+      "ckpt": "/home/scc/pb24010438/projects/cxr-multilabel/results/batch_20261021_b/g06_swinv2t_320_e10_s7_full/best.pth",
+      "model": "swin_v2_t",
+      "size": 320,
+      "n_params": 27590260,
+      "fp32_mb": 105.25,
+      "fp16_mb": 52.62,
+      "epoch": 6,
+      "val_macro_auc": 0.7028794425604163
+    },
+    {
+      "run_id": "h01_densenet121_384_e10_s7_full",
+      "ckpt": "/home/scc/pb24010438/projects/cxr-multilabel/results/batch_20261022_b/h01_densenet121_384_e10_s7_full/best.pth",
+      "model": "densenet121",
+      "size": 384,
+      "n_params": 6964106,
+      "fp32_mb": 26.57,
+      "fp16_mb": 13.28,
+      "epoch": 5,
+      "val_macro_auc": 0.7858907976458455
+    },
+    {
+      "run_id": "h02_effv2s_384_e10_s42_full",
+      "ckpt": "/home/scc/pb24010438/projects/cxr-multilabel/results/batch_20261022_b/h02_effv2s_384_e10_s42_full/best.pth",
+      "model": "efficientnet_v2_s",
+      "size": 384,
+      "n_params": 20190298,
+      "fp32_mb": 77.02,
+      "fp16_mb": 38.51,
+      "epoch": 3,
+      "val_macro_auc": 0.7955577661104507
+    },
+    {
+      "run_id": "h03_convnext_t_384_e10_s7_full",
+      "ckpt": "/home/scc/pb24010438/projects/cxr-multilabel/results/batch_20261022_b/h03_convnext_t_384_e10_s7_full/best.pth",
+      "model": "convnext_tiny",
+      "size": 384,
+      "n_params": 27827818,
+      "fp32_mb": 106.15,
+      "fp16_mb": 53.08,
+      "epoch": 5,
+      "val_macro_auc": 0.7931907295305446
+    },
+    {
+      "run_id": "k01_convnext_t_320_e25_s7_full",
+      "ckpt": "/home/scc/pb24010438/projects/cxr-multilabel/results/batch_20261024_b/k01_convnext_t_320_e25_s7_full/best.pth",
+      "model": "convnext_tiny",
+      "size": 320,
+      "n_params": 27827818,
+      "fp32_mb": 106.15,
+      "fp16_mb": 53.08,
+      "epoch": 7,
+      "val_macro_auc": 0.7915692537701181
+    },
+    {
+      "run_id": "k02_effv2s_320_e25_s42_full",
+      "ckpt": "/home/scc/pb24010438/projects/cxr-multilabel/results/batch_20261024_b/k02_effv2s_320_e25_s42_full/best.pth",
+      "model": "efficientnet_v2_s",
+      "size": 320,
+      "n_params": 20190298,
+      "fp32_mb": 77.02,
+      "fp16_mb": 38.51,
+      "epoch": 7,
+      "val_macro_auc": 0.7921566803195285
+    },
+    {
+      "run_id": "k03_densenet201_320_e25_s42_full",
+      "ckpt": "/home/scc/pb24010438/projects/cxr-multilabel/results/batch_20261024_b/k03_densenet201_320_e25_s42_full/best.pth",
+      "model": "densenet201",
+      "size": 320,
+      "n_params": 18112138,
+      "fp32_mb": 69.09,
+      "fp16_mb": 34.55,
+      "epoch": 4,
+      "val_macro_auc": 0.7798570061412573
+    },
+    {
+      "run_id": "k04_convnext_s_320_e25_s42_full",
+      "ckpt": "/home/scc/pb24010438/projects/cxr-multilabel/results/batch_20261024_b/k04_convnext_s_320_e25_s42_full/best.pth",
+      "model": "convnext_small",
+      "size": 320,
+      "n_params": 49462378,
+      "fp32_mb": 188.68,
+      "fp16_mb": 94.34,
+      "epoch": 7,
+      "val_macro_auc": 0.8010938524173662
+    },
+    {
+      "run_id": "f01_convnext_t_320_e10_s7_full",
+      "ckpt": "/home/scc/pb24010438/projects/cxr-multilabel/results/batch_20261026_a/f01_convnext_t_320_e10_s7_full/best.pth",
+      "model": "convnext_tiny",
+      "size": 320,
+      "n_params": 27827818,
+      "fp32_mb": 106.15,
+      "fp16_mb": 53.08,
+      "epoch": 6,
+      "val_macro_auc": 0.7885866957689535
+    },
+    {
+      "run_id": "f02_convnext_s_320_e10_s42_full",
+      "ckpt": "/home/scc/pb24010438/projects/cxr-multilabel/results/batch_20261026_a/f02_convnext_s_320_e10_s42_full/best.pth",
+      "model": "convnext_small",
+      "size": 320,
+      "n_params": 49462378,
+      "fp32_mb": 188.68,
+      "fp16_mb": 94.34,
+      "epoch": 4,
+      "val_macro_auc": 0.7976478918306252
+    },
+    {
+      "run_id": "n01_resnet50_imagenet_320_e10_s7_full",
+      "ckpt": "/home/scc/pb24010438/projects/cxr-multilabel/results/batch_20261026_b/n01_resnet50_imagenet_320_e10_s7_full/best.pth",
+      "model": "resnet50",
+      "size": 320,
+      "n_params": 23528522,
+      "fp32_mb": 89.75,
+      "fp16_mb": 44.88,
+      "epoch": 4,
+      "val_macro_auc": 0.7838008315894973
+    },
+    {
+      "run_id": "m01_convnext_t_ssl_320_e10_s7_full",
+      "ckpt": "/home/scc/pb24010438/projects/cxr-multilabel/results/batch_20261025_b/m01_convnext_t_ssl_320_e10_s7_full/best.pth",
+      "model": "convnext_tiny",
+      "size": 320,
+      "n_params": 27827818,
+      "fp32_mb": 106.15,
+      "fp16_mb": 53.08,
+      "epoch": 5,
+      "val_macro_auc": 0.7936534022204984
+    },
+    {
+      "run_id": "m02_convnext_t_ssl_320_e10_s42_full",
+      "ckpt": "/home/scc/pb24010438/projects/cxr-multilabel/results/batch_20261025_b/m02_convnext_t_ssl_320_e10_s42_full/best.pth",
+      "model": "convnext_tiny",
+      "size": 320,
+      "n_params": 27827818,
+      "fp32_mb": 106.15,
+      "fp16_mb": 53.08,
+      "epoch": 5,
+      "val_macro_auc": 0.8002640523357097
+    }
+  ],
+  "missing": [],
+  "failed": []
+}

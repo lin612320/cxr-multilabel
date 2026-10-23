@@ -1,0 +1,72 @@
+==============================================================================
+RUN g04_cnxtt_f0_view_head    device=cuda    seed=42
+==============================================================================
+  env: python=3.12.3 torch=2.10.0+cu128 torchvision=0.25.0+cu128 numpy=2.5.4
+       cuda=12.8 gpu=NVIDIA A100-SXM4-80GB
+  config sha256 = 7ad9dee5759f6d3f99838cbdf80784e507a32035ee4dab8d9016f74dd7172f01
+  split  sha256 = f1dc79efb9c0e1b0f219c1461cb7bff9dea5e19889228ab338b6c6b67613399d
+  cfg.agg = mean
+  cfg.amp = True
+  cfg.batch_size = 32
+  cfg.cache_dir = ${CXR_CACHE_320}
+  cfg.data_dir = ${CXR_DATA}
+  cfg.epochs = 10
+  cfg.fold = 0
+  cfg.head_lr_mult = 10.0
+  cfg.loss = bce
+  cfg.lr = 0.0001
+  cfg.model = convnext_tiny
+  cfg.pos_weight = auto
+  cfg.pretrained = True
+  cfg.seed = 42
+  cfg.size = 320
+  cfg.valid_official = False
+  cfg.view_dim = 5
+  cfg.warmup_epochs = 1
+  cfg.weight_decay = 0.0001
+  cfg.workers = 3
+  cache index sha256 = dd16b879846918d31c70aa227c70912725c82046c658022cacacc239392fba8e
+train 24,283 图 / 14,810 study
+valid 6,061 图 / 3,703 study
+
+⚠️  pretrained=true：使用 ImageNet 预训练权重。
+    官方 FAQ 已确认允许：『可以用外部开源的预训练模型权重，不限制』。
+
+⚠️  体位条件头：主干特征 ⊕ 5 维体位 one-hot → 线性头
+    体位取值: AP, PA, LATERAL, LL, OTHER
+    训练集体位缺失（归 OTHER）: 0/24283 张
+model convnext_tiny: 27.83M 参数，fp32 约 106 MB （上限 500 MB）
+pos_weight(auto): c1=20.0 c2=20.0 c3=20.0 c4=12.2 c5=8.4 c6=4.4 c7=4.4 c8=3.5 c9=3.6 c10=1.4
+[epoch 1/10] train_loss=0.9796 val_macro_auc=0.7720 val_macro_f1=0.3912 lr=1.00e-04 time=79s
+         └─ 新的最佳，已保存 best.pth（macro_auc=0.7720）
+        └─ 已存 epoch_01.pth  sha256=e424eb3a674c52a7…
+[epoch 2/10] train_loss=0.8841 val_macro_auc=0.7983 val_macro_f1=0.4072 lr=9.70e-05 time=50s
+         └─ 新的最佳，已保存 best.pth（macro_auc=0.7983）
+        └─ 已存 epoch_02.pth  sha256=0154135cbfddb3d9…
+[epoch 3/10] train_loss=0.8292 val_macro_auc=0.7988 val_macro_f1=0.4191 lr=8.83e-05 time=50s
+         └─ 新的最佳，已保存 best.pth（macro_auc=0.7988）
+        └─ 已存 epoch_03.pth  sha256=15418c1346e96e45…
+[epoch 4/10] train_loss=0.7676 val_macro_auc=0.8004 val_macro_f1=0.4147 lr=7.50e-05 time=49s
+         └─ 新的最佳，已保存 best.pth（macro_auc=0.8004）
+        └─ 已存 epoch_04.pth  sha256=fd860832df227ce2…
+[epoch 5/10] train_loss=0.6851 val_macro_auc=0.7958 val_macro_f1=0.4215 lr=5.87e-05 time=49s
+        └─ 已存 epoch_05.pth  sha256=6d4dcdbfdd2590d8…
+[epoch 6/10] train_loss=0.5769 val_macro_auc=0.7900 val_macro_f1=0.4312 lr=4.13e-05 time=49s
+        └─ 已存 epoch_06.pth  sha256=596ab1c1b852a5b3…
+[epoch 7/10] train_loss=0.4858 val_macro_auc=0.7868 val_macro_f1=0.4316 lr=2.50e-05 time=49s
+        └─ 已存 epoch_07.pth  sha256=29e8a8c6297993b5…
+[epoch 8/10] train_loss=0.4200 val_macro_auc=0.7832 val_macro_f1=0.4280 lr=1.17e-05 time=49s
+        └─ 已存 epoch_08.pth  sha256=6b74720d7dcff4fb…
+[epoch 9/10] train_loss=0.3743 val_macro_auc=0.7778 val_macro_f1=0.4257 lr=3.02e-06 time=49s
+        └─ 已存 epoch_09.pth  sha256=d3010f7a8aed11bb…
+[epoch 10/10] train_loss=0.3538 val_macro_auc=0.7782 val_macro_f1=0.4244 lr=0.00e+00 time=49s
+        └─ 已存 epoch_10.pth  sha256=763e1f8f48f97062…
+
+最佳 epoch=4  macro_auc=0.8004
+per-class AUC: c1=0.7060 c2=0.8104 c3=0.8038 c4=0.7178 c5=0.8607 c6=0.7865 c7=0.7961 c8=0.7440 c9=0.9065 c10=0.8727
+        └─ 已存 val_pred.npz（6,061 图 / 3,703 study）
+
+备查材料已落盘：provenance.json（环境/种子/权重sha256/10 个 epoch checkpoint 指纹）
+
+完成，用时 8.9 分钟
+-> /home/scc/pb24010438/projects/cxr-multilabel/results/batch_20261103_a/g04_cnxtt_f0_view_head/metrics.json

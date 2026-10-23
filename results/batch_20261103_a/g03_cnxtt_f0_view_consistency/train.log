@@ -1,0 +1,112 @@
+==============================================================================
+RUN g03_cnxtt_f0_view_consistency    device=cuda    seed=42
+==============================================================================
+  env: python=3.12.3 torch=2.10.0+cu128 torchvision=0.25.0+cu128 numpy=2.5.4
+       cuda=12.8 gpu=NVIDIA A100-SXM4-80GB
+  config sha256 = 9afced0d8c0d288d7a7273bea454a2014c1387de9f090fe609843e8cd7288659
+  split  sha256 = f1dc79efb9c0e1b0f219c1461cb7bff9dea5e19889228ab338b6c6b67613399d
+  cfg.agg = mean
+  cfg.amp = True
+  cfg.batch_size = 32
+  cfg.cache_dir = ${CXR_CACHE_320}
+  cfg.data_dir = ${CXR_DATA}
+  cfg.epochs = 10
+  cfg.fold = 0
+  cfg.grouped_batch = True
+  cfg.head_lr_mult = 10.0
+  cfg.loss = bce
+  cfg.lr = 0.0001
+  cfg.model = convnext_tiny
+  cfg.pos_weight = auto
+  cfg.pretrained = True
+  cfg.seed = 42
+  cfg.size = 320
+  cfg.valid_official = False
+  cfg.view_consistency = 0.1
+  cfg.warmup_epochs = 1
+  cfg.weight_decay = 0.0001
+  cfg.workers = 3
+  cache index sha256 = dd16b879846918d31c70aa227c70912725c82046c658022cacacc239392fba8e
+train 24,283 图 / 14,810 study
+valid 6,061 图 / 3,703 study
+
+⚠️  grouped_batch：同一个 study 的所有图落在同一个 batch 里
+    batch 数=759（图数不固定，是预期的）
+    配合 view_consistency=0.1：同 study 各图预测互拉（标签相同，天然监督）
+
+⚠️  pretrained=true：使用 ImageNet 预训练权重。
+    官方 FAQ 已确认允许：『可以用外部开源的预训练模型权重，不限制』。
+model convnext_tiny: 27.83M 参数，fp32 约 106 MB （上限 500 MB）
+pos_weight(auto): c1=20.0 c2=20.0 c3=20.0 c4=12.2 c5=8.4 c6=4.4 c7=4.4 c8=3.5 c9=3.6 c10=1.4
+        [view-consistency] term=0.00083（λ=0.1）
+        [view-consistency] term=0.00285（λ=0.1）
+        [view-consistency] term=0.00129（λ=0.1）
+        [view-consistency] term=0.00466（λ=0.1）
+[epoch 1/10] train_loss=0.9924 val_macro_auc=0.7721 val_macro_f1=0.3863 lr=1.00e-04 time=120s
+         └─ 新的最佳，已保存 best.pth（macro_auc=0.7721）
+        └─ 已存 epoch_01.pth  sha256=c130cb9339995642…
+        [view-consistency] term=0.00345（λ=0.1）
+        [view-consistency] term=0.00547（λ=0.1）
+        [view-consistency] term=0.00437（λ=0.1）
+        [view-consistency] term=0.00533（λ=0.1）
+[epoch 2/10] train_loss=0.9032 val_macro_auc=0.7868 val_macro_f1=0.3699 lr=9.68e-05 time=58s
+         └─ 新的最佳，已保存 best.pth（macro_auc=0.7868）
+        └─ 已存 epoch_02.pth  sha256=473098be879fe8c6…
+        [view-consistency] term=0.00646（λ=0.1）
+        [view-consistency] term=0.00275（λ=0.1）
+        [view-consistency] term=0.00419（λ=0.1）
+        [view-consistency] term=0.00885（λ=0.1）
+[epoch 3/10] train_loss=0.8506 val_macro_auc=0.7931 val_macro_f1=0.4092 lr=8.78e-05 time=74s
+         └─ 新的最佳，已保存 best.pth（macro_auc=0.7931）
+        └─ 已存 epoch_03.pth  sha256=e82e734285de7595…
+        [view-consistency] term=0.01340（λ=0.1）
+        [view-consistency] term=0.00692（λ=0.1）
+        [view-consistency] term=0.00664（λ=0.1）
+        [view-consistency] term=0.00716（λ=0.1）
+[epoch 4/10] train_loss=0.8000 val_macro_auc=0.8014 val_macro_f1=0.4271 lr=7.41e-05 time=62s
+         └─ 新的最佳，已保存 best.pth（macro_auc=0.8014）
+        └─ 已存 epoch_04.pth  sha256=89677b4c8dcf0e45…
+        [view-consistency] term=0.00287（λ=0.1）
+        [view-consistency] term=0.00542（λ=0.1）
+        [view-consistency] term=0.01031（λ=0.1）
+        [view-consistency] term=0.00843（λ=0.1）
+[epoch 5/10] train_loss=0.7263 val_macro_auc=0.8007 val_macro_f1=0.4303 lr=5.74e-05 time=68s
+        └─ 已存 epoch_05.pth  sha256=b161d67393d0e8b3…
+        [view-consistency] term=0.01096（λ=0.1）
+        [view-consistency] term=0.00994（λ=0.1）
+        [view-consistency] term=0.00639（λ=0.1）
+        [view-consistency] term=0.00716（λ=0.1）
+[epoch 6/10] train_loss=0.6316 val_macro_auc=0.7927 val_macro_f1=0.4271 lr=3.98e-05 time=65s
+        └─ 已存 epoch_06.pth  sha256=58f8bc6495ec47b4…
+        [view-consistency] term=0.01285（λ=0.1）
+        [view-consistency] term=0.01016（λ=0.1）
+        [view-consistency] term=0.00791（λ=0.1）
+[epoch 7/10] train_loss=0.5337 val_macro_auc=0.7853 val_macro_f1=0.4284 lr=2.34e-05 time=64s
+        └─ 已存 epoch_07.pth  sha256=c6cb33ce287a32ee…
+        [view-consistency] term=0.00483（λ=0.1）
+        [view-consistency] term=0.00973（λ=0.1）
+        [view-consistency] term=0.01293（λ=0.1）
+        [view-consistency] term=0.00761（λ=0.1）
+[epoch 8/10] train_loss=0.4617 val_macro_auc=0.7813 val_macro_f1=0.4276 lr=1.04e-05 time=64s
+        └─ 已存 epoch_08.pth  sha256=d6fb89f768df18a6…
+        [view-consistency] term=0.00984（λ=0.1）
+        [view-consistency] term=0.00844（λ=0.1）
+        [view-consistency] term=0.01557（λ=0.1）
+        [view-consistency] term=0.01111（λ=0.1）
+[epoch 9/10] train_loss=0.4126 val_macro_auc=0.7786 val_macro_f1=0.4306 lr=2.26e-06 time=54s
+        └─ 已存 epoch_09.pth  sha256=0d772acf7efe6685…
+        [view-consistency] term=0.00629（λ=0.1）
+        [view-consistency] term=0.01366（λ=0.1）
+        [view-consistency] term=0.00532（λ=0.1）
+        [view-consistency] term=0.00884（λ=0.1）
+[epoch 10/10] train_loss=0.3987 val_macro_auc=0.7782 val_macro_f1=0.4296 lr=0.00e+00 time=66s
+        └─ 已存 epoch_10.pth  sha256=9ac5f2907218041d…
+
+最佳 epoch=4  macro_auc=0.8014
+per-class AUC: c1=0.7110 c2=0.8266 c3=0.8030 c4=0.7149 c5=0.8610 c6=0.7920 c7=0.7898 c8=0.7354 c9=0.9074 c10=0.8729
+        └─ 已存 val_pred.npz（6,061 图 / 3,703 study）
+
+备查材料已落盘：provenance.json（环境/种子/权重sha256/10 个 epoch checkpoint 指纹）
+
+完成，用时 11.8 分钟
+-> /home/scc/pb24010438/projects/cxr-multilabel/results/batch_20261103_a/g03_cnxtt_f0_view_consistency/metrics.json

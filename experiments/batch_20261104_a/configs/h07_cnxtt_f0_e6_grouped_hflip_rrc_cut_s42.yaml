@@ -1,0 +1,41 @@
+# H7 · H6 + 强增强（RRC 0.8~1.0 + Cutout p=0.3）
+#
+# 短轮本来会减少正则总量，加增强可能补回来。RRC 下限刻意取 0.8（不是 0.08），
+# Cutout 只在 2%~10% 面积、归一化后填 0（= 数据集均值，不造黑边）。
+#
+# 判据：对照 h06。若 ≈0，说明短轮已经够正则，强增强没必要。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_tiny
+pretrained: true
+size: 320
+
+epochs: 6
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: mean
+workers: 3
+
+# ---- 变量 ----
+grouped_batch: true
+hflip: 0.5
+rrc_min: 0.8
+rrc_max: 1.0
+cutout: 0.3
+cutout_scale: 0.10
+
+# 本文件进入 git 后冻结。

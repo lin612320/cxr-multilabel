@@ -1,0 +1,38 @@
+# H8 · grouped + 短轮 + 多视角一致性损失
+#
+# 2026103a 批 g03（grouped+一致性，e10）比 g02（只 grouped）只多 +0.0004，
+# 统计上分不开 —— 但那是 e10。短轮下一致性约束可能更有用（总更新少，
+# 每条约束的相对权重更大）。
+#
+# 判据：对照 h04。若仍 ≈0，一致性这条线彻底关掉。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_tiny
+pretrained: true
+size: 320
+
+epochs: 6
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: mean
+workers: 3
+
+# ---- 变量 ----
+grouped_batch: true
+view_consistency: 0.1
+
+# 本文件进入 git 后冻结。

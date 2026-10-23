@@ -1,0 +1,30 @@
+# 合规集成的候选成员（16 个）
+#
+# 规则：只用纯 ImageNet 或「官方训练数据自监督」初始化的成员。
+# 排除：任何 init_from: weights/{biovil,xrv,mocoxr}*、任何 resample: test_matched、
+#       以及它们的蒸馏学生。详见 10.23作业/合规审计_违规清单与处置_20261023.md
+#
+# ⚠️ 2026-10-23 从候选里**剔除** g06_swinv2t_320_e10_s7_full：
+#    batch_20261103_a 的推理作业实测它 ckpt 里记的 val macro-AUC 只有 0.7029，
+#    而同池其余 16 个都在 0.78~0.80。差 8~10 个点，不是正常波动，
+#    留在池子里会把最优子集搜索带偏。
+#
+# 这份清单给 scripts/search_ensemble_clean.py --run-ids-file 用。
+# 加了干净成员就往下追加；**不要删旧的**（删了历史提交就复现不了）。
+
+g01_effv2s_320_e10_s7_full
+g02_effv2s_320_e10_s42_full
+g03_densenet121_320_e10_s7_full
+g04_densenet201_320_e10_s42_full
+h01_densenet121_384_e10_s7_full
+h02_effv2s_384_e10_s42_full
+h03_convnext_t_384_e10_s7_full
+k01_convnext_t_320_e25_s7_full
+k02_effv2s_320_e25_s42_full
+k03_densenet201_320_e25_s42_full
+k04_convnext_s_320_e25_s42_full
+f01_convnext_t_320_e10_s7_full
+f02_convnext_s_320_e10_s42_full
+n01_resnet50_imagenet_320_e10_s7_full
+m01_convnext_t_ssl_320_e10_s7_full
+m02_convnext_t_ssl_320_e10_s42_full

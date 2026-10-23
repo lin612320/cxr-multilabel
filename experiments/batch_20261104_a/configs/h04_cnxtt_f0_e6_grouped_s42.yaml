@@ -1,0 +1,37 @@
+# H4 · grouped + 短轮（e6）
+#
+# 变量 = 相对 g02 只把 epochs 10→6（cosine 谷底落到峰值附近）。
+# 对照：h03（只有短轮）、g02（只有 grouped）。
+# 这样可以做 2×2：{grouped, 非grouped} × {e10, e6}。
+#
+# 判据：无PA子组 Δ ≥ +0.005 且 含PA 不低于 g02 的 0.8446。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_tiny
+pretrained: true
+size: 320
+
+epochs: 6
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: mean
+workers: 3
+
+# ---- 变量 ----
+grouped_batch: true
+
+# 本文件进入 git 后冻结。

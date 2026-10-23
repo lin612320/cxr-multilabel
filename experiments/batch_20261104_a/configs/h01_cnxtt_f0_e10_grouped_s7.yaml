@@ -1,0 +1,37 @@
+# H1 · grouped_batch 复验（seed 7）—— 用第二个种子验「无PA +0.008」是不是真的
+#
+# 2026103a 批：g02（只 grouped，seed42，e10）在**无PA子组**上 +0.0081，患者簇
+# bootstrap P=0.99；但全体只 +0.0017，因为含PA组掉了 −0.007。
+#
+# 单种子不能当结论：P=0.99 只说明「在这批数据上稳」，不代表「换个种子还灵」。
+# 这条就是换个种子重做同一个改动。判据只看无PA子组。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_tiny
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 7
+fold: 0
+valid_official: false
+agg: mean
+workers: 3
+
+# ---- 变量 ----
+grouped_batch: true
+
+# 本文件进入 git 后冻结。

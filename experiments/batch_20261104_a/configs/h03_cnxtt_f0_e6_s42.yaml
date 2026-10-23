@@ -1,0 +1,34 @@
+# H3 · **短轮对照**（e6，不 grouped、不 hflip）
+#
+# 2026103a 批七个 run 全部 ep4~5 见顶，之后掉 −0.017~−0.027。所以要把 cosine
+# 总长对齐到峰值附近。但「短轮」本身就是个变量，必须单独跑一条做对照，
+# 否则 h04（grouped + e6）与 g02（grouped + e10）的差分不清是短轮的功劳还是 noise。
+#
+# 判据：h03 vs e01(e10 基线) 看短轮本身值多少。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_tiny
+pretrained: true
+size: 320
+
+epochs: 6
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: mean
+workers: 3
+
+# 本文件进入 git 后冻结。

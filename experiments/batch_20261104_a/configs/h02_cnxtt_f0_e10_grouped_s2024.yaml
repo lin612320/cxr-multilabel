@@ -1,0 +1,36 @@
+# H2 · grouped_batch 复验（seed 2024）—— 第三个种子
+#
+# 与 h01 完全同配置，只换种子。三条（g02 seed42 / h01 seed7 / h02 seed2024）
+# 同向才算 grouped 真的有用。
+#
+# ⚠️ 若三条方向不一致，说明 +0.008 是种子运气，整条线要放弃，不要硬押。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_tiny
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 2024
+fold: 0
+valid_official: false
+agg: mean
+workers: 3
+
+# ---- 变量 ----
+grouped_batch: true
+
+# 本文件进入 git 后冻结。

@@ -1,0 +1,35 @@
+# H9 · H6 的第二种子（seed 7）
+#
+# H6 如果过线，必须有第二个种子背书才敢拿去出货。
+# 若 H6 只比对照高 0.002~0.003，这条能告诉我们那个差稳不稳。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_tiny
+pretrained: true
+size: 320
+
+epochs: 6
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 7
+fold: 0
+valid_official: false
+agg: mean
+workers: 3
+
+# ---- 变量 ----
+grouped_batch: true
+hflip: 0.5
+
+# 本文件进入 git 后冻结。

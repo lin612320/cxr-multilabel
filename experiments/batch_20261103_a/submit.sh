@@ -19,6 +19,14 @@
 # ============================================================================
 set -euo pipefail
 
+# ---- 出事必须出声 ----
+# 2026-10-23 事故：摘要循环里 `grep -E '^hflip:'` 在基线 config 上无匹配返回 1，
+# pipefail + set -e 让脚本在打印「将执行的 7 个 run：」之后**静默退出**（RC=1），
+# 预检全绿、看起来像提交了，实际一个作业都没交。
+# 这类"静默退出"比报错危险得多，所以加 ERR trap：以后任何一行异常退出都会
+# 打印行号和明确结论，不会再让人误以为提交成功。
+trap 'rc=$?; echo "" >&2; echo "[FAIL] submit.sh 在第 $LINENO 行异常退出（RC=${rc}）—— **一个作业都没有提交**" >&2; echo "       把上面这段完整贴回给林子航，不要手工 sbatch 绕过。" >&2' ERR
+
 HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
 BATCH_ID="$(basename "$HERE")"
@@ -52,6 +60,38 @@ echo " 合计约 3.4 小时"
 echo "======================================================================"
 
 FAIL=0
+
+echo ""
+echo "【0】自身静态检查：禁止「命令替换里裸用 grep」"
+# 2026-10-23 的静默退出就是因为 `HF=$(grep -E '^hflip:' ...)`。
+# 这条检查让**同一类 bug 不可能再溜过去**：任何 `$(grep ...)` 只要没跟
+# `|| true`，就必须当场失败。改脚本的人（包括我自己）都过不去。
+BAD_GREP=$(awk '
+  /^[[:space:]]*#/ { next }
+  /\$\(grep/ && !/\|\| true/ { printf "第 %d 行: %s\n", NR, $0 }
+' "$HERE/submit.sh" 2>/dev/null || true)
+if [ -n "${BAD_GREP:-}" ]; then
+  echo "  [FAIL] 下面这些行在命令替换里裸用 grep，pipefail 下一无匹配就会静默退出：" >&2
+  echo "$BAD_GREP" | sed 's/^/    /' >&2
+  FAIL=1
+else
+  echo "  ✅ 没有「命令替换裸用 grep」"
+fi
+# `grep -c` 在 0 匹配时会打印 "0" 但退出码是 1；写成 `|| echo 0` 会得到 "0\n0"，
+# 后面做整数比较直接炸。必须用 `|| true`。
+# 注意：判定条件必须同时要求 `$(` —— 否则会命中下面那两行 echo 的说明文字
+# （它们同时含 "grep -c" 和 "|| echo"），变成自己抓自己。
+BAD_CNT=$(awk '
+  /^[[:space:]]*#/ { next }
+  /\$\(/ && /grep -c/ && /\|\| echo/ { printf "第 %d 行: %s\n", NR, $0 }
+' "$HERE/submit.sh" 2>/dev/null || true)
+if [ -n "${BAD_CNT:-}" ]; then
+  echo "  [FAIL] grep -c 后面用了 || echo（会输出两行，整数比较会炸）：" >&2
+  echo "$BAD_CNT" | sed 's/^/    /' >&2
+  FAIL=1
+else
+  echo "  ✅ grep -c 没有配 || echo"
+fi
 
 echo ""
 echo "【1】代码前置检查"
@@ -137,10 +177,16 @@ PY
 
 echo ""
 echo "【3】干净成员清单与代码里的一致性"
+# 注意：`grep -c` 在 0 匹配时会打印 "0" 但退出码是 1。
+# 若写成 `|| echo 0`，命令替换会收到 "0\n0" 两行，后面 `[ "$x" -ne ... ]` 直接报
+# integer expression expected，配合 set -e 又是静默退出。所以只能用 `|| true`，
+# 并且再兜一次空值。
 CNT_DOC=$(sed -n '/^# MEMBERS-BEGIN$/,/^# MEMBERS-END$/p' "$HERE/clean_members.md" \
-          | grep -cE '^[a-z][0-9][0-9]_.*_full$' || echo 0)
+          | grep -cE '^[a-z][0-9][0-9]_.*_full$' || true)
 CNT_JOB=$(sed -n '/^MEMBERS=(/,/^)$/p' "$HERE/job_infer.sh" \
-          | grep -cE '^  [a-z][0-9][0-9]_.*_full$' || echo 0)
+          | grep -cE '^  [a-z][0-9][0-9]_.*_full$' || true)
+CNT_DOC=${CNT_DOC:-0}
+CNT_JOB=${CNT_JOB:-0}
 echo "  clean_members.md 里 $CNT_DOC 条 / job_infer.sh 数组里 $CNT_JOB 条"
 if [ "$CNT_DOC" -ne "$CNT_JOB" ]; then
   echo "  [FAIL] 两处的成员数不一致 —— 会有成员被漏掉或重复" >&2; FAIL=1
@@ -231,25 +277,39 @@ fi
 echo ""
 echo "切分 md5: $(md5sum "$CXR_SPLIT" | cut -d' ' -f1)（期望 bb6f3d283154c2aee6cf898dd9db33cd）"
 echo "将执行的 7 个 run："
+# ---------------------------------------------------------------------------
+# 这里**只用 awk**，一个 grep 都不留。
+# 原因就是 2026-10-23 那次静默退出：可选键（hflip / ema_decay / grouped_batch /
+# study_equal / view_consistency / view_dim）在多数 config 里本来就不写，
+# 用 `grep` 取值在 pipefail 下会返回 1，把整个 submit.sh 打断在"打印清单"这一步。
+# awk 在没有任何行匹配时**退出码仍然是 0**，结构上就不可能再出这个问题。
+# ---------------------------------------------------------------------------
 i=0
 for f in $(ls "$HERE"/configs/*.yaml | sort); do
-  MD=$(grep -E '^model:' "$f" | head -1 | awk '{print $2}')
-  SM=$(grep -E '^size:' "$f" | head -1 | awk '{print $2}')
-  EP=$(grep -E '^epochs:' "$f" | head -1 | awk '{print $2}')
-  HF=$(grep -E '^hflip:' "$f" | head -1 | awk '{print $2}')
-  EM=$(grep -E '^ema_decay:' "$f" | head -1 | awk '{print $2}')
-  GB=$(grep -E '^grouped_batch:' "$f" | head -1 | awk '{print $2}')
-  SE=$(grep -E '^study_equal:' "$f" | head -1 | awk '{print $2}')
-  VC=$(grep -E '^view_consistency:' "$f" | head -1 | awk '{print $2}')
-  VD=$(grep -E '^view_dim:' "$f" | head -1 | awk '{print $2}')
   echo "  [$i] $(basename "$f" .yaml)"
-  echo "       $MD@$SM e$EP  hflip=${HF:-0} ema=${EM:-0} grouped=${GB:-false} study_equal=${SE:-false} vcons=${VC:-0} view_dim=${VD:-0}"
+  awk -F': *' '
+    /^(model|size|epochs|hflip|ema_decay|grouped_batch|study_equal|view_consistency|view_dim):/ {
+      v[$1] = $2
+    }
+    END {
+      printf "       %s@%s e%s  hflip=%s ema=%s grouped=%s study_equal=%s vcons=%s view_dim=%s\n",
+        v["model"], v["size"], v["epochs"],
+        (v["hflip"]            == "" ? "0"     : v["hflip"]),
+        (v["ema_decay"]        == "" ? "0"     : v["ema_decay"]),
+        (v["grouped_batch"]    == "" ? "false" : v["grouped_batch"]),
+        (v["study_equal"]      == "" ? "false" : v["study_equal"]),
+        (v["view_consistency"] == "" ? "0"     : v["view_consistency"]),
+        (v["view_dim"]         == "" ? "0"     : v["view_dim"])
+    }' "$f"
   i=$((i + 1))
 done
+# 打印完必须真的打出 7 行，否则说明循环被跳过 —— 立刻停
+[ "$i" -eq "$N" ] || { echo "[FAIL] 配置清单只打印了 $i / $N 行，循环异常" >&2; exit 2; }
 
 echo ""
 echo "提交 作业1（训练数组，7 个 run）…"
-sbatch \
+# 捕获 job id：sbatch 失败或返回空，必须当场停，不能让人以为交上了
+J1=$(sbatch \
   --job-name="cxrT1" \
   --partition="${CXR_PARTITION:-Students}" \
   --gres="${CXR_GRES:-gpu:A100:1}" \
@@ -259,10 +319,12 @@ sbatch \
   --array="0-$((N - 1))%1" \
   --output="$HERE/logs/%x_%A_%a.log" \
   --export=ALL \
-  "$HERE/job.sh"
+  "$HERE/job.sh")
+echo "  $J1"
+[ -n "${J1:-}" ] || { echo "[FAIL] 作业1 未提交（sbatch 没返回 job id）" >&2; exit 2; }
 
 echo "提交 作业2（合规集成推理，17 个干净成员）…"
-sbatch \
+J2=$(sbatch \
   --job-name="cxrT2" \
   --partition="${CXR_PARTITION:-Students}" \
   --gres="${CXR_GRES:-gpu:A100:1}" \
@@ -271,7 +333,16 @@ sbatch \
   --time=1:30:00 \
   --output="$HERE/logs/%x_%A.log" \
   --export=ALL \
-  "$HERE/job_infer.sh"
+  "$HERE/job_infer.sh")
+echo "  $J2"
+[ -n "${J2:-}" ] || { echo "[FAIL] 作业2 未提交（sbatch 没返回 job id）" >&2; exit 2; }
+
+echo ""
+echo "=============================================================="
+echo " 两个作业都已提交："
+echo "   作业1 $J1   （cxrT1，7 个 run，约 182 分钟）"
+echo "   作业2 $J2   （cxrT2，17 个成员，约 20 分钟）"
+echo "=============================================================="
 
 cat <<EOF
 

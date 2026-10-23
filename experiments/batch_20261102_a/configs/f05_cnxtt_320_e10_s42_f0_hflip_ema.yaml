@@ -1,0 +1,46 @@
+# F5 · ConvNeXt-Tiny @320 · **+ hflip + EMA**（最可能要拿去出货的组合）
+#
+# 与 f01 的差：hflip 0.5 + ema_decay 0.999。
+#
+# 为什么单独再跑一条组合而不是"等 f2/f4 出结果再拼"：
+#   · 增强和权重平均**不是独立的**。强增强会让末段抖动更大，EMA 的平均收益可能更大；
+#     反过来，EMA 也可能把弱增强下记住的噪声一起平均掉，从而抵消增强的部分作用。
+#     两者的交互只能实测，不能相加。
+#   · 卡时便宜（25 分钟一条），而等一轮结果再排一批要多耗半天。
+#
+# 这一条如果过线（≥ f01 + 0.005），就直接作为批次 G / J 的底座配方：
+#   体位特征、study 等权采样、蒸馏全部叠在它上面。
+#
+# 判据：对着 f01 看 Δ 和 P；同时对比 max(f2, f4) 看有没有 1+1>2。
+# 估计耗时：约 26 分钟
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_tiny
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: mean
+workers: 3
+
+# ---- 组合 ----
+hflip: 0.5
+ema_decay: 0.999
+
+# 本文件进入 git 后冻结。

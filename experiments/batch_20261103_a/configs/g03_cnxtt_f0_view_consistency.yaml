@@ -1,0 +1,56 @@
+# G3 · **同 study 多视角一致性损失**（老师方向 2 的原话）
+#
+# 与 g02 的差：只加 view_consistency: 0.1。净效应对照 g02。
+#
+# 老师的原话：「统一次会诊的不同角度的胸片的标签应该是一样的吧，
+#              那我们能不能去做这些同标签影像内部的融合信息提取呢」
+#
+# 这条就是那句话最直接的形式：同一个 study 的多张图，标签相同（数据已确认），
+# 所以它们的预测也应当一致。用 `view_consistency` 惩罚同 study 各图预测的方差。
+#
+# 为什么必须配 grouped_batch：
+#   随机打乱时，一个 batch 32 张图里同 study 的两张同时出现的概率很低，
+#   约束等于没加。代码里做了互锁，不配 grouped_batch 会直接报错。
+#
+# λ=0.1 的由来：一致性项是概率的均方差，量级 ~0.01~0.15；
+#   乘 0.1 后是 0.001~0.015，相对 BCE（~0.3~1.0）是"温和的辅助项"，
+#   不会压过标签监督。**这一条不调参，只验"有没有方向性信号"。**
+#
+# 数据基础（实测）：
+#   train 54.0% 的 study 是多图；同 study 同时含 AP 和 PA 的只有 23 个
+#   —— 所谓"不同角度"实际主要是**正位 + 侧位**（46.4% 的 study 有侧位）。
+#   test 只有 35.5% 有侧位，所以这条的线上传导弱于体位那条线，别期待太高。
+#
+# 判据：g03 − g02 ≥ +0.005 且 AP 子组同向。
+# 估计耗时：约 26 分钟
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_tiny
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: mean
+workers: 3
+
+# ---- 唯一变量 ----
+grouped_batch: true
+view_consistency: 0.1
+
+# 本文件进入 git 后冻结。

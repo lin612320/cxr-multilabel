@@ -1,0 +1,54 @@
+# F3 · ConvNeXt-Tiny @320 · **+ 强增强**（hflip 0.5 + RRC 0.8~1.0 + Cutout p=0.3）
+#
+# 与 f01 的差：hflip 0.5 / rrc_min 0.8 / cutout 0.3。
+#
+# 为什么怀疑"增强太弱"是当前的主要瓶颈（三条独立线索）：
+#   1. 训练曲线 epoch 4~7 见顶后**单调下滑** 0.79→0.75，同配方拉到 25 轮也不回升。
+#      这不是"数据量到顶"的正常平台期，而是弱增强下一路记忆化的签名。
+#   2. 只有 2 个干预在我们的数据上显著超过噪声：BioViL 初始化 +0.0112、
+#      蒸馏 +0.010~0.014 —— 说明同一份数据还有空间，空间在配方里而不在数据里。
+#   3. 30k 图喂 28M 参数，无翻转 / 无 RRC / 无 Cutout，正则手段基本是空的。
+#
+# 刻意把参数取保守：
+#   · RRC scale 下限 0.8（不是 0.08），ratio 0.9~1.1 —— 胸片是竖幅、病灶常贴边，
+#     大的随机裁剪会直接把病灶裁掉，那是把增强做成伤害。
+#   · Cutout 只在 2%~10% 面积、p=0.3，且归一化后**填 0**（= 数据集均值中性灰），
+#     不造成黑边这种训练/推理都不存在的强边缘。
+#
+# 判据（对着 f01）：Δ ≥ +0.005，P ≥ 0.95，AP-only 同向。
+# 若 f3 − f2 ≈ 0，说明 RRC/Cutout 没有额外贡献，只用 hflip 更省事。
+# 估计耗时：约 28 分钟（RRC/Cutout 略增 CPU 开销）
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_tiny
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: mean
+workers: 3
+
+# ---- 唯一变量组：强增强 ----
+hflip: 0.5
+rrc_min: 0.8
+rrc_max: 1.0
+cutout: 0.3
+cutout_scale: 0.10
+
+# 本文件进入 git 后冻结。

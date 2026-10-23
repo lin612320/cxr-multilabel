@@ -1,0 +1,210 @@
+#!/usr/bin/env python3
+"""scripts/collect_member_probs.py — 把一批「干净」成员在 test 上的预测缓存下来。
+
+为什么要有这个脚本
+------------------
+合规审计后，当前线上最高的 4 个成员里有 2 个带医学预训练权重，必须换掉。
+换掉之后要在**剩下 15~17 个干净成员**里重新挑集成。
+
+挑集成需要每个成员的 test 预测。如果每次试一个新组合都重新前向一遍，
+代价是 15 个模型 × 2218 图，而且会反复占卡。所以：
+**一次性把所有干净成员的 study 级概率都算出来存成 npz，之后任意组合在 CPU 上复算。**
+
+这跟 `train.py` 存 `val_pred.npz` 是同一个思路（一次前向，永久复用）。
+
+输出格式
+--------
+一个 npz，里面按成员名存：
+    <run_id>__probs   (N_study, 10) float32   study 级概率（study 内 mean 聚合）
+    <run_id>__meta    json 字符串             model / size / 参数量 / fp32 MB / val_macro_auc
+外加：
+    study_ids         (N_study,) 字符串数组
+    n_images          (N_study,) 每 study 图数（用于体位×图数分析）
+
+⚠️ 聚合方式必须与 `src/make_submission.py --agg mean` 完全一致，
+否则离线搜出来的组合和实际提交会对不上。这里照抄它的实现。
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import traceback
+from pathlib import Path
+
+import numpy as np
+import torch
+from torch.utils.data import DataLoader
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from src.dataset import NUM_CLASSES, CXRCache, CXRDataset, compute_stats  # noqa: E402
+from src.train import build_model, log  # noqa: E402
+
+
+def find_ckpt(run_id: str, roots: list[Path]) -> Path | None:
+    """在 results/*/<run_id>/best.pth 里找。找不到返回 None（不猜）。"""
+    for root in roots:
+        hits = sorted(root.glob(f"*/{run_id}/best.pth"))
+        if hits:
+            return hits[0]
+    return None
+
+
+@torch.no_grad()
+def predict_study(ckpt: Path, data_dir: Path, cache_root: Path,
+                  split: str, batch_size: int, workers: int,
+                  device: torch.device) -> tuple[np.ndarray, list[str], np.ndarray, dict]:
+    """返回 (study 级概率, study_ids, 每 study 图数, 元信息)。"""
+    state = torch.load(ckpt, map_location="cpu", weights_only=False)
+    name = state.get("model_name") or state.get("config", {}).get("model")
+    if not name:
+        raise ValueError(f"{ckpt} 里没有 model_name")
+    size = int(state.get("size") or state.get("config", {}).get("size") or 320)
+    cache_dir = cache_root / f"v1_{size}"
+    if not cache_dir.exists():
+        raise FileNotFoundError(f"缓存不存在: {cache_dir}")
+    cache = CXRCache(cache_dir)
+    mean, std = compute_stats(cache, "train")
+    ds = CXRDataset(cache, split, None, None, train=False, mean=mean, std=std)
+    loader = DataLoader(ds, batch_size=batch_size, shuffle=False,
+                        num_workers=workers,
+                        pin_memory=(device.type == "cuda"))
+
+    model = build_model(name, NUM_CLASSES, pretrained=False, size=size).to(device)
+    model.load_state_dict(state["model"])
+    model.eval()
+
+    chunks, sidx_chunks = [], []
+    for b in loader:
+        x = b["image"].to(device, non_blocking=True)
+        if x.shape[1] == 1:
+            x = x.repeat(1, 3, 1, 1)
+        with torch.amp.autocast("cuda", dtype=torch.float16,
+                                enabled=device.type == "cuda"):
+            logits = model(x)
+        chunks.append(torch.sigmoid(logits).float().cpu().numpy())
+        sidx_chunks.append(b["study_idx"].numpy())
+    img_probs = np.concatenate(chunks)
+    sidx = np.concatenate(sidx_chunks)
+
+    # ---- study 聚合：与 make_submission.py 的 --agg mean 逐行等价 ----
+    n_study = int(sidx.max()) + 1
+    acc = np.zeros((n_study, NUM_CLASSES), dtype=np.float64)
+    np.add.at(acc, sidx, img_probs.astype(np.float64))
+    cnt = np.bincount(sidx, minlength=n_study)
+    study_probs = (acc / np.maximum(cnt, 1)[:, None]).astype(np.float32)
+
+    n_par = sum(p.numel() for p in model.parameters())
+    meta = {
+        "run_id": ckpt.parent.name,
+        "ckpt": str(ckpt),
+        "model": name,
+        "size": size,
+        "n_params": int(n_par),
+        "fp32_mb": round(n_par * 4 / 2**20, 2),
+        "fp16_mb": round(n_par * 2 / 2**20, 2),
+        "epoch": state.get("epoch"),
+        "val_macro_auc": state.get("macro_auc"),
+    }
+    return study_probs, list(ds.study_list), cnt, meta
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="缓存干净成员的 test/valid 预测")
+    ap.add_argument("--run-ids", nargs="+", required=True,
+                    help="要收集的 run_id 列表（如 g04_densenet201_320_e10_s42_full）")
+    ap.add_argument("--split", default="test", choices=["test", "valid", "train"])
+    ap.add_argument("--data-dir", required=True, help="cxr_first 的父目录")
+    ap.add_argument("--cache-root", required=True, help="含 v1_320 / v1_384 的目录")
+    ap.add_argument("--results-root", nargs="+", default=["results"])
+    ap.add_argument("--out", required=True, help="输出 npz")
+    ap.add_argument("--batch-size", type=int, default=64)
+    ap.add_argument("--workers", type=int, default=4)
+    args = ap.parse_args()
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    roots = [Path(p) for p in args.results_root]
+    out = Path(args.out)
+
+    log("=" * 78)
+    log(f"COLLECT  split={args.split}  n_members={len(args.run_ids)}  device={device}")
+    log("=" * 78)
+
+    store: dict[str, np.ndarray] = {}
+    metas: list[dict] = []
+    study_ids: list[str] | None = None
+    n_images: np.ndarray | None = None
+    missing: list[str] = []
+    failed: list[str] = []
+
+    for i, rid in enumerate(args.run_ids, 1):
+        ckpt = find_ckpt(rid, roots)
+        if ckpt is None:
+            log(f"[{i}/{len(args.run_ids)}] ❌ 找不到 {rid}/best.pth —— 跳过")
+            missing.append(rid)
+            continue
+        try:
+            probs, sids, cnt, meta = predict_study(
+                ckpt, Path(args.data_dir), Path(args.cache_root), args.split,
+                args.batch_size, args.workers, device)
+        except Exception as exc:
+            log(f"[{i}/{len(args.run_ids)}] ❌ {rid} 失败: {type(exc).__name__}: {exc}")
+            traceback.print_exc()
+            failed.append(rid)
+            continue
+
+        if study_ids is None:
+            study_ids, n_images = sids, cnt
+        elif sids != study_ids:
+            log(f"[{i}/{len(args.run_ids)}] ❌ {rid} 的 study 顺序与已收集的不一致 —— 跳过"
+                f"（这会静默错位，必须停下）")
+            failed.append(rid)
+            continue
+
+        store[f"{rid}__probs"] = probs
+        store[f"{rid}__meta"] = np.array(json.dumps(meta, ensure_ascii=False))
+        metas.append(meta)
+        log(f"[{i}/{len(args.run_ids)}] ✅ {rid}  {meta['model']}@{meta['size']} "
+            f"val={meta['val_macro_auc']}  fp32={meta['fp32_mb']}MB")
+
+    if not metas:
+        log("[FAIL] 一个成员都没收集到")
+        return 2
+
+    out.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(
+        out,
+        study_ids=np.array(study_ids, dtype=str),
+        n_images=np.asarray(n_images, dtype=np.int32),
+        **store,
+    )
+    log("")
+    log("=" * 78)
+    log(f"已写 {out}  ({out.stat().st_size / 2**20:.1f} MB)")
+    log(f"成功 {len(metas)} / 请求 {len(args.run_ids)}")
+    if missing:
+        log(f"缺失 {len(missing)}: {missing}")
+    if failed:
+        log(f"失败 {len(failed)}: {failed}")
+    log(f"study 数 {len(study_ids)}  图数 {int(n_images.sum())}")
+    tot = sum(m["fp32_mb"] for m in metas)
+    log(f"全部成员 fp32 合计 {tot:.1f} MB（fp16 约 {tot/2:.1f} MB）"
+        f"  ← 500MB 预算要在**子集**里挑")
+    log("=" * 78)
+
+    (out.parent / "collect_meta.json").write_text(
+        json.dumps({"split": args.split, "members": metas,
+                    "missing": missing, "failed": failed},
+                   ensure_ascii=False, indent=2), encoding="utf-8")
+    return 0 if not failed else 1
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except SystemExit:
+        raise
+    except Exception as exc:
+        traceback.print_exc()
+        log(f"[INTERNAL] {type(exc).__name__}: {exc}")
+        sys.exit(3)

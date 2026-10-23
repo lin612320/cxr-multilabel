@@ -81,6 +81,75 @@ def git_commit() -> str:
         return "0" * 40
 
 
+# --------------------------------------------------------------------------
+# 备查材料留存（2026-10-23 依赛项要求加的）
+# --------------------------------------------------------------------------
+# 官方要求「区域赛/省赛结束前完整留存」：
+#   1) 训练代码（含依赖声明及版本信息）
+#   2) 固定随机种子
+#   3) 完整训练日志
+#   4) **初始化声明（须具体到所使用的权重文件及其 SHA-256 值）**
+#   5) **每轮 checkpoint 的时间戳及文件哈希**
+#
+# 并且写明「训练日志与提交结果不一致」「成绩突增缺乏合理解释」会被要求举证，
+# 举证不能则取消晋级资格。所以我们把这些东西**在训练时就落到磁盘上**，
+# 而不是事后补 —— 事后补的东西经不起一致性审计。
+
+def sha256_file(p: str | Path, chunk: int = 1 << 20) -> str:
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        for blk in iter(lambda: f.read(chunk), b""):
+            h.update(blk)
+    return h.hexdigest()
+
+
+def file_fingerprint(p: str | Path) -> dict:
+    """文件指纹：sha256 + 字节数 + mtime（ISO8601，带时区）。"""
+    import datetime as _dt
+
+    path = Path(p)
+    st = path.stat()
+    return {
+        "path": str(path),
+        "sha256": sha256_file(path),
+        "bytes": int(st.st_size),
+        "mtime": _dt.datetime.fromtimestamp(st.st_mtime, _dt.timezone.utc)
+                   .isoformat().replace("+00:00", "Z"),
+    }
+
+
+def env_manifest() -> dict:
+    """依赖声明及版本信息（官方备查材料第 1 条）。"""
+    import platform as _pf
+
+    m = {
+        "python": sys.version.split()[0],
+        "platform": _pf.platform(),
+        "torch": torch.__version__,
+    }
+    try:
+        import torchvision as _tv
+        m["torchvision"] = _tv.__version__
+    except Exception:
+        m["torchvision"] = None
+    for mod in ("numpy", "pandas", "pyyaml", "scikit-learn", "PIL"):
+        try:
+            m[mod] = getattr(__import__(mod), "__version__", None)
+        except Exception:
+            m[mod] = None
+    try:
+        if torch.cuda.is_available():
+            m["cuda_runtime"] = torch.version.cuda
+            m["gpu_name"] = torch.cuda.get_device_name(0)
+            m["gpu_count"] = torch.cuda.device_count()
+        else:
+            m["cuda_runtime"] = None
+            m["gpu_name"] = None
+    except Exception:
+        pass
+    return m
+
+
 def set_seed(seed: int) -> None:
     random.seed(seed)
     np.random.seed(seed)
@@ -108,26 +177,102 @@ def json_safe(obj):
 # 模型
 # --------------------------------------------------------------------------
 
-def _replace_head(model: nn.Module, name: str, num_classes: int) -> nn.Module:
-    """按 backbone 类型换掉分类头。只依赖 torchvision 的结构名，不引额外库。"""
+def _head_in_features(model: nn.Module, name: str) -> int:
+    """取分类头的输入维度。只依赖 torchvision 的结构名，不引额外库。"""
     if name.startswith("densenet"):
-        in_f = model.classifier.in_features
+        return int(model.classifier.in_features)
+    if name.startswith(("resnet", "resnext", "wide_resnet")):
+        return int(model.fc.in_features)
+    if name.startswith("convnext"):
+        return int(model.classifier[-1].in_features)
+    if name.startswith("swin"):
+        return int(model.head.in_features)
+    if name.startswith(("efficientnet", "regnet", "mobilenet")):
+        return int(model.classifier[-1].in_features)
+    if name.startswith(("vit", "maxvit")):
+        return int(model.heads.head.in_features)
+    raise ValueError(f"不认识的 backbone: {name}")
+
+
+def _strip_head(model: nn.Module, name: str) -> nn.Module:
+    """把分类头换成 Identity，让 forward 直接吐**池化后的特征向量** (B, D)。
+
+    只用于「体位条件头」这条线：我们需要在 head 之前拼上体位 one-hot。
+    """
+    if name.startswith("densenet"):
+        model.classifier = nn.Identity()
+    elif name.startswith(("resnet", "resnext", "wide_resnet")):
+        model.fc = nn.Identity()
+    elif name.startswith("convnext"):
+        # Sequential(LayerNorm2d, Flatten, Linear) → 换成 (..., Flatten, Identity)
+        model.classifier[-1] = nn.Identity()
+    elif name.startswith("swin"):
+        model.head = nn.Identity()
+    elif name.startswith(("efficientnet", "regnet", "mobilenet")):
+        model.classifier[-1] = nn.Identity()
+    else:
+        raise ValueError(f"体位条件头暂不支持 backbone: {name}")
+    return model
+
+
+class ViewFusedModel(nn.Module):
+    """主干特征 ⊕ 体位 one-hot → 线性头。
+
+    为什么需要它（老师方向 2 的核心）：现在模型**完全不知道手里的片子是 AP 还是 PA**。
+    但这两者的影像本身就系统性不同——AP 是便携位、心影放大、肺野因吸气不足更糊。
+    同一个「心影增大」在 AP 和 PA 上的形态差别，比很多正负例之间的差别还大。
+    把体位喂进去，是消除一个**确定性混杂**，比任何正则都直接。
+
+    test 里 59.3% 的 study 是纯 AP（本地 fold-0 只有 51.9%），而 AP 子组的宏 AUC
+    只有 0.7491（含 PA 组 0.8438）。这个混杂不消除，AP 那半分永远补不上来。
+
+    接口：forward(x, view) —— view 是 (B, view_dim) 的 float 张量。
+    为了不破坏既有的 model(x) 调用，view=None 时明确报错而不是静默当成全零
+    （静默降级会让"开了体位"和"没开"跑出一样的数，是最难查的一类错）。
+    """
+
+    def __init__(self, backbone: nn.Module, head: nn.Module, view_dim: int) -> None:
+        super().__init__()
+        self.backbone = backbone
+        self.head = head
+        self.view_dim = int(view_dim)
+
+    def forward(self, x: torch.Tensor, view: torch.Tensor | None = None) -> torch.Tensor:
+        feat = self.backbone(x)
+        if feat.dim() > 2:
+            feat = torch.flatten(feat, 1)
+        if view is None:
+            raise ValueError("ViewFusedModel 需要 view 张量；"
+                             "调用方必须把体位 one-hot 传进来")
+        if view.shape[-1] != self.view_dim:
+            raise ValueError(f"view 维度 {view.shape[-1]} != {self.view_dim}")
+        return self.head(torch.cat([feat, view.float()], dim=1))
+
+
+def _replace_head(model: nn.Module, name: str, num_classes: int,
+                  extra_dim: int = 0) -> nn.Module:
+    """按 backbone 类型换掉分类头。只依赖 torchvision 的结构名，不引额外库。
+
+    extra_dim > 0 时返回 ViewFusedModel（主干 + 拼体位后的线性头）；
+    extra_dim == 0 时行为与历史完全一致，返回原模型对象。
+    """
+    in_f = _head_in_features(model, name)
+    if extra_dim > 0:
+        _strip_head(model, name)
+        return ViewFusedModel(model, nn.Linear(in_f + int(extra_dim), num_classes),
+                              int(extra_dim))
+    if name.startswith("densenet"):
         model.classifier = nn.Linear(in_f, num_classes)
     elif name.startswith("resnet") or name.startswith("resnext") or name.startswith("wide_resnet"):
-        in_f = model.fc.in_features
         model.fc = nn.Linear(in_f, num_classes)
     elif name.startswith("convnext"):
         # Sequential(LayerNorm2d, Flatten, Linear)
-        in_f = model.classifier[-1].in_features
         model.classifier[-1] = nn.Linear(in_f, num_classes)
     elif name.startswith("swin"):
-        in_f = model.head.in_features
         model.head = nn.Linear(in_f, num_classes)
     elif name.startswith("efficientnet") or name.startswith("regnet") or name.startswith("mobilenet"):
-        in_f = model.classifier[-1].in_features
         model.classifier[-1] = nn.Linear(in_f, num_classes)
     elif name.startswith("vit") or name.startswith("maxvit"):
-        in_f = model.heads.head.in_features
         model.heads.head = nn.Linear(in_f, num_classes)
     else:
         raise ValueError(f"不认识的 backbone: {name}")
@@ -175,14 +320,15 @@ def _resize_vit_pos_embed(model: nn.Module, new_size: int) -> nn.Module:
 
 
 def build_model(name: str, num_classes: int, pretrained: bool,
-                size: int | None = None) -> nn.Module:
+                size: int | None = None, extra_dim: int = 0) -> nn.Module:
+    """构造模型。extra_dim > 0 ⇒ 体位条件头（ViewFusedModel）。"""
     import torchvision.models as tvm
 
     if not hasattr(tvm, name):
         raise ValueError(f"torchvision 没有模型 {name}")
     weights = "DEFAULT" if pretrained else None
     model = getattr(tvm, name)(weights=weights)
-    model = _replace_head(model, name, num_classes)
+    model = _replace_head(model, name, num_classes, extra_dim)
     # ViT / MaxViT 位置编码是固定尺寸的，必须插值到实际输入分辨率
     if size is not None and (name.startswith("vit") or name.startswith("maxvit")):
         model = _resize_vit_pos_embed(model, int(size))
@@ -222,6 +368,61 @@ def _swa_average(acc: dict | None, n: int, model: nn.Module) -> nn.Module:
             new[k] = v
     model.load_state_dict(new)
     return model
+
+
+class EMA:
+    """权重指数滑动平均（EMA）。
+
+    为什么加它（2026-10-23，批次 F）：
+
+    1. **对症曲线形状。** 我们的训练曲线在 epoch 4~7 见顶后单调下滑（0.79→0.75），
+       同配方拉到 25 轮也不回升。这是"权重在训练末期持续往错误方向漂"的形态，
+       而 EMA 正是这个症状的标准解：它把最后几百步的高频抖动平均掉。
+    2. **顺带消灭一个噪声源。** 现在 best.pth 是「每个 epoch 在 859 条验证集上
+       做 argmax」，而该集合的测量噪声约 ±0.007（类 1 只有 24 个正例）。
+       在噪声里取 argmax 会带 +0.005~0.015 的乐观偏差。EMA 权重是"末段平均"，
+       不依赖挑哪一个 epoch——虽然我们仍然会拿它跟 best 比一次。
+
+    实现要点：
+    - **只平均浮点张量**。`num_batches_tracked` 是 int64，混进去会把 dtype 弄坏。
+    - 非浮点 buffer（BN 的 running_mean/var 是浮点，会一起平均；这没问题）
+      在回写时保持模型当前值。
+    - 存在 CPU 上，不额外占显存。
+    - 每个**有效的** optimizer step 更新一次（不是每个 epoch），
+      所以 decay=0.999 的记忆尺度约 1000 步 ≈ 1.3 个 epoch（758 步/epoch）。
+    - 前 `warmup_steps` 不做 debias 折算，直接用衰减平均：
+      `shadow = d*shadow + (1-d)*p`。初期 shadow 偏向初始权重，
+      但 1000 步后就无关了，而我们有 7580 步。
+    """
+
+    def __init__(self, model: nn.Module, decay: float = 0.999) -> None:
+        if not (0.0 < decay < 1.0):
+            raise ValueError(f"ema_decay 必须 ∈(0,1)，收到 {decay}")
+        self.decay = float(decay)
+        self.shadow: dict[str, torch.Tensor] = {
+            k: v.detach().float().cpu().clone()
+            for k, v in model.state_dict().items() if v.is_floating_point()}
+        self.n_updates = 0
+
+    @torch.no_grad()
+    def update(self, model: nn.Module) -> None:
+        d = self.decay
+        for k, v in model.state_dict().items():
+            if k in self.shadow:
+                self.shadow[k].mul_(d).add_(v.detach().float().cpu(), alpha=1.0 - d)
+        self.n_updates += 1
+
+    @torch.no_grad()
+    def copy_to(self, model: nn.Module) -> nn.Module:
+        """把平均权重原地写回模型。非浮点 buffer 保持模型当前值。"""
+        new = {}
+        for k, v in model.state_dict().items():
+            if k in self.shadow and v.is_floating_point():
+                new[k] = self.shadow[k].to(dtype=v.dtype, device=v.device)
+            else:
+                new[k] = v
+        model.load_state_dict(new)
+        return model
 
 
 def model_report(model: nn.Module) -> tuple[int, float]:
@@ -567,19 +768,85 @@ def compute_view_resample_weights(ds: "CXRDataset", data_dir: Path,
     return w
 
 
+class GroupedStudyBatchSampler(torch.utils.data.Sampler[list[int]]):
+    """按 study 分组的 batch 采样器：**同一个 study 的所有图一定落在同一个 batch 里**。
+
+    注意命名：与 MIL 那条线已有的 `StudyBatchSampler`（按 studies_per_batch 组织）
+    是**两个东西**，不要混。这个类只负责"同 study 的图同批出现"，
+    供 `view_consistency > 0` 时使用。
+
+    为什么需要它（老师方向 2）：
+      "同一次会诊不同角度的胸片，标签应该是一样的" —— 要做这个约束，
+      就必须让同 study 的多张图同时出现在一个 batch 里，否则永远配不成对。
+      默认随机打乱后，一个 batch 32 张图里同 study 两张同时出现的概率很低，
+      同标签约束等于没加。
+
+    做法：把 study 打乱，然后按 study 依次把它的图填进当前 batch，
+    攒够 batch_size 就吐出去。最后一个 batch 允许小一点。
+
+    副作用（要说清楚）：batch 的图数不再严格等于 batch_size。
+    实测 train 里 1 图 study 占 46%，所以平均 batch 仍会接近 batch_size，
+    但会有抖动。这一点在只看差值的配对 A/B 里不影响结论。
+    """
+
+    def __init__(self, study_idx, batch_size: int,
+                 shuffle: bool = True, seed: int = 0) -> None:
+        self.by_study: dict[int, list[int]] = {}
+        for pos, s in enumerate(study_idx):
+            self.by_study.setdefault(int(s), []).append(pos)
+        self.studies = sorted(self.by_study)
+        self.batch_size = int(batch_size)
+        self.shuffle = bool(shuffle)
+        self.seed = int(seed)
+        self.epoch = 0
+
+    def set_epoch(self, epoch: int) -> None:
+        self.epoch = int(epoch)
+
+    def __len__(self) -> int:
+        n_img = sum(len(v) for v in self.by_study.values())
+        return max(1, (n_img + self.batch_size - 1) // self.batch_size)
+
+    def __iter__(self):
+        order = list(self.studies)
+        if self.shuffle:
+            rng = np.random.default_rng(self.seed + self.epoch)
+            rng.shuffle(order)
+        batch: list[int] = []
+        for s in order:
+            idxs = self.by_study[s]
+            if len(idxs) > self.batch_size:      # 单个 study 超批（实际最多 7 张）
+                if batch:
+                    yield batch
+                    batch = []
+                yield list(idxs)
+                continue
+            if len(batch) + len(idxs) > self.batch_size:
+                yield batch
+                batch = []
+            batch.extend(idxs)
+        if batch:
+            yield batch
+
 @torch.no_grad()
 def evaluate(model: nn.Module, loader: DataLoader, device: torch.device,
              study_labels: np.ndarray, agg: str = "max") -> dict:
     model.eval()
     probs_chunks: list[np.ndarray] = []
     sidx_chunks: list[np.ndarray] = []
+    view_dim = int(getattr(model, "view_dim", 0) or 0)
 
     for batch in loader:
         x = batch["image"].to(device, non_blocking=True)
         if x.shape[1] == 1:
             x = x.repeat(1, 3, 1, 1)
         with torch.amp.autocast("cuda", dtype=torch.float16, enabled=device.type == "cuda"):
-            logits = model(x)
+            if view_dim > 0:
+                v = torch.nn.functional.one_hot(
+                    batch["view"].to(device), view_dim).float()
+                logits = model(x, view=v)
+            else:
+                logits = model(x)
         probs_chunks.append(torch.sigmoid(logits).float().cpu().numpy())
         sidx_chunks.append(batch["study_idx"].numpy())
 
@@ -662,9 +929,31 @@ def main() -> int:
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
+    # ---- 备查材料：环境与依赖（第 1 条）、固定种子（第 2 条）----
+    provenance: dict = {
+        "run_id": args.run_id,
+        "git_commit": git_commit(),
+        "seed": seed,
+        "env": env_manifest(),
+        "config": {"path": str(cfg_path), "sha256": sha256_file(cfg_path)},
+        "data_split": file_fingerprint(args.data_split),
+        "config_snapshot": cfg,
+        "started_at": None,
+        "epoch_checkpoints": [],
+    }
+    import datetime as _dt
+    provenance["started_at"] = _dt.datetime.now(_dt.timezone.utc) \
+        .isoformat().replace("+00:00", "Z")
+
     llog("=" * 78)
     llog(f"RUN {args.run_id}    device={device}    seed={seed}")
     llog("=" * 78)
+    _env = provenance["env"]
+    llog(f"  env: python={_env.get('python')} torch={_env.get('torch')} "
+         f"torchvision={_env.get('torchvision')} numpy={_env.get('numpy')}")
+    llog(f"       cuda={_env.get('cuda_runtime')} gpu={_env.get('gpu_name')}")
+    llog(f"  config sha256 = {provenance['config']['sha256']}")
+    llog(f"  split  sha256 = {provenance['data_split']['sha256']}")
     for k in sorted(cfg):
         llog(f"  cfg.{k} = {cfg[k]}")
 
@@ -679,9 +968,39 @@ def main() -> int:
     if ds_kwargs.get("mean_override") is not None:
         llog(f"⚠️  归一化被覆盖：mean={ds_kwargs['mean_override']} "
              f"std={ds_kwargs.get('std_override')}（不覆盖则用缓存统计值）")
+
+    # ---- 训练期增广（批次 F 新增）----
+    # 不写这些键 = 历史行为（无翻转、无 RRC、无 cutout），旧配置逐位可复现。
+    AUG_KEYS = ("hflip", "scale_min", "scale_max", "degrees", "translate",
+                "rrc_min", "rrc_max", "cutout", "cutout_scale")
+    aug = {k: float(cfg[k]) for k in AUG_KEYS if cfg.get(k) is not None}
+    if aug:
+        ds_kwargs["aug"] = aug
+        llog("训练增广: " + "  ".join(f"{k}={v}" for k, v in aug.items()))
+        # 把"哪些还是默认值"也打出来，免得看到 hflip=0.5 就以为别的也动了
+        defaults = dict(scale_min=0.9, scale_max=1.1, degrees=10.0, translate=0.05,
+                        rrc_min=0.0, cutout=0.0, cutout_scale=0.10)
+        rest = {k: v for k, v in defaults.items() if k not in aug}
+        if rest:
+            llog("        其余取默认: " + "  ".join(f"{k}={v}" for k, v in rest.items()))
     ds = build_datasets(cache_dir, data_dir, args.data_split,
                         valid_official=bool(cfg.get("valid_official", False)), **ds_kwargs)
     tr, va = ds["train"], ds["valid"]
+
+    # ---- 备查材料：数据集指纹 ----
+    # 全部 npy 有 3.4GB，逐字节哈希太贵；缓存的内容映射由 index.json / meta.json
+    # 决定（哪一行是哪张图、什么尺寸、什么 split），所以对这两个文件做哈希即可，
+    # 并在 provenance 里写明这个口径，避免审查时被误认为"哈希不全"。
+    _cache_dir = Path(cache_dir)
+    provenance["cache"] = {
+        "dir": str(_cache_dir),
+        "size": int(ds["cache"].meta.get("size", 0)),
+        "n": int(ds["cache"].meta.get("n", 0)),
+        "index": file_fingerprint(_cache_dir / "index.json"),
+        "meta": file_fingerprint(_cache_dir / "meta.json"),
+        "note": "images.npy 未逐字节哈希（3~5GB）；其内容映射由 index.json 决定",
+    }
+    llog(f"  cache index sha256 = {provenance['cache']['index']['sha256']}")
 
     if cfg.get("max_train_images"):
         n = int(cfg["max_train_images"])
@@ -702,6 +1021,22 @@ def main() -> int:
     workers = int(cfg.get("workers", 8))
     bs = int(cfg.get("batch_size", 32))
     resample = str(cfg.get("resample") or "").strip()
+
+    # ---- 合规硬闸：test_matched 用测试集分布加权训练样本 ----
+    # 官方答疑 #14：「测试集数据不允许以任何方式参与训练」。
+    # compute_view_resample_weights 读 test.csv 算「体位×图数」构成，再用
+    # w = test_share / train_share 改训练采样权重 —— 这就是用测试集信息改训练目标。
+    # 不是灰区，是明确违规，所以默认报错。
+    if resample == "test_matched" and not bool(cfg.get("allow_test_peek", False)):
+        raise ValueError(
+            "[合规] resample=test_matched 读 test.csv 的「体位×图数」构成来给训练样本加权，\n"
+            "  官方答疑 #14 明确说「测试集数据不允许以任何方式参与训练」。\n"
+            "  如果只是想补偿体位分布差异，请用 train 内部统计（如按 fold 自身的体位构成），\n"
+            "  不要碰 test.csv。\n"
+            "  确实要跑（仅研究对照、绝不进提交）才写 allow_test_peek: true。")
+    if resample == "test_matched":
+        llog("")
+        llog("⚠️⚠️  resample=test_matched：用测试集分布加权训练 —— **不可用于提交**")
     # ---- study-level MIL ----
     # 普通训练：一个 batch = B 张图，图级监督
     # MIL 训练：一个 batch = S 个 study 的全部图，先按 study 聚合再算损失
@@ -709,6 +1044,27 @@ def main() -> int:
     mil_spb = int(cfg.get("mil_studies_per_batch", 16))
     mil_aux = float(cfg.get("mil_aux_weight", 0.5))
     mil_agg = str(cfg.get("mil_agg", "mean")).lower()
+
+    # ---- 老师方向 2：同一次会诊多视角（批次 G 新增）----
+    # 三个开关互相独立，但 study_equal 必须配 grouped_batch 才有意义，
+    # 所以这里显式互锁，免得"开了但没生效"这种最难查的错。
+    grouped_batch = bool(cfg.get("grouped_batch", False))
+    study_equal = bool(cfg.get("study_equal", False))
+    view_consistency = float(cfg.get("view_consistency", 0.0) or 0.0)
+    view_dim = int(cfg.get("view_dim", 0) or 0)
+    if study_equal and not grouped_batch:
+        raise ValueError(
+            "study_equal=true 必须同时设 grouped_batch=true：\n"
+            "  要「每个 study 一票」，得先把同一 study 的图放进同一 batch，\n"
+            "  否则只能在图级上近似加权，不是真的等权。")
+    if view_consistency > 0 and not grouped_batch:
+        raise ValueError(
+            "view_consistency>0 必须同时设 grouped_batch=true：\n"
+            "  随机打乱时同一 study 的两张图几乎不会同批出现，约束等于没加。")
+    if view_consistency > 0 and view_dim > 0:
+        llog("⚠️  同时开了 view_consistency 和 view_dim："
+             "前者约束同 study 各图一致，后者把体位作为输入喂进去。"
+             "两者不冲突，但同时开会分不清各自贡献——A/B 时建议分开。")
     if mil_on and resample == "test_matched":
         raise ValueError("mil 与 resample=test_matched 不能同时用："
                          "重采样的样本权重是按图算的，MIL 需要成组采样，两者冲突")
@@ -731,6 +1087,23 @@ def main() -> int:
         llog(f"    聚合方式={mil_agg}   图像级辅助损失权重={mil_aux}")
         llog(f"    loss = BCE(study级聚合) + {mil_aux}·BCE(图像级)")
         llog(f"    batch 数={len(mil_sampler)}（图数不固定，是预期的）")
+    elif grouped_batch:
+        if mil_on:
+            raise ValueError("grouped_batch 与 mil 不能同时用")
+        grp_sampler = GroupedStudyBatchSampler(tr.study_idx, bs,
+                                               shuffle=True, seed=seed)
+        tr_loader = DataLoader(tr, batch_sampler=grp_sampler, num_workers=workers,
+                               pin_memory=(device.type == "cuda"),
+                               persistent_workers=workers > 0)
+        llog("")
+        llog(f"⚠️  grouped_batch：同一个 study 的所有图落在同一个 batch 里")
+        llog(f"    batch 数={len(grp_sampler)}（图数不固定，是预期的）")
+        if view_consistency > 0:
+            llog(f"    配合 view_consistency={view_consistency}："
+                 f"同 study 各图预测互拉（标签相同，天然监督）")
+        if study_equal:
+            llog(f"    study_equal：loss 先按 study 内平均，再按 study 平均"
+                 f"（每个 study 一票，与评测口径一致）")
     elif resample == "test_matched":
         from torch.utils.data import WeightedRandomSampler
         w_rs, cell_of_sample = compute_view_resample_weights(
@@ -766,6 +1139,28 @@ def main() -> int:
             "不能替你默认。")
     pretrained = bool(cfg["pretrained"])
     init_from = cfg.get("init_from")
+
+    # ---- 合规硬闸（2026-10-23 依官方答疑表加的）----
+    # 答疑 #15/#16/#17/#18/#22/#25/#26 六次措辞一致：
+    #   「可以用外部**非医学类**开源的预训练模型权重」
+    # 所以 BioViL-T / torchxrayvision / MoCo-CXR 这类医学数据集训出来的权重不能用。
+    # 赛项说明写着「一经查实，全部结果作废，不接受任何申辩」，所以做成默认报错，
+    # 要跑必须显式写 allow_medical_pretrained: true（并自己承担后果）。
+    _MEDICAL_WEIGHTS = ("biovil", "xrv", "mocoxr", "torchxray", "biomedvlp")
+    if init_from:
+        _low = str(init_from).lower()
+        _hit = next((m for m in _MEDICAL_WEIGHTS if m in _low), None)
+        if _hit and not bool(cfg.get("allow_medical_pretrained", False)):
+            raise ValueError(
+                f"[合规] init_from 指向医学预训练权重：{init_from}\n"
+                f"  官方答疑 #15-18/#22/#25-#26 反复写明只允许「外部**非医学类**」权重。\n"
+                f"  这类权重是在有标注的医学数据上训练的（{_hit}），属于外部标注数据。\n"
+                f"  如确实要跑（例如只做研究对照，不进提交），"
+                f"在配置里显式写 allow_medical_pretrained: true。")
+        if _hit:
+            llog("")
+            llog(f"⚠️⚠️  init_from = {init_from} 是医学预训练权重，"
+                 f"**不可用于提交**（配置里显式开了 allow_medical_pretrained）")
     if pretrained:
         llog("")
         llog("⚠️  pretrained=true：使用 ImageNet 预训练权重。")
@@ -775,7 +1170,15 @@ def main() -> int:
         llog(f"⚠️  init_from = {init_from}（本地骨干权重，会覆盖上面的初始化）")
 
     model = build_model(name, NUM_CLASSES, pretrained,
-                        size=int(ds["cache"].size)).to(device)
+                        size=int(ds["cache"].size), extra_dim=view_dim).to(device)
+    if view_dim > 0:
+        from src.dataset import VIEW_DIM, VIEW_NAMES  # noqa: E402
+        if view_dim != VIEW_DIM:
+            raise ValueError(f"view_dim={view_dim} 与 dataset.VIEW_DIM={VIEW_DIM} 不符")
+        llog("")
+        llog(f"⚠️  体位条件头：主干特征 ⊕ {view_dim} 维体位 one-hot → 线性头")
+        llog(f"    体位取值: {', '.join(VIEW_NAMES)}")
+        llog(f"    训练集体位缺失（归 OTHER）: {tr.n_view_missing}/{len(tr)} 张")
 
     # ---- 可选：从本地权重初始化骨干（如 torchxrayvision 胸片预训练）
     # config 里写 init_from: weights/xrv_densenet121_all.pth
@@ -786,6 +1189,10 @@ def main() -> int:
         init_path = _P(os.path.expandvars(str(init_from)))
         if not init_path.exists():
             raise FileNotFoundError(f"init_from 指向的权重不存在: {init_path}")
+        # 官方备查材料第 4 条：初始化声明须具体到权重文件及其 SHA-256
+        provenance["init_weights"] = file_fingerprint(init_path)
+        llog(f"    权重文件 sha256 = {provenance['init_weights']['sha256']}")
+        llog(f"    权重文件 字节数 = {provenance['init_weights']['bytes']:,}")
         _st = torch.load(init_path, map_location="cpu", weights_only=False)
         _sd = _st.get("model", _st) if isinstance(_st, dict) else _st
         _missing, _unexpected = model.load_state_dict(_sd, strict=False)
@@ -851,6 +1258,12 @@ def main() -> int:
     lr = float(cfg.get("lr", 1e-4))
     wd = float(cfg.get("weight_decay", 1e-4))
     warmup = int(cfg.get("warmup_epochs", 2))
+    # 备查材料第 5 条要求「每轮 checkpoint 的时间戳及文件哈希」，默认开。
+    # 只有明确知道自己在做什么才关（关了就补不出合规材料）。
+    save_all_epochs = bool(cfg.get("save_all_epochs", True))
+    if not save_all_epochs:
+        llog("⚠️  save_all_epochs=false：不会留每轮 checkpoint，"
+             "官方备查材料要求第 5 条将无法提供")
     best_metric = -1.0
     # SWA：默认关闭（swa_last_n=0），只有配置里显式写了才启用，
     # 保证不改变任何历史配置的行为。
@@ -858,6 +1271,18 @@ def main() -> int:
     swa_acc, swa_n = None, 0
     if swa_last_n > 0:
         llog(f"SWA 已开启：对末 {swa_last_n} 个 epoch 的权重做逐元素平均")
+
+    # ---- EMA（批次 F）----
+    # ema_decay=0 表示关闭，旧配置逐位可复现。
+    ema_decay = float(cfg.get("ema_decay", 0.0) or 0.0)
+    ema = None
+    if ema_decay > 0:
+        ema = EMA(model, ema_decay)
+        if swa_last_n > 0:
+            llog("⚠️  同时开了 EMA 和 SWA：两者都会改写 best.pth 的竞争，"
+                 "结论会无法归因。建议只开一个。")
+        llog(f"EMA 已开启：decay={ema_decay}，"
+             f"每个有效 step 更新一次（记忆尺度 ≈{1/(1-ema_decay):.0f} 步）")
 
     # ---- DRW：前若干 epoch 均匀权重，之后切类平衡权重 ----
     drw_w = None
@@ -944,6 +1369,8 @@ def main() -> int:
             llog(f"[DRW] epoch {epoch}: 已切换到类平衡权重")
         if mil_on:
             mil_sampler.set_epoch(epoch)      # 每个 epoch 重新按 study 洗牌
+        if grouped_batch:
+            grp_sampler.set_epoch(epoch)      # 同上，grouped 采样也要每轮重洗
         model.train()
         t_ep = time.time()
         run_loss = 0.0
@@ -963,7 +1390,11 @@ def main() -> int:
 
             opt.zero_grad(set_to_none=True)
             with torch.amp.autocast("cuda", dtype=torch.float16, enabled=use_amp):
-                logits = model(x)
+                if view_dim > 0:
+                    v_b = F.one_hot(batch["view"].to(device), view_dim).float()
+                    logits = model(x, view=v_b)
+                else:
+                    logits = model(x)
                 if mil_on:
                     # 先按 study 聚合，再算 study 级损失；图像级损失作为辅助
                     st_logits, st_uniq, st_inv = study_level_aggregate(
@@ -977,11 +1408,45 @@ def main() -> int:
                     st_y = y_a[first]           # 同一 study 内各图标签相同
                     loss_gt = (criterion(st_logits, st_y)
                                + mil_aux * criterion(logits, y_a))
+                elif study_equal:
+                    # ---- study 等权：先 study 内平均，再跨 study 平均 ----
+                    # 与「图级平均」的差别是真实的：train 里 54% 的 study 是 2 图以上，
+                    # 图级平均等于让它们吃掉 2 倍梯度，而评测是「每个 study 一票」。
+                    uniq = torch.unique(sidx_b)
+                    per_study = []
+                    for s in uniq:
+                        m = sidx_b == s
+                        if lam >= 1.0:
+                            per_study.append(criterion(logits[m], y_a[m]))
+                        else:
+                            per_study.append(lam * criterion(logits[m], y_a[m]) +
+                                             (1.0 - lam) * criterion(logits[m], y_b[m]))
+                    loss_gt = torch.stack(per_study).mean()
                 elif lam >= 1.0:
                     loss_gt = criterion(logits, y_a)
                 else:
                     loss_gt = (lam * criterion(logits, y_a) +
                                (1.0 - lam) * criterion(logits, y_b))
+
+                # ---- 同 study 多视角一致性（老师方向 2 的核心）----
+                # 先算成 cons_term，最后再并进 loss —— 不能在这里直接改 loss，
+                # 因为 loss 要到下面才被赋值。
+                cons_term = None
+                if view_consistency > 0:
+                    acc = torch.zeros((), device=logits.device, dtype=torch.float32)
+                    npair = 0
+                    for s in torch.unique(sidx_b):
+                        m = sidx_b == s
+                        if int(m.sum()) < 2:
+                            continue
+                        # 同一 study 标签相同 ⇒ 各图预测应当一致。
+                        # 用概率的均方差而非 logit 的：logit 尺度会随温度/校准漂移。
+                        p = torch.sigmoid(logits[m].float())
+                        acc = acc + (p - p.mean(0, keepdim=True)).pow(2).mean()
+                        npair += 1
+                    if npair > 0:
+                        cons_term = acc / npair
+
                 if teachers:
                     # teacher 吃同一个 x（含 mixup 之后的图像），
                     # 避免「缓存原图软标签」与实际输入不匹配
@@ -991,12 +1456,20 @@ def main() -> int:
                     loss = (1.0 - distill_alpha) * loss_gt + distill_alpha * loss_kd
                 else:
                     loss = loss_gt
+
+                if cons_term is not None:
+                    loss = loss + view_consistency * cons_term
+                    if gstep % 200 == 0:
+                        llog(f"        [view-consistency] term={float(cons_term.detach()):.5f}"
+                             f"（λ={view_consistency}）")
             scaler.scale(loss).backward()
             scaler.unscale_(opt)
             torch.nn.utils.clip_grad_norm_(model.parameters(), 5.0)
             scaler.step(opt)
             scaler.update()
             sched.step()
+            if ema is not None:
+                ema.update(model)
             gstep += 1
 
             run_loss += float(loss.detach()) * x.shape[0]
@@ -1028,6 +1501,33 @@ def main() -> int:
             swa_acc, swa_n = _swa_accumulate(swa_acc, swa_n, model)
             llog(f"        └─ SWA 累积 {swa_n}/{swa_last_n}（epoch {epoch}）")
 
+        # ---- 备查材料第 5 条：每轮 checkpoint 的时间戳及文件哈希 ----
+        # 官方原话：「每轮 checkpoint 的时间戳及文件哈希」。
+        # 只存 best.pth 是不够的 —— 那证明不了"第 5 轮到底长什么样"，
+        # 而"训练日志与提交结果不一致"正是他们点名的可疑项。
+        if save_all_epochs:
+            ep_path = out_dir / f"epoch_{epoch:02d}.pth"
+            torch.save({
+                "model": model.state_dict(),
+                "epoch": epoch,
+                "macro_auc": ev["macro_auc"],
+                "run_id": args.run_id,
+                "model_name": name,
+                "size": int(ds["cache"].size),
+                "pretrained": pretrained,
+                "config": cfg,
+            }, ep_path)
+            fp = file_fingerprint(ep_path)
+            fp.update({"epoch": epoch, "val_macro_auc": float(ev["macro_auc"]),
+                       "val_macro_f1": float(ev["macro_f1"]),
+                       "train_loss": float(tr_loss),
+                       "lr": float(sched.get_last_lr()[0])})
+            provenance["epoch_checkpoints"].append(fp)
+            # 追加式写入，进程被杀也不会丢已完成的轮次
+            with open(out_dir / "checkpoints.jsonl", "a", encoding="utf-8") as fh:
+                fh.write(json.dumps(fp, ensure_ascii=False) + "\n")
+            llog(f"        └─ 已存 {ep_path.name}  sha256={fp['sha256'][:16]}…")
+
         if np.isnan(tr_loss) or np.isnan(ev["macro_auc"]):
             llog("检测到 NaN，终止训练")
             log_fh.close()
@@ -1057,6 +1557,35 @@ def main() -> int:
             llog(f"        └─ SWA 权重更好，已覆盖 best.pth（macro_auc={best_metric:.4f}）")
         else:
             llog("        └─ SWA 未超过 best.pth，保留原权重")
+
+    # ---- EMA：训练结束后评一次，比 best.pth 好才覆盖 ----
+    # 为什么只在最后评一次：EMA 的语义就是"末段平均权重"，中途评它没有意义，
+    # 而每 epoch 评一次要多花 epochs 次全量验证推理。
+    if ema is not None and ema.n_updates > 0:
+        ema.copy_to(model)
+        ema_ev = evaluate(model, va_loader, device, va_labels, str(cfg.get("agg", "max")))
+        llog("")
+        llog(f"EMA（{ema.n_updates} 次更新，decay={ema_decay}）"
+             f"macro_auc={ema_ev['macro_auc']:.4f}  best.pth={best_metric:.4f}")
+        if not np.isnan(ema_ev["macro_auc"]) and ema_ev["macro_auc"] > best_metric:
+            best_metric = ema_ev["macro_auc"]
+            torch.save({
+                "model": model.state_dict(),
+                "epoch": epochs,
+                "macro_auc": best_metric,
+                "run_id": args.run_id,
+                "model_name": name,
+                "size": int(ds["cache"].size),
+                "pretrained": pretrained,
+                "config": cfg,
+                "ema": True,
+                "ema_decay": ema_decay,
+                "ema_updates": ema.n_updates,
+            }, out_dir / "best.pth")
+            llog(f"        └─ EMA 权重更好，已覆盖 best.pth（macro_auc={best_metric:.4f}）")
+        else:
+            llog("        └─ EMA 未超过 best.pth，保留原权重（末段在退化，"
+                 "EMA 也没能救回来 —— 这本身是个信号，说明要改的是增强不是平均）")
 
     # ---- 收尾：用最优权重复评一次 ----
     ckpt = out_dir / "best.pth"
@@ -1089,11 +1618,37 @@ def main() -> int:
                  f"{len(va.study_list):,} study）")
 
     minutes = (time.time() - t_start) / 60
+    # ---- 备查材料落盘 ----
+    import datetime as _dt2
+    provenance["finished_at"] = _dt2.datetime.now(_dt2.timezone.utc) \
+        .isoformat().replace("+00:00", "Z")
+    provenance["minutes"] = round(minutes, 2)
+    _best = out_dir / "best.pth"
+    provenance["best"] = file_fingerprint(_best) if _best.exists() else None
+    provenance["n_epoch_checkpoints"] = len(provenance["epoch_checkpoints"])
+    provenance["medical_pretrained_used"] = any(
+        m in str(cfg.get("init_from") or "").lower()
+        for m in ("biovil", "xrv", "mocoxr"))
+    provenance["test_peek_used"] = (str(cfg.get("resample") or "").strip()
+                                    == "test_matched")
+    (out_dir / "provenance.json").write_text(
+        json.dumps(json_safe(provenance), ensure_ascii=False, indent=2),
+        encoding="utf-8")
+    llog("")
+    llog(f"备查材料已落盘：provenance.json（环境/种子/权重sha256/"
+         f"{provenance['n_epoch_checkpoints']} 个 epoch checkpoint 指纹）")
+
     metrics = {
         "run_id": args.run_id,
         "git_commit": git_commit(),
         "config_md5": md5_file(cfg_path),
+        "config_sha256": provenance["config"]["sha256"],
         "data_split_md5": md5_file(args.data_split),
+        "data_split_sha256": provenance["data_split"]["sha256"],
+        "seed": seed,
+        "init_weights_sha256": (provenance.get("init_weights") or {}).get("sha256"),
+        "best_sha256": (provenance.get("best") or {}).get("sha256"),
+        "env": provenance["env"],
         "macro_auc": final_ev["macro_auc"],
         "macro_f1": final_ev["macro_f1"],
         "per_class_auc": final_ev["per_class_auc"],

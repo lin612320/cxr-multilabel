@@ -1,0 +1,57 @@
+# G4 · **体位作为输入特征**（老师方向 2 的第三层，也是线上传导最强的一条）
+#
+# 与 f01 的差：只加 view_dim: 5（AP / PA / LATERAL / LL / OTHER one-hot 拼进分类头）。
+#
+# 为什么这条最值钱：
+#   现在模型**完全不知道手里的片子是 AP 还是 PA**。但这两者的影像本身就系统性不同：
+#   AP 是便携位、心影放大、因吸气不足肺野更糊。同一个「心影增大」在 AP 和 PA 上
+#   的形态差别，可能比很多正负例之间的差别还大 —— 这是一个**确定性混杂**。
+#
+#   实测构成：test 59.3% 的 study 是纯 AP（本地 fold-0 只有 51.9%）；
+#   AP 子组宏 AUC 0.7491，含 PA 组 0.8438，差 9.5 分。
+#   把体位喂进去，是最廉价地消除这个混杂。
+#
+#   体位从 CSV 直接读（test.csv 就有 ViewPosition 列，已实测 AP/PA/LATERAL/LL），
+#   是官方白给的元数据，不是测试集推断，不违反任何规则。
+#
+# 为什么用「拼进头」而不是更复杂的融合模块：
+#   500MB / 100ms（现在确认是 T4 上按**平均值**算）不允许加分支。
+#   拼接 one-hot 只让 head 多 5 个输入维度，参数量 +50，延迟 +0。
+#
+# ⚠️ 已知限制（必须记住）：
+#   这一条改了模型结构，**当前的 make_submission.py 还不能加载它**
+#   （它按 name 重建模型、不知道 extra_dim）。如果 g04 胜出，
+#   下一步必须先扩 make_submission 才能拿它出提交。训练侧 A/B 不受影响。
+#
+# 判据：g04 − f01 ≥ +0.005；重点看 **AP 子组** 是否 ≥ +0.01 而全量降幅 ≤0.003。
+# 估计耗时：约 26 分钟
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_tiny
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: mean
+workers: 3
+
+# ---- 唯一变量 ----
+view_dim: 5
+
+# 本文件进入 git 后冻结。

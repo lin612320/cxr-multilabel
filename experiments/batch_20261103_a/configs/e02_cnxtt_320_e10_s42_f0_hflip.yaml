@@ -1,0 +1,42 @@
+# E2 · ConvNeXt-Tiny @320 · **+ 水平翻转 p=0.5**
+#
+# 与 e01 只差一行 hflip: 0.5。
+#
+# 全项目从来没有测过 hflip（grep 全库无任何 flip 配置）。当初关掉它的理由是
+# 「左右侧别有临床意义」——**这个理由不成立**：只有当标签区分左/右时才需要担心翻转，
+# 而本任务 10 个类别（Enlarged Cardiomediastinum / Pneumonia / Lung Opacity …）
+# 全是"是否存在"，一个都不分侧。CheXNet 等主流 CXR 工作里，唯一的几何增广
+# 就是随机水平翻转。唯一理论例外是右位心，极稀有。
+#
+# 判据：e02 − e01 ≥ +0.005 且患者簇 bootstrap P(更好) ≥ 0.95，AP 子组同向。
+# 估计耗时：约 26 分钟
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_tiny
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: mean
+workers: 3
+
+# ---- 唯一变量 ----
+hflip: 0.5
+
+# 本文件进入 git 后冻结。

@@ -1,0 +1,42 @@
+# G2 · 控制组：**只改 batch 组织**（同 study 的图同批），不动损失
+#
+# 与 f01 的差：只加 grouped_batch: true。
+#
+# 为什么需要这个控制组：
+#   g01（study 等权）和 g03（多视角一致性）都必须配 grouped_batch 才有意义，
+#   而 grouped_batch 本身会改变 batch 的组成（batch 内图数不再固定 32、
+#   同一 study 的图相邻出现、样本相关性变高）。所以必须单独跑一条，
+#   否则 g01/g03 的差分不清是"机制起作用"还是"batch 变了"。
+#
+# 判据：g01−g02 = study 等权的净效应；g03−g02 = 一致性损失的净效应。
+# 估计耗时：约 25 分钟
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_tiny
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: mean
+workers: 3
+
+# ---- 唯一变量 ----
+grouped_batch: true
+
+# 本文件进入 git 后冻结。

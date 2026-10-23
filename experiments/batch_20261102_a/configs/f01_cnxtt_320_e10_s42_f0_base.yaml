@@ -1,0 +1,42 @@
+# F1 · ConvNeXt-Tiny @320 · **基线**（复现历史行为，不开任何新增广）
+#
+# 这一批的唯一目的：在 **fold-0（3,703 study）** 上拿到配对基线，
+# 然后用同 seed、同数据、同一切其他设置，逐项 A/B 增强与 EMA。
+#
+# 为什么用 fold-0 而不是官方 859：
+#   859 条、最弱类只有 24 个正例 ⇒ 单模型 macro-AUC 的测量噪声约 ±0.007。
+#   我们过去把 |Δ|≤0.005 的差当成"这个方法无效"，实际上是"这套尺子测不出来"。
+#   fold-0 有 3,703 study（4.3 倍），配套患者级 cluster bootstrap。
+#
+# 为什么 f01 不是"复现 0.796802"：
+#   那个历史数字是官方 valid 口径；这里是 fold-0 口径，训练集也少了 20%
+#   （14,810 vs 18,513 study）。**绝对分不可比，只有 f01 与 f02~f05 之间的差可比。**
+#
+# 估计耗时：约 25 分钟（A100，fold-0 训练集比全量少 20%）
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_tiny
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: mean
+workers: 3
+
+# 本文件进入 git 后冻结。

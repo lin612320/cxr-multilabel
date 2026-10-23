@@ -1,0 +1,38 @@
+# E1 · ConvNeXt-Tiny @320 · **基线**（全关，历史行为）
+#
+# 这一条不是为了一起出货，是为了当**判据的零点**：本批 e02/e03 与 g01~g04
+# 全部拿它做配对基线。没有它，其他六条的数字没有意义。
+#
+# 为什么用 fold-0（3,703 study）而不是官方 859：
+#   859 条、最弱类只有 24 个正例 ⇒ 单模型 macro-AUC 测量噪声约 ±0.007。
+#   我们过去把 |Δ|≤0.005 判成"这个方法无效"，其实只是"这套尺子测不出来"。
+#   本批**只看差，不看绝对值**。
+#
+# 估计耗时：约 26 分钟
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_tiny
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: mean
+workers: 3
+
+# 本文件进入 git 后冻结。

@@ -1,0 +1,51 @@
+# I06 · DenseNet121 · 6.96M 参数，T4 延迟预算最友好的档位
+#
+# 全量训练（18,513 study / 30,344 图）+ h06 配方，seed 7。
+#
+# 配方来自 batch_20261104_a 的 **h06**（fold-0 上第一次「无PA和含PA都涨」）：
+#     grouped_batch + hflip 0.5 + epochs 6
+#   fold-0 实测（对 e01 e10 基线）：
+#     h06  全体 +0.0074  无PA +0.0089  含PA +0.0032
+#     h09  全体 +0.0084  无PA +0.0115  含PA +0.0030（同配方换种子，同样双涨）
+#   关键发现：在 e10 下 grouped 和 hflip 都要让含PA掉 −0.006~−0.007，
+#   在 e6 下几乎归零、叠起来还能正增长。之前判"方案无效"是被十轮训练拖掉的。
+#
+# 已永久关闭的三条线（都有实测负结果，别再开）：
+#   · EMA            decay 0.999 → 0.7889 vs 0.8018（−0.013）
+#   · 多视角一致性    h08 − h04 = +0.0003（三次验证）
+#   · 强增强 RRC+Cutout  h07 − h06 = −0.0033
+#
+# ⚠️ 本批是 **valid_official: true**（全量训练，验证集 = 官方 valid 859）。
+#    所以 train.log 里的 macro_auc 是**官方 valid 口径**，不能跟 fold-0 的数字比。
+
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: densenet121
+pretrained: true
+size: 320
+
+epochs: 6
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 7
+fold: 0
+valid_official: true
+agg: mean
+workers: 3
+
+# ---- 配方：h06（唯一变量只剩架构与种子）----
+grouped_batch: true
+hflip: 0.5
+
+# 本文件进入 git 后冻结。

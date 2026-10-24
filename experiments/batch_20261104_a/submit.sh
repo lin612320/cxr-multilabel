@@ -85,8 +85,11 @@ done
 
 echo ""
 echo "【2】合规硬闸必须真的会拦"
+echo "      ⚠️ 这一步会**真跑 4 次迷你训练**（每次 import torch + 建模型，8 图 1 epoch）。"
+echo "         串行约 4 分钟，现在改成 4 个并行、约 1~1.5 分钟。"
+echo "         期间会有几十秒没有任何输出 —— 那是在 import torch，不是卡死，别中断。"
 cd "$REPO"
-"${CXR_PYTHON:-python3}" - <<'PY' || FAIL=1
+"${CXR_PYTHON:-python3}" -u - <<'PY' || FAIL=1
 import os, subprocess, sys, tempfile
 from pathlib import Path
 
@@ -115,8 +118,10 @@ CASES = [("医学权重 BioViL", "init_from: weights/biovil/biovil_t_resnet50.pt
          ("医学权重 XRV", "init_from: weights/xrv_densenet121_all.pth", True),
          ("test_matched", "resample: test_matched", True),
          ("干净配置对照", "note: clean", False)]
-ok = True
-for tag, extra, should_block in CASES:
+
+
+def run_case(case):
+    tag, extra, should_block = case
     d = Path(tempfile.mkdtemp()); p = d / "c.yaml"
     p.write_text(BASE.format(D=DATA, C=CACHE) + extra + "\n", encoding="utf-8")
     r = subprocess.run([sys.executable, "-m", "src.train", "--config", str(p),
@@ -127,11 +132,22 @@ for tag, extra, should_block in CASES:
     blocked = ("[合规]" in out) and r.returncode != 0
     completed = "完成，用时" in out
     good = (blocked and not completed) if should_block else (completed and not blocked)
-    print(f"  {'✅' if good else '❌'} {tag:<16} 被拦={blocked} 跑完={completed}")
-    ok &= good
+    return tag, blocked, completed, good
+
+
+# 四个用例互相独立（各自一份临时 config、各自一个进程），并行跑。
+# 串行 4 分钟太容易让人以为卡住了 —— 上一次就有人在这段时间里按了 Ctrl-C。
+from concurrent.futures import ThreadPoolExecutor
+
+ok = True
+with ThreadPoolExecutor(max_workers=len(CASES)) as ex:
+    for tag, blocked, completed, good in ex.map(run_case, CASES):
+        print(f"  {'✅' if good else '❌'} {tag:<16} 被拦={blocked} 跑完={completed}",
+              flush=True)
+        ok &= good
 if not ok:
     raise SystemExit("[FAIL] 合规硬闸没按预期工作")
-print("  ✅ 该拦的全拦住，干净配置没被误拦")
+print("  ✅ 该拦的全拦住，干净配置没被误拦", flush=True)
 PY
 
 echo ""
@@ -159,9 +175,11 @@ for f in "$HERE"/configs/*.yaml; do
   for k in model pretrained size epochs seed fold agg valid_official; do
     grep -qE "^$k:" "$f" || { echo "  [FAIL] $(basename "$f"): 缺 $k" >&2; FAIL=1; }
   done
-  # 禁用项 + 互锁
-  if grep -qE 'biovil|xrv|mocoxr|test_matched' "$f"; then
-    echo "  [FAIL] $(basename "$f"): 含禁用的权重或 resample" >&2; FAIL=1
+  # 禁用项：只在**非注释行**上匹配。
+  # 2026-10-24 的教训：注释里为了解释"排除了什么"必然会写到那些词，
+  # 扫全文件就等于让检查去拦自己的说明书。
+  if awk '/^[[:space:]]*#/{next} /biovil|xrv|mocoxr|test_matched/{print; found=1} END{exit !found}' "$f"; then
+    echo "  [FAIL] $(basename "$f"): 含禁用的权重或 resample（非注释行）" >&2; FAIL=1
   fi
   SE=$(grep -E '^study_equal:' "$f" | head -1 | awk '{print $2}' || true)
   VC=$(grep -E '^view_consistency:' "$f" | head -1 | awk '{print $2}' || true)
@@ -175,22 +193,58 @@ echo "  ✅ configs 全部合法"
 
 echo ""
 echo "【4】集成候选清单"
+# ---------------------------------------------------------------------------
+# 2026-10-24 事故：这条检查原来扫**整个文件**，而 ensemble_members.txt 的文件头注释
+# 里就写着 biovil / xrv / test_matched / g06_swinv2t（因为注释要解释"排除了什么"）。
+# 于是它拦住了自己的说明书，和成员干不干净毫无关系，整批直接不放行。
+#
+# 根治三层：
+#   ① 清单文件现在**只放 run_id，零注释**（说明搬到 ensemble_members.notes.md）
+#   ② 下面一律「先剔注释和空行，再匹配」，以后谁往清单里加注释也不会误报
+#   ③ 每条非注释行必须是合法 run_id 形状，否则也报错
+# ---------------------------------------------------------------------------
 MEM="$HERE/ensemble_members.txt"
 if [ ! -f "$MEM" ]; then
   echo "  [FAIL] 缺 ensemble_members.txt" >&2; FAIL=1
 else
-  CNT_MEM=$(grep -vcE '^\s*#|^\s*$' "$MEM" || true)
-  CNT_MEM=${CNT_MEM:-0}
+  IDS_ONLY=$(awk '/^[[:space:]]*#/{next} /^[[:space:]]*$/{next} {print}' "$MEM")
+  CNT_MEM=$(printf '%s\n' "$IDS_ONLY" | awk 'NF{n++} END{print n+0}')
   echo "  候选成员 $CNT_MEM 个（应为 16，已剔除 g06）"
   if [ "$CNT_MEM" -ne 16 ]; then
     echo "  [FAIL] 成员数应为 16，实际 $CNT_MEM" >&2; FAIL=1
   fi
-  if grep -qE 'biovil|xrv|mocoxr|_rs_full|distill5|distill6|g06_swinv2t' "$MEM"; then
-    echo "  [FAIL] 候选里混进了脏成员或被剔除的 g06" >&2
-    grep -nE 'biovil|xrv|mocoxr|_rs_full|distill5|distill6|g06_swinv2t' "$MEM" | sed 's/^/    /' >&2
+
+  BAD_SHAPE=$(printf '%s\n' "$IDS_ONLY" | awk 'NF && $0 !~ /^[a-z][0-9][0-9]_[a-z0-9_]+$/ {print NR": "$0}')
+  if [ -n "${BAD_SHAPE:-}" ]; then
+    echo "  [FAIL] 清单里有不像 run_id 的行（是不是把注释/标题写进清单了？）：" >&2
+    echo "$BAD_SHAPE" | sed 's/^/    /' >&2
+    FAIL=1
+  else
+    echo "  ✅ 每一行都是合法 run_id（清单里没有注释或标题）"
+  fi
+
+  DIRTY=$(printf '%s\n' "$IDS_ONLY" | grep -nE 'biovil|xrv|mocoxr|_rs_full|distill5|distill6|g06_swinv2t' || true)
+  if [ -n "${DIRTY:-}" ]; then
+    echo "  [FAIL] 候选里混进了脏成员或被剔除的 g06：" >&2
+    echo "$DIRTY" | sed 's/^/    /' >&2
     FAIL=1
   else
     echo "  ✅ 候选里没有医学权重 / test_matched / 蒸馏学生 / 已剔除的 g06"
+  fi
+
+  MISSING=""
+  if [ -f "$REPO/experiments/batch_20261103_a/clean_members.md" ]; then
+    while read -r rid; do
+      [ -z "$rid" ] && continue
+      grep -qx "$rid" "$REPO/experiments/batch_20261103_a/clean_members.md" \
+        || MISSING="$MISSING $rid"
+    done <<< "$IDS_ONLY"
+    if [ -n "${MISSING:-}" ]; then
+      echo "  [FAIL] 这些 ID 在干净审计清单里找不到（可能拼错）：$MISSING" >&2
+      FAIL=1
+    else
+      echo "  ✅ 每个 ID 都能在 batch_20261103_a/clean_members.md 里找到"
+    fi
   fi
 fi
 

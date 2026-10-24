@@ -42,16 +42,30 @@ echo "  任务 3     决策 + **出 submission.csv**（含 0.81514 复现验收�
 echo "======================================================================"
 
 echo ""
-echo "【0】自身静态检查：禁止「命令替换里裸用 grep」"
+echo "【0】自身静态检查"
 BAD_GREP=$(awk '
   /^[[:space:]]*#/ { next }
-  /\$\(grep/ && !/\|\| true/ { printf "第 %d 行: %s\n", NR, $0 }
+  /\$\(grep/ && !/\|\| true/ { printf "第 %d 行: 命令替换里裸用 grep\n", NR }
 ' "$HERE/submit.sh" 2>/dev/null || true)
 if [ -n "${BAD_GREP:-}" ]; then
-  echo "  [FAIL] 有命令替换裸用 grep，pipefail 下会静默退出：" >&2
-  echo "$BAD_GREP" | sed 's/^/    /' >&2; FAIL=1
+  echo "  [FAIL] $BAD_GREP" >&2
+  echo "         pipefail 下 grep 返回 1 会让整条命令替换失败，脚本静默退出。" >&2
+  FAIL=1
 else
   echo "  ✅ 没有「命令替换裸用 grep」"
+fi
+# 2026-10-24 的教训：模式串以 - 开头时，grep 会把它当**选项**，
+# 报 "unrecognized option" 并返回 2；stderr 被吞掉后就变成一条假的「不含」。
+# 所以：所有 grep -qF "<模式>" 都必须写成 grep -qF -- "<模式>"。这条自检防止回退。
+BAD_DASH=$(awk '
+  /^[[:space:]]*#/ { next }
+  /grep -q[Fx]e?[[:space:]]+"\$pat"/ && !/grep -q[Fx]e?[[:space:]]+--[[:space:]]+"\$pat"/ { printf "第 %d 行: %s\n", NR, $0 }
+' "$HERE/submit.sh" 2>/dev/null || true)
+if [ -n "${BAD_DASH:-}" ]; then
+  echo "  [FAIL] 有 grep 没加 -- 保护（模式串可能是 --xxx）：" >&2
+  echo "$BAD_DASH" | sed 's/^/    /' >&2; FAIL=1
+else
+  echo "  ✅ 所有 grep 都加了 -- 保护（模式串以 - 开头也不会被当成选项）"
 fi
 
 echo ""
@@ -69,12 +83,23 @@ for pat_file in \
   "rrc_min|src/dataset.py"
 do
   pat="${pat_file%%|*}"; f="${pat_file##*|}"
-  if grep -qF "$pat" "$REPO/$f" 2>/dev/null; then
+  # -q 静默、-F 字面、-- 终止选项解析 —— 三个都不能少
+  if grep -qF -- "$pat" "$REPO/$f" 2>/tmp/cxr_grep_err.$$; then
     echo "  ✅ $f 含 '$pat'"
   else
-    echo "  [FAIL] $f 不含 '$pat'" >&2; FAIL=1
+    rc=$?
+    if [ "$rc" -ge 2 ]; then
+      # 这是「检查自己跑失败了」，绝不能报成「文件不含这个串」——
+      # 2026-10-24 就是这样把 --tta-out 误判成缺失，整批零提交。
+      echo "  [FAIL] 检查本身失败（grep rc=$rc），不是「不含」：" >&2
+      sed 's/^/         /' /tmp/cxr_grep_err.$$ >&2 2>/dev/null || true
+    else
+      echo "  [FAIL] $f 不含 '$pat'" >&2
+    fi
+    FAIL=1
   fi
 done
+rm -f /tmp/cxr_grep_err.$$
 
 echo ""
 echo "【2】合规硬闸必须真的会拦（5 个用例，约 2 分钟，中间没输出是在 import torch）"

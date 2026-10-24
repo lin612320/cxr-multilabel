@@ -1,0 +1,512 @@
+{
+  "n_members": 14,
+  "study": 859,
+  "valid_no_pa_share": 0.6251455180442375,
+  "members": [
+    {
+      "run_id": "g04_densenet201_320_e10_s42_full",
+      "model": "densenet201",
+      "size": 320,
+      "n_params": 18112138,
+      "fp16_mb": 34.55,
+      "val_macro_auc": 0.7935077314852237,
+      "epoch": 4,
+      "auc_all": 0.7981200337409973,
+      "auc_nopa": 0.7465535819530487,
+      "auc_hapa": 0.8639339923858642
+    },
+    {
+      "run_id": "k01_convnext_t_320_e25_s7_full",
+      "model": "convnext_tiny",
+      "size": 320,
+      "n_params": 27827818,
+      "fp16_mb": 53.08,
+      "val_macro_auc": 0.7915692537701181,
+      "epoch": 7,
+      "auc_all": 0.7949859023094177,
+      "auc_nopa": 0.7506578981876373,
+      "auc_hapa": 0.8435872972011567
+    },
+    {
+      "run_id": "k04_convnext_s_320_e25_s42_full",
+      "model": "convnext_small",
+      "size": 320,
+      "n_params": 49462378,
+      "fp16_mb": 94.34,
+      "val_macro_auc": 0.8010938524173662,
+      "epoch": 7,
+      "auc_all": 0.8016367971897125,
+      "auc_nopa": 0.7552381038665772,
+      "auc_hapa": 0.8673851072788239
+    },
+    {
+      "run_id": "m02_convnext_t_ssl_320_e10_s42_full",
+      "model": "convnext_tiny",
+      "size": 320,
+      "n_params": 27827818,
+      "fp16_mb": 53.08,
+      "val_macro_auc": 0.8002640523357097,
+      "epoch": 5,
+      "auc_all": 0.8020055949687958,
+      "auc_nopa": 0.7464814901351928,
+      "auc_hapa": 0.8725260317325592
+    },
+    {
+      "run_id": "i01_convnexttiny_full_e6_grouped_hflip_s42",
+      "model": "convnext_tiny",
+      "size": 320,
+      "n_params": 27827818,
+      "fp16_mb": 53.08,
+      "val_macro_auc": 0.7986570355189065,
+      "epoch": 5,
+      "auc_all": 0.7986548244953156,
+      "auc_nopa": 0.7456218004226685,
+      "auc_hapa": 0.8671662747859955
+    },
+    {
+      "run_id": "i03_convnextsmall_full_e6_grouped_hflip_s42",
+      "model": "convnext_small",
+      "size": 320,
+      "n_params": 49462378,
+      "fp16_mb": 94.34,
+      "val_macro_auc": 0.7999359459813611,
+      "epoch": 5,
+      "auc_all": 0.7999362349510193,
+      "auc_nopa": 0.7437060475349426,
+      "auc_hapa": 0.8751360774040222
+    },
+    {
+      "run_id": "i04_efficientnetv2s_full_e6_grouped_hflip_s42",
+      "model": "efficientnet_v2_s",
+      "size": 320,
+      "n_params": 20190298,
+      "fp16_mb": 38.51,
+      "val_macro_auc": 0.8009917509026538,
+      "epoch": 5,
+      "auc_all": 0.8009917497634887,
+      "auc_nopa": 0.7515891492366791,
+      "auc_hapa": 0.8641731023788453
+    },
+    {
+      "run_id": "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+      "model": "efficientnet_v2_s",
+      "size": 320,
+      "n_params": 20190298,
+      "fp16_mb": 38.51,
+      "val_macro_auc": 0.8038904133546483,
+      "epoch": 6,
+      "auc_all": 0.8038904249668122,
+      "auc_nopa": 0.7487363874912262,
+      "auc_hapa": 0.8692090511322021
+    },
+    {
+      "run_id": "s01_convnexttiny_full_e6_supcon_l01",
+      "model": "convnext_tiny",
+      "size": 320,
+      "n_params": 27827818,
+      "fp16_mb": 53.08,
+      "val_macro_auc": 0.8002217298535023,
+      "epoch": 4,
+      "auc_all": 0.8002229392528534,
+      "auc_nopa": 0.7437464356422424,
+      "auc_hapa": 0.8715597331523895
+    },
+    {
+      "run_id": "s02_convnexttiny_full_e6_supcon_l05",
+      "model": "convnext_tiny",
+      "size": 320,
+      "n_params": 27827818,
+      "fp16_mb": 53.08,
+      "val_macro_auc": 0.7991631520409562,
+      "epoch": 4,
+      "auc_all": 0.799161821603775,
+      "auc_nopa": 0.7427609503269196,
+      "auc_hapa": 0.8714499115943909
+    },
+    {
+      "run_id": "s03_convnexttiny_full_e6_supcon_l05_hard",
+      "model": "convnext_tiny",
+      "size": 320,
+      "n_params": 27827818,
+      "fp16_mb": 53.08,
+      "val_macro_auc": 0.7994271169927443,
+      "epoch": 4,
+      "auc_all": 0.7994275271892548,
+      "auc_nopa": 0.7428874850273133,
+      "auc_hapa": 0.8731199860572815
+    },
+    {
+      "run_id": "s04_convnexttiny_full_e6_supcon_l05_jac",
+      "model": "convnext_tiny",
+      "size": 320,
+      "n_params": 27827818,
+      "fp16_mb": 53.08,
+      "val_macro_auc": 0.8010498071880623,
+      "epoch": 6,
+      "auc_all": 0.8010499179363251,
+      "auc_nopa": 0.7432887077331543,
+      "auc_hapa": 0.8677146911621094
+    },
+    {
+      "run_id": "t01_convnexttiny_full_e8_grouped_hflip_s42",
+      "model": "convnext_tiny",
+      "size": 320,
+      "n_params": 27827818,
+      "fp16_mb": 53.08,
+      "val_macro_auc": 0.8018738598001314,
+      "epoch": 5,
+      "auc_all": 0.8018759429454804,
+      "auc_nopa": 0.7533505678176879,
+      "auc_hapa": 0.8632181644439697
+    },
+    {
+      "run_id": "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "model": "efficientnet_v2_s",
+      "size": 320,
+      "n_params": 20190298,
+      "fp16_mb": 38.51,
+      "val_macro_auc": 0.803948654547896,
+      "epoch": 6,
+      "auc_all": 0.8039486587047577,
+      "auc_nopa": 0.7531792879104614,
+      "auc_hapa": 0.8639283359050751
+    }
+  ],
+  "top": [
+    {
+      "members": [
+        "g04_densenet201_320_e10_s42_full",
+        "k01_convnext_t_320_e25_s7_full",
+        "k04_convnext_s_320_e25_s42_full",
+        "m02_convnext_t_ssl_320_e10_s42_full",
+        "t02_efficientnetv2s_full_e8_grouped_hflip_s7"
+      ],
+      "fp16_mb": 273.6,
+      "auc_all": 0.81602,
+      "auc_nopa": 0.77024,
+      "auc_hapa": 0.87714,
+      "obj_B_valid_share": 0.81033
+    },
+    {
+      "members": [
+        "g04_densenet201_320_e10_s42_full",
+        "k01_convnext_t_320_e25_s7_full",
+        "k04_convnext_s_320_e25_s42_full",
+        "m02_convnext_t_ssl_320_e10_s42_full",
+        "i04_efficientnetv2s_full_e6_grouped_hflip_s42",
+        "t02_efficientnetv2s_full_e8_grouped_hflip_s7"
+      ],
+      "fp16_mb": 312.1,
+      "auc_all": 0.8159,
+      "auc_nopa": 0.77008,
+      "auc_hapa": 0.87667,
+      "obj_B_valid_share": 0.81005
+    },
+    {
+      "members": [
+        "g04_densenet201_320_e10_s42_full",
+        "k01_convnext_t_320_e25_s7_full",
+        "k04_convnext_s_320_e25_s42_full",
+        "m02_convnext_t_ssl_320_e10_s42_full",
+        "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+        "t02_efficientnetv2s_full_e8_grouped_hflip_s7"
+      ],
+      "fp16_mb": 312.1,
+      "auc_all": 0.81586,
+      "auc_nopa": 0.76856,
+      "auc_hapa": 0.87734,
+      "obj_B_valid_share": 0.80935
+    },
+    {
+      "members": [
+        "g04_densenet201_320_e10_s42_full",
+        "k01_convnext_t_320_e25_s7_full",
+        "m02_convnext_t_ssl_320_e10_s42_full",
+        "t02_efficientnetv2s_full_e8_grouped_hflip_s7"
+      ],
+      "fp16_mb": 179.2,
+      "auc_all": 0.81577,
+      "auc_nopa": 0.76901,
+      "auc_hapa": 0.87616,
+      "obj_B_valid_share": 0.80919
+    },
+    {
+      "members": [
+        "g04_densenet201_320_e10_s42_full",
+        "k01_convnext_t_320_e25_s7_full",
+        "k04_convnext_s_320_e25_s42_full",
+        "m02_convnext_t_ssl_320_e10_s42_full",
+        "i04_efficientnetv2s_full_e6_grouped_hflip_s42",
+        "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+        "t02_efficientnetv2s_full_e8_grouped_hflip_s7"
+      ],
+      "fp16_mb": 350.6,
+      "auc_all": 0.81565,
+      "auc_nopa": 0.76859,
+      "auc_hapa": 0.87651,
+      "obj_B_valid_share": 0.80906
+    },
+    {
+      "members": [
+        "g04_densenet201_320_e10_s42_full",
+        "k01_convnext_t_320_e25_s7_full",
+        "k04_convnext_s_320_e25_s42_full",
+        "m02_convnext_t_ssl_320_e10_s42_full",
+        "t01_convnexttiny_full_e8_grouped_hflip_s42",
+        "t02_efficientnetv2s_full_e8_grouped_hflip_s7"
+      ],
+      "fp16_mb": 326.6,
+      "auc_all": 0.8156,
+      "auc_nopa": 0.77037,
+      "auc_hapa": 0.87583,
+      "obj_B_valid_share": 0.80992
+    },
+    {
+      "members": [
+        "g04_densenet201_320_e10_s42_full",
+        "k01_convnext_t_320_e25_s7_full",
+        "k04_convnext_s_320_e25_s42_full",
+        "m02_convnext_t_ssl_320_e10_s42_full",
+        "i04_efficientnetv2s_full_e6_grouped_hflip_s42",
+        "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+        "s04_convnexttiny_full_e6_supcon_l05_jac",
+        "t02_efficientnetv2s_full_e8_grouped_hflip_s7"
+      ],
+      "fp16_mb": 403.7,
+      "auc_all": 0.81555,
+      "auc_nopa": 0.76713,
+      "auc_hapa": 0.87744,
+      "obj_B_valid_share": 0.8085
+    },
+    {
+      "members": [
+        "g04_densenet201_320_e10_s42_full",
+        "k01_convnext_t_320_e25_s7_full",
+        "k04_convnext_s_320_e25_s42_full",
+        "m02_convnext_t_ssl_320_e10_s42_full",
+        "s04_convnexttiny_full_e6_supcon_l05_jac",
+        "t02_efficientnetv2s_full_e8_grouped_hflip_s7"
+      ],
+      "fp16_mb": 326.6,
+      "auc_all": 0.81553,
+      "auc_nopa": 0.76814,
+      "auc_hapa": 0.87731,
+      "obj_B_valid_share": 0.80908
+    },
+    {
+      "members": [
+        "g04_densenet201_320_e10_s42_full",
+        "k01_convnext_t_320_e25_s7_full",
+        "k04_convnext_s_320_e25_s42_full",
+        "i04_efficientnetv2s_full_e6_grouped_hflip_s42",
+        "t02_efficientnetv2s_full_e8_grouped_hflip_s7"
+      ],
+      "fp16_mb": 259.0,
+      "auc_all": 0.81551,
+      "auc_nopa": 0.77079,
+      "auc_hapa": 0.87488,
+      "obj_B_valid_share": 0.80983
+    },
+    {
+      "members": [
+        "g04_densenet201_320_e10_s42_full",
+        "k01_convnext_t_320_e25_s7_full",
+        "k04_convnext_s_320_e25_s42_full",
+        "m02_convnext_t_ssl_320_e10_s42_full",
+        "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+        "s04_convnexttiny_full_e6_supcon_l05_jac",
+        "t02_efficientnetv2s_full_e8_grouped_hflip_s7"
+      ],
+      "fp16_mb": 365.1,
+      "auc_all": 0.8155,
+      "auc_nopa": 0.76672,
+      "auc_hapa": 0.87797,
+      "obj_B_valid_share": 0.80844
+    },
+    {
+      "members": [
+        "g04_densenet201_320_e10_s42_full",
+        "k01_convnext_t_320_e25_s7_full",
+        "m02_convnext_t_ssl_320_e10_s42_full",
+        "i04_efficientnetv2s_full_e6_grouped_hflip_s42",
+        "t02_efficientnetv2s_full_e8_grouped_hflip_s7"
+      ],
+      "fp16_mb": 217.7,
+      "auc_all": 0.81547,
+      "auc_nopa": 0.76903,
+      "auc_hapa": 0.87572,
+      "obj_B_valid_share": 0.80904
+    },
+    {
+      "members": [
+        "g04_densenet201_320_e10_s42_full",
+        "k01_convnext_t_320_e25_s7_full",
+        "k04_convnext_s_320_e25_s42_full",
+        "m02_convnext_t_ssl_320_e10_s42_full",
+        "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+        "t01_convnexttiny_full_e8_grouped_hflip_s42",
+        "t02_efficientnetv2s_full_e8_grouped_hflip_s7"
+      ],
+      "fp16_mb": 365.1,
+      "auc_all": 0.81547,
+      "auc_nopa": 0.76873,
+      "auc_hapa": 0.87673,
+      "obj_B_valid_share": 0.80923
+    },
+    {
+      "members": [
+        "g04_densenet201_320_e10_s42_full",
+        "k01_convnext_t_320_e25_s7_full",
+        "k04_convnext_s_320_e25_s42_full",
+        "t02_efficientnetv2s_full_e8_grouped_hflip_s7"
+      ],
+      "fp16_mb": 220.5,
+      "auc_all": 0.81546,
+      "auc_nopa": 0.77124,
+      "auc_hapa": 0.87462,
+      "obj_B_valid_share": 0.81001
+    },
+    {
+      "members": [
+        "g04_densenet201_320_e10_s42_full",
+        "k01_convnext_t_320_e25_s7_full",
+        "m02_convnext_t_ssl_320_e10_s42_full",
+        "s04_convnexttiny_full_e6_supcon_l05_jac",
+        "t02_efficientnetv2s_full_e8_grouped_hflip_s7"
+      ],
+      "fp16_mb": 232.3,
+      "auc_all": 0.81541,
+      "auc_nopa": 0.76732,
+      "auc_hapa": 0.87649,
+      "obj_B_valid_share": 0.80826
+    },
+    {
+      "members": [
+        "g04_densenet201_320_e10_s42_full",
+        "k01_convnext_t_320_e25_s7_full",
+        "k04_convnext_s_320_e25_s42_full",
+        "m02_convnext_t_ssl_320_e10_s42_full",
+        "i04_efficientnetv2s_full_e6_grouped_hflip_s42",
+        "t01_convnexttiny_full_e8_grouped_hflip_s42",
+        "t02_efficientnetv2s_full_e8_grouped_hflip_s7"
+      ],
+      "fp16_mb": 365.1,
+      "auc_all": 0.81541,
+      "auc_nopa": 0.76983,
+      "auc_hapa": 0.87578,
+      "obj_B_valid_share": 0.80956
+    },
+    {
+      "members": [
+        "g04_densenet201_320_e10_s42_full",
+        "k01_convnext_t_320_e25_s7_full",
+        "k04_convnext_s_320_e25_s42_full",
+        "m02_convnext_t_ssl_320_e10_s42_full",
+        "i04_efficientnetv2s_full_e6_grouped_hflip_s42",
+        "s04_convnexttiny_full_e6_supcon_l05_jac",
+        "t02_efficientnetv2s_full_e8_grouped_hflip_s7"
+      ],
+      "fp16_mb": 365.1,
+      "auc_all": 0.81538,
+      "auc_nopa": 0.76784,
+      "auc_hapa": 0.8767,
+      "obj_B_valid_share": 0.80866
+    },
+    {
+      "members": [
+        "g04_densenet201_320_e10_s42_full",
+        "k01_convnext_t_320_e25_s7_full",
+        "k04_convnext_s_320_e25_s42_full",
+        "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+        "s04_convnexttiny_full_e6_supcon_l05_jac",
+        "t02_efficientnetv2s_full_e8_grouped_hflip_s7"
+      ],
+      "fp16_mb": 312.1,
+      "auc_all": 0.81538,
+      "auc_nopa": 0.76731,
+      "auc_hapa": 0.87644,
+      "obj_B_valid_share": 0.80823
+    },
+    {
+      "members": [
+        "g04_densenet201_320_e10_s42_full",
+        "k01_convnext_t_320_e25_s7_full",
+        "k04_convnext_s_320_e25_s42_full",
+        "s04_convnexttiny_full_e6_supcon_l05_jac",
+        "t02_efficientnetv2s_full_e8_grouped_hflip_s7"
+      ],
+      "fp16_mb": 273.6,
+      "auc_all": 0.81537,
+      "auc_nopa": 0.76889,
+      "auc_hapa": 0.87611,
+      "obj_B_valid_share": 0.8091
+    },
+    {
+      "members": [
+        "g04_densenet201_320_e10_s42_full",
+        "k01_convnext_t_320_e25_s7_full",
+        "m02_convnext_t_ssl_320_e10_s42_full",
+        "i04_efficientnetv2s_full_e6_grouped_hflip_s42",
+        "s04_convnexttiny_full_e6_supcon_l05_jac",
+        "t02_efficientnetv2s_full_e8_grouped_hflip_s7"
+      ],
+      "fp16_mb": 270.8,
+      "auc_all": 0.81537,
+      "auc_nopa": 0.76743,
+      "auc_hapa": 0.87674,
+      "obj_B_valid_share": 0.80842
+    },
+    {
+      "members": [
+        "g04_densenet201_320_e10_s42_full",
+        "k01_convnext_t_320_e25_s7_full",
+        "k04_convnext_s_320_e25_s42_full",
+        "i04_efficientnetv2s_full_e6_grouped_hflip_s42",
+        "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+        "t02_efficientnetv2s_full_e8_grouped_hflip_s7"
+      ],
+      "fp16_mb": 297.5,
+      "auc_all": 0.81531,
+      "auc_nopa": 0.7694,
+      "auc_hapa": 0.87549,
+      "obj_B_valid_share": 0.80918
+    }
+  ],
+  "submissions": [
+    {
+      "tag": "best_overall",
+      "members": [
+        "g04_densenet201_320_e10_s42_full",
+        "k01_convnext_t_320_e25_s7_full",
+        "k04_convnext_s_320_e25_s42_full",
+        "m02_convnext_t_ssl_320_e10_s42_full",
+        "t02_efficientnetv2s_full_e8_grouped_hflip_s7"
+      ],
+      "fp16_mb": 273.6,
+      "auc_all": 0.81602,
+      "auc_nopa": 0.77024,
+      "auc_hapa": 0.87714,
+      "obj_B_valid_share": 0.81033,
+      "csv": "/home/scc/pb24010438/projects/cxr-multilabel/results/batch_20261106_a/_ensemble/submission_best_overall.csv",
+      "rows": 14140
+    },
+    {
+      "tag": "best_objB",
+      "members": [
+        "g04_densenet201_320_e10_s42_full",
+        "k01_convnext_t_320_e25_s7_full",
+        "k04_convnext_s_320_e25_s42_full",
+        "m02_convnext_t_ssl_320_e10_s42_full",
+        "t02_efficientnetv2s_full_e8_grouped_hflip_s7"
+      ],
+      "fp16_mb": 273.6,
+      "auc_all": 0.81602,
+      "auc_nopa": 0.77024,
+      "auc_hapa": 0.87714,
+      "obj_B_valid_share": 0.81033,
+      "csv": "/home/scc/pb24010438/projects/cxr-multilabel/results/batch_20261106_a/_ensemble/submission_best_objB.csv",
+      "rows": 14140
+    }
+  ],
+  "submission_skipped": []
+}

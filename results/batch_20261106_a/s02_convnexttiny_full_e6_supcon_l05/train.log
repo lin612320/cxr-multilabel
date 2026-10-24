@@ -1,0 +1,106 @@
+==============================================================================
+RUN s02_convnexttiny_full_e6_supcon_l05    device=cuda    seed=42
+==============================================================================
+  env: python=3.12.3 torch=2.10.0+cu128 torchvision=0.25.0+cu128 numpy=2.5.4
+       cuda=12.8 gpu=NVIDIA A100-SXM4-80GB
+  config sha256 = db0e0c9f75852f28423511bef6b9e854483fecb0bc4a612df338931289b0a6dd
+  split  sha256 = f1dc79efb9c0e1b0f219c1461cb7bff9dea5e19889228ab338b6c6b67613399d
+  cfg.agg = mean
+  cfg.amp = True
+  cfg.batch_size = 32
+  cfg.cache_dir = ${CXR_CACHE_320}
+  cfg.data_dir = ${CXR_DATA}
+  cfg.epochs = 6
+  cfg.fold = 0
+  cfg.grouped_batch = True
+  cfg.head_lr_mult = 10.0
+  cfg.hflip = 0.5
+  cfg.loss = bce
+  cfg.lr = 0.0001
+  cfg.model = convnext_tiny
+  cfg.pos_weight = auto
+  cfg.pretrained = True
+  cfg.seed = 42
+  cfg.size = 320
+  cfg.supcon_dim = 128
+  cfg.supcon_hard = False
+  cfg.supcon_min_overlap = 0.0
+  cfg.supcon_temp = 0.07
+  cfg.supcon_weight = 0.5
+  cfg.valid_official = True
+  cfg.warmup_epochs = 1
+  cfg.weight_decay = 0.0001
+  cfg.workers = 3
+训练增广: hflip=0.5
+        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+  cache index sha256 = dd16b879846918d31c70aa227c70912725c82046c658022cacacc239392fba8e
+train 30,344 图 / 18,513 study
+valid 1,422 图 / 859 study
+
+⚠️  grouped_batch：同一个 study 的所有图落在同一个 batch 里
+    batch 数=949（图数不固定，是预期的）
+
+⚠️  pretrained=true：使用 ImageNet 预训练权重。
+    官方 FAQ 已确认允许：『可以用外部开源的预训练模型权重，不限制』。
+
+⚠️  SupCon 已开启：proj = Linear(768→128)→ReLU→Linear(128→128)
+    loss = BCE + 0.5·SupCon(temp=0.07, min_overlap=0.0, hard=off)
+    正样本对口径：共享任一标签即为正对
+    注意：grouped_batch 下同一 study 的多张图必同批，它们标签相同 ⇒ 天然正对。这条损失因此也含「多视角不变性」，效果会和 view_consistency 部分重叠，归因时记住这点
+    proj.* 不进 best.pth / epoch_*.pth（推理不需要，留着会打断 strict=True 加载）
+model convnext_tiny: 27.94M 参数，fp32 约 107 MB （上限 500 MB）
+pos_weight(auto): c1=20.0 c2=20.0 c3=20.0 c4=12.2 c5=8.4 c6=4.4 c7=4.4 c8=3.5 c9=3.6 c10=1.4
+        [supcon] term=3.9818（λ=0.5）
+        [supcon] term=3.3467（λ=0.5）
+        [supcon] term=3.4293（λ=0.5）
+        [supcon] term=3.4186（λ=0.5）
+        [supcon] term=3.3160（λ=0.5）
+[epoch 1/6] train_loss=2.6700 val_macro_auc=0.7435 val_macro_f1=0.3612 lr=1.00e-04 time=149s
+         └─ 新的最佳，已保存 best.pth（macro_auc=0.7435）
+        └─ 已存 epoch_01.pth  sha256=de023681b6944d8a…
+        [supcon] term=3.4093（λ=0.5）
+        [supcon] term=3.2745（λ=0.5）
+        [supcon] term=3.4405（λ=0.5）
+        [supcon] term=3.2560（λ=0.5）
+        [supcon] term=3.0931（λ=0.5）
+[epoch 2/6] train_loss=2.5394 val_macro_auc=0.7727 val_macro_f1=0.3968 lr=8.99e-05 time=67s
+         └─ 新的最佳，已保存 best.pth（macro_auc=0.7727）
+        └─ 已存 epoch_02.pth  sha256=f07b6d4b28375d95…
+        [supcon] term=3.3604（λ=0.5）
+        [supcon] term=3.1830（λ=0.5）
+        [supcon] term=3.3383（λ=0.5）
+        [supcon] term=3.1748（λ=0.5）
+        [supcon] term=3.1957（λ=0.5）
+[epoch 3/6] train_loss=2.4751 val_macro_auc=0.7850 val_macro_f1=0.4188 lr=6.41e-05 time=72s
+         └─ 新的最佳，已保存 best.pth（macro_auc=0.7850）
+        └─ 已存 epoch_03.pth  sha256=4d72817b3e30a821…
+        [supcon] term=3.3612（λ=0.5）
+        [supcon] term=3.1379（λ=0.5）
+        [supcon] term=3.4235（λ=0.5）
+        [supcon] term=3.2450（λ=0.5）
+        [supcon] term=3.1466（λ=0.5）
+[epoch 4/6] train_loss=2.4087 val_macro_auc=0.7992 val_macro_f1=0.4174 lr=3.28e-05 time=67s
+         └─ 新的最佳，已保存 best.pth（macro_auc=0.7992）
+        └─ 已存 epoch_04.pth  sha256=a574e5854a71ed85…
+        [supcon] term=3.1802（λ=0.5）
+        [supcon] term=3.1420（λ=0.5）
+        [supcon] term=3.0733（λ=0.5）
+        [supcon] term=3.3003（λ=0.5）
+        [supcon] term=2.8912（λ=0.5）
+[epoch 5/6] train_loss=2.3358 val_macro_auc=0.7968 val_macro_f1=0.4270 lr=8.27e-06 time=58s
+        └─ 已存 epoch_05.pth  sha256=30a416bc350c8de2…
+        [supcon] term=2.9520（λ=0.5）
+        [supcon] term=3.1365（λ=0.5）
+        [supcon] term=3.5796（λ=0.5）
+        [supcon] term=3.4912（λ=0.5）
+[epoch 6/6] train_loss=2.2913 val_macro_auc=0.7969 val_macro_f1=0.4320 lr=0.00e+00 time=63s
+        └─ 已存 epoch_06.pth  sha256=8a849cd75c88b3ba…
+
+最佳 epoch=4  macro_auc=0.7992
+per-class AUC: c1=0.7174 c2=0.8471 c3=0.7646 c4=0.7361 c5=0.8716 c6=0.7768 c7=0.7783 c8=0.7133 c9=0.9062 c10=0.8801
+        └─ 已存 val_pred.npz（1,422 图 / 859 study）
+
+备查材料已落盘：provenance.json（环境/种子/权重sha256/6 个 epoch checkpoint 指纹）
+
+完成，用时 8.1 分钟
+-> /home/scc/pb24010438/projects/cxr-multilabel/results/batch_20261106_a/s02_convnexttiny_full_e6_supcon_l05/metrics.json

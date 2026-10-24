@@ -295,7 +295,7 @@ if [ ! -f "$MEM" ]; then
 else
   IDS_ONLY=$(awk '/^[[:space:]]*#/{next} /^[[:space:]]*$/{next} {print $1}' "$MEM")
   CNT_MEM=$(printf '%s\n' "$IDS_ONLY" | awk 'NF{n++} END{print n+0}')
-  echo "  候选成员 $CNT_MEM 个（应为 14 = 8 旧 i 组 + 4 SupCon + 2 补训）"
+  echo "  候选成员 $CNT_MEM 个（应为 14 = 4 锚点 + 4 个 i 组 + 4 个 SupCon + 2 个补训）"
   [ "$CNT_MEM" -eq 14 ] || { echo "  [FAIL] 成员数应为 14，实际 $CNT_MEM" >&2; FAIL=1; }
   BAD_SHAPE=$(printf '%s\n' "$IDS_ONLY" | awk 'NF && $0 !~ /^[a-z][0-9][0-9]_[a-z0-9_]+$/ {print NR": "$0}')
   if [ -n "${BAD_SHAPE:-}" ]; then

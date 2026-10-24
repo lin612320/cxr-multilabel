@@ -31,7 +31,7 @@ echo "=============================================================="
 echo "[ens] batch      = $BATCH_ID"
 echo "[ens] host       = $(hostname)"
 echo "[ens] start      = $(date '+%F %T')"
-echo "[ens] 候选成员   = ${N_MEM} 个（8 旧 i 组 + 4 SupCon + 2 e8）"
+echo "[ens] 候选成员   = ${N_MEM} 个（4 锚点 + 4 个 i 组 + 4 个 SupCon + 2 个补训）"
 echo "[ens] cache root = $CACHE_ROOT"
 echo "=============================================================="
 

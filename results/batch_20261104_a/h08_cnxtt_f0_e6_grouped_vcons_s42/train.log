@@ -1,0 +1,89 @@
+==============================================================================
+RUN h08_cnxtt_f0_e6_grouped_vcons_s42    device=cuda    seed=42
+==============================================================================
+  env: python=3.12.3 torch=2.10.0+cu128 torchvision=0.25.0+cu128 numpy=2.5.4
+       cuda=12.8 gpu=NVIDIA A100-SXM4-80GB
+  config sha256 = 117fe2bd1203cbd57679cc82e5001a72aba9ce11ea2de753831f2e7a30180f3f
+  split  sha256 = f1dc79efb9c0e1b0f219c1461cb7bff9dea5e19889228ab338b6c6b67613399d
+  cfg.agg = mean
+  cfg.amp = True
+  cfg.batch_size = 32
+  cfg.cache_dir = ${CXR_CACHE_320}
+  cfg.data_dir = ${CXR_DATA}
+  cfg.epochs = 6
+  cfg.fold = 0
+  cfg.grouped_batch = True
+  cfg.head_lr_mult = 10.0
+  cfg.loss = bce
+  cfg.lr = 0.0001
+  cfg.model = convnext_tiny
+  cfg.pos_weight = auto
+  cfg.pretrained = True
+  cfg.seed = 42
+  cfg.size = 320
+  cfg.valid_official = False
+  cfg.view_consistency = 0.1
+  cfg.warmup_epochs = 1
+  cfg.weight_decay = 0.0001
+  cfg.workers = 3
+  cache index sha256 = dd16b879846918d31c70aa227c70912725c82046c658022cacacc239392fba8e
+train 24,283 图 / 14,810 study
+valid 6,061 图 / 3,703 study
+
+⚠️  grouped_batch：同一个 study 的所有图落在同一个 batch 里
+    batch 数=759（图数不固定，是预期的）
+    配合 view_consistency=0.1：同 study 各图预测互拉（标签相同，天然监督）
+
+⚠️  pretrained=true：使用 ImageNet 预训练权重。
+    官方 FAQ 已确认允许：『可以用外部开源的预训练模型权重，不限制』。
+model convnext_tiny: 27.83M 参数，fp32 约 106 MB （上限 500 MB）
+pos_weight(auto): c1=20.0 c2=20.0 c3=20.0 c4=12.2 c5=8.4 c6=4.4 c7=4.4 c8=3.5 c9=3.6 c10=1.4
+        [view-consistency] term=0.00083（λ=0.1）
+        [view-consistency] term=0.00285（λ=0.1）
+        [view-consistency] term=0.00129（λ=0.1）
+        [view-consistency] term=0.00466（λ=0.1）
+[epoch 1/6] train_loss=0.9924 val_macro_auc=0.7722 val_macro_f1=0.3862 lr=1.00e-04 time=98s
+         └─ 新的最佳，已保存 best.pth（macro_auc=0.7722）
+        └─ 已存 epoch_01.pth  sha256=cfc413bfb723be33…
+        [view-consistency] term=0.00345（λ=0.1）
+        [view-consistency] term=0.00546（λ=0.1）
+        [view-consistency] term=0.00444（λ=0.1）
+        [view-consistency] term=0.00526（λ=0.1）
+[epoch 2/6] train_loss=0.9023 val_macro_auc=0.7876 val_macro_f1=0.3724 lr=8.99e-05 time=56s
+         └─ 新的最佳，已保存 best.pth（macro_auc=0.7876）
+        └─ 已存 epoch_02.pth  sha256=5dc988140e28b474…
+        [view-consistency] term=0.00659（λ=0.1）
+        [view-consistency] term=0.00264（λ=0.1）
+        [view-consistency] term=0.00414（λ=0.1）
+        [view-consistency] term=0.00818（λ=0.1）
+[epoch 3/6] train_loss=0.8424 val_macro_auc=0.7968 val_macro_f1=0.4116 lr=6.41e-05 time=72s
+         └─ 新的最佳，已保存 best.pth（macro_auc=0.7968）
+        └─ 已存 epoch_03.pth  sha256=a2491818015dbd56…
+        [view-consistency] term=0.01428（λ=0.1）
+        [view-consistency] term=0.00636（λ=0.1）
+        [view-consistency] term=0.00701（λ=0.1）
+        [view-consistency] term=0.00782（λ=0.1）
+[epoch 4/6] train_loss=0.7745 val_macro_auc=0.8041 val_macro_f1=0.4247 lr=3.28e-05 time=60s
+         └─ 新的最佳，已保存 best.pth（macro_auc=0.8041）
+        └─ 已存 epoch_04.pth  sha256=992c9aa3052c0b7f…
+        [view-consistency] term=0.00425（λ=0.1）
+        [view-consistency] term=0.00503（λ=0.1）
+        [view-consistency] term=0.00951（λ=0.1）
+        [view-consistency] term=0.00975（λ=0.1）
+[epoch 5/6] train_loss=0.6774 val_macro_auc=0.7999 val_macro_f1=0.4269 lr=8.21e-06 time=66s
+        └─ 已存 epoch_05.pth  sha256=42d64267b5db6586…
+        [view-consistency] term=0.01012（λ=0.1）
+        [view-consistency] term=0.00816（λ=0.1）
+        [view-consistency] term=0.00559（λ=0.1）
+        [view-consistency] term=0.00675（λ=0.1）
+[epoch 6/6] train_loss=0.6162 val_macro_auc=0.7976 val_macro_f1=0.4330 lr=0.00e+00 time=64s
+        └─ 已存 epoch_06.pth  sha256=44faa30cf84d73a4…
+
+最佳 epoch=4  macro_auc=0.8041
+per-class AUC: c1=0.7156 c2=0.8342 c3=0.8098 c4=0.7135 c5=0.8608 c6=0.7929 c7=0.7912 c8=0.7405 c9=0.9095 c10=0.8736
+        └─ 已存 val_pred.npz（6,061 图 / 3,703 study）
+
+备查材料已落盘：provenance.json（环境/种子/权重sha256/6 个 epoch checkpoint 指纹）
+
+完成，用时 7.1 分钟
+-> /home/scc/pb24010438/projects/cxr-multilabel/results/batch_20261104_a/h08_cnxtt_f0_e6_grouped_vcons_s42/metrics.json

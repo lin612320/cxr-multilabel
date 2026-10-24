@@ -124,8 +124,14 @@ def main() -> int:
     ap.add_argument("--cache-root", required=True)
     ap.add_argument("--results-root", nargs="+", default=["results"])
     ap.add_argument("--out-dir", required=True)
-    ap.add_argument("--test-probs", required=True,
-                    help="上一步 job_infer 产出的 test_probs_clean.npz")
+    ap.add_argument("--test-probs", default=None,
+                    help="job_infer 产出的 test_probs_clean.npz。"
+                         "不给就只出搜索结论、不出 submission.csv")
+    ap.add_argument("--no-test-submission", action="store_true",
+                    help="显式不出 submission.csv（即便给了 --test-probs）")
+    ap.add_argument("--allow-partial-test", action="store_true",
+                    help="⚠️ 危险：选中子集里有的成员没有 test 概率时，用剩下的成员凑一个 CSV。"
+                         "默认关闭 —— 那会悄悄换掉集成组成，交出去的分数和报告对不上")
     ap.add_argument("--max-members", type=int, default=18,
                     help="超过这个数就退化为贪心（2^n 撑不住）")
     ap.add_argument("--topk-boot", type=int, default=20)
@@ -268,42 +274,104 @@ def main() -> int:
     best = detailed[0]
     bestB = max(detailed, key=lambda x: x["obj_B_valid_share"])
 
-    # ---- 5. 用选中的子集出 test 提交 ----
-    tp = np.load(args.test_probs, allow_pickle=True)
-    t_ids = [str(s) for s in tp["study_ids"]]
-    # 列格式沿用**已经被平台接受过**的那一版：Subject_id, Study_id, Predict_class, Probability。
-    # 答疑 #21 说「Subject_id 不用包含」，即不必须，但没禁止；既然历史提交带着它被正常评分，
-    # 就不要为了少一列去冒格式风险。
-    test_csv = Path(args.data_dir) / "cxr_first" / "test.csv"
-    subj_of: dict[str, str] = {}
-    if test_csv.exists():
-        d = pd.read_csv(test_csv, dtype=str)
-        subj_of = d.groupby("Study_id").Subject_id.first().to_dict()
-    sub_rows = []
-    for tag, sel in (("best_overall", best), ("best_objB", bestB)):
-        avg = np.mean([tp[f"{rid}__probs"] for rid in sel["members"]], axis=0)
-        df = pd.DataFrame({
-            "Subject_id": [subj_of.get(s, "") for s in t_ids for _ in range(NUM_CLASSES)],
-            "Study_id": np.repeat(t_ids, NUM_CLASSES),
-            "Predict_class": np.tile(np.arange(1, NUM_CLASSES + 1), len(t_ids)),
-            "Probability": avg.reshape(-1).astype(np.float64),
-        })
-        path = out / f"submission_{tag}.csv"
-        df.to_csv(path, index=False, float_format="%.6f")
-        log("")
-        log(f"[{tag}] 成员 {len(sel['members'])}  fp16 合计 {sel['fp16_mb']} MB")
-        log(f"         valid 全体 {sel['auc_all']:.4f}  无PA {sel['auc_nopa']:.4f}  "
-            f"含PA {sel['auc_hapa']:.4f}")
-        log(f"         -> {path}  ({path.stat().st_size/1024:.0f} KB, {len(df)} 行)")
-        sub_rows.append({"tag": tag, **sel, "csv": str(path), "rows": int(len(df))})
-
+    # ------------------------------------------------------------------
+    # 4.5 先把报告落盘 —— 搜索结论绝对不能因为"出 CSV 失败"而一起丢掉。
+    # 2026-10-24 的教训：原来是先出 CSV、后写 report，结果新增成员的 test 概率
+    # 缺失导致 KeyError，15340 个子集白算一遍，_ensemble/ 目录空的，
+    # 只剩 train.log 里的 Top-10 文本。
+    # ------------------------------------------------------------------
     report = {"n_members": M, "study": n_study,
               "valid_no_pa_share": float(no_pa.mean()),
-              "members": members, "top": detailed, "submissions": sub_rows}
-    (out / "ensemble_report.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+              "members": members, "top": detailed,
+              "submissions": [], "submission_skipped": []}
+    report_path = out / "ensemble_report.json"
+
+    def flush_report() -> None:
+        report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2),
+                               encoding="utf-8")
+
+    flush_report()
     log("")
-    log(f"明细 -> {out/'ensemble_report.json'}")
+    log(f"搜索结论已先落盘 -> {report_path}（后面出 CSV 失败也不会丢）")
+
+    # ------------------------------------------------------------------
+    # 5. 出 test 提交（能出就出，出不了就明确跳过并说明原因）
+    # ------------------------------------------------------------------
+    if not args.test_probs:
+        log("")
+        log("[skip] 没给 --test-probs，本批只出搜索结论，不出 submission.csv")
+        report["submission_skipped"].append({"reason": "未提供 --test-probs"})
+        flush_report()
+    elif args.no_test_submission:
+        log("")
+        log("[skip] 指定了 --no-test-submission，只出搜索结论")
+        report["submission_skipped"].append({"reason": "指定 --no-test-submission"})
+        flush_report()
+    elif not Path(args.test_probs).exists():
+        log("")
+        log(f"[skip] --test-probs 指向的文件不存在：{args.test_probs}")
+        report["submission_skipped"].append(
+            {"reason": f"文件不存在: {args.test_probs}"})
+        flush_report()
+    else:
+        tp = np.load(args.test_probs, allow_pickle=True)
+        have = set(tp.files)
+        t_ids = [str(s) for s in tp["study_ids"]]
+        log("")
+        log(f"test 概率里有 {sum(1 for k in have if k.endswith('__probs'))} 个成员")
+        miss_global = [m["run_id"] for m in members
+                       if f"{m['run_id']}__probs" not in have]
+        if miss_global:
+            log(f"⚠️ 这些成员没有 test 概率（本批新训的成员通常没跑过 test 推理）：")
+            for x in miss_global:
+                log(f"     - {x}")
+
+        # 列格式沿用**已经被平台接受过**的那一版：Subject_id, Study_id, Predict_class, Probability。
+        # 答疑 #21 说「Subject_id 不用包含」，即不必须，但没禁止；既然历史提交带着它被正常评分，
+        # 就不要为了少一列去冒格式风险。
+        test_csv = Path(args.data_dir) / "cxr_first" / "test.csv"
+        subj_of: dict[str, str] = {}
+        if test_csv.exists():
+            d = pd.read_csv(test_csv, dtype=str)
+            subj_of = d.groupby("Study_id").Subject_id.first().to_dict()
+
+        for tag, sel in (("best_overall", best), ("best_objB", bestB)):
+            missing = [rid for rid in sel["members"] if f"{rid}__probs" not in have]
+            if missing and not args.allow_partial_test:
+                # 绝不用"剩下的成员"凑一个 CSV —— 那会悄悄换掉集成组成，
+                # 交出去的分数和报告里写的不是一回事。
+                log("")
+                log(f"[skip] {tag}: 选中子集里有 {len(missing)} 个成员没有 test 概率")
+                for x in missing:
+                    log(f"         - {x}")
+                log(f"       → 不出 submission.csv。要出这次，先给这些成员跑一次 test 推理"
+                    f"（scripts/collect_member_probs.py）。")
+                report["submission_skipped"].append(
+                    {"tag": tag, "reason": "缺 test 概率", "missing": missing})
+                flush_report()
+                continue
+
+            avg = np.mean([tp[f"{rid}__probs"] for rid in sel["members"]], axis=0)
+            df = pd.DataFrame({
+                "Subject_id": [subj_of.get(s, "") for s in t_ids
+                               for _ in range(NUM_CLASSES)],
+                "Study_id": np.repeat(t_ids, NUM_CLASSES),
+                "Predict_class": np.tile(np.arange(1, NUM_CLASSES + 1), len(t_ids)),
+                "Probability": avg.reshape(-1).astype(np.float64),
+            })
+            path = out / f"submission_{tag}.csv"
+            df.to_csv(path, index=False, float_format="%.6f")
+            log("")
+            log(f"[{tag}] 成员 {len(sel['members'])}  fp16 合计 {sel['fp16_mb']} MB")
+            log(f"         valid 全体 {sel['auc_all']:.4f}  无PA {sel['auc_nopa']:.4f}  "
+                f"含PA {sel['auc_hapa']:.4f}")
+            log(f"         -> {path}  ({path.stat().st_size / 1024:.0f} KB, {len(df)} 行)")
+            report["submissions"].append(
+                {"tag": tag, **sel, "csv": str(path), "rows": int(len(df))})
+            flush_report()
+
+    log("")
+    log(f"明细 -> {report_path}")
     log("=" * 90)
     log("⚠️ 体积只算了权重（fp16）。延迟必须在目标机器上实测：")
     log("   A100 上先按 mean ≤25ms 自检（×3.5 ≈ 88ms，留 12% 余量），再到 T4 复核。")

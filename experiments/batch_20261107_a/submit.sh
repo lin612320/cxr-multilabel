@@ -72,6 +72,7 @@ echo ""
 echo "【1】代码前置检查"
 for pat_file in \
   "--tta-out|scripts/collect_member_probs.py" \
+  "sys.path.insert|scripts/pick_final_ensemble.py" \
   "def predict_study|scripts/collect_member_probs.py" \
   "def perclass_on_set|scripts/pick_final_ensemble.py" \
   "GATE_EXPECT|scripts/pick_final_ensemble.py" \
@@ -201,6 +202,22 @@ good = r.returncode == 2 and ("一个成员都没有" in msg)
 print(f"  {'✅' if good else '❌'} 没有概率时 RC={r.returncode} 且明确报错（不是静默出空文件）",
       flush=True)
 ok &= good
+
+# 4) 从**陌生 cwd + 绝对路径 + 无 PYTHONPATH** 调 --help —— 这才是 run_decide.sh 的调用方式。
+#    2026-10-24 任务 3 就是死在这：sys.path[0] 变成 <repo>/scripts，`from src...` 找不到。
+#    这条闸门必须在提交前就炸，而不是等 35 分钟训练跑完才炸。
+d2 = Path(tempfile.mkdtemp())
+env2 = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+r = subprocess.run([PY, str(Path.cwd() / "scripts" / "pick_final_ensemble.py"), "--help"],
+                   capture_output=True, text=True, encoding="utf-8",
+                   errors="replace", cwd=str(d2), env=env2)
+msg = (r.stdout or "") + (r.stderr or "")
+good = r.returncode == 0 and "ModuleNotFoundError" not in msg
+print(f"  {'✅' if good else '❌'} 陌生 cwd + 绝对路径调用 --help（src 能 import）", flush=True)
+if not good:
+    print("\n".join(msg.strip().splitlines()[-6:]), flush=True)
+ok &= good
+
 if not ok:
     raise SystemExit("[FAIL] 新脚本冒烟没通过")
 print("  ✅ 两个脚本都能跑，护栏也在", flush=True)

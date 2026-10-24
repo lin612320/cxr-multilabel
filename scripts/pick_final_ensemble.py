@@ -26,6 +26,17 @@ from pathlib import Path
 
 import numpy as np
 
+# 必须加这一行：脚本是用**绝对路径**被调用的，此时 sys.path[0] 是 <repo>/scripts，
+# 而 cwd 不会自动进 sys.path —— 所以 `from src.dataset import ...` 会
+# ModuleNotFoundError: No module named 'src'（2026-10-24 任务 3 就是这么炸的）。
+# 兄弟脚本 collect_member_probs.py / search_ensemble_clean.py 都有这一行，这里漏了。
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+# 刻意放在**模块顶层**而不是 main() 里：
+# 这样 `--help` 也会真的执行这条 import，路径不对时冒烟立刻失败，
+# 而不是等 35 分钟训练跑完、到决策那一步才炸。
+from src.dataset import load_label_map  # noqa: E402
+
 NUM_CLASSES = 10
 BUDGET_MB = 500.0
 # TTA 值不值 2 倍前向时间：至少要多赚 0.002，否则不换（延迟预算比这点 AUC 金贵）
@@ -233,7 +244,7 @@ def main() -> int:
         log("ℹ️ 没有完整的 TTA 概率，本次不比较 TTA")
 
     # ---------------- 2. 标签与体位分组 ----------------
-    from src.dataset import load_label_map
+    # load_label_map 已在模块顶层导入（见文件头注释），这里不再重复 import
     valid_csv = data_dir / "cxr_first" / "valid.csv"
     lm = load_label_map(valid_csv)
     study_ids = [str(s) for s in np.load(args.valid_npz, allow_pickle=True)["study_ids"]]

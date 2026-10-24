@@ -1,0 +1,55 @@
+# S03 · ConvNeXt-Tiny · SupCon λ=0.5 + 错样本加权
+#
+# 与 s02 只差 supcon_hard 一个开关（false → true）。
+#
+# supcon_hard 是老师「按错误样本构正负对」的最直白实现：
+#   每个锚点的权重 = 该样本的 BCE / 本批平均 BCE，再截断到 [0.5, 3.0]。
+#   也就是「比本批平均错得多的样本，它的正负对更重要」。
+#   不改成"只挑错的" —— 那会把对比损失的负样本池搞偏，且极不稳定。
+#
+# ⚠️ 注意一个已知的重叠：本配方开了 grouped_batch，
+#    同一 study 的多张图必同批且标签相同 ⇒ 它们天然是正对，
+#    所以这条损失里本来就含「多视角不变性」。
+#    之前单独加 view_consistency 是 +0.0003（三次验证都是噪声级），
+#    如果 s03 也不动，那个方向就彻底关掉。
+#
+# ⚠️ valid_official: true —— 官方 valid 口径。
+
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_tiny
+pretrained: true
+size: 320
+
+epochs: 6
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: true
+agg: mean
+workers: 3
+
+# ---- 配方：h06（与 i01 完全一致）----
+grouped_batch: true
+hflip: 0.5
+
+# ---- 本批新增：SupCon ----
+supcon_weight: 0.5
+supcon_temp: 0.07
+supcon_min_overlap: 0.0
+supcon_dim: 128
+supcon_hard: true
+
+# 本文件进入 git 后冻结。

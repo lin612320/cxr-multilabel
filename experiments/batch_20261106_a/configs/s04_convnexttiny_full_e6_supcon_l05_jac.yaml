@@ -1,0 +1,54 @@
+# S04 · ConvNeXt-Tiny · SupCon λ=0.5 + 严格正对（Jaccard≥0.5）
+#
+# 与 s02 只差 supcon_min_overlap 一个数（0.0 → 0.5）。
+#
+# 「有交集就算正对」有一个明确的副作用：一个只带 c1 的样本，
+# 和一个同时带 c1..c5 的重症多标签样本，会被强行拉近 ——
+# 但它们在图上的样子差得很远（后者肺野白了一大片）。
+# 本地单测里能量化到：把同类特征拉近之后，这类"只共享一个标签的远正对"
+# 会让 loss 反而上升（2.95 → 6.74），就是它们在拖。
+# min_overlap=0.5 把这些远对踢出去，只留「真同病」。
+#
+# 这一条如果赢 s02，说明「标签重叠度」比「标签有无」更重要 ——
+# 那才是老师说的"某些特定类总是出错"的真正病灶。
+#
+# ⚠️ valid_official: true —— 官方 valid 口径。
+
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_tiny
+pretrained: true
+size: 320
+
+epochs: 6
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: true
+agg: mean
+workers: 3
+
+# ---- 配方：h06（与 i01 完全一致）----
+grouped_batch: true
+hflip: 0.5
+
+# ---- 本批新增：SupCon ----
+supcon_weight: 0.5
+supcon_temp: 0.07
+supcon_min_overlap: 0.5
+supcon_dim: 128
+supcon_hard: false
+
+# 本文件进入 git 后冻结。

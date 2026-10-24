@@ -1,0 +1,54 @@
+# S01 · ConvNeXt-Tiny · 老师方向 1「监督对比学习」λ=0.1
+#
+# 本批唯一变量 = SupCon 的权重 λ。基线是 batch_20261105_a 的 **i01 = 0.7987**（官方 valid）：
+#   同架构、同种子、同配方（convnext_tiny / e6 / grouped_batch / hflip 0.5 / 全量 / seed 42）。
+#   所以 s01 − i01 就是 SupCon 的净效应，**不需要另跑对照 run**。
+#
+# 正样本对口径：两个 study 的标签集**有交集**即为正对（min_overlap=0，最宽松）。
+# 投影头：Linear(768→128)→ReLU→Linear(128→128)，只服务训练期，
+#         proj.* **不进** best.pth（推理不需要，留着会打断 strict=True 加载）。
+#
+# 为什么 λ 先试 0.1：CE(BCE) 量级约 0.5~1.5，SupCon 冷启动约 2.5~3.0，
+# 0.1 是「总损失的 20% 左右」，0.5 会到 60%，两个点正好夹住合理区间。
+#
+# ⚠️ valid_official: true —— 全量训练，验证集 = 官方 valid 859。
+#    train.log 里的 macro_auc 是**官方 valid 口径**，不能跟 fold-0 的数字比。
+
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_tiny
+pretrained: true
+size: 320
+
+epochs: 6
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: true
+agg: mean
+workers: 3
+
+# ---- 配方：h06（与 i01 完全一致）----
+grouped_batch: true
+hflip: 0.5
+
+# ---- 本批新增：SupCon ----
+supcon_weight: 0.1
+supcon_temp: 0.07
+supcon_min_overlap: 0.0
+supcon_dim: 128
+supcon_hard: false
+
+# 本文件进入 git 后冻结。

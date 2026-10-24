@@ -279,6 +279,144 @@ def _replace_head(model: nn.Module, name: str, num_classes: int,
     return model
 
 
+def _head_module(model: nn.Module, name: str) -> tuple[nn.Module, int]:
+    """返回分类头**模块本身**和它的输入维度。
+
+    和 _head_in_features 的区别：那个只要维度，这个要拿到模块对象，
+    才能在上面挂 forward_pre_hook 抄特征（SupCon 用）。
+    """
+    if isinstance(model, ViewFusedModel):
+        return model.head, int(model.head.in_features)
+    if name.startswith("densenet"):
+        return model.classifier, int(model.classifier.in_features)
+    if name.startswith(("resnet", "resnext", "wide_resnet")):
+        return model.fc, int(model.fc.in_features)
+    if name.startswith("convnext"):
+        return model.classifier[-1], int(model.classifier[-1].in_features)
+    if name.startswith("swin"):
+        return model.head, int(model.head.in_features)
+    if name.startswith(("efficientnet", "regnet", "mobilenet")):
+        return model.classifier[-1], int(model.classifier[-1].in_features)
+    if name.startswith(("vit", "maxvit")):
+        return model.heads.head, int(model.heads.head.in_features)
+    raise ValueError(f"不认识的 backbone: {name}")
+
+
+class _FeatTap:
+    """在分类头跑之前抄一份输入特征 (B, D)。
+
+    用法：head.register_forward_pre_hook(tap)，之后读 tap.feat。
+    """
+
+    def __init__(self) -> None:
+        self.feat: torch.Tensor | None = None
+
+    def __call__(self, module, args):
+        self.feat = args[0] if args else None
+        return None
+
+
+def attach_supcon(model: nn.Module, name: str, dim: int = 128) -> tuple[_FeatTap, int]:
+    """给模型加一个训练期专用的投影头 proj，并挂上特征抄写钩子。
+
+    为什么**不**包一层 wrapper：包了会让 state_dict 的键多出 `backbone.` 前缀，
+    而 make_submission.py / collect_member_probs.py 都是按老键名 strict=True 加载的，
+    一改就是整批推理白跑。挂 hook 的代价为零，键名完全不变。
+
+    返回 (tap, proj 输入维度)。proj.* 在保存权重时必须剔掉（见 _sd_for_save）。
+    """
+    head, in_f = _head_module(model, name)
+    tap = _FeatTap()
+    head.register_forward_pre_hook(tap)
+    model.proj = nn.Sequential(
+        nn.Linear(int(in_f), int(dim)),
+        nn.ReLU(inplace=True),
+        nn.Linear(int(dim), int(dim)),
+    )
+    return tap, int(in_f)
+
+
+def supcon_loss(feat: torch.Tensor, labels: torch.Tensor, temp: float = 0.07,
+                min_overlap: float = 0.0,
+                hard: torch.Tensor | None = None) -> torch.Tensor | None:
+    """监督对比损失（Khosla et al. 2020, SupCon），多标签版。
+
+    正样本对的定义（老师方向 1 的落地口径）：两个样本的标签集有交集即为正对。
+      min_overlap=0    → 只要共享任意 1 个标签就是正对（最宽松）
+      min_overlap=0.5  → Jaccard(交/并) ≥ 0.5 才算正对（更严格，逼近「同病」）
+
+    和 SimCLR 的区别就在这一点上：SimCLR 只有「自己的另一个增强视角」是正样本，
+    SupCon 把「同类的其他样本」也算进来，负样本池因此从 1:1 变成 1:几十。
+
+    返回 None 表示这个 batch 没有任何正对（比如整批都是罕见组合），
+    调用方直接跳过这一项，不要当成 0 损失 —— 当成 0 会让权重悄悄失效。
+    """
+    eps = 1e-8
+    f = F.normalize(feat.float(), dim=1, eps=eps)
+    b = int(f.shape[0])
+    if b < 2:
+        return None
+    sim = (f @ f.t()) / max(float(temp), 1e-6)
+    # 数值稳定：先减行最大（归一化后对角就是最大），fp16 上算必须先转 fp32
+    sim = sim - sim.max(dim=1, keepdim=True).values.detach()
+
+    y = labels.float()
+    inter = y @ y.t()
+    if float(min_overlap) <= 0.0:
+        pos = inter > 0
+    else:
+        tot = y.sum(1, keepdim=True)
+        union = tot + tot.t() - inter
+        pos = (inter / union.clamp_min(eps)) >= float(min_overlap)
+
+    eye = torch.eye(b, dtype=torch.bool, device=y.device)
+    pos = pos & ~eye                       # 自己不算自己的正样本
+    valid = pos.any(dim=1)                 # 没有正对的锚点不参与
+    if not bool(valid.any()):
+        return None
+
+    logits = sim.masked_fill(eye, float("-inf"))
+    lse = torch.logsumexp(logits, dim=1, keepdim=True)
+    # 对角是 -inf，直接写 sim - lse 会在对角得到 -inf，再乘 0（对角不是正样本）
+    # 就变成 NaN —— 整个 loss 报废。所以对角显式抹成 0。
+    logp = torch.where(eye, torch.zeros_like(sim), sim - lse)
+    cnt = pos.float().sum(1).clamp_min(1.0)
+    per = -(logp * pos.float()).sum(1) / cnt
+
+    if hard is None:
+        return per[valid].mean()
+    w = hard.float().clamp_min(0.0) * valid.float()
+    if float(w.sum()) <= eps:
+        return per[valid].mean()
+    return (per * w).sum() / w.sum()
+
+
+def _sd_for_save(model: nn.Module) -> dict:
+    """存权重时剔掉 SupCon 的投影头 proj.*。
+
+    为什么必须剔：proj 只服务训练期的对比损失，推理路径根本不碰它。
+    留着会让 make_submission.py / collect_member_probs.py 里
+    load_state_dict(..., strict=True) 报「Unexpected key(s)」，
+    而那一步在提交前的 5 分钟自查脚本里，错一次就是一整批白跑。
+    """
+    return {k: v for k, v in model.state_dict().items()
+            if not k.startswith("proj.")}
+
+
+def _load_ckpt(model: nn.Module, sd: dict) -> None:
+    """把 checkpoint 灌回模型，容忍 proj.* 缺失，但其它一个键都不许错。
+
+    为什么不能直接 strict=True：best.pth 里被 _sd_for_save 剔掉了 proj.*，
+    而内存里的模型开着 proj，strict=True 会报 Missing key。
+    为什么也不能直接 strict=False：那样真丢骨干权重也会静默通过。
+    所以这里只对 proj.* 开绿灯，其余 missing / 任何 unexpected 一律报错。
+    """
+    miss, unexp = model.load_state_dict(sd, strict=False)
+    bad = [k for k in miss if not k.startswith("proj.")]
+    if bad or unexp:
+        raise RuntimeError(f"权重加载不匹配：missing={bad} unexpected={list(unexp)}")
+
+
 def _resize_vit_pos_embed(model: nn.Module, new_size: int) -> nn.Module:
     """把 ViT 固定尺寸的位置编码插值到 new_size，使它接受非 224 的输入。
 
@@ -1065,6 +1203,26 @@ def main() -> int:
         llog("⚠️  同时开了 view_consistency 和 view_dim："
              "前者约束同 study 各图一致，后者把体位作为输入喂进去。"
              "两者不冲突，但同时开会分不清各自贡献——A/B 时建议分开。")
+    # ---- 老师方向 1：监督对比学习 SupCon（batch_20261106_a 新增）----
+    # 老师说「某些特定类总是出错」，对比学习的直接作用就是把这些类的特征
+    # 从别的类里推开 —— 它改的不是标签利用率，是特征空间本身。
+    supcon_weight = float(cfg.get("supcon_weight", 0.0) or 0.0)
+    supcon_temp = float(cfg.get("supcon_temp", 0.07))
+    supcon_min_overlap = float(cfg.get("supcon_min_overlap", 0.0) or 0.0)
+    supcon_dim = int(cfg.get("supcon_dim", 128) or 128)
+    supcon_hard = bool(cfg.get("supcon_hard", False))
+    if supcon_weight < 0 or supcon_temp <= 0:
+        raise ValueError(f"supcon 参数非法：weight={supcon_weight} "
+                         f"temp={supcon_temp}（temp 必须 > 0）")
+    if not (0.0 <= supcon_min_overlap < 1.0):
+        raise ValueError(f"supcon_min_overlap={supcon_min_overlap} 非法："
+                         f"取 0（共享任一标签即为正对）到 <1 之间；"
+                         f">=1 意味着永远没有正对，损失会静默失效")
+    if supcon_weight > 0 and (float(cfg.get("mixup", 0.0) or 0.0) > 0
+                              or float(cfg.get("cutmix", 0.0) or 0.0) > 0):
+        raise ValueError("supcon 与 mixup/cutmix 不能同时用："
+                         "混过之后样本标签是两个类的线性插值，"
+                         "「哪些样本互为同类」这件事本身就不成立了")
     if mil_on and resample == "test_matched":
         raise ValueError("mil 与 resample=test_matched 不能同时用："
                          "重采样的样本权重是按图算的，MIL 需要成组采样，两者冲突")
@@ -1205,6 +1363,26 @@ def main() -> int:
         llog(f"    unexpected    = {list(_unexpected) or '无'}")
         if _bone_missing:
             llog("    ⚠️ 骨干有未初始化参数，权重文件可能不匹配")
+
+    # ---- 老师方向 1：挂 SupCon 投影头（必须在优化器建之前，否则 proj 不被训练）----
+    supcon_tap = None
+    if supcon_weight > 0:
+        supcon_tap, _sup_in = attach_supcon(model, name, supcon_dim)
+        llog("")
+        llog(f"⚠️  SupCon 已开启：proj = Linear({_sup_in}→{supcon_dim})→ReLU→"
+             f"Linear({supcon_dim}→{supcon_dim})")
+        llog(f"    loss = BCE + {supcon_weight}·SupCon(temp={supcon_temp}, "
+             f"min_overlap={supcon_min_overlap}, "
+             f"hard={'on' if supcon_hard else 'off'})")
+        llog("    正样本对口径：" + ("共享任一标签即为正对"
+                                    if supcon_min_overlap <= 0
+                                    else f"Jaccard≥{supcon_min_overlap} 才算正对"))
+        if grouped_batch:
+            llog("    注意：grouped_batch 下同一 study 的多张图必同批，"
+                 "它们标签相同 ⇒ 天然正对。这条损失因此也含「多视角不变性」，"
+                 "效果会和 view_consistency 部分重叠，归因时记住这点")
+        llog("    proj.* 不进 best.pth / epoch_*.pth（推理不需要，"
+             "留着会打断 strict=True 加载）")
     n_par, mb = model_report(model)
     llog(f"model {name}: {n_par / 1e6:.2f}M 参数，fp32 约 {mb:.0f} MB "
          f"（上限 {MB_LIMIT} MB）")
@@ -1301,7 +1479,8 @@ def main() -> int:
         else:
             llog(f"⚠️  配置里 drw_epoch={drw_frac}，但 loss={loss_name} 不支持 DRW，已忽略")
 
-    head_prefix = ("head", "classifier", "fc")
+    # proj 也归 head 组：它是新初始化的层，需要 head_lr_mult 倍的学习率才跟得上
+    head_prefix = ("head", "classifier", "fc", "proj")
     head_params, base_params = [], []
     for pname, p in model.named_parameters():
         (head_params if any(pname.startswith(h) for h in head_prefix) else base_params).append(p)
@@ -1457,6 +1636,35 @@ def main() -> int:
                 else:
                     loss = loss_gt
 
+                # ---- 老师方向 1：监督对比损失 ----
+                # 必须在 autocast=False 下算：余弦相似度矩阵在 fp16 里
+                # 1/0.07≈14.3 这个量级减完行最大之后精度就没了
+                sup_term = None
+                if supcon_weight > 0 and supcon_tap is not None \
+                        and supcon_tap.feat is not None:
+                    with torch.autocast("cuda", enabled=False):
+                        hard_w = None
+                        if supcon_hard:
+                            with torch.no_grad():
+                                _per = F.binary_cross_entropy_with_logits(
+                                    logits.detach().float(), y,
+                                    reduction="none").mean(1)
+                                # 相对错误程度：比本批平均错得多 → 权重大
+                                # 老师说「按错误样本构正负对」，这是它的最直白实现
+                                hard_w = (_per / _per.mean().clamp_min(1e-6)
+                                          ).clamp(0.5, 3.0)
+                        sup_term = supcon_loss(
+                            supcon_tap.feat, y, temp=supcon_temp,
+                            min_overlap=supcon_min_overlap, hard=hard_w)
+                    supcon_tap.feat = None      # 别让上一轮的图留在钩子里
+                    if sup_term is not None:
+                        loss = loss + supcon_weight * sup_term
+                        if gstep % 200 == 0:
+                            llog(f"        [supcon] term={float(sup_term.detach()):.4f}"
+                                 f"（λ={supcon_weight}）")
+                    elif gstep % 200 == 0:
+                        llog("        [supcon] 本 batch 无正对，跳过（不是 0 损失）")
+
                 if cons_term is not None:
                     loss = loss + view_consistency * cons_term
                     if gstep % 200 == 0:
@@ -1486,7 +1694,7 @@ def main() -> int:
         if not np.isnan(ev["macro_auc"]) and ev["macro_auc"] > best_metric:
             best_metric = ev["macro_auc"]
             torch.save({
-                "model": model.state_dict(),
+                "model": _sd_for_save(model),
                 "epoch": epoch,
                 "macro_auc": best_metric,
                 "run_id": args.run_id,
@@ -1508,7 +1716,7 @@ def main() -> int:
         if save_all_epochs:
             ep_path = out_dir / f"epoch_{epoch:02d}.pth"
             torch.save({
-                "model": model.state_dict(),
+                "model": _sd_for_save(model),
                 "epoch": epoch,
                 "macro_auc": ev["macro_auc"],
                 "run_id": args.run_id,
@@ -1543,7 +1751,7 @@ def main() -> int:
         if not np.isnan(swa_ev["macro_auc"]) and swa_ev["macro_auc"] > best_metric:
             best_metric = swa_ev["macro_auc"]
             torch.save({
-                "model": model.state_dict(),
+                "model": _sd_for_save(model),
                 "epoch": epochs,
                 "macro_auc": best_metric,
                 "run_id": args.run_id,
@@ -1570,7 +1778,7 @@ def main() -> int:
         if not np.isnan(ema_ev["macro_auc"]) and ema_ev["macro_auc"] > best_metric:
             best_metric = ema_ev["macro_auc"]
             torch.save({
-                "model": model.state_dict(),
+                "model": _sd_for_save(model),
                 "epoch": epochs,
                 "macro_auc": best_metric,
                 "run_id": args.run_id,
@@ -1592,7 +1800,7 @@ def main() -> int:
     final_ev = {"macro_auc": float("nan"), "macro_f1": float("nan"), "per_class_auc": {}}
     if ckpt.exists():
         state = torch.load(ckpt, map_location=device, weights_only=False)
-        model.load_state_dict(state["model"])
+        _load_ckpt(model, state["model"])
         final_ev = evaluate(model, va_loader, device, va_labels, str(cfg.get("agg", "max")))
         llog("")
         llog(f"最佳 epoch={state['epoch']}  macro_auc={final_ev['macro_auc']:.4f}")
@@ -1658,6 +1866,10 @@ def main() -> int:
         "size": int(ds["cache"].size),
         "pretrained": pretrained,
         "loss": loss_name,
+        "supcon_weight": supcon_weight,
+        "supcon_temp": supcon_temp if supcon_weight > 0 else None,
+        "supcon_min_overlap": supcon_min_overlap if supcon_weight > 0 else None,
+        "supcon_hard": bool(supcon_hard) if supcon_weight > 0 else None,
         "n_params": n_par,
         "fp32_mb": round(mb, 1),
         "train_images": len(tr),

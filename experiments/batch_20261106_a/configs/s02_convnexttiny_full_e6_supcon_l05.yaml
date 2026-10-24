@@ -1,0 +1,49 @@
+# S02 · ConvNeXt-Tiny · SupCon λ=0.5
+#
+# 与 s01 只差 supcon_weight 一个数（0.1 → 0.5）。
+# 为什么要这个点：老师原话是「有些类总是出错，能不能让模型更关注这些类」。
+# 对比学习的力度直接由 λ 决定，0.1 可能太轻（等于没加），0.5 会到总损失的 ~60%。
+# 两个点就能看出「单调」还是「有个甜点」。
+#
+# 其余一切与 i01 逐位一致（convnext_tiny / e6 / grouped / hflip 0.5 / 全量 / s42）。
+#
+# ⚠️ valid_official: true —— 官方 valid 口径。
+
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_tiny
+pretrained: true
+size: 320
+
+epochs: 6
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: true
+agg: mean
+workers: 3
+
+# ---- 配方：h06（与 i01 完全一致）----
+grouped_batch: true
+hflip: 0.5
+
+# ---- 本批新增：SupCon ----
+supcon_weight: 0.5
+supcon_temp: 0.07
+supcon_min_overlap: 0.0
+supcon_dim: 128
+supcon_hard: false
+
+# 本文件进入 git 后冻结。

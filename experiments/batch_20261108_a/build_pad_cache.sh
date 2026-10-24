@@ -22,7 +22,7 @@ source "$REPO/experiments/batch_20261019_a/l2_paths.env"
 
 PAD320="${CXR_CACHE_PAD320:-$(dirname "$CXR_CACHE_320")/pad_aspect/v1_320}"
 PY="${CXR_PYTHON:-python3}"
-WORKERS="${CXR_CPUS:-8}"
+WORKERS="${PAD_WORKERS:-${CXR_CPUS:-4}}"
 
 echo "======================================================================"
 echo " 建保长宽比缓存（pad-aspect）"
@@ -41,14 +41,23 @@ PY
   exit 0
 fi
 
-# ---- 磁盘检查：至少留 8 GiB ----
-AVAIL_KB=$(df -Pk "$(dirname "$PAD320")" 2>/dev/null | awk 'NR==2{print $4}')
-mkdir -p "$(dirname "$PAD320")"
-if [ -n "${AVAIL_KB:-}" ] && [ "$AVAIL_KB" -lt 8388608 ]; then
-  echo "  [FAIL] $(dirname "$PAD320") 只剩 $((AVAIL_KB / 1024 / 1024)) GiB（要 ≥ 8 GiB）" >&2
+# ---- 磁盘检查 ----
+# ⚠️ 顺序不能反：pad_aspect/ 首次运行时**还不存在**，对不存在的路径 `df` 返回 1，
+#    命令替换赋值继承失败状态，set -e 会当场退出 —— 连 mkdir 都执行不到。
+#    2026-10-24 第一次跑就是这么死的（第 45 行，RC=1，一张图都没解）。
+#    所以：先 mkdir，再 df；并且 df 失败时给明确报错，不靠 set -e 静默退出。
+PAD_PARENT="$(dirname "$PAD320")"
+mkdir -p "$PAD_PARENT"
+AVAIL_KB=$(df -Pk "$PAD_PARENT" 2>/dev/null | awk 'NR==2{print $4}' || true)
+if [ -z "${AVAIL_KB:-}" ]; then
+  echo "  [FAIL] 取不到 $PAD_PARENT 的磁盘余量（df 失败）—— 先手工确认这个目录可写" >&2
   exit 2
 fi
-echo "  ✅ 磁盘余量 $(( ${AVAIL_KB:-0} / 1024 / 1024 )) GiB"
+if [ "$AVAIL_KB" -lt 8388608 ]; then
+  echo "  [FAIL] $PAD_PARENT 只剩 $((AVAIL_KB / 1024 / 1024)) GiB（要 ≥ 8 GiB）" >&2
+  exit 2
+fi
+echo "  ✅ 磁盘余量 $((AVAIL_KB / 1024 / 1024)) GiB（≥ 8 GiB）"
 
 # ---- 源数据检查：三份 csv 都要在 ----
 for f in train.csv valid.csv test.csv; do

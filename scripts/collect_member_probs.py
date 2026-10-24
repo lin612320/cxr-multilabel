@@ -53,8 +53,14 @@ def find_ckpt(run_id: str, roots: list[Path]) -> Path | None:
 @torch.no_grad()
 def predict_study(ckpt: Path, data_dir: Path, cache_root: Path,
                   split: str, batch_size: int, workers: int,
-                  device: torch.device) -> tuple[np.ndarray, list[str], np.ndarray, dict]:
-    """返回 (study 级概率, study_ids, 每 study 图数, 元信息)。"""
+                  device: torch.device, want_tta: bool = False,
+                  limit_studies: int = 0):
+    """返回 (study 级概率, hflip-TTA 的 study 级概率或 None, study_ids, 每 study 图数, 元信息)。
+
+    want_tta=True 时多跑一遍水平翻转的前向，两次概率取平均。
+    为什么是"同一批权重、多跑一遍"而不是训练时增强：这是**推理期**的 TTA，
+    不增加任何权重体积，代价只是 2 倍前向时间。
+    """
     state = torch.load(ckpt, map_location="cpu", weights_only=False)
     name = state.get("model_name") or state.get("config", {}).get("model")
     if not name:
@@ -66,6 +72,10 @@ def predict_study(ckpt: Path, data_dir: Path, cache_root: Path,
     cache = CXRCache(cache_dir)
     mean, std = compute_stats(cache, "train")
     ds = CXRDataset(cache, split, None, None, train=False, mean=mean, std=std)
+    if limit_studies:
+        # 只给冒烟用：取前 N 个 study，正式批次不传这个参数
+        keep = ds.study_list[:int(limit_studies)]
+        ds = CXRDataset(cache, split, None, keep, train=False, mean=mean, std=std)
     loader = DataLoader(ds, batch_size=batch_size, shuffle=False,
                         num_workers=workers,
                         pin_memory=(device.type == "cuda"))
@@ -74,25 +84,40 @@ def predict_study(ckpt: Path, data_dir: Path, cache_root: Path,
     model.load_state_dict(state["model"])
     model.eval()
 
-    chunks, sidx_chunks = [], []
-    for b in loader:
-        x = b["image"].to(device, non_blocking=True)
-        if x.shape[1] == 1:
-            x = x.repeat(1, 3, 1, 1)
-        with torch.amp.autocast("cuda", dtype=torch.float16,
-                                enabled=device.type == "cuda"):
-            logits = model(x)
-        chunks.append(torch.sigmoid(logits).float().cpu().numpy())
-        sidx_chunks.append(b["study_idx"].numpy())
-    img_probs = np.concatenate(chunks)
-    sidx = np.concatenate(sidx_chunks)
+    def _pass(flip: bool):
+        chunks, sidx_chunks = [], []
+        for b in loader:
+            x = b["image"].to(device, non_blocking=True)
+            if x.shape[1] == 1:
+                x = x.repeat(1, 3, 1, 1)
+            if flip:
+                x = torch.flip(x, dims=[-1])
+            with torch.amp.autocast("cuda", dtype=torch.float16,
+                                    enabled=device.type == "cuda"):
+                logits = model(x)
+            chunks.append(torch.sigmoid(logits).float().cpu().numpy())
+            sidx_chunks.append(b["study_idx"].numpy())
+        return np.concatenate(chunks), np.concatenate(sidx_chunks)
+
+    img_probs, sidx = _pass(False)
+    img_probs_tta = None
+    if want_tta:
+        flip_probs, sidx_f = _pass(True)
+        if not np.array_equal(sidx, sidx_f):
+            raise RuntimeError("TTA 两遍的 study 顺序不一致 —— 这会静默错位，必须停下")
+        img_probs_tta = (img_probs.astype(np.float64) +
+                         flip_probs.astype(np.float64)) / 2.0
 
     # ---- study 聚合：与 make_submission.py 的 --agg mean 逐行等价 ----
-    n_study = int(sidx.max()) + 1
-    acc = np.zeros((n_study, NUM_CLASSES), dtype=np.float64)
-    np.add.at(acc, sidx, img_probs.astype(np.float64))
-    cnt = np.bincount(sidx, minlength=n_study)
-    study_probs = (acc / np.maximum(cnt, 1)[:, None]).astype(np.float32)
+    def _agg(ip):
+        n_study = int(sidx.max()) + 1
+        acc = np.zeros((n_study, NUM_CLASSES), dtype=np.float64)
+        np.add.at(acc, sidx, np.asarray(ip, dtype=np.float64))
+        cnt = np.bincount(sidx, minlength=n_study)
+        return (acc / np.maximum(cnt, 1)[:, None]).astype(np.float32), cnt
+
+    study_probs, cnt = _agg(img_probs)
+    study_tta = _agg(img_probs_tta)[0] if img_probs_tta is not None else None
 
     n_par = sum(p.numel() for p in model.parameters())
     meta = {
@@ -105,8 +130,9 @@ def predict_study(ckpt: Path, data_dir: Path, cache_root: Path,
         "fp16_mb": round(n_par * 2 / 2**20, 2),
         "epoch": state.get("epoch"),
         "val_macro_auc": state.get("macro_auc"),
+        "tta": "hflip" if want_tta else "none",
     }
-    return study_probs, list(ds.study_list), cnt, meta
+    return study_probs, study_tta, list(ds.study_list), cnt, meta
 
 
 def main() -> int:
@@ -118,6 +144,11 @@ def main() -> int:
     ap.add_argument("--cache-root", required=True, help="含 v1_320 / v1_384 的目录")
     ap.add_argument("--results-root", nargs="+", default=["results"])
     ap.add_argument("--out", required=True, help="输出 npz")
+    ap.add_argument("--tta-out", default=None,
+                    help="再输出一份 hflip-TTA 的 npz。给了它，同一批权重会多跑一遍翻转前向，"
+                         "两次概率取平均 —— 不增加任何权重体积，只多花时间。")
+    ap.add_argument("--limit-studies", type=int, default=0,
+                    help="只跑前 N 个 study（**只给冒烟用**，正式批次不要传）")
     ap.add_argument("--batch-size", type=int, default=64)
     ap.add_argument("--workers", type=int, default=4)
     args = ap.parse_args()
@@ -125,12 +156,17 @@ def main() -> int:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     roots = [Path(p) for p in args.results_root]
     out = Path(args.out)
+    out_tta = Path(args.tta_out) if args.tta_out else None
+    tta_on = out_tta is not None
 
     log("=" * 78)
     log(f"COLLECT  split={args.split}  n_members={len(args.run_ids)}  device={device}")
+    log(f"         TTA={'hflip' if tta_on else 'off'}"
+        + (f"  → 额外写 {out_tta}" if tta_on else ""))
     log("=" * 78)
 
     store: dict[str, np.ndarray] = {}
+    store_tta: dict[str, np.ndarray] = {}
     metas: list[dict] = []
     study_ids: list[str] | None = None
     n_images: np.ndarray | None = None
@@ -144,9 +180,10 @@ def main() -> int:
             missing.append(rid)
             continue
         try:
-            probs, sids, cnt, meta = predict_study(
+            probs, probs_tta, sids, cnt, meta = predict_study(
                 ckpt, Path(args.data_dir), Path(args.cache_root), args.split,
-                args.batch_size, args.workers, device)
+                args.batch_size, args.workers, device,
+                want_tta=tta_on, limit_studies=args.limit_studies)
         except Exception as exc:
             log(f"[{i}/{len(args.run_ids)}] ❌ {rid} 失败: {type(exc).__name__}: {exc}")
             traceback.print_exc()
@@ -163,6 +200,13 @@ def main() -> int:
 
         store[f"{rid}__probs"] = probs
         store[f"{rid}__meta"] = np.array(json.dumps(meta, ensure_ascii=False))
+        if tta_on:
+            if probs_tta is None:
+                log(f"[{i}/{len(args.run_ids)}] ❌ {rid} 没算出 TTA 概率")
+                failed.append(rid)
+                continue
+            store_tta[f"{rid}__probs"] = probs_tta
+            store_tta[f"{rid}__meta"] = np.array(json.dumps(meta, ensure_ascii=False))
         metas.append(meta)
         log(f"[{i}/{len(args.run_ids)}] ✅ {rid}  {meta['model']}@{meta['size']} "
             f"val={meta['val_macro_auc']}  fp32={meta['fp32_mb']}MB")
@@ -171,16 +215,21 @@ def main() -> int:
         log("[FAIL] 一个成员都没收集到")
         return 2
 
-    out.parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(
-        out,
-        study_ids=np.array(study_ids, dtype=str),
-        n_images=np.asarray(n_images, dtype=np.int32),
-        **store,
-    )
+    def _dump(path: Path, payload: dict, tag: str) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(
+            path,
+            study_ids=np.array(study_ids, dtype=str),
+            n_images=np.asarray(n_images, dtype=np.int32),
+            **payload,
+        )
+        log(f"已写 {tag} {path}  ({path.stat().st_size / 2**20:.1f} MB)")
+
     log("")
     log("=" * 78)
-    log(f"已写 {out}  ({out.stat().st_size / 2**20:.1f} MB)")
+    _dump(out, store, "plain")
+    if tta_on:
+        _dump(out_tta, store_tta, "tta  ")
     log(f"成功 {len(metas)} / 请求 {len(args.run_ids)}")
     if missing:
         log(f"缺失 {len(missing)}: {missing}")
@@ -193,8 +242,8 @@ def main() -> int:
     log("=" * 78)
 
     (out.parent / "collect_meta.json").write_text(
-        json.dumps({"split": args.split, "members": metas,
-                    "missing": missing, "failed": failed},
+        json.dumps({"split": args.split, "tta": "hflip" if tta_on else "none",
+                    "members": metas, "missing": missing, "failed": failed},
                    ensure_ascii=False, indent=2), encoding="utf-8")
     return 0 if not failed else 1
 

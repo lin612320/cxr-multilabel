@@ -1,0 +1,44 @@
+# V01 · ConvNeXt-Base @320 · 容量线（我们从来没上过 base 级）
+#
+# 为什么要试容量：13 个成员的单模分数全挤在 0.795–0.804，集成 Top-20 又全落在
+# 0.8160±0.0004 的窄带里 —— 说明池子里全是「同一个模型的不同抽样」。
+# 换组合已经到顶，唯一没动过的轴就是**容量**。
+#
+# 为什么 500MB 装得下：convnext_base fp16 ≈ 177MB，配上现有 4 个锚点
+# （34.5 + 53.1 + 94.3 + 53.1 = 235MB）合计 412MB，仍在上限内。
+#
+# 配方与 i01 逐位相同，只换 backbone：e6 / grouped_batch / hflip 0.5 / 全量 / seed 42。
+# 所以 v01 − i01(0.7987) 就是「容量」这一个变量的净效应。
+#
+# ⚠️ valid_official: true —— 官方 valid 口径，不能跟 fold-0 的数字比。
+
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_base
+pretrained: true
+size: 320
+
+epochs: 6
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: true
+agg: mean
+workers: 3
+
+grouped_batch: true
+hflip: 0.5
+
+# 本文件进入 git 后冻结。

@@ -1,0 +1,40 @@
+# P02 · 老师方向 3：保长宽比 pad 缓存（effv2s，第二个族）
+#
+# 与 p01 同一个几何改动，换架构族再验一次：
+#   只有 convnext_tiny 涨 → 可能是「这个架构对形变敏感」；
+#   两个族都涨 → 「保长宽比」是真的数据表示改进。
+#
+# 对照 i05（effv2s / e6 / 同配方 / seed 7 = 0.8039）。
+#
+# ⚠️ 依赖 pad 缓存已建好，见 build_pad_cache.sh。
+
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_PAD320}
+
+model: efficientnet_v2_s
+pretrained: true
+size: 320
+
+epochs: 6
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 7
+fold: 0
+valid_official: true
+agg: mean
+workers: 3
+
+grouped_batch: true
+hflip: 0.5
+
+# 本文件进入 git 后冻结。

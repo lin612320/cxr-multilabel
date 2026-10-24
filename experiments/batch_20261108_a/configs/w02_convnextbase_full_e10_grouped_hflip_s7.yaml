@@ -1,0 +1,37 @@
+# W02 · 容量加深：convnext_base e10，seed 7（第二个种子）
+#
+# 为什么必须再来一个种子：v01 的 +0.00674 是单种子单次结果。
+# ±0.005 以上的效应量至少要有 2 个种子才敢当结论，否则分不清「真实增益」和「种子运气」。
+#
+# 对照 w01（同配方 seed 42）；两者都进集成候选池，天然多一个异构成员。
+
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_base
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 7
+fold: 0
+valid_official: true
+agg: mean
+workers: 3
+
+grouped_batch: true
+hflip: 0.5
+
+# 本文件进入 git 后冻结。

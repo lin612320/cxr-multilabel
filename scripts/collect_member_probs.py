@@ -41,6 +41,21 @@ from src.dataset import NUM_CLASSES, CXRCache, CXRDataset, compute_stats  # noqa
 from src.train import build_model, log  # noqa: E402
 
 
+def resolve_cache(cache_roots, size: int) -> Path:
+    """在多个缓存根里找 `v1_<size>`。
+
+    为什么允许多个根：保长宽比（pad-aspect）的成员放在另一个 root 下，
+    但叶目录名仍然是 v1_320 —— 这样 CXRCache 一行都不用改。
+    """
+    roots = cache_roots if isinstance(cache_roots, (list, tuple)) else [cache_roots]
+    for r in roots:
+        cand = Path(r) / f"v1_{size}"
+        if cand.exists():
+            return cand
+    raise FileNotFoundError(
+        "这些缓存根下都没有 v1_%d：%s" % (size, ", ".join(str(r) for r in roots)))
+
+
 def find_ckpt(run_id: str, roots: list[Path]) -> Path | None:
     """在 results/*/<run_id>/best.pth 里找。找不到返回 None（不猜）。"""
     for root in roots:
@@ -66,7 +81,7 @@ def predict_study(ckpt: Path, data_dir: Path, cache_root: Path,
     if not name:
         raise ValueError(f"{ckpt} 里没有 model_name")
     size = int(state.get("size") or state.get("config", {}).get("size") or 320)
-    cache_dir = cache_root / f"v1_{size}"
+    cache_dir = resolve_cache(cache_root, size)
     if not cache_dir.exists():
         raise FileNotFoundError(f"缓存不存在: {cache_dir}")
     cache = CXRCache(cache_dir)
@@ -141,7 +156,8 @@ def main() -> int:
                     help="要收集的 run_id 列表（如 g04_densenet201_320_e10_s42_full）")
     ap.add_argument("--split", default="test", choices=["test", "valid", "train"])
     ap.add_argument("--data-dir", required=True, help="cxr_first 的父目录")
-    ap.add_argument("--cache-root", required=True, help="含 v1_320 / v1_384 的目录")
+    ap.add_argument("--cache-root", required=True, nargs="+",
+                    help="含 v1_320 / v1_384 的目录；可以给多个（pad 缓存放另一个根）")
     ap.add_argument("--results-root", nargs="+", default=["results"])
     ap.add_argument("--out", required=True, help="输出 npz")
     ap.add_argument("--tta-out", default=None,
@@ -181,7 +197,8 @@ def main() -> int:
             continue
         try:
             probs, probs_tta, sids, cnt, meta = predict_study(
-                ckpt, Path(args.data_dir), Path(args.cache_root), args.split,
+                ckpt, Path(args.data_dir), [Path(p) for p in args.cache_root],
+                args.split,
                 args.batch_size, args.workers, device,
                 want_tta=tta_on, limit_studies=args.limit_studies)
         except Exception as exc:

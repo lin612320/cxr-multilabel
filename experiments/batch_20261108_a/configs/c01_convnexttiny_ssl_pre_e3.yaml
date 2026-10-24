@@ -1,0 +1,58 @@
+# C01 · SupCon 第 1 阶段（**只开对比损失，关掉 BCE**）
+#
+# 为什么要重做方向 1：上一版（batch_20261106_a 的 s01–s04）把 SupCon 和 BCE 从第 1 轮
+# 就混在一起、只给 6 轮、batch 只有 32 —— 这三点都反着 SupCon 的标准用法来。
+# 证据：s01–s03 都在**第 4 轮**见顶然后退化，唯一在第 6 轮还在涨的 s04 恰好最好。
+# 所以这次按标准两阶段来：
+#   第 1 阶段（本文件）：loss = 1.0 × SupCon，**不算 BCE**，batch 128，3 轮，存 encoder
+#   第 2 阶段（c02）：从 encoder 初始化，正常 BCE e6，SupCon 关掉
+#
+# 关键改动逐条对应上一版的缺陷：
+#   缺陷1 跑道太短  → batch 128 + 3 轮纯表示学习（不再是 6 轮里的配角）
+#   缺陷2 正对池太小 → batch_size 128、**关掉 grouped_batch**，让「同病不同人」真正同批
+#   缺陷3 正对定义太松 → min_overlap 0.34（Jaccard≥1/3，逼近「同病」而不是「沾边」）
+#   缺陷4 温度太尖  → temp 0.1（有监督 SupCon 的常用值，不是 SimCLR 的 0.07）
+#
+# ⚠️ 本阶段验证 AUC 是噪声（没有分类监督），所以 best.pth 没有意义，
+#    真正的产物是 `save_final_encoder` 里那份「训完的表示」。
+
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_tiny
+pretrained: true
+size: 320
+
+epochs: 3
+batch_size: 128
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: true
+agg: mean
+workers: 3
+
+# ---- 增强：只留 hflip，第 1 阶段不要强增强（对比学习自己就在造不变性）----
+grouped_batch: false
+hflip: 0.5
+
+# ---- 第 1 阶段：只开 SupCon ----
+supcon_weight: 1.0
+supcon_temp: 0.1
+supcon_min_overlap: 0.34
+supcon_dim: 256
+supcon_hard: false
+supcon_ce_off: true
+save_final_encoder: results/batch_20261108_a/c01_convnexttiny_ssl_pre_e3/encoder.pth
+
+# 本文件进入 git 后冻结。

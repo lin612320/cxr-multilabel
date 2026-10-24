@@ -1,0 +1,40 @@
+# W01 · 容量加深：convnext_base，e6 → e10（唯一变量 = 训练长度）
+#
+# 依据（batch_20261107_a 实测）：v01 convnext_base e6 = **0.80540**，比 i01 +0.00674，
+# 是唯一超过 +0.005 判据的改动，而且**最佳 epoch 落在 6/6 最后一轮** —— 它自己就说「没训够」。
+#
+# 注意 e8 在 convnext_tiny 上没帮上忙（t01 第 7/8 轮退化），但那是 e6 就到顶的架构。
+# base 在 e6 还在涨，所以这里直接上 e10（cosine 的落点也跟着后移，不是「停在第 10 轮」）。
+#
+# 对照 v01（同架构同种子 e6 = 0.80540）。
+
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_base
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: true
+agg: mean
+workers: 3
+
+grouped_batch: true
+hflip: 0.5
+
+# 本文件进入 git 后冻结。

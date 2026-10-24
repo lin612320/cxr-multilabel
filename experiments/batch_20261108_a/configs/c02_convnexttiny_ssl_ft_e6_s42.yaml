@@ -1,0 +1,44 @@
+# C02 · SupCon 第 2 阶段（从 c01 的 encoder 初始化，正常 BCE 微调）
+#
+# 本文件与 i01（0.7987）逐位相同，唯一差别是 init_from 指向 c01 训出来的表示。
+# 所以 c02 − i01 = 「两阶段 SupCon」的净效应，这是给老师方向 1 唯一公道的测法。
+#
+# 上一版的判据错误也改了：只看宏观 AUC 会被 859 study 的噪声（c1 只有 24 个正例）淹没。
+# 这次重点看 c1 / c4 / c8 三类的 AUC —— SupCon 最该改善的就是稀有类。
+#
+# ⚠️ c01 必须先跑完（configs 排序里 c01 在 c02 前面，array %1 串行，天然满足）。
+#    如果 c01 失败，c02 会因为找不到 encoder 而直接报错 —— 这是故意的，不许静默降级成随机初始化。
+
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_tiny
+pretrained: true
+size: 320
+
+epochs: 6
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: true
+agg: mean
+workers: 3
+
+grouped_batch: true
+hflip: 0.5
+
+# ---- 第 2 阶段：从 c01 的表示出发，SupCon 关掉 ----
+init_from: results/batch_20261108_a/c01_convnexttiny_ssl_pre_e3/encoder.pth
+
+# 本文件进入 git 后冻结。

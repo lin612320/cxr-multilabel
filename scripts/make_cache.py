@@ -79,24 +79,48 @@ def crop_black(arr: np.ndarray) -> tuple[np.ndarray, tuple[int, int, int, int]]:
     return arr[top:h - bottom, left:w - right], (top, bottom, left, right)
 
 
-def _init_worker(npy_path: str, shape: tuple, base: str, size: int) -> None:
+def _init_worker(npy_path: str, shape: tuple, base: str, size: int, pad: bool) -> None:
     global _MM, _PARAMS
     _MM = np.lib.format.open_memmap(npy_path, mode="r+", dtype=np.uint8, shape=shape)
-    _PARAMS = {"base": base, "size": size}
+    _PARAMS = {"base": base, "size": size, "pad": pad}
+
+
+def _fit_pad(cropped: np.ndarray, size: int) -> np.ndarray:
+    """保持长宽比：长边缩到 size，短边按比例缩，然后居中补黑边到 size×size。
+
+    为什么需要它（老师方向 3）：默认的 direct-stretch 把每张图**硬拉成正方形**，
+    而 AP 便携片的长宽比和标准 PA 差得很远 —— 心影、膈肌的相对位置会被拉变形。
+    我们是靠形状认病的，形变就是系统性的标签噪声。
+    补黑边则保持几何不变，代价是有效像素变少。
+    """
+    h, w = cropped.shape
+    scale = size / float(max(h, w))
+    nw, nh = max(1, int(round(w * scale))), max(1, int(round(h * scale)))
+    nw, nh = min(nw, size), min(nh, size)
+    small = np.asarray(Image.fromarray(cropped).resize((nw, nh), Image.LANCZOS,
+                                                       reducing_gap=2.0))
+    out = np.zeros((size, size), dtype=np.uint8)
+    top, left = (size - nh) // 2, (size - nw) // 2
+    out[top:top + nh, left:left + nw] = small
+    return out
 
 
 def _work(item: tuple[int, str]) -> tuple[int, bool, tuple[int, int, int, int], str]:
     idx, rel = item
     base, size = _PARAMS["base"], _PARAMS["size"]
+    pad = _PARAMS.get("pad", False)
     path = Path(base) / rel
     try:
         with Image.open(path) as im:
             arr = np.asarray(im.convert("L"))
         cropped, box = crop_black(arr)
-        # reducing_gap 让 PIL 对大幅降采样先做一次快速缩略再精修，
-        # 3056→384 这种 8 倍降采样能快 2-3 倍，画质差异可忽略。
-        out = np.asarray(
-            Image.fromarray(cropped).resize((size, size), Image.LANCZOS, reducing_gap=2.0))
+        if pad:
+            out = _fit_pad(cropped, size)
+        else:
+            # reducing_gap 让 PIL 对大幅降采样先做一次快速缩略再精修，
+            # 3056→384 这种 8 倍降采样能快 2-3 倍，画质差异可忽略。
+            out = np.asarray(
+                Image.fromarray(cropped).resize((size, size), Image.LANCZOS, reducing_gap=2.0))
         _MM[idx] = out
         return idx, True, box, ""
     except Exception as exc:
@@ -137,6 +161,8 @@ def main() -> int:
     ap.add_argument("--size", type=int, default=384)
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--limit", type=int, default=0, help="只处理前 N 张（试跑用）")
+    ap.add_argument("--pad", action="store_true",
+                    help="保持长宽比：长边缩到 size，短边按比例缩，居中补黑边（老师方向 3）")
     ap.add_argument("--dump-samples", type=int, default=0, help="导出 N 张预处理结果 PNG")
     ap.add_argument("--dump-dir", default=None)
     args = ap.parse_args()
@@ -154,7 +180,8 @@ def main() -> int:
     if args.limit:
         entries = entries[: args.limit]
     n = len(entries)
-    log(f"条目 {n:,}；目标尺寸 {size}×{size}；进程 {args.workers}")
+    log(f"条目 {n:,}；目标尺寸 {size}×{size}；进程 {args.workers}；几何 = "
+        + ("pad-aspect（保长宽比，补黑边）" if args.pad else "direct-stretch（拉成正方形）"))
     log(f"预计输出 {n * size * size / 2**30:.2f} GiB")
 
     npy_path = out_dir / "images.npy"
@@ -168,7 +195,8 @@ def main() -> int:
     done = 0
 
     with mp.Pool(args.workers, initializer=_init_worker,
-                 initargs=(str(npy_path), (n, size, size), str(data_root), size)) as pool:
+                 initargs=(str(npy_path), (n, size, size), str(data_root), size,
+                           bool(args.pad))) as pool:
         for idx, ok, box, err in pool.imap_unordered(_work, items, chunksize=64):
             done += 1
             if ok:
@@ -199,7 +227,8 @@ def main() -> int:
         "n": n,
         "crop_cap_frac": CROP_CAP_FRAC,
         "dark_threshold": DARK,
-        "resize": "LANCZOS direct-stretch",
+        "resize": ("LANCZOS pad-aspect (long side=" + str(size) + ", centered black pad)"
+                   if args.pad else "LANCZOS direct-stretch"),
         "entries_by_split": {s: sum(1 for e in entries if e["split"] == s)
                              for s in ("train", "valid", "test")},
         "stats": stats,

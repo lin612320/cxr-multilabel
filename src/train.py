@@ -1211,9 +1211,24 @@ def main() -> int:
     supcon_min_overlap = float(cfg.get("supcon_min_overlap", 0.0) or 0.0)
     supcon_dim = int(cfg.get("supcon_dim", 128) or 128)
     supcon_hard = bool(cfg.get("supcon_hard", False))
+    # ---- 两阶段 SupCon（2026-10-24 反思后的正确做法）----
+    # 上一版把 SupCon 和 BCE 从第 1 轮就混在一起、只给 6 轮，等于让两个目标互相拉扯，
+    # 而且 batch=32 时「同病不同人」的正对少得可怜。标准用法是先只开 SupCon 塑形、
+    # 再关掉它做正常微调，所以这里给两个开关：
+    #   supcon_ce_off: true  → 这一段**完全不计算 BCE**，只用 SupCon（第 1 阶段）
+    #   save_final_encoder   → 训练结束把权重存成 encoder，供第 2 阶段 init_from 用
+    supcon_ce_off = bool(cfg.get("supcon_ce_off", False))
+    save_final_encoder = cfg.get("save_final_encoder")
     if supcon_weight < 0 or supcon_temp <= 0:
         raise ValueError(f"supcon 参数非法：weight={supcon_weight} "
                          f"temp={supcon_temp}（temp 必须 > 0）")
+    if supcon_ce_off and supcon_weight <= 0:
+        raise ValueError(
+            "supcon_ce_off: true 但 supcon_weight <= 0 —— 这样总损失是 0，训练会静默空转。"
+            "第 1 阶段必须给 supcon_weight > 0。")
+    if supcon_ce_off and save_final_encoder is None:
+        llog("⚠️  supcon_ce_off 却没写 save_final_encoder：这一段的权重不会被单独存出来，"
+             "第 2 阶段就没东西可初始化")
     if not (0.0 <= supcon_min_overlap < 1.0):
         raise ValueError(f"supcon_min_overlap={supcon_min_overlap} 非法："
                          f"取 0（共享任一标签即为正对）到 <1 之间；"
@@ -1665,6 +1680,17 @@ def main() -> int:
                     elif gstep % 200 == 0:
                         llog("        [supcon] 本 batch 无正对，跳过（不是 0 损失）")
 
+                # ---- 第 1 阶段：只用 SupCon，完全不看分类损失 ----
+                if supcon_ce_off:
+                    if sup_term is None:
+                        raise RuntimeError(
+                            "supcon_ce_off=true 但本 batch 没有任何正对 → 总损失会是 0，"
+                            "训练会静默空转。检查 batch_size / min_overlap / 标签是否正常。")
+                    loss = supcon_weight * sup_term
+                    if gstep % 200 == 0:
+                        llog(f"        [supcon-only] loss={float(loss.detach()):.4f}"
+                             f"（λ={supcon_weight}，CE 已关闭）")
+
                 if cons_term is not None:
                     loss = loss + view_consistency * cons_term
                     if gstep % 200 == 0:
@@ -1826,6 +1852,20 @@ def main() -> int:
                  f"{len(va.study_list):,} study）")
 
     minutes = (time.time() - t_start) / 60
+    # ---- 两阶段 SupCon 的第 1 阶段：把这一段的权重单独存出来，供第 2 阶段 init_from ----
+    # 存**最后**一轮而不是 best.pth：第 1 阶段没有分类监督，验证 AUC 是噪声，
+    # 拿它挑 best 等于随机挑。SupCon 预训练要的就是「训完的那个表示」。
+    if save_final_encoder:
+        _enc = Path(os.path.expandvars(str(save_final_encoder)))
+        _enc.parent.mkdir(parents=True, exist_ok=True)
+        torch.save({"model": _sd_for_save(model), "encoder_only": True,
+                    "run_id": args.run_id, "model_name": name,
+                    "size": int(ds["cache"].size),
+                    "epochs_done": epochs, "config": cfg}, _enc)
+        provenance["encoder"] = file_fingerprint(_enc)
+        llog("")
+        llog(f"已写 encoder（第 1 阶段权重，供 init_from 用）-> {_enc}")
+        llog(f"    sha256 = {provenance['encoder']['sha256']}")
     # ---- 备查材料落盘 ----
     import datetime as _dt2
     provenance["finished_at"] = _dt2.datetime.now(_dt2.timezone.utc) \

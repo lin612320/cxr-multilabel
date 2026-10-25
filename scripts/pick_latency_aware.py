@@ -133,6 +133,10 @@ def main() -> int:
                     help="候选并集最多几个成员（延迟约束下通常 2~4）")
     ap.add_argument("--top-sets", type=int, default=40,
                     help="进入逐类精搜的并集个数（按统一平均 AUC 预筛）")
+    ap.add_argument("--exclude", nargs="+", default=None,
+                    help="强制排除这些成员。当前唯一用途是踢掉 pad-aspect 成员"
+                         "（p01/p02）：它们必须走 _fit_pad 预处理，而交付的 "
+                         "code/utils.py 只有 direct-stretch 一条路，选进去会静默掉分。")
     args = ap.parse_args()
 
     data_dir = Path(args.data_dir)
@@ -150,6 +154,8 @@ def main() -> int:
     log(f"  预处理一次 {pre_once:.2f} ms（取全表中位数）")
     log(f"  折算系数 A100→T4 ×{args.t4_factor}")
     log(f"  预算 {args.budget_ms:.0f} ms × 安全系数 {args.safety} = {budget_eff:.1f} ms")
+    if args.exclude:
+        log(f"  强制排除 {len(args.exclude)} 个成员：{sorted(args.exclude)}")
 
     # ---------------- 2. 概率 ----------------
     v_ids, P_v, _ = load_npz(Path(args.valid_npz))
@@ -161,6 +167,22 @@ def main() -> int:
     miss_lat = [r for r in v_ids if r in set(t_ids) and r not in fwd]
     if miss_lat:
         log(f"  ⚠️ 这些成员没有延迟数据，无法参与：{miss_lat}")
+    # 强制排除：目前唯一的用途是把 pad-aspect 成员踢出去。
+    # 为什么必须能踢：`p01`/`p02` 是在「保长宽比 + 补黑边」的缓存上训练的，
+    # 推理时也必须走 `_fit_pad` 那条预处理；而交付的 `submit/code/utils.py`
+    # 只有 direct-stretch 一条路（训练期靠"不同缓存根"区分，推理期没有这个机制）。
+    # 把一个 pad 成员选进部署集，等于给它喂错分辨率的输入 —— 不报错、只掉分。
+    if args.exclude:
+        ex = set(args.exclude)
+        dropped = [r for r in ids if r in ex]
+        ids = [r for r in ids if r not in ex]
+        not_found = sorted(ex - set(dropped))
+        if not_found:
+            log(f"  ⚠️ --exclude 里这些成员本来就不在池子里：{not_found}")
+        log(f"  已排除 {len(dropped)} 个：{sorted(dropped)}")
+    if len(ids) < 2:
+        log("[FAIL] 排除后可用成员不足 2 个")
+        return 2
     # 反方向也要报：延迟表里有、概率表里没有的成员。2026-10-25 那一批就是
     # 踩了这个坑 —— 15 个成员都有延迟，但 npz 只来自 1107a 的 8 个，
     # 于是 c02(7.77ms)/w02(14.37ms) 这些又快又能打的成员**从来没进过候选池**，
@@ -297,6 +319,9 @@ def main() -> int:
 
     (out_dir / "pick_latency_report.json").write_text(json.dumps({
         "budget_ms": args.budget_ms, "safety": args.safety,
+        "excluded_members": sorted(args.exclude) if args.exclude else [],
+        "deployable_note": ("pad-aspect 成员(p01/p02)被排除：交付的 code/utils.py "
+                            "只实现了 direct-stretch 预处理，选进去等于喂错输入"),
         "budget_effective_ms": budget_eff, "t4_factor": args.t4_factor,
         "pre_once_ms": pre_once,
         "per_member_fwd_ms": {r: float(f) for r, f in zip(ids, fwd_ms)},

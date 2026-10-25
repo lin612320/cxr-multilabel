@@ -1,0 +1,46 @@
+# X01 · mixup 0.2 @ e6（对照 v01 = 0.80540）
+#
+# 为什么试 mixup：这是我们**唯一没单独跑过的经典增强**。
+# 被否掉的是别的：RRC+Cutout −0.0033、分辨率 @384 全负、保长宽比 −0.0069/hflip TTA −0.0037。
+# 机制：多标签下 mixup 等价于软标签正则，主要降方差。而我们这个区间**方差偏大** ——
+# 证据是同一配方换种子能差 0.004（w01 0.80469 / w02 0.80346），
+# 且更长训练（e10/e25）反而更好，说明 6 轮时正则不足。
+#
+# 唯一变量 = mixup_alpha 0 → 0.2。其余与 v01 逐位相同（convnext_base / e6 / grouped / hflip / s42）。
+#
+# ⚠️ train.py 有互锁：mixup 不能和 supcon 同时开（本文件没有 supcon，没问题）。
+
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_base
+pretrained: true
+size: 320
+
+epochs: 6
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: true
+agg: mean
+workers: 3
+
+grouped_batch: true
+hflip: 0.5
+
+# ---- 本批唯一变量 ----
+mixup: 0.2
+mix_prob: 0.5
+
+# 本文件进入 git 后冻结。

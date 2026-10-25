@@ -65,7 +65,15 @@ def find_ckpt(run_id: str, roots: list[Path]) -> Path | None:
     return None
 
 
-def load_one(ckpt: Path, cache_root: Path, device):
+def load_one(ckpt: Path, device):
+    """只加载权重 + 建模型，**不碰缓存**。
+
+    这里刻意不接受 cache_root：它原来有这个形参但函数体内从没用过。
+    2026-10-25 把 --cache-root 改成 nargs="+" 支持多根（pad 缓存）时，
+    两处调用还写着 `Path(args.cache_root)`，而它已经是 list →
+    `Path(list)` 抛 TypeError，7 个成员一个都没量成。
+    形参删掉，调用点就不可能再传错东西。
+    """
     st = torch.load(ckpt, map_location="cpu", weights_only=False)
     name = st.get("model_name") or st.get("config", {}).get("model")
     size = int(st.get("size") or st.get("config", {}).get("size") or 320)
@@ -159,7 +167,7 @@ def main() -> int:
             missing.append(rid)
             continue
         try:
-            model, name, size, mb16 = load_one(ck, Path(args.cache_root), device)
+            model, name, size, mb16 = load_one(ck, device)
             if cache_meta is None:
                 cache = CXRCache(_resolve_cache(args.cache_root, size))
                 mean, std = compute_stats(cache, "train")
@@ -201,7 +209,7 @@ def main() -> int:
     if device.type == "cuda" and loaded:
         models = []
         for rid in loaded:
-            m, _, _, _ = load_one(find_ckpt(rid, roots), Path(args.cache_root), device)
+            m, _, _, _ = load_one(find_ckpt(rid, roots), device)
             models.append(m)
         for k in range(min(args.n_images, len(ds)) + args.warmup):
             item = ds[k]

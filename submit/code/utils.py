@@ -356,6 +356,45 @@ def load_norm_stats(model_dir: str | Path) -> tuple[float, float]:
     return float(DEFAULT_NORM["mean"]), float(DEFAULT_NORM["std"])
 
 
+def load_per_class_json(path: str | Path) -> dict[str, list[str]]:
+    """从 json 读逐类成员表。
+
+    为什么要有这个口子：延迟合规会逼着我们反复改成员组合（今天已经从 7 成员
+    砍到 2~3 成员了）。如果每次都改 `PER_CLASS_MEMBERS` 常量，就多出一个
+    「代码里的表」和「决策报告里的表」两份真值，迟早对不上 —— 而这份表决定
+    提交文件里每个类的概率，对不上就是静默错分。
+    所以把表外置成文件，代码只认文件。
+
+    两种格式都吃：
+      1) 扁平：  {"c1": [...], "c2": [...], ...}
+      2) 报告：  pick_latency_aware.py 产出的 pick_latency_report.json，
+                 有 chosen.per_class_members 就自动取它
+    顺带做完整性校验：10 个类必须都在，类名必须 c1..c10。
+    """
+    p = Path(path)
+    if not p.exists():
+        raise FileNotFoundError(f"逐类成员表不存在: {p}")
+    d = json.loads(p.read_text(encoding="utf-8"))
+    if isinstance(d, dict) and isinstance(d.get("chosen"), dict):
+        d = d["chosen"].get("per_class_members", d["chosen"])
+    if not isinstance(d, dict):
+        raise ValueError(f"{p} 结构不对，需要 dict")
+    need = [f"c{i}" for i in range(1, NUM_CLASSES + 1)]
+    miss = [k for k in need if k not in d]
+    if miss:
+        raise ValueError(f"{p} 缺少这些类: {miss}（需要 c1..c{NUM_CLASSES} 共 "
+                         f"{NUM_CLASSES} 个键）")
+    out: dict[str, list[str]] = {}
+    for k in need:
+        v = d[k]
+        if isinstance(v, str):
+            v = [v]
+        if not isinstance(v, list) or not v or not all(isinstance(x, str) for x in v):
+            raise ValueError(f"{p} 里 {k} 应该是一个非空的成员名列表，实际 {v!r}")
+        out[k] = list(v)
+    return out
+
+
 class Inferencer:
     """一次装载全部成员，按需逐个前向。
 
@@ -365,13 +404,20 @@ class Inferencer:
     """
 
     def __init__(self, model_dir: str | Path, members: list[str] | None = None,
-                 device: str | None = None, fp16: bool = False):
+                 device: str | None = None, fp16: bool = False,
+                 per_class: dict[str, list[str]] | None = None):
         import torch
 
         self.model_dir = Path(model_dir)
+        # 给了外部逐类表又没给成员清单时，成员就用**表里出现过的并集**。
+        # 否则会退回内置 7 成员并集、白加载一堆不参与融合的权重（显存和装载时间都浪费，
+        # 而且日志上的成员数会和实际融合的不一致，排查时误导人）。
+        if members is None and per_class is not None:
+            members = sorted({m for v in per_class.values() for m in v})
         self.members = list(members or union_members())
-        # 逐类成员表裁剪到这批成员 —— predict.py / cost.py 都用它，融合只有一份实现
-        self.per_class = restrict_per_class(self.members)
+        # 逐类成员表：给了外部 json 就用它（延迟合规换组合时不必改代码），
+        # 否则退回内置常量；两种情况下都裁剪到「这次真的要加载的成员」。
+        self.per_class = restrict_per_class(self.members, per_class)
         self.device = torch.device(
             device or ("cuda" if torch.cuda.is_available() else "cpu"))
         self.fp16 = bool(fp16) and self.device.type == "cuda"

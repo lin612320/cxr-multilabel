@@ -45,9 +45,9 @@ if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 
 from utils import (NUM_CLASSES, Inferencer, agg_study_mean,  # noqa: E402
-                   fuse_per_class, index_images, locate_layouts, log,
-                   read_meta_csv, read_submission_csv, union_members,
-                   write_submission_csv)
+                   fuse_per_class, index_images, load_per_class_json,
+                   locate_layouts, log, read_meta_csv, read_submission_csv,
+                   union_members, write_submission_csv)
 
 
 def build_study_table(test_csv: Path, img_index: dict[str, Path],
@@ -95,7 +95,8 @@ def build_study_table(test_csv: Path, img_index: dict[str, Path],
 
 def run_predict(data_root: Path, model_dir: Path, out: Path,
                 members: list[str] | None, batch_size: int, fp16: bool,
-                limit_studies: int, verify_against: Path | None) -> int:
+                limit_studies: int, verify_against: Path | None,
+                per_class_json: Path | None = None) -> int:
     t0 = time.perf_counter()
     test_csv, img_dir = locate_layouts(data_root)
     log("=" * 78)
@@ -114,9 +115,20 @@ def run_predict(data_root: Path, model_dir: Path, out: Path,
     log(f"  study {len(study_ids):,}   图 {n_img:,}   "
         f"平均每 study {n_img / max(1, len(study_ids)):.2f} 张")
 
-    use = members or union_members()
+    per_class = load_per_class_json(per_class_json) if per_class_json else None
+    if per_class is not None:
+        # 外部 json 给了表就以它为准：成员清单 = 这张表的并集，避免两处真值打架
+        need = sorted({m for v in per_class.values() for m in v})
+        if members:
+            extra = sorted(set(members) - set(need))
+            if extra:
+                log(f"  ⚠️ --members 里这些不在逐类表中，不会被用到：{extra}")
+        use = need
+        log(f"  逐类成员表 {per_class_json}")
+    else:
+        use = members or union_members()
     log(f"  成员 {len(use)} 个（逐类子集的并集）")
-    infer = Inferencer(model_dir, use, fp16=fp16).load(verbose=True)
+    infer = Inferencer(model_dir, use, fp16=fp16, per_class=per_class).load(verbose=True)
 
     # 拉平成一个图列表，同时记录每张图属于第几个 study
     flat: list[Path] = []
@@ -209,6 +221,9 @@ def main() -> int:
     ap.add_argument("--model-dir", required=True,
                     help="权重目录（model/*.pth + norm_stats.json）")
     ap.add_argument("--out", required=True, help="输出 csv 路径")
+    ap.add_argument("--per-class-json", default=None,
+                    help="逐类成员表 json（可以直接给 pick_latency_report.json）。"
+                         "给了它就以它为准，--members 只用于核对冲突。")
     ap.add_argument("--members", nargs="+", default=None,
                     help="只跑这些成员（默认=逐类子集的并集）")
     ap.add_argument("--batch-size", type=int, default=16)
@@ -222,7 +237,8 @@ def main() -> int:
     return run_predict(Path(args.data_root), Path(args.model_dir), Path(args.out),
                        args.members, args.batch_size, args.fp16,
                        args.limit_studies,
-                       Path(args.verify_against) if args.verify_against else None)
+                       Path(args.verify_against) if args.verify_against else None,
+                       Path(args.per_class_json) if args.per_class_json else None)
 
 
 if __name__ == "__main__":

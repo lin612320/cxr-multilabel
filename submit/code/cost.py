@@ -44,8 +44,9 @@ if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 
 from utils import (IMG_EXTS, NUM_CLASSES, Inferencer, agg_study_mean,  # noqa: E402
-                   fuse_per_class, index_images, locate_layouts, log,
-                   read_meta_csv, read_submission_csv, union_members)
+                   fuse_per_class, index_images, load_per_class_json,
+                   locate_layouts, log, read_meta_csv, read_submission_csv,
+                   union_members)
 
 LIMIT_MS = 100.0        # 官方上限
 N_TIMED = 100           # 固定 100 张
@@ -220,7 +221,8 @@ def measure_latency(submission: str, data_root: str,
                     model_dir: str | None = None,
                     members: list[str] | None = None,
                     fp16: bool = False,
-                    verify_full: bool = False) -> int:
+                    verify_full: bool = False,
+                    per_class_json: str | None = None) -> int:
     """官方入口：名字和参数顺序就是第 7 条要求的那五个位置。"""
     sub_csv = Path(submission)
     root = Path(data_root)
@@ -239,9 +241,19 @@ def measure_latency(submission: str, data_root: str,
     paths100 = list_images(pictures_100, N_TIMED, "pictures_100")
     paths5 = list_images(pictures_5, N_WARMUP, "pictures_5")
 
-    use = members or union_members()
+    per_class = load_per_class_json(per_class_json) if per_class_json else None
+    if per_class is not None:
+        # 与 predict.py 完全同一套口径：外部表为准，成员 = 表里出现过的并集
+        use = sorted({m for v in per_class.values() for m in v})
+        if members:
+            extra = sorted(set(members) - set(use))
+            if extra:
+                log(f"  ⚠️ --members 里这些不在逐类表中，不会被用到：{extra}")
+        log(f"  逐类成员表 {per_class_json}")
+    else:
+        use = members or union_members()
     t_load = time.perf_counter()
-    infer = Inferencer(mdir, use, fp16=fp16).load(verbose=True)
+    infer = Inferencer(mdir, use, fp16=fp16, per_class=per_class).load(verbose=True)
     log(f"  装载 {len(use)} 个成员耗时 {time.perf_counter() - t_load:.1f}s（不计入延迟）")
 
     # 每成员的单图前向成本，出问题时能立刻看出是谁贵
@@ -295,6 +307,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--model-dir", default=None, help="权重目录（默认 ../model）")
     ap.add_argument("--members", nargs="+", default=None)
     ap.add_argument("--fp16", action="store_true", help="半精度推理")
+    ap.add_argument("--per-class-json", default=None,
+                    help="逐类成员表 json（可直接给 pick_latency_report.json），"
+                         "必须与 predict.py 用的是同一份")
     ap.add_argument("--verify-full", action="store_true",
                     help="全量重算并与 submission.csv 逐值比对（慢，但最硬）")
     args = ap.parse_args(argv)
@@ -302,7 +317,8 @@ def main(argv: list[str] | None = None) -> int:
     return measure_latency(args.submission, args.data_root,
                            args.pictures_100, args.pictures_5,
                            model_dir=args.model_dir, members=args.members,
-                           fp16=args.fp16, verify_full=args.verify_full)
+                           fp16=args.fp16, verify_full=args.verify_full,
+                           per_class_json=args.per_class_json)
 
 
 if __name__ == "__main__":

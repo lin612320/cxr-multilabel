@@ -161,6 +161,15 @@ def main() -> int:
     miss_lat = [r for r in v_ids if r in set(t_ids) and r not in fwd]
     if miss_lat:
         log(f"  ⚠️ 这些成员没有延迟数据，无法参与：{miss_lat}")
+    # 反方向也要报：延迟表里有、概率表里没有的成员。2026-10-25 那一批就是
+    # 踩了这个坑 —— 15 个成员都有延迟，但 npz 只来自 1107a 的 8 个，
+    # 于是 c02(7.77ms)/w02(14.37ms) 这些又快又能打的成员**从来没进过候选池**，
+    # 而日志只报了"缺延迟"的那 5 个，看起来像是池子已经满了。必须显式打出来。
+    no_prob = [r for r in fwd if r not in set(v_ids)]
+    if no_prob:
+        log(f"  ⚠️ 延迟表里这 {len(no_prob)} 个成员**没有概率**，无法入池："
+            f"{sorted(no_prob)}")
+        log(f"     → 想拿到「15 成员口径」的最优解，要先给它们 collect 概率再重跑本脚本")
     if len(ids) < 2:
         log("[FAIL] 同时有概率和延迟的成员不足 2 个")
         return 2

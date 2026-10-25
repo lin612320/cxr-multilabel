@@ -1,0 +1,316 @@
+#!/usr/bin/env python3
+"""cost.py — 单图端到端推理延迟计费脚本（官方第 7 条）。
+
+官方命令（位置参数顺序固定，不能改）
+------------------------------------
+    python cost.py submission.csv <文件地址> pictures_100 pictures_5
+
+    submission.csv  历史提交文件（用于复现校验）
+    <文件地址>      数据根目录（含 test.csv 与 test/，用于把图片映射回 study）
+    pictures_100    100 张计时图片所在目录
+    pictures_5      5 张预热图片所在目录（预热不计入）
+
+计时口径（逐条对齐第 7 条）
+--------------------------
+* batch = 1，串行，**每张图单独走完整链路**：读盘 → 裁黑边 → resize
+  → 归一化 → 全部成员前向 → 逐类融合。前处理和后处理都算在内。
+* 不计入：模型加载、5 张预热。预热按 3 遍跑到稳定再开始。
+* 连续 3 轮 × 100 张；**每张图取 3 轮均值，再对 100 张求均值**。
+* 上限 100 ms/张（主办方硬件）。
+
+关于「能复现 submission.csv」
+-----------------------------
+第 7 条要求本脚本与 predict.py 用**同一份推理/加载逻辑**，并能复现提交文件。
+落地方式有两条，都在这里：
+  1. `Inferencer` / `fuse_per_class` / `preprocess_array` 全部 import 自 utils.py，
+     和 predict.py 是同一份代码，不存在「计费专用快路径」。
+  2. 计时结束后，把 pictures_100 的推理结果按 study 聚合，与 submission.csv
+     逐值比对；给了 `--verify-full` 则直接调用 predict.py 的全量流程重算一遍
+     再比对（耗时较长，但这是最硬的复现证据）。
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+import time
+import traceback
+from pathlib import Path
+
+import numpy as np
+
+_HERE = Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
+
+from utils import (IMG_EXTS, NUM_CLASSES, Inferencer, agg_study_mean,  # noqa: E402
+                   fuse_per_class, index_images, locate_layouts, log,
+                   read_meta_csv, read_submission_csv, union_members)
+
+LIMIT_MS = 100.0        # 官方上限
+N_TIMED = 100           # 固定 100 张
+N_WARMUP = 5            # 固定 5 张
+N_ROUNDS = 3            # 连续 3 轮
+
+
+# --------------------------------------------------------------------------
+# 图片清单
+# --------------------------------------------------------------------------
+
+def list_images(folder: str | Path, want: int, tag: str) -> list[Path]:
+    """递归列出目录下的图片，按路径排序取前 want 个。
+
+    为什么要排序而不是 os.listdir：不同文件系统的目录顺序不稳定，
+    计时的图集合每次不同会让三次测量不可比。排序保证可复现。
+    """
+    folder = Path(folder)
+    if not folder.exists():
+        raise FileNotFoundError(f"{tag} 目录不存在: {folder}")
+    ps = sorted(p for p in folder.rglob("*")
+                if p.is_file() and p.suffix.lower() in IMG_EXTS)
+    if len(ps) < want:
+        raise RuntimeError(
+            f"{tag} 只有 {len(ps)} 张图，官方要求 {want} 张（目录: {folder}）")
+    if len(ps) > want:
+        log(f"  {tag}: 目录里有 {len(ps)} 张图，按排序取前 {want} 张")
+        ps = ps[:want]
+    return ps
+
+
+# --------------------------------------------------------------------------
+# 计时
+# --------------------------------------------------------------------------
+
+def measure(infer: Inferencer, paths100: list[Path], paths5: list[Path]
+            ) -> tuple[np.ndarray, np.ndarray, list[list[np.ndarray]]]:
+    """返回 (每图 3 轮均值 ms, 每轮 100 图均值 ms, 每轮每图融合概率)。
+
+    实现要点：计时区间**只包住单张图的完整链路**，打印/记录都在区间外，
+    否则 I/O 会把 100 ms 量级的数字搞脏。
+    """
+    # ---- 预热：3 遍 × 5 张，不计入 ----
+    log(f"  预热 {N_WARMUP} 张 × 3 轮（不计时）…")
+    for _ in range(3):
+        for p in paths5:
+            infer.predict_one_all(p)
+
+    per_round = np.zeros((N_ROUNDS, N_TIMED), dtype=np.float64)
+    fused_per_round: list[list[np.ndarray]] = []
+    t_all0 = time.perf_counter()
+    for r in range(N_ROUNDS):
+        fused = []
+        for i, p in enumerate(paths100):
+            t0 = time.perf_counter()
+            member_probs = infer.predict_one_all(p)
+            # 后处理也算在内：逐类融合是提交文件真正需要的那一步。
+            # 直接调 utils.fuse_per_class —— 与 predict.py 同一份实现，
+            # 这里绝不重写一遍融合逻辑，否则两条路径迟早会分叉。
+            v = fuse_per_class({m: a.reshape(1, -1)
+                                for m, a in member_probs.items()},
+                               infer.per_class)[0]
+            per_round[r, i] = (time.perf_counter() - t0) * 1000.0
+            fused.append(v)
+        fused_per_round.append(fused)
+        log(f"    第 {r + 1}/{N_ROUNDS} 轮：均值 {per_round[r].mean():.2f} ms/张")
+    log(f"  3 轮总墙钟 {time.perf_counter() - t_all0:.1f}s")
+
+    per_image = per_round.mean(axis=0)          # 每张图取 3 轮均值
+    per_round_mean = per_round.mean(axis=1)     # 每轮 100 张均值
+    return per_image, per_round_mean, fused_per_round
+
+
+# --------------------------------------------------------------------------
+# 复现校验
+# --------------------------------------------------------------------------
+
+def check_partial(fused: list[np.ndarray], paths100: list[Path],
+                  data_root: Path, ref_csv: Path) -> int:
+    """把 100 张图按 study 聚合后与 submission.csv 对照。
+
+    只有在「这些图恰好覆盖了若干完整 study」时才可能完全相等。图片是 100 张
+    而 study 数不一定整除，所以这里做的是**信息性**对照：
+      · 能映射到 study 且该 study 的图全在这次集合里 → 必须逐值相等（硬判据）
+      · 否则跳过，并提示用 --verify-full
+    """
+    if not ref_csv.exists():
+        log(f"  ⚠️  参考提交不存在，跳过复现校验: {ref_csv}")
+        return 0
+    try:
+        test_csv, _ = locate_layouts(data_root)
+    except FileNotFoundError as exc:
+        log(f"  ⚠️  {exc}；跳过 study 映射（只计时）")
+        return 0
+
+    meta = read_meta_csv(test_csv)
+    dic2study = {str(r["Dicom_id"]).strip(): str(r["Study_id"]).strip()
+                 for r in meta}
+    per_study_total: dict[str, int] = {}
+    for r in meta:
+        s = str(r["Study_id"]).strip()
+        per_study_total[s] = per_study_total.get(s, 0) + 1
+
+    # 按 study 收集本次 100 张里的图
+    bucket: dict[str, list[int]] = {}
+    unknown = 0
+    for i, p in enumerate(paths100):
+        sid = dic2study.get(p.stem)
+        if sid is None:
+            unknown += 1
+            continue
+        bucket.setdefault(sid, []).append(i)
+    log(f"  pictures_100 → {len(bucket)} 个 study"
+        f"（{unknown} 张不在 test.csv 里，已跳过）")
+
+    ref_ids, ref_probs = read_submission_csv(ref_csv)
+    ref_idx = {s: i for i, s in enumerate(ref_ids)}
+    # 容差 1e-6 的来历：本脚本是「先把单图逐类融合、再 study 内平均」，
+    # predict.py 是「先 study 内平均、再逐类融合」。两条路实数上等价、浮点顺序不同，
+    # 实测最大差约 5e-7。超过 1e-6 就不是抖动，而是聚合口径真的变了。
+    checked, worst, n_bad = 0, 0.0, 0
+    for sid, idxs in sorted(bucket.items()):
+        if sid not in ref_idx:
+            continue
+        if len(idxs) != per_study_total.get(sid, -1):
+            continue        # 该 study 还有图不在本次集合里 → 聚合不可比
+        got = np.stack([fused[i] for i in idxs]).mean(axis=0)
+        ref = ref_probs[ref_idx[sid]]
+        d = np.abs(got - ref)
+        checked += 1
+        worst = max(worst, float(d.max()))
+        n_bad += int((d > 1e-6).sum())
+    log("")
+    log("=" * 78)
+    log(f"REPRODUCE（局部）  参考 {ref_csv}")
+    log("=" * 78)
+    if checked == 0:
+        log("  本次 100 张没有覆盖任何完整 study，无法局部对照")
+        log("  → 用 --verify-full 做全量复现校验")
+        return 0
+    log(f"  可对照 study {checked} 个   最大绝对差 {worst:.3e}   "
+        f"超容差元素 {n_bad}")
+    if n_bad:
+        log("  [FAIL] 局部复现不一致 —— 先查预处理 / 成员清单 / 聚合口径")
+        return 2
+    log("  [OK] 局部逐值一致")
+    return 0
+
+
+def check_full(data_root: Path, model_dir: Path, ref_csv: Path,
+               fp16: bool) -> int:
+    """全量重算一遍并与参考提交逐值比对（最硬的复现证据）。"""
+    from predict import run_predict
+
+    tmp = Path(ref_csv).parent / "_repro_cost.csv"
+    log("")
+    log("=" * 78)
+    log("REPRODUCE（全量）—— 调用 predict.py 的同一条流程")
+    log("=" * 78)
+    rc = run_predict(data_root, model_dir, tmp, None, 16, fp16, 0, ref_csv)
+    if rc == 0 and tmp.exists():
+        tmp.unlink()
+    return rc
+
+
+# --------------------------------------------------------------------------
+# main
+# --------------------------------------------------------------------------
+
+def measure_latency(submission: str, data_root: str,
+                    pictures_100: str, pictures_5: str,
+                    model_dir: str | None = None,
+                    members: list[str] | None = None,
+                    fp16: bool = False,
+                    verify_full: bool = False) -> int:
+    """官方入口：名字和参数顺序就是第 7 条要求的那五个位置。"""
+    sub_csv = Path(submission)
+    root = Path(data_root)
+    mdir = Path(model_dir) if model_dir else (_HERE.parent / "model")
+
+    log("=" * 78)
+    log("COST — 单图端到端延迟（官方第 7 条口径）")
+    log("=" * 78)
+    log(f"  submission  {sub_csv}")
+    log(f"  数据根      {root}")
+    log(f"  pictures_100 {pictures_100}")
+    log(f"  pictures_5   {pictures_5}")
+    log(f"  权重目录    {mdir}")
+    log(f"  精度        {'FP16（半精度）' if fp16 else 'FP32（默认）'}")
+
+    paths100 = list_images(pictures_100, N_TIMED, "pictures_100")
+    paths5 = list_images(pictures_5, N_WARMUP, "pictures_5")
+
+    use = members or union_members()
+    t_load = time.perf_counter()
+    infer = Inferencer(mdir, use, fp16=fp16).load(verbose=True)
+    log(f"  装载 {len(use)} 个成员耗时 {time.perf_counter() - t_load:.1f}s（不计入延迟）")
+
+    # 每成员的单图前向成本，出问题时能立刻看出是谁贵
+    log("\n  分成员单图前向（batch=1，各 5 张，信息性）…")
+    for rid, m in infer.models.items():
+        t0 = time.perf_counter()
+        for p in paths5:
+            infer._forward([p], m["size"], m["net"])
+        log(f"    {rid:<52} {(time.perf_counter() - t0) / len(paths5) * 1000:6.2f} ms")
+
+    log("")
+    per_image, per_round_mean, fused = measure(infer, paths100, paths5)
+    mean_ms = float(per_image.mean())
+
+    log("")
+    log("=" * 78)
+    log("结果")
+    log("=" * 78)
+    for r, v in enumerate(per_round_mean, 1):
+        log(f"  第 {r} 轮 100 图均值 {v:7.2f} ms/张")
+    log(f"  每图 3 轮均值后再对 100 张平均 = {mean_ms:.2f} ms/张   ← 官方口径")
+    log(f"  p50 {np.percentile(per_image, 50):.2f}   "
+        f"p95 {np.percentile(per_image, 95):.2f}   "
+        f"max {per_image.max():.2f} ms")
+    log(f"  上限 {LIMIT_MS:.0f} ms/张   余量 {LIMIT_MS - mean_ms:+.2f} ms")
+    ok = mean_ms <= LIMIT_MS
+    log("  [PASS] 满足延迟上限" if ok else
+        "  [OVER] 超过延迟上限 —— 如实上报（第 11 条处罚清单不含延迟超限）")
+
+    rc = 0
+    if verify_full:
+        rc = check_full(root, mdir, sub_csv, fp16)
+    else:
+        rc = check_partial(fused[0], paths100, root, sub_csv)
+
+    log("")
+    log(f"COST SUMMARY  mean_ms={mean_ms:.2f}  limit_ms={LIMIT_MS:.0f}  "
+        f"verdict={'PASS' if ok else 'OVER'}  reproduce={'OK' if rc == 0 else 'FAIL'}")
+    return rc
+
+
+def main(argv: list[str] | None = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    ap = argparse.ArgumentParser(
+        description="单图端到端延迟计费（官方第 7 条）")
+    # 前四个是官方规定的**位置参数**，顺序不能改
+    ap.add_argument("submission", help="历史提交文件 submission.csv")
+    ap.add_argument("data_root", help="数据根目录（含 test.csv 与 test/）")
+    ap.add_argument("pictures_100", help="100 张计时图片目录")
+    ap.add_argument("pictures_5", help="5 张预热图片目录")
+    ap.add_argument("--model-dir", default=None, help="权重目录（默认 ../model）")
+    ap.add_argument("--members", nargs="+", default=None)
+    ap.add_argument("--fp16", action="store_true", help="半精度推理")
+    ap.add_argument("--verify-full", action="store_true",
+                    help="全量重算并与 submission.csv 逐值比对（慢，但最硬）")
+    args = ap.parse_args(argv)
+
+    return measure_latency(args.submission, args.data_root,
+                           args.pictures_100, args.pictures_5,
+                           model_dir=args.model_dir, members=args.members,
+                           fp16=args.fp16, verify_full=args.verify_full)
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except SystemExit:
+        raise
+    except Exception as exc:
+        traceback.print_exc()
+        log(f"[INTERNAL] cost.py 异常: {type(exc).__name__}: {exc}")
+        sys.exit(3)

@@ -189,7 +189,12 @@ def _head_in_features(model: nn.Module, name: str) -> int:
         return int(model.head.in_features)
     if name.startswith(("efficientnet", "regnet", "mobilenet")):
         return int(model.classifier[-1].in_features)
-    if name.startswith(("vit", "maxvit")):
+    if name.startswith("maxvit"):
+        # torchvision 的 MaxVit 不是 ViT 结构：头是
+        # classifier = Sequential(AdaptiveAvgPool2d, Flatten, LayerNorm, Linear, Tanh, Linear(bias=False))
+        # 所以最终层是 classifier[-1]，不存在 heads.head（老代码把它当 ViT，一用就 AttributeError）
+        return int(model.classifier[-1].in_features)
+    if name.startswith("vit"):
         return int(model.heads.head.in_features)
     raise ValueError(f"不认识的 backbone: {name}")
 
@@ -272,7 +277,11 @@ def _replace_head(model: nn.Module, name: str, num_classes: int,
         model.head = nn.Linear(in_f, num_classes)
     elif name.startswith("efficientnet") or name.startswith("regnet") or name.startswith("mobilenet"):
         model.classifier[-1] = nn.Linear(in_f, num_classes)
-    elif name.startswith("vit") or name.startswith("maxvit"):
+    elif name.startswith("maxvit"):
+        # 原头是 bias=False 的 Linear；新头用 bias=True，因为 10 类严重不平衡，
+        # 各类先验需要偏移量（ImageNet-1k 那种均衡场景才可以省掉）
+        model.classifier[-1] = nn.Linear(in_f, num_classes)
+    elif name.startswith("vit"):
         model.heads.head = nn.Linear(in_f, num_classes)
     else:
         raise ValueError(f"不认识的 backbone: {name}")
@@ -297,7 +306,9 @@ def _head_module(model: nn.Module, name: str) -> tuple[nn.Module, int]:
         return model.head, int(model.head.in_features)
     if name.startswith(("efficientnet", "regnet", "mobilenet")):
         return model.classifier[-1], int(model.classifier[-1].in_features)
-    if name.startswith(("vit", "maxvit")):
+    if name.startswith("maxvit"):
+        return model.classifier[-1], int(model.classifier[-1].in_features)
+    if name.startswith("vit"):
         return model.heads.head, int(model.heads.head.in_features)
     raise ValueError(f"不认识的 backbone: {name}")
 
@@ -467,8 +478,12 @@ def build_model(name: str, num_classes: int, pretrained: bool,
     weights = "DEFAULT" if pretrained else None
     model = getattr(tvm, name)(weights=weights)
     model = _replace_head(model, name, num_classes, extra_dim)
-    # ViT / MaxViT 位置编码是固定尺寸的，必须插值到实际输入分辨率
-    if size is not None and (name.startswith("vit") or name.startswith("maxvit")):
+    # 只有 ViT 的位置编码是**绝对**且固定尺寸的（197 个 token 绑死 224），
+    # 必须插值到实际输入分辨率。
+    # MaxViT 用的是**相对**位置偏置（按网格偏移索引），任意尺寸自适应，
+    # 而且它没有 image_size 属性 —— 之前把它和 ViT 归在一条分支里，
+    # 一用 maxvit 就 AttributeError。
+    if size is not None and name.startswith("vit"):
         model = _resize_vit_pos_embed(model, int(size))
         log(f"    ViT 位置编码已插值：{int(size)}x{int(size)} → "
             f"{((int(size) // int(model.patch_size)) ** 2) + 1} tokens")

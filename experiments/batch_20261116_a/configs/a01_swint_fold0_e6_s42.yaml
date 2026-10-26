@@ -1,0 +1,45 @@
+# A01 —— swin_t @320，fold0 口径。**纯注意力架构，与现有池差异最大的一次尝试**
+#
+# 为什么要上注意力：现有 15 个成员里 8 个是 ConvNeXt 系、4 个 EfficientNetV2、
+# 1 个 densenet —— **全是卷积**，架构上极度同质。诊断批（batch_20261115_a）已经算出
+# 本地官方 valid 的 macro-AUC 95% CI 半宽是 ±0.0187，也就是说 ±1.8pp 以下的改动
+# 本地根本看不见；而集成收益恰恰来自「成员之间的差异」而不是单模强度。
+# 过去两天加 convnext_base（同架构、更强）只值 +0.0003，换掉两个成员线上却 +0.12，
+# 就是这条规律的直接证据。所以这次换的是**归纳偏置**，不是规模。
+#
+# 体积账：swin_t 27.5M 参数、fp16 ≈ 52.5MB。现有并集 479.11MB，加它需要换出
+# 至少 31.6MB 的成员（g04 densenet201 是 34.55MB，正好够），搜索脚本会自动取舍。
+#
+# 判据：与 c00（convnext_base, fold0, 0.810949）比单模**不是重点**——
+# swin_t 大概率不如 convnext_base。真正要看的是「加进 15 成员池之后，
+# 500MB 内重搜的 perclass macro-AUC 有没有超过 0.82237」。
+# 单模低于 c00 但集成有提升，是完全正常且预期中的结果。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: swin_t
+pretrained: true
+size: 320
+
+epochs: 6
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+merge_official_valid: false
+agg: mean
+workers: 3
+
+grouped_batch: true
+hflip: 0.5

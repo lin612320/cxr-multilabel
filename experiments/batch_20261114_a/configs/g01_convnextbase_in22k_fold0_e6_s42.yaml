@@ -1,0 +1,43 @@
+# G01 —— convnext_base，用 **ImageNet-22k → 1k 微调** 的权重初始化，fold0 口径。
+#
+# 为什么值得试：前面五条轴全部量完都是死的（换成员 +0.0003、并入 valid +0.0002、
+# 多尺度 TTA −0.0013、convnext_large −0.0018/−0.0048）。这些改的都是**训练配方**，
+# 预训练权重一直是 torchvision 的 ImageNet-1k。而 22k 有 21,841 类、约 1400 万张，
+# 是 1k 的十倍。社区里 `*.fb_in22k_ft_in1k` 这类「22k 预训练 + 1k 微调」权重在
+# 迁移任务上普遍强一档，这也正是 77.10 那位选手整个项目里最大一次跳跃（+0.63）的来源。
+#
+# 合规：主数据集 ImageNet-22k 属通用自然图像、非医学；Apache-2.0；公开可下、
+# 非 gated —— 规则第 1 条完全放行。权重来源与 SHA-256 会写进 provenance.init_weights。
+#
+# 与 c00 的唯一差别是初始化方式：这里 pretrained: false（不再去下 ImageNet-1k），
+# 改由 init_from 提供骨干权重；分类头仍然随机初始化后微调。其余超参逐字相同。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_base
+pretrained: false
+init_from: weights/convnext_base_in22k_ft1k.pth
+size: 320
+
+epochs: 6
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+merge_official_valid: false
+agg: mean
+workers: 3
+
+grouped_batch: true
+hflip: 0.5

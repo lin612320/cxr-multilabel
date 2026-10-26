@@ -89,3 +89,15 @@ print('OK auc', d['chosen']['auc'])
 | 10-22 | `grep -qF "$pat"`，pat 以 `--` 开头 | rc=2 | pattern 正常 | 整批 0 提交 |
 | 10-25 | `grep -c "no_prob"` 期望 2 | 4 | 语义正确 | 作业 114446 空跑 |
 | 10-26 | `grep -c "convnext_large"` 期望 1 | 4 | 语义正确 | 作业 115121 空跑 |
+
+## 六、门卫只准看「已落盘的产物」，不准看运行中日志的中间行
+
+2026-10-26 第四次事故：我让门卫 `grep "ViT 位置编码插值 401 tokens" "a03 的 train.log"`。
+但 train.py 打那行是在 `build_model` 里，而数据集摘要在 `build_datasets` 之后、
+`build_model` 之前 —— 门卫在进程刚输出摘要时就去 grep，那一刻那行**还没被打印**。
+结果：a03 被误判失败，整批中途退出，白烧 21 分钟 GPU。
+
+正确做法：
+- 只判「文件存不存在、字段全不全」：`[ -f results/.../metrics.json ]` + `json.load` 断言
+- 或等进程 exit code 为 0 之后再检查它的日志
+- **禁止**在后台进程还在跑的时候 grep 它的日志来判断它「有没有做到某事」

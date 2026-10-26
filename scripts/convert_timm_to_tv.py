@@ -178,11 +178,28 @@ def convert(tm_sd: dict[str, torch.Tensor], model_name: str,
 
     new_sd: dict[str, torch.Tensor] = {}
     bad: list[str] = []
+    reshaped: list[str] = []
     for (tvn, tvp), (tmn, tmv) in zip(tv_pairs, tm_pairs):
-        if tuple(tvp.shape) != tuple(tmv.shape):
-            bad.append(f"{tvn} {tuple(tvp.shape)}  <=  {tmn} {tuple(tmv.shape)}")
+        if tuple(tvp.shape) == tuple(tmv.shape):
+            new_sd[tvn] = tmv.detach().clone()
             continue
-        new_sd[tvn] = tmv.detach().clone()
+        # 唯一的已知特例：逐块的 layer scale。同一个标量乘子，两边存法不同 ——
+        # timm 存成 (D,)，torchvision 存成 (D,1,1) 以便和 HxW 特征广播。
+        # 判据只看「位置上是 layer_scale」+「元素数相等」，不要求 timm 那边叫 gamma：
+        # 键名在不同 timm 版本里叫 gamma / ls / layer_scale 都见过，绑名字反而脆。
+        # 位置由注册顺序唯一确定（每个 block 恰好一个），所以这样是安全的。
+        if (tvn.endswith("layer_scale") and tvp.numel() == tmv.numel()):
+            new_sd[tvn] = tmv.detach().reshape(tvp.shape).clone()
+            reshaped.append(f"{tvn} {tuple(tmv.shape)}→{tuple(tvp.shape)}")
+            continue
+        bad.append(f"{tvn} {tuple(tvp.shape)}  <=  {tmn} {tuple(tmv.shape)}")
+    if reshaped:
+        log("")
+        log(f"  reshape 特例 {len(reshaped)} 处（layer_scale ↔ gamma，同一标量乘子的两种存法）：")
+        for r in reshaped[:4]:
+            log("    " + r)
+        if len(reshaped) > 4:
+            log(f"    … 其余 {len(reshaped) - 4} 处相同形式")
     if bad:
         log("  [FAIL] 这些位置的形状对不上（顺序或架构不匹配）：")
         for b in bad[:12]:

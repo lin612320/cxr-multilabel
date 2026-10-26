@@ -1,0 +1,43 @@
+# L01 —— convnext_large @320，fold0 口径，用于和 c00(base) 对比「容量」这一轴
+#
+# 为什么试 large：c00/c01 已经证明「多喂 4.6% 数据」只值 +0.0002，
+# 模型缺的不是数据量。目前集成里最弱的是 v02(effv2m) 和 g04(densenet201)，
+# 如果 large 单模就能到 0.815+，直接替掉它们比堆 7 个 0.80 的模型更值。
+#
+# 体积账：convnext_large 约 197M 参数，fp16 ≈ 394MB。500MB 预算里
+# 能放 1 个 large + 3 个 tiny(53MB each) = 553MB 超，所以只能 large + 2 tiny(500MB 刚好)
+# —— 也就是说上 large 必须砍掉大部分成员，这是它的代价，先看单模分数再决定。
+#
+# 显存：convnext_large batch=32 @320 在 A100-80GB 装得下（base 约 15-20GB，
+# large 约 2.2 倍）。**刻意保持 batch=32 与 c00 一致** —— 改 batch 会改变
+# BN/梯度噪声，那差值就不能干净地归因给「容量」了。真 OOM 再降，并在报告里写明。
+# 与 c00 唯一差别是 model 一行，其余逐字相同。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_large
+pretrained: true
+size: 320
+
+epochs: 6
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+merge_official_valid: false
+agg: mean
+workers: 3
+
+grouped_batch: true
+hflip: 0.5

@@ -69,18 +69,26 @@ def find_ckpt(run_id: str, roots: list[Path]) -> Path | None:
 def predict_study(ckpt: Path, data_dir: Path, cache_root: Path,
                   split: str, batch_size: int, workers: int,
                   device: torch.device, want_tta: bool = False,
-                  limit_studies: int = 0):
+                  limit_studies: int = 0, input_size: int = 0):
     """返回 (study 级概率, hflip-TTA 的 study 级概率或 None, study_ids, 每 study 图数, 元信息)。
 
     want_tta=True 时多跑一遍水平翻转的前向，两次概率取平均。
     为什么是"同一批权重、多跑一遍"而不是训练时增强：这是**推理期**的 TTA，
     不增加任何权重体积，代价只是 2 倍前向时间。
+
+    input_size > 0 时**覆盖 ckpt 里记录的输入分辨率**，用于多尺度 TTA：
+    同一个 @320 训出来的权重喂 384 的缓存再推一遍。convnext / efficientnet
+    是全卷积 + 自适应池化，任意尺寸都能吃；但训练/推理尺度不一致，分数可能
+    掉，所以这条只做实测，不做假设。
     """
     state = torch.load(ckpt, map_location="cpu", weights_only=False)
     name = state.get("model_name") or state.get("config", {}).get("model")
     if not name:
         raise ValueError(f"{ckpt} 里没有 model_name")
-    size = int(state.get("size") or state.get("config", {}).get("size") or 320)
+    ckpt_size = int(state.get("size") or state.get("config", {}).get("size") or 320)
+    size = int(input_size) if input_size else ckpt_size
+    if size != ckpt_size:
+        log(f"    ⚠️ 输入分辨率覆盖：ckpt 记录 {ckpt_size}，本次按 {size} 前向（多尺度 TTA）")
     cache_dir = resolve_cache(cache_root, size)
     if not cache_dir.exists():
         raise FileNotFoundError(f"缓存不存在: {cache_dir}")
@@ -165,6 +173,11 @@ def main() -> int:
                          "两次概率取平均 —— 不增加任何权重体积，只多花时间。")
     ap.add_argument("--limit-studies", type=int, default=0,
                     help="只跑前 N 个 study（**只给冒烟用**，正式批次不要传）")
+    ap.add_argument("--input-size", type=int, default=0,
+                    help="覆盖 ckpt 里记录的输入分辨率（0=用 ckpt 里的）。"
+                         "多尺度 TTA 用：权重是 @320 训的，这里传 384 就会去读 "
+                         "v1_384 缓存并按 384 前向。⚠️ 训练/推理尺度不一致，"
+                         "分数可能掉，必须实测。")
     ap.add_argument("--batch-size", type=int, default=64)
     ap.add_argument("--workers", type=int, default=4)
     args = ap.parse_args()
@@ -200,7 +213,8 @@ def main() -> int:
                 ckpt, Path(args.data_dir), [Path(p) for p in args.cache_root],
                 args.split,
                 args.batch_size, args.workers, device,
-                want_tta=tta_on, limit_studies=args.limit_studies)
+                want_tta=tta_on, limit_studies=args.limit_studies,
+                input_size=args.input_size)
         except Exception as exc:
             log(f"[{i}/{len(args.run_ids)}] ❌ {rid} 失败: {type(exc).__name__}: {exc}")
             traceback.print_exc()

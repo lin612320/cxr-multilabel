@@ -1,0 +1,45 @@
+# L01b —— convnext_large @320，**12 轮**，fold0 口径。
+#
+# 为什么续训：l01（6 轮）的 val 曲线是
+#   ep1 0.7766 → ep2 0.7898 → ep3 0.7997 → ep4 0.8084 → ep5 0.8091 → ep6 0.8084
+# 第 4 轮就平了但**没有下滑**，而 c00（convnext_base 6 轮）是 0.810949。
+# 也就是说 large 到第 6 轮时还差 0.0018，但它的曲线没降 —— 更像是"轮数不够"
+# 而不是"容量没用"。base 在 6 轮收敛得比 large 快，这不奇怪（参数量 88M vs 197M）。
+#
+# 所以这一份不是"容量探针"，而是问：**给 large 足够的轮数，它能不能反超 base 6 轮**。
+# 判据：macro_auc ≥ 0.810949 + 0.005 才值得用 large 替掉 v02/g04；
+#       0.810949 ± 0.005 之间算"容量没换来收益"，放弃 large 这条线；
+#       低于 0.810949 就是明确负结果。
+#
+# ⚠️ 与 c00 的差别有两处（model、epochs），所以这次的差值**不能**单独归因给容量
+#    —— 它回答的是"large+12轮 vs base+6轮 谁更值得占体积"这个工程问题，不是
+#    干净的消融。要干净消融得再跑 base 12 轮，等这个结果为正了再说。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_large
+pretrained: true
+size: 320
+
+epochs: 12
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+merge_official_valid: false
+agg: mean
+workers: 3
+
+grouped_batch: true
+hflip: 0.5

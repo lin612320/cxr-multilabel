@@ -1,0 +1,37 @@
+# c00 —— 对照组：**不并入**官方 valid，在 cv5 fold0 上评估
+#
+# 为什么要这个对照组：并入 valid 之后就不能再用官方 valid 评估（会泄漏），
+# 只能改看 cv5 fold0 的分数。而 fold0 的分数天然比官方 valid 低（训练数据只有
+# 80%），所以并入版的 fold0 分数**不能**拿去和 0.82208 比。唯一能比的是
+# 「同配置、同 fold0、只差一个并入开关」的这两份 —— 差值才是并入的净效应。
+#
+# 与 c01 的唯一差别：这一份没有 merge_official_valid。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_base
+pretrained: true
+size: 320
+
+epochs: 6
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+merge_official_valid: false
+agg: mean
+workers: 3
+
+grouped_batch: true
+hflip: 0.5

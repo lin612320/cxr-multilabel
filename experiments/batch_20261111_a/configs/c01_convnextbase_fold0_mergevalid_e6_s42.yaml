@@ -1,0 +1,42 @@
+# c01 —— 实验组：**并入**官方 valid 859 study（规则第 3 条允许）
+#
+# 与 c00 的唯一差别：merge_official_valid: true。
+# 训练集 = cv5 fold0 的 80% train + 官方 valid 全部（859 study / 1,422 图，+4.6%）。
+# 监控/早停仍然用 fold0 的 val_studies（train 的子集，从没参与过官方评测，口径干净）。
+#
+# ⚠️ 规则第 3 条：并入之后官方 valid 不能再用于早停 / checkpoint 选择 / 阈值 /
+#    超参调整。所以本配置的 epochs 是**预注册**的（直接沿用 v01 的 6 轮，
+#    不根据任何验证结果再调整），best.pth 仍按 fold0 的 val AUC 选 —— 这一点
+#    在提交材料里要如实写明。
+#
+# 判据：c01 的 fold0 val macro-AUC 必须比 c00 高 **≥0.003** 才算并入真的有用；
+#       0.001~0.003 算「测不出来」；<0.001 或为负就放弃这条路。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_base
+pretrained: true
+size: 320
+
+epochs: 6
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+merge_official_valid: true
+agg: mean
+workers: 3
+
+grouped_batch: true
+hflip: 0.5

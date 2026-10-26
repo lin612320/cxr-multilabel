@@ -370,6 +370,78 @@ class CXRDataset(Dataset):
         }
 
 
+class MergedDataset(Dataset):
+    """把多个 CXRDataset 拼成一个，**统一 study 编号**。
+
+    存在的理由：官方规则第 3 条允许把验证集并入训练（并入后就不能再用它做
+    早停/选模型/调阈值）。落地时最麻烦的不是拼数据，是 `study_idx` ——
+    每个 CXRDataset 的 study 序号都从 0 开始独立编，直接 ConcatDataset 会让
+    两个子集的 study 0 撞在一起，`study_level_aggregate` / `study_equal` /
+    早停的 study 级 AUC 全都会静默算错（不报错，只是分数不对）。
+
+    所以这里给第 i 个子集的 study_idx 加偏移，并把 study_list / labels /
+    views 一起拼起来；study_w 按新的 study 图数重算（口径与 CXRDataset 一致：
+    每图 1/n_img，再归一化到均值 1）。
+    """
+
+    def __init__(self, parts: list[CXRDataset], names: list[str] | None = None):
+        super().__init__()
+        if not parts:
+            raise ValueError("MergedDataset 至少要一个子集")
+        self.parts = parts
+        self.part_names = names or [f"part{i}" for i in range(len(parts))]
+
+        self.study_list: list[str] = []
+        seen: set[str] = set()
+        self.study_idx: list[int] = []
+        labels_parts: list = []
+        views_parts: list = []
+        self._bounds: list[int] = []
+        off = 0
+        n = 0
+        for p in parts:
+            for s in p.study_list:
+                # study 号重名必须炸，不能静默合并：那等于把两次不同检查
+                # 当成同一次，早停指标会看着正常但实际错位
+                if s in seen:
+                    raise ValueError(
+                        f"MergedDataset: study_id {s} 在多个子集里重复出现，停下查数据")
+                seen.add(s)
+                self.study_list.append(s)
+            self.study_idx.extend(off + int(i) for i in p.study_idx)
+            labels_parts.append(np.asarray(p.labels))
+            views_parts.append(np.asarray(p.views))
+            off += len(p.study_list)
+            n += len(p)
+            self._bounds.append(n)
+
+        self.labels = np.concatenate(labels_parts, axis=0)
+        self.views = np.concatenate(views_parts, axis=0)
+        _sidx = np.asarray(self.study_idx, dtype=np.int64)
+        _cnt = np.bincount(_sidx, minlength=len(self.study_list)).astype(np.float64)
+        _w = 1.0 / np.maximum(_cnt, 1)[_sidx]
+        self.study_w = (_w / _w.mean()).astype(np.float32)
+        self.cache = parts[0].cache
+        self.indices = [i for p in parts for i in p.indices]
+
+    def __len__(self) -> int:
+        return self._bounds[-1]
+
+    def __getitem__(self, k: int) -> dict:
+        lo, hi = 0, len(self._bounds) - 1
+        while lo < hi:
+            mid = (lo + hi) // 2
+            if k < self._bounds[mid]:
+                hi = mid
+            else:
+                lo = mid + 1
+        start = self._bounds[lo - 1] if lo else 0
+        item = self.parts[lo][k - start]
+        item["study_idx"] = int(self.study_idx[k])
+        item["study_w"] = float(self.study_w[k])
+        return item
+
+
 # --------------------------------------------------------------------------
 # 便捷构造
 # --------------------------------------------------------------------------
@@ -380,11 +452,21 @@ def build_datasets(cache_dir: str | Path, data_dir: str | Path,
                    mean_override: float | None = None,
                    std_override: float | None = None,
                    aug: dict | None = None,
-                   with_view: bool = True) -> dict:
+                   with_view: bool = True,
+                   merge_official_valid: bool = False) -> dict:
     """构造 {train, valid} 两个数据集。
 
     valid_official=False（默认）：用 splits/cv5.json 的第 fold 折做验证
     valid_official=True ：用官方 valid 做验证，训练集用全部 train
+
+    merge_official_valid=True（冲分新增，依据规则第 3 条）：
+        把**官方 valid 的全部 study 并入训练集**，多出 859 study / 1,422 张图
+        （相对 18,513 study 是 +4.6%）。
+        ⚠️ 并入之后**不能再用官方 valid 做早停 / checkpoint 选择 / 阈值 / 超参**，
+        所以监控用的 valid 仍取自 `splits/cv5.json` 的那一折（train 的子集）——
+        它从来没参与过官方评测，口径是干净的。
+        ⚠️ 因此本模式下 valid 上的分数**不能**和「官方 valid 0.82208」直接比，
+        分母不同。要判断涨没涨只能靠线上提交。
 
     mean_override / std_override：覆盖缓存统计出来的归一化参数。
     为什么需要：外部预训练模型可能要求自己的输入口径。最典型的是
@@ -434,11 +516,20 @@ def build_datasets(cache_dir: str | Path, data_dir: str | Path,
     if std_override is not None:
         std = float(std_override)
     # 注意：fold 模式下 valid 来自 train.csv，所以两张表都用 train_view
-    return {
-        "train": CXRDataset(cache, "train", train_map, f["train_studies"], True,
-                            mean, std, aug, train_view),
-        "valid": CXRDataset(cache, "train", train_map, f["val_studies"], False,
-                            mean, std, None, train_view),
-        "cache": cache,
-        "fold": fold,
-    }
+    ds_tr = CXRDataset(cache, "train", train_map, f["train_studies"], True,
+                       mean, std, aug, train_view)
+    ds_va = CXRDataset(cache, "train", train_map, f["val_studies"], False,
+                       mean, std, None, train_view)
+    out = {"train": ds_tr, "valid": ds_va, "cache": cache, "fold": fold,
+           "merged_official_valid": False}
+
+    if merge_official_valid:
+        # 官方 valid 全部当训练数据（规则第 3 条），标签用 valid.csv 的
+        ds_extra = CXRDataset(cache, "valid", valid_map, None, True,
+                              mean, std, aug, valid_view)
+        out["train"] = MergedDataset([ds_tr, ds_extra],
+                                     ["train_fold", "official_valid"])
+        out["merged_official_valid"] = True
+        out["n_extra_study"] = len(ds_extra.study_list)
+        out["n_extra_img"] = len(ds_extra)
+    return out

@@ -1122,8 +1122,22 @@ def main() -> int:
         if rest:
             llog("        其余取默认: " + "  ".join(f"{k}={v}" for k, v in rest.items()))
     ds = build_datasets(cache_dir, data_dir, args.data_split,
-                        valid_official=bool(cfg.get("valid_official", False)), **ds_kwargs)
+                        valid_official=bool(cfg.get("valid_official", False)),
+                        merge_official_valid=bool(cfg.get("merge_official_valid", False)),
+                        **ds_kwargs)
     tr, va = ds["train"], ds["valid"]
+    if ds.get("merged_official_valid"):
+        # 规则第 3 条：并入后官方 valid 不能再用于早停/选模型/调阈值。
+        # 这里把「监控口径」和「并入了多少」同时打出来，避免以后拿这一折的分数
+        # 去和官方 valid 0.82208 对比（分母不同，比了也没意义）。
+        llog(f"  ⚠️ 官方 valid 已并入训练：+{ds['n_extra_study']} study / "
+             f"+{ds['n_extra_img']} 图 —— 训练集 study {len(tr.study_list):,} / "
+             f"图 {len(tr):,}")
+        llog(f"  ⚠️ 监控口径 = cv5 fold{ds['fold']} 的 val_studies（train 的子集），"
+             f"分数不可与官方 valid 直接比较；涨没涨只能靠线上提交")
+    else:
+        llog(f"  train study {len(tr.study_list):,} / 图 {len(tr):,}；"
+             f"valid study {len(va.study_list):,} / 图 {len(va):,}")
 
     # ---- 备查材料：数据集指纹 ----
     # 全部 npy 有 3.4GB，逐字节哈希太贵；缓存的内容映射由 index.json / meta.json

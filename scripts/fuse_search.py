@@ -118,12 +118,21 @@ def log(msg: str = "") -> None:
 # 等价性由验收点 1（0.81514）和验收点 2（0.8223656）双重证明。
 # ==========================================================================
 def _rankdata(x: np.ndarray) -> np.ndarray:
+    """平均秩（与 scipy.stats.rankdata 的 method='average' 一致）。
+
+    2026-10-27 修：原实现写成 `dense = obs.cumsum()[order]` —— 那是把
+    「按名次排好的组号」**取**出来，而不是按 order **散**回原下标，
+    名次全错位（x=[3,1,2] 会返回 [2,3,1] 而不是 [3,1,2]），
+    导致门卫验收点 1 只有 0.49713 而不是 0.81514。
+    正确写法是 scatter：`dense[order] = obs.cumsum()`。
+    """
     x = np.asarray(x, dtype=np.float64)
     order = np.argsort(x, kind="mergesort")
     xs = x[order]
     obs = np.r_[True, xs[1:] != xs[:-1]]
-    dense = obs.cumsum()[order]          # 每个元素所属 tie 组编号（1-based）
-    counts = np.r_[np.nonzero(obs)[0], len(xs)]  # 各组的结束下标
+    counts = np.r_[np.nonzero(obs)[0], len(xs)]   # 各 tie 组的结束下标
+    dense = np.empty(len(x), dtype=np.int64)
+    dense[order] = obs.cumsum()                   # 组号按 order 散回原下标
     # 组 g 的平均秩 = (counts[g-1] + counts[g] + 1) / 2
     return 0.5 * (counts[dense] + counts[dense - 1] + 1.0)
 

@@ -161,7 +161,13 @@ grep -E '【验收点|【算子 × 单一子集】|^prob |^rank |^logit |^sqrt |
 
 # ---------------------------------------------------------------- 任务 2
 echo ""
-echo "===== 任务 2：训 f01~f04（4 份 fold，各占一卡，后台并行）====="
+echo "===== 任务 2：训 f01~f04（4 份 fold，**串行单卡**）====="
+# 2026-10-27 改：原版让四份 fold 各占一卡并行（CUDA_VISIBLE_DEVICES=0..3），
+# 但当前账号 qos_stu_default 的 MaxTRESPU = gres/gpu=1, cpu=4，
+# `sbatch --gres=gpu:4` 会被 QOSMaxGRESPerUser 直接拒。既然作业本身只拿得到
+# 1 张卡，四份就只能串行：单份约 30 分钟，四份约 2 小时，加上后面 17 成员
+# 重搜约 20 分钟，仍在 MaxWall=04:00:00 之内。配额提上去之后把下面的调用
+# 改回 `... &` + `wait` 即可并行，其余逻辑不用动。
 mkdir -p "$OUT"
 declare -A DIRS
 for f in $FOLDS; do
@@ -169,17 +175,15 @@ for f in $FOLDS; do
   DIRS[$f]=$OUT/$TAG
   CFG=$CONFIGS/f$(printf '%02d' "$f")_convnextbase_fold${f}_e6_s42.yaml
   RUNID=${TAG}_e6_s42
-  echo "  起 fold$f → ${DIRS[$f]}  (GPU $((f-1)))"
-  CUDA_VISIBLE_DEVICES=$((f-1)) "$CXR_PYTHON" src/train.py \
+  echo "  训 fold$f → ${DIRS[$f]}  ($(date '+%T'))"
+  "$CXR_PYTHON" src/train.py \
     --config "$CFG" \
     --out "${DIRS[$f]}" \
     --run-id "$RUNID" \
-    --data-split "$SPLIT" > "$LOGS/train_f0$f.log" 2>&1 &
-  echo "  pid=$!"
+    --data-split "$SPLIT" > "$LOGS/train_f0$f.log" 2>&1
+  echo "  fold$f rc=$? ($(date '+%T'))"
 done
-echo "  等 4 个训练结束…"
-wait
-echo "  训练阶段返回"
+echo "  训练阶段结束"
 
 TRAIN_OK=""
 for f in $FOLDS; do

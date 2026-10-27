@@ -101,3 +101,57 @@ print('OK auc', d['chosen']['auc'])
 - 只判「文件存不存在、字段全不全」：`[ -f results/.../metrics.json ]` + `json.load` 断言
 - 或等进程 exit code 为 0 之后再检查它的日志
 - **禁止**在后台进程还在跑的时候 grep 它的日志来判断它「有没有做到某事」
+
+## 七、自测的对拍必须有外部独立参照，不能两边都是自己写的
+
+2026-10-27 第五次事故，也是最严重的一次 —— 它让前面所有检查同时失效。
+
+`scripts/fuse_search.py` 的 `_rankdata()` 把「按名次排好的组号」写成了 gather
+而不是 scatter：
+
+```python
+dense = obs.cumsum()[order]        # ❌ 取，不是散
+dense[order] = obs.cumsum()        # ✅ 按 order 散回原下标
+```
+
+`x = [3,1,2]` 返回 `[2,3,1]` 而不是 `[3,1,2]`，`auc()` 跟着全错。服务器上门卫
+验收点 1 得到 **0.49713**（期望 0.81514），当场拦下，整批停住，没烧 GPU。
+
+问题在于**我本地的冒烟测试全绿**。为什么：
+
+| 我写的检查 | 为什么没抓到这个 bug |
+|---|---|
+| SOS DP 对拍暴力枚举 | 暴力端也用同一个 `F.auc`，两边错得一模一样 |
+| 「精确搜索 = 暴力最优」 | 同上，暴力端也用 `auc_pairwise`→`F.auc` 链 |
+| 「rank 平均 ≠ prob 平均排序」 | 用的是同一个错函数，只要能不同就算过 |
+| 合成数据端到端 | 只看「有没有输出、行数对不对」，从不验数值 |
+| 硬编码 `[10,20,20,30]` | 这组输入已排序，argsort 是恒等排列，gather 与 scatter 恰好相同 |
+
+**铁律：**
+
+1. 每一条**数值**断言，对端必须是**外部独立实现**：手写定义、`scipy.stats.rankdata`、
+   `sklearn.metrics.roc_auc_score`。不许出现「对拍两侧都是我写的代码」。
+2. AUC 的参照实现用**逐对定义**（枚举所有正负对，平局记 0.5），它不用秩、不用任何库，
+   是唯一不可能跟被测函数同源的东西。
+3. 硬编码已知值里**必须包含「输入已排序」这一组** —— 排序输入下 `argsort` 是恒等，
+   正是 gather/scatter 唯一的重合点，也是这类 bug 的唯一藏身处。
+4. 端到端测试只证明「能跑通」，**永远不能证明「算得对」**。两者必须分开写。
+5. 任何新写的核心数值函数，先在**服务器上**跑一次真实数据的最小复现
+   （哪怕只有一行），再谈批量。本地合成数据是必要条件，不是充分条件。
+
+## 八、跑之前先问「这个作业拿得到几张卡」
+
+2026-10-27：`run_all.sh` 设计成 f01~f04 四份 fold 各占一卡并行
+（`CUDA_VISIBLE_DEVICES=0..3`），但账号 `qos_stu_default` 的
+`MaxTRESPU = gres/gpu=1, cpu=4`，`sbatch --gres=gpu:4` 直接被
+`QOSMaxGRESPerUser` 拒。整段必然在训练那一步死，前面白跑。
+
+写任何多卡作业之前，先跑一次：
+
+```bash
+sacctmgr -n show qos qos_stu_default      # 看 MaxTRESPU / MaxWall / MaxJobsPU
+sbatch --test-only -p Students -N1 --gres=gpu:N -c M --mem=XG --time=H:MM:SS --wrap="hostname"
+```
+
+**`--test-only` 不占资源**，几秒钟就知道这个形状能不能提交。不要靠猜。
+拿不到多卡就串行，并在脚本注释里写明「配额提上去之后怎么改回并行」。

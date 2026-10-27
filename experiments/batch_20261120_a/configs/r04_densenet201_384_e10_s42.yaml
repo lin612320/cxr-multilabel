@@ -1,0 +1,43 @@
+# r04 —— densenet201 @384，fold0，e10。对照是 g04（densenet201 @320 e10）。
+#
+# 为什么优先训这一份：
+#   g04 在现方案的逐类表里被用到 **6 / 10 类**（c2/c3/c5/c7/c9/c10），是仅次于
+#   w01 的核心成员，而且它只有 34.55MB —— 单位体积的边际贡献是全池最高的。
+#   如果 384 真能带来更多细节信息，在 g04 身上最该体现出来。
+#
+# 为什么 densenet 特别值得试 384：
+#   densenet 靠密集连接把浅层高分辨率特征一直保留到深层，本身是这批成员里
+#   对"细节"最敏感的架构；320 下它的输入detail 被压得最狠。这是有结构性理由
+#   的一次针对性尝试，不是"随便挑一个架构换个分辨率"。
+#
+# 判据：单模对照 g04（densenet201 在 fold0 上一般 0.79~0.80）；
+# 真正看进池后的 macro-AUC 增量。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_384}
+
+model: densenet201
+pretrained: true
+size: 384
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+merge_official_valid: false
+agg: mean
+workers: 3
+
+grouped_batch: true
+hflip: 0.5

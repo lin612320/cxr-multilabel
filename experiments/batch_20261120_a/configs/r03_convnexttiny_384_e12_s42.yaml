@@ -1,0 +1,43 @@
+# r03 —— convnext_t @384，fold0，e12。对照是 k01（convnext_t @320 e25）。
+#
+# 为什么选 convnext_t：
+#   它在现方案的 7 成员里被逐类用到 4 次（c1/c3/c5/c10），是最重要的中等体积
+#   成员之一，而且只有 53.08MB —— 换掉它不占预算。k01 是 320/e25，
+#   这一份是 384/e12：分辨率翻上去、轮次减半，体积不变、时间可控。
+#
+# 为什么轮次从 25 降到 12：
+#   384 的单轮计算量是 320 的 1.44 倍，e25@384 单卡要一小时以上，四份串行会
+#   顶穿 MaxWall=04:00:00。而且 k01 那个 e25 是在 SSL 预训练之后微调的口径
+#   （c02/m02 才是纯 SSL 系），epoch 不能直接照搬。
+#
+# 判据：同 r01 —— 单模对照 k01 这个 tier（convnext_t 一般落在 0.80~0.81），
+# 真正看的是进池后的 macro-AUC 增量。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_384}
+
+model: convnext_tiny
+pretrained: true
+size: 384
+
+epochs: 12
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+merge_official_valid: false
+agg: mean
+workers: 3
+
+grouped_batch: true
+hflip: 0.5

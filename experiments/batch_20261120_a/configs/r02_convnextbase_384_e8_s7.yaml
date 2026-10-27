@@ -1,0 +1,40 @@
+# r02 —— convnext_base @384，fold0，**e8 + seed 7**。与 r01 只差 `epochs` 和 `seed`。
+#
+# 为什么要第二份 convnext_base：
+#   r01 回答「384 + 6 轮够不够」，这一份回答「384 是不是需要更多轮才收敛」。
+#   已有的 320 证据是分裂的：swin_t 从 e6→e12 在 fold0 上 +0.0029（但官方 valid
+#   上 -0.0003，等于没动）；convnext_large 从 e6→e12 掉 0.0048（过拟合）。
+#   convnext_base 的 e6→e8 从来没试过，而 384 的单轮有效样本更"难"，通常需要
+#   更多轮才饱和。同时换 seed 顺带拿到一个不同初始化，方便和 r01 做二选一
+#   或者一起进池。
+#
+# 判据同 r01：单模看有没有超过 0.810949；真正决定的是进池后 macro-AUC 的增量。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_384}
+
+model: convnext_base
+pretrained: true
+size: 384
+
+epochs: 8
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 7
+fold: 0
+valid_official: false
+merge_official_valid: false
+agg: mean
+workers: 3
+
+grouped_batch: true
+hflip: 0.5

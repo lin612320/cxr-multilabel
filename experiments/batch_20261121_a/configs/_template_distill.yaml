@@ -1,0 +1,55 @@
+# 蒸馏模板 —— teacher 路径列表由 run_distill.sh 在运行时注入（占位符在这里
+# 绝不能再出现一次：str.replace 会把注释里的占位符也替换成多行路径，
+# 而多出来的行不在 `#` 前缀里，会被 YAML 当成序列，整份 config 就解析不了 ——
+# 2026-10-27 在本地测生成器时就是这样炸的）
+#
+# 为什么这条轴和前面十条都不一样：
+#   前面十条全都在 500MB 之内挪腾（换成员、TTA、融合算子、分辨率、ASL…），
+#   而 500MB 限制的是**提交的模型**，不是**训练时用的模型**。
+#   `项目历程复盘.md` 10.2 把这条写成「复盘下来最该早点想到的事」，
+#   我一直没接，反而去撞 TTA / 融合算子 / 384 / ASL 这些已判死的方向。
+#
+# teacher 从这里来：现方案 7 成员里最强的 3 个（都在 500MB 之外用，不受限）
+# student 从这里出：convnext_tiny / convnext_base，@320，与 teacher 同分辨率
+#
+# 关键机制：train.py 的蒸馏是 teacher 吃**同一个增强 batch**，不是缓存原图的
+# 软标签（见 src/train.py:1583 的告警）。所以 student 见到的是 teacher 在
+# 同一批增强上的判断，相当于把 3 个模型的一致性直接压进一个 student。
+#
+# 判据：student 单模要超过 c00（convnext_base@320 e6 bce = 0.810949）。
+#   超过了才说明「集成知识真的被压进了小模型」；如果 student 只到 0.805 附近，
+#   那它只是学到了单个 teacher 的水平，蒸馏没产生额外信息。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: __STUDENT_MODEL__
+pretrained: true
+size: 320
+
+epochs: __EPOCHS__
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+distill_from:
+__TEACHERS__
+distill_alpha: __ALPHA__
+distill_T: __TEMP__
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+merge_official_valid: false
+agg: mean
+workers: 3
+
+grouped_batch: true
+hflip: 0.5

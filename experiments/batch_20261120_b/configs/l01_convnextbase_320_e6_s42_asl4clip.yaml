@@ -1,0 +1,55 @@
+# l01 —— convnext_base @320 e6 s42，**loss: asl**。与 c00 只差 `loss` 三行。
+#
+# 为什么这条轴和之前九条都不一样：
+#   前面九条（换成员 / 并入 valid / hflip TTA / 多尺度 / convnext_large /
+#   ImageNet-22k / stacking / 融合算子 / 训练期 384）全都是**在官方 valid 的
+#   859 个 study 上做选择**。而 1119a、1120a、stacking 三批的 out-of-fold 惩罚
+#   分别是 −0.01355 / −0.01414 / −0.01305 —— 三个完全不同的操作，惩罚却一致
+#   落在 −0.013~−0.014。这不是巧合，是「在同一批 859 study 上做任何选择」的
+#   固定偏差。所以 0.001 量级的真实增益必然被这个偏差吃掉。
+#
+#   loss 函数不需要选择：它只换训练目标，推理时输出概率直接进现有的
+#   7 成员逐类表，融合方式一个字节都不动。**零搜索 = 零选择偏差。**
+#
+# 为什么是 ASL：
+#   这份数据极端不平衡 —— c1 在 859 个 study 里只有 24 个正例（2.8%），
+#   BCE + pos_weight 只能把正例整体加权，压不住大量「简单负样本」的梯度。
+#   AsymmetricLoss（Ben-Baruch et al. 2020）正是为多标签极端不平衡设计的：
+#   负样本端用大 gamma 硬压（gamma_neg=4.0），正样本端不压（gamma_pos=0），
+#   再用 clip 丢掉概率已经很低的那部分负样本梯度。
+#
+# 为什么这个对照干净：
+#   c00（convnext_base @320 e6 s42, loss=bce）在 fold0 上是 0.810949。
+#   这一份把架构、分辨率、轮数、seed、增强、优化器全部保持一字不差，
+#   唯一的变量是 criterion。所以这两份的差就是 ASL 的净效应。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_base
+pretrained: true
+size: 320
+
+epochs: 6
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: asl
+asl_gamma_neg: 4.0
+asl_gamma_pos: 0.0
+asl_clip: 0.05
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+merge_official_valid: false
+agg: mean
+workers: 3
+
+grouped_batch: true
+hflip: 0.5

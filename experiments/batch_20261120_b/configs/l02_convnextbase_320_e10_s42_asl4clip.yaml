@@ -1,0 +1,42 @@
+# l02 —— convnext_base @320 **e10** s42，loss: asl。与 l01 只差 `epochs`。
+#
+# 为什么要多跑这一份：
+#   ASL 的负样本端硬压会降低早期有效梯度，收敛通常比 BCE 慢 —— 6 轮可能不够。
+#   已有的同架构证据：r02（convnext_base@384 e8）峰值出现在第 6 轮、之后往下，
+#   说明 convnext_base 在 320/384 上的容量上限大约就在 6~8 轮附近。
+#   所以这一份是来回答「ASL 需要更多轮，还是 6 轮已饱和」。
+#   如果 e10 明显高于 e6，说明 ASL 那条损失曲线只是需要更长；如果 e10 更低，
+#   说明 6 轮已经饱和，多练只是过拟合。
+#
+# 与 l01 的唯一变量：epochs 6 → 10。其余（架构/分辨率/seed/增强/超参）全同。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_base
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: asl
+asl_gamma_neg: 4.0
+asl_gamma_pos: 0.0
+asl_clip: 0.05
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+merge_official_valid: false
+agg: mean
+workers: 3
+
+grouped_batch: true
+hflip: 0.5

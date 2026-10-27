@@ -1,0 +1,43 @@
+# l03 —— convnext_base @320 e6 s42，**loss: ldam**。与 l01 只差 `loss` 相关两行。
+#
+# 为什么在 ASL 之外还要试 LDAM：
+#   ASL 治的是「大量简单负样本淹没梯度」；LDAM（Cao et al. 2019）治的是
+#   「少数类在决策边界上被挤压」—— 给每类一个正比于 n^-0.25 的 margin，
+#   让稀有类退让得更少。两者的失效模式不同：ASL 作用于**损失形状**，
+#   LDAM 作用于**分类间隔**。
+#
+#   我们的数据里 c1 只有 24 个正例、c8 的 AUC 长期最低（现方案 0.7307），
+#   这两类恰恰是 LDAM 该起作用的地方。用 LDAM 这一份，等于换一个机制去救
+#   同一批稀有类 —— 如果 ASL 和 LDAM 都在同一类上给出改善，那个信号才可信。
+#
+# 与 c00 的唯一变量：criterion（BCEWithLogits → MultiLabelLoss(margins=LDAM)）。
+# max_m=0.5 是上游默认值，不动它。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_base
+pretrained: true
+size: 320
+
+epochs: 6
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: ldam
+ldam_max_m: 0.5
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+merge_official_valid: false
+agg: mean
+workers: 3
+
+grouped_batch: true
+hflip: 0.5

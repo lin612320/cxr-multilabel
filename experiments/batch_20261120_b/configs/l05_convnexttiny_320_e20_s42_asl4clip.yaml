@@ -1,0 +1,46 @@
+# l05 —— convnext_tiny @320 e20 s42，loss: asl。对照是 k01（convnext_t @320 e25, bce）。
+#
+# 为什么还要一份小模型：
+#   k01 在现方案的逐类表里被用到 4 次（c1/c3/c5/c10），体积只有 53.08MB ——
+#   它是"单位体积最划算"的成员之一。如果 ASL 对 convnext_base 有效，就要知道
+#   它对小模型是否同样有效；如果只有 base 有效、tiny 无效，那说明 ASL 的收益
+#   依赖容量，换成员时的取舍逻辑会完全不同。
+#
+# 为什么 e20 而不是 e25：
+#   k01 那个 e25 是 SSL 预训练之后微调的口径（c02/m02 才是纯 SSL 系），
+#   epoch 不能直接照搬。而且 r03（convnext_tiny@384 e12）的曲线显示小模型在
+#   384 下容量被更快吃干净 —— 320 下会好一些，但也不该给太多轮。
+#   e20 是在"比 k01 略短、比 l01 略长"之间的折中，同时把总时长压在 4h 内。
+#
+# 与 k01 的变量：loss(bce→asl) + epochs(25→20)。架构/分辨率/seed/增强全同。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_tiny
+pretrained: true
+size: 320
+
+epochs: 20
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: asl
+asl_gamma_neg: 4.0
+asl_gamma_pos: 0.0
+asl_clip: 0.05
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+merge_official_valid: false
+agg: mean
+workers: 3
+
+grouped_batch: true
+hflip: 0.5

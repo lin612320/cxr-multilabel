@@ -1,0 +1,43 @@
+# p02 —— 与 p01 只差 `seed: 42 → 7`。
+#
+# 为什么要两份同配方的 seed：
+#   1113a 那次线上 +0.12 就是把成员从 seed 42 换成 seed 7 换出来的，而当时本地
+#   valid 只动了 +0.0003 —— 说明**线上对成员身份敏感、对本地 AUC 不敏感**。
+#   所以长训练配方如果单模站得住（≥0.82），就要立刻有第二个 seed 的成员可用，
+#   否则只能拿一个去换，选择面太窄。
+#
+# 判据同 p01：单模 ≥ 0.8200 才算这条配方成立。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_base
+pretrained: true
+size: 320
+
+epochs: 24
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 2
+amp: true
+ema_decay: 0.999
+
+seed: 7
+fold: 0
+valid_official: false
+merge_official_valid: false
+agg: mean
+workers: 3
+
+grouped_batch: true
+hflip: 0.5
+rrc_min: 0.7
+rrc_max: 1.0
+cutout: 0.5
+cutout_scale: 0.15

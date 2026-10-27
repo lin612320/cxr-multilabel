@@ -334,6 +334,9 @@ def main() -> int:
                          "「精确枚举版 pick_final_ensemble」：融合方式不动，"
                          "只把贪心加成员换成 2^n 全池精确搜索")
     ap.add_argument("--emit-csv", action="store_true")
+    ap.add_argument("--force-csv", action="store_true",
+                    help="判据没过也出 CSV。用来保证每一轮都有可交文件；"
+                         "出出来的报告里 csv_adopted=false，不预期涨分")
     ap.add_argument("--min-cv-gain", type=float, default=MIN_CV_GAIN)
     ap.add_argument("--skip-gate", action="store_true", help="只有本机小样本冒烟才该用")
     args = ap.parse_args()
@@ -648,7 +651,17 @@ def main() -> int:
     report["gain_full"] = gain_full
 
     # ---------------- 10. 出 CSV ----------------
-    if adopt and args.emit_csv:
+    # --force-csv：判据没过也照样出。为什么需要这个口子 ——
+    # 2026-10-27 那轮（batch_20261120_b）adopted=false，脚本按设计不出 CSV，
+    # 结果跑完 2 小时手上一个能交的文件都没有。可「没涨分」和「空手」是两件事：
+    # 哪怕就是现方案的精确重算版，也比没有强（至少能确认提交链路是通的）。
+    # 出出来的 CSV 会在报告里标 csv_adopted 字段，如实说明它过没过判据。
+    emit = args.emit_csv and (adopt or args.force_csv)
+    if emit:
+        if not adopt:
+            log("")
+            log("⚠️ --force-csv：本轮判据没过（adopted=false），仍按当前最优方案出 CSV。")
+            log("   这份**不预期涨分**，只为保证每一轮都有可交的东西；报告里 csv_adopted=false。")
         if not args.test_npz:
             log("[FAIL] 要出 CSV 但没给 --test-npz")
             return 2
@@ -683,7 +696,11 @@ def main() -> int:
         log("")
         log(f"已写 {csv_path}（{len(t_study)*NUM_CLASSES} 行 = {len(t_study)} study × 10）")
     elif adopt:
+        # 判据过了但调用方没要 CSV
         log("（未加 --emit-csv，只出报告）")
+    elif args.emit_csv:
+        # 判据没过，所以没出。要保证每轮都有可交文件就加 --force-csv
+        log("（判据没过，未出 CSV；若本轮需要有可交文件，加 --force-csv）")
 
     (out_dir / "fuse_report.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")

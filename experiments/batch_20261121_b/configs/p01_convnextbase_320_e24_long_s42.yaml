@@ -1,0 +1,63 @@
+# p01 —— convnext_base @320，**长训练 + 强增强 + EMA**。与 c00 只差配方那几行。
+#
+# 为什么这一批和前面十条轴不是一个性质：
+#   前面十条（换成员/并入valid/hflipTTA/多尺度/convnext_large/22k/stacking/
+#   融合算子/训练期384/ASL-LDAM）里，有**四条是关于「增强 / 长训练 / 容量」的，
+#   而它们全部是在 epochs: 6 这个配方上测的**：
+#       RRC + cutout  −0.0033
+#       mixup        负，且 e10 比 e6 更差
+#       convnext_large e12  −0.0048（掉到 0.7884）
+#       convnext_base@384 e8  比 e6 低
+#
+#   短训练下加正则 = 单位步数里有效信息更少，**掉分是必然的，与增强好坏无关**。
+#   反过来，没有正则的裸延长必然过拟合（convnext_large e12 就是这么掉的）。
+#   所以那四条结论建立在同一个错误基座上：拿一个欠训练的配方去测需要长训练的
+#   组件。这一批是把基座换掉，而不是再试一个 trick。
+#
+# 具体配方（对照 c00 的 epochs 6 / warmup 1 / 只有 hflip）：
+#   epochs 24、warmup 2 —— 真正走完一条 22 轮的 cosine
+#   （train.py:1541 的 lr_lambda 是 warmup + 半余弦；e6 时 1 轮 warmup 占了
+#     17% 的预算，真正衰减周期只剩 5 轮，等于根本没有 schedule）
+#   hflip 0.5 + rrc 0.7~1.0 + cutout 0.5@0.15 + EMA 0.999
+#   scale/degrees/translate 保持代码默认（0.9~1.1 / 10° / 0.05），不动
+#
+# 判据（写死，不许含糊）：
+#   单模必须 **≥ 0.8200**（c00 是 0.810949）。若只到 0.812~0.818，说明长训练
+#   确实有效但幅度不够传导到线上；若连 0.815 都到不了，那「欠训练是主因」这个
+#   假设被否，0.028 的差距在别处（标签质量 / 数据分布），训练侧到此为止。
+#
+# 时间：e24 @320 约 48~52 分钟/份，三份串行 + collect + 重搜 ≈ 2.7 小时。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_base
+pretrained: true
+size: 320
+
+epochs: 24
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 2
+amp: true
+ema_decay: 0.999
+
+seed: 42
+fold: 0
+valid_official: false
+merge_official_valid: false
+agg: mean
+workers: 3
+
+grouped_batch: true
+hflip: 0.5
+rrc_min: 0.7
+rrc_max: 1.0
+cutout: 0.5
+cutout_scale: 0.15

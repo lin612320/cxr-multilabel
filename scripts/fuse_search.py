@@ -258,19 +258,20 @@ def load_npz(path: Path | None):
     return ids, P, sizes, study_ids
 
 
-def build_spaces(P: np.ndarray) -> dict[str, np.ndarray]:
-    """把每个算子作用到整批概率上，一次算好反复用。
+def build_spaces(P: np.ndarray, ops=None) -> dict[str, np.ndarray]:
+    """把选中的算子作用到整批概率上，一次算好反复用。
 
     rank 变换是 13×859×10 = 11 万次 rankdata，约 3 秒。若在每个折、每个算子
     里各算一遍，会白烧十几倍时间 —— 而变换本身与折无关，只需算一次。
     """
-    return {op: TRANSFORMS[op](P) for op in OPS}
+    use = list(OPS) if ops is None else list(ops)
+    return {op: TRANSFORMS[op](P) for op in use}
 
 
 def search_all_ops(Qv: dict[str, np.ndarray], labels: np.ndarray, n: int):
-    """对每个算子建 AUC 表 + SOS DP，返回 (BESTs, ARGs)。"""
+    """对每个已变换的算子空间建 AUC 表 + SOS DP，返回 (BESTs, ARGs)。"""
     BESTs, ARGs = {}, {}
-    for op in OPS:
+    for op in Qv:
         tab = subset_auc_table(Qv[op], labels)
         BEST, ARG = sos_best(tab, n)
         BESTs[op], ARGs[op] = BEST, ARG
@@ -303,8 +304,8 @@ def materialise(BESTs, ARGs, mask: int, n: int) -> tuple[list[str], list[list[in
     """给定池 mask，返回 (每类用哪个算子, 每类用哪些成员下标)。"""
     per_op, per_idx = [], []
     for c in range(NUM_CLASSES):
-        bv, bo, bm = -np.inf, OPS[0], 0
-        for op in OPS:
+        bv, bo, bm = -np.inf, next(iter(BESTs)), 0
+        for op in BESTs:
             v = BESTs[op][mask, c]
             if np.isfinite(v) and v > bv:
                 bv, bo, bm = float(v), op, int(ARGs[op][mask, c])
@@ -323,13 +324,30 @@ def main() -> int:
     ap.add_argument("--baseline-json", default=None, help="旧 pick_report.json")
     ap.add_argument("--budget-mb", type=float, default=BUDGET_MB)
     ap.add_argument("--cv-folds", type=int, default=5)
+    ap.add_argument("--min-gain", type=float, default=MIN_GAIN,
+                    help="全集采纳门槛。默认 0.002 是为「换融合算子」设的；"
+                         "用 --ops prob 做「精确枚举 vs 贪心」对照时传 0"
+                         "（两者都是概率平均，精确解理论上不会更差），"
+                         "这时真正把关的是 --min-cv-gain")
+    ap.add_argument("--ops", default=",".join(OPS),
+                    help="只启用这些算子（逗号分隔，默认全部）。传 prob 就是"
+                         "「精确枚举版 pick_final_ensemble」：融合方式不动，"
+                         "只把贪心加成员换成 2^n 全池精确搜索")
     ap.add_argument("--emit-csv", action="store_true")
+    ap.add_argument("--min-cv-gain", type=float, default=MIN_CV_GAIN)
     ap.add_argument("--skip-gate", action="store_true", help="只有本机小样本冒烟才该用")
     args = ap.parse_args()
 
+    ops_use = [o.strip() for o in str(args.ops).split(",") if o.strip()]
+    bad = [o for o in ops_use if o not in TRANSFORMS]
+    if bad or not ops_use:
+        log(f"[FAIL] --ops 里有未知算子 {bad}，可选 {list(TRANSFORMS)}")
+        return 2
+    log(f"启用算子 {ops_use}（共 {len(ops_use)} 个）")
+
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    report: dict = {"ops": list(OPS), "budget_mb": args.budget_mb}
+    report: dict = {"ops": list(ops_use), "budget_mb": args.budget_mb}
 
     # ---------------- 1. 读概率 + 成员清单 ----------------
     v_ids, P_v, sizes_v, v_study = load_npz(Path(args.valid_npz))
@@ -352,7 +370,7 @@ def main() -> int:
     n = len(ids)
     N_V = P.shape[1]
     log("=" * 92)
-    log(f"FUSE  候选 {n}  预算 {args.budget_mb:.0f} MB  valid study {N_V}  算子 {len(OPS)}")
+    log(f"FUSE  候选 {n}  预算 {args.budget_mb:.0f} MB  valid study {N_V}  算子 {len(ops_use)}")
     log("=" * 92)
     for i, rid in enumerate(ids):
         log(f"  {rid:<48}{sizes[i]:>8.2f} MB")
@@ -379,7 +397,7 @@ def main() -> int:
         f"无 PA {int(no_pa.sum())}，含 PA {len(rows_hapa)}")
 
     MB = mask_sizes(sizes)
-    Qv = build_spaces(P)   # 变换空间只算一次
+    Qv = build_spaces(P, ops_use)   # 变换空间只算一次
 
     # ---------------- 3. 验收点 ----------------
     gate = {"skipped": bool(args.skip_gate)}
@@ -450,7 +468,7 @@ def main() -> int:
     log("【算子 × 单一子集】每种算子下体积合规、AUC 最高的单池（整池平均，不逐类）")
     log(f"{'op':<8}{'auc_all':>10}{'无PA':>9}{'MB':>9}{'成员':>6}   成员")
     single: dict[str, dict] = {}
-    for op in OPS:
+    for op in ops_use:
         Q = Qv[op]
         pool_score = np.full(1 << n, np.nan)
         for m in range(1, 1 << n):
@@ -470,12 +488,19 @@ def main() -> int:
         log(f"{op:<8}{b['auc_all']:>10.5f}{b['auc_nopa']:>9.5f}{b['mb']:>9.1f}"
             f"{len(mem):>6}   {', '.join(ids[k].split('_')[0] for k in mem)}")
     report["single_subset_best"] = single
-    if "prob" not in single or "rank" not in single:
-        log("[FAIL] prob/rank 至少要各有一个合规子集")
+    # 要求「每个启用的算子都有合规子集」。原来这句硬编码了 prob/rank 两个 key，
+    # 用 --ops prob 单跑时 rank 必然不存在 → 直接 return 2，白白跑完 2^n 枚举。
+    lack = [op for op in ops_use if op not in single]
+    if lack:
+        log(f"[FAIL] 这些启用算子没有任何体积合规子集：{lack}")
         return 2
-    d_rank = single["rank"]["auc_all"] - single["prob"]["auc_all"]
-    log("")
-    log(f"→ rank 相对 prob（单一子集） Δ={d_rank:+.5f}")
+    if "prob" in single and "rank" in single:
+        d_rank = single["rank"]["auc_all"] - single["prob"]["auc_all"]
+        log("")
+        log(f"→ rank 相对 prob（单一子集） Δ={d_rank:+.5f}")
+    elif "prob" in single:
+        log("")
+        log("（本轮没启用 rank，跳过 rank-vs-prob 对比）")
 
     # ---------------- 6. 精确最优：逐类 × 逐算子 × 并集体积 ----------------
     log("")
@@ -510,15 +535,18 @@ def main() -> int:
         "pool_members": mask_members(mask, ids),
         "union_members": [ids[k] for k in union], "union_mb": union_mb,
     }
-    ref = baseline["auc_all"] if baseline else single["prob"]["auc_all"]
+    # 没有现方案对照时，退化成「跟本轮最朴素的那个算子比」——不能硬编码 prob，
+    # 因为 --ops 可能根本没启用它
+    ref = baseline["auc_all"] if baseline else single[ops_use[0]]["auc_all"]
     gain_full = fused_auc - ref
     log("")
-    log(f"→ 相对{'现方案' if baseline else 'prob单一子集'} Δ={gain_full:+.5f}"
-        f"（判据 ≥ {MIN_GAIN}）")
+    log(f"→ 相对{'现方案' if baseline else ops_use[0] + '单一子集'} Δ={gain_full:+.5f}"
+        f"（判据 ≥ {args.min_gain}）")
 
     # ---------------- 7. 防过拟合 A：按 Subject 的 K 折 ----------------
+    cv_ops = tuple(o for o in CV_OPS if o in ops_use) or tuple(ops_use[:1])
     log("")
-    log(f"【防过拟合 A】按 Subject {args.cv_folds} 折，折内搜（仅 {'/'.join(CV_OPS)}）"
+    log(f"【防过拟合 A】按 Subject {args.cv_folds} 折，折内搜（仅 {'/'.join(cv_ops)}）"
         f"、折外评")
     subjects = sorted(set(v_subj.tolist()))
     rng = np.random.RandomState(42)
@@ -535,12 +563,12 @@ def main() -> int:
             log(f"  折 {k}: 训练折有类缺正/负样本，跳过")
             continue
         Bs = {}
-        for op in CV_OPS:
+        for op in cv_ops:
             tab = subset_auc_table(Qv[op], labels, tr)
             b, a = sos_best(tab, n)
             Bs[op] = (b, a)
         # 在训练折上选池（一次 stack 完，别在 8192 次循环里反复 stack）
-        cv_stack = np.stack([Bs[op][0] for op in CV_OPS], axis=0)   # (OP, 2^n, C)
+        cv_stack = np.stack([Bs[op][0] for op in cv_ops], axis=0)   # (OP, 2^n, C)
         fin = np.isfinite(cv_stack)
         per_c = np.where(fin, cv_stack, -np.inf).max(axis=0)        # (2^n, C)
         per_c[~fin.any(axis=0)] = np.nan
@@ -551,8 +579,8 @@ def main() -> int:
         # 记录每类在训练折的选择
         sel = []
         for c in range(NUM_CLASSES):
-            bv, bo, bm = -np.inf, CV_OPS[0], 0
-            for op in CV_OPS:
+            bv, bo, bm = -np.inf, cv_ops[0], 0
+            for op in cv_ops:
                 v = Bs[op][0][m_tr, c]
                 if np.isfinite(v) and v > bv:
                     bv, bo, bm = float(v), op, int(Bs[op][1][m_tr, c])
@@ -567,14 +595,14 @@ def main() -> int:
             oof_base.append(macro(P[bi].mean(axis=0), labels, te))
             line += f"  现 {oof_base[-1]:.5f}"
         log(line)
-    cv = {"folds": len(oof_new), "ops_searched": list(CV_OPS),
+    cv = {"folds": len(oof_new), "ops_searched": list(cv_ops),
           "new_mean": float(np.nanmean(oof_new)) if oof_new else float("nan")}
     if oof_base:
         cv["base_mean"] = float(np.nanmean(oof_base))
         cv["gain"] = cv["new_mean"] - cv["base_mean"]
-        cv["passed"] = bool(cv["gain"] >= MIN_CV_GAIN)
+        cv["passed"] = bool(cv["gain"] >= args.min_cv_gain)
         log(f"  out-of-fold：新 {cv['new_mean']:.5f}  现 {cv['base_mean']:.5f}  "
-            f"Δ={cv['gain']:+.5f}（判据 ≥ {MIN_CV_GAIN}）"
+            f"Δ={cv['gain']:+.5f}（判据 ≥ {args.min_cv_gain}）"
             + ("  ✅" if cv["passed"] else "  ❌"))
     else:
         cv["passed"] = None
@@ -605,14 +633,14 @@ def main() -> int:
     report["testlike"] = tl
 
     # ---------------- 9. 裁决 ----------------
-    adopt = bool(gain_full >= MIN_GAIN
+    adopt = bool(gain_full >= args.min_gain
                  and cv.get("passed") is not False
                  and tl.get("same_sign", True))
     log("")
     log("【裁决】")
-    log(f"  全集 Δ   {gain_full:+.5f}  ≥ {MIN_GAIN}          "
-        + ("✅" if gain_full >= MIN_GAIN else "❌"))
-    log(f"  oof  Δ   {cv.get('gain', float('nan')):+.5f}  ≥ {MIN_CV_GAIN}          "
+    log(f"  全集 Δ   {gain_full:+.5f}  ≥ {args.min_gain}          "
+        + ("✅" if gain_full >= args.min_gain else "❌"))
+    log(f"  oof  Δ   {cv.get('gain', float('nan')):+.5f}  ≥ {args.min_cv_gain}          "
         + ("✅" if cv.get("passed") else ("❌" if cv.get("passed") is False else "—")))
     log(f"  test-like 同号 {tl.get('same_sign', '—')}")
     log(f"  → {'采纳新方案' if adopt else '不采纳，保持现方案'}")
@@ -633,7 +661,7 @@ def main() -> int:
             log(f"[FAIL] 这些成员没有 test 概率：{lack}")
             return 2
         Pt = P_t[[t_ids.index(r) for r in ids]]
-        Qs_t = {op: TRANSFORMS[op](Pt) for op in OPS}  # rank 在 test 自己整列上重算
+        Qs_t = {op: TRANSFORMS[op](Pt) for op in ops_use}  # rank 在 test 自己整列上重算
         pt = assemble_fused(Qs_t, per_op, per_idx)
         test_csv = data_dir / "cxr_first" / "test.csv"
         subj_t = {}

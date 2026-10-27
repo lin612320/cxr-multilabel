@@ -271,11 +271,11 @@ fi
 
 # ================================================================ 任务 4
 echo ""
-echo "===== 任务 4：精确重搜（只启用 prob，2^$NM 全池枚举，min-gain 0.002）====="
+echo "===== 任务 4：精确重搜（只启用 prob，2^$NM 全池枚举，min-gain 0.001）====="
 FUSE=$OUT/_fuse_final
 mkdir -p "$FUSE"
 echo "[INFO] --ops prob：融合方式不变，仍是线上 77.63 那版的口径"
-echo "[INFO] --min-gain 0.002：本地配对差低于 0.002 线上换算不到 0.2 分，不值得占上传机会"
+echo "[INFO] --min-gain 0.001：本地配对差低于此值线上换算不到 0.1 分；CV 那道坎（min-cv-gain 默认 0.001）是第二道把关"
 
 "$CXR_PYTHON" scripts/fuse_search.py \
   --valid-npz "$OUT/_probs_all/valid_all.npz" \
@@ -285,7 +285,7 @@ echo "[INFO] --min-gain 0.002：本地配对差低于 0.002 线上换算不到 0
   --out-dir "$FUSE" \
   --budget-mb 500 \
   --ops prob \
-  --min-gain 0.002 \
+  --min-gain 0.001 \
   --baseline-json "$BASE_JSON" \
   --emit-csv 2>&1 | tee "$LOGS/fuse_final.log"
 FRC=${PIPESTATUS[0]}
@@ -376,11 +376,11 @@ PY
   sha256sum "$OUT/submission_res384.csv"
   wc -c "$OUT/submission_res384.csv"
   echo ""
-  echo "→ adopted=true，本地配对增益达到 0.002。这个文件可以直接传。"
+  echo "→ adopted=true，本地配对增益达到 0.001。这个文件可以直接传。"
 else
   echo ""
   echo "===== 384 没带来足够增益（adopted=false）====="
-  echo "本地配对差没到 0.002，换算线上不到 0.2 分。**不要上传**，77.63 保持不动。"
+  echo "本地配对差没到 0.001，换算线上不到 0.1 分。**不要上传**，77.63 保持不动。"
   echo "这不是跑失败 —— 四份都训了、都 collect 了、都搜了，是确认了分辨率这条轴也没货。"
   echo "四份单模分数在 $LOGS/ 的 train_r0*.log 里，报告在 $OUT/fuse_report_chosen.json。"
 fi

@@ -1,0 +1,37 @@
+# f02 —— convnext_base @320，**cv5 fold2** 口径。与 c00 只差 `fold` 一行。
+#
+# 换 fold 的理由见 f01 顶部注释：现有 15 个成员全是 fold0，换 seed 换不来
+# 多样性（概率相关 0.97+），换 fold 才是真的换训练数据。三份 fold 各自
+# 包含另外两份的 val_studies，彼此正交度远高于三份 seed。
+#
+# 与 f01 的唯一差别：`fold: 2`。seed 刻意保持 42，把变量压到只有一个。
+# 判据同 f01：不看单模，看加进池后 500MB 内重搜的 perclass macro-AUC。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_base
+pretrained: true
+size: 320
+
+epochs: 6
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 2
+valid_official: false
+merge_official_valid: false
+agg: mean
+workers: 3
+
+grouped_batch: true
+hflip: 0.5

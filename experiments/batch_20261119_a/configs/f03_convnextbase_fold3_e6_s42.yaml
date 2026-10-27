@@ -1,0 +1,34 @@
+# f03 —— convnext_base @320，**cv5 fold3** 口径。与 c00 只差 `fold` 一行。
+#
+# 换 fold 的理由见 f01 顶部注释。这是第三份正交训练集。
+# 与 f01/f02 的唯一差别：`fold: 3`。
+# 判据同前：不看单模，看加进池后 500MB 内重搜的 perclass macro-AUC。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_base
+pretrained: true
+size: 320
+
+epochs: 6
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 3
+valid_official: false
+merge_official_valid: false
+agg: mean
+workers: 3
+
+grouped_batch: true
+hflip: 0.5

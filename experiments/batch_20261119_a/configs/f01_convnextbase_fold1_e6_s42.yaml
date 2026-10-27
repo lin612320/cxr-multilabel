@@ -1,0 +1,42 @@
+# f01 —— convnext_base @320，**cv5 fold1** 口径。与 c00 只差 `fold` 一行。
+#
+# 为什么换 fold 而不是换 seed：现有 15 个成员的 config **全部**写着 `fold: 0`，
+# 吃的是同一份训练集。换 seed 只改打乱顺序和初始化，成员间概率相关系数实测
+# 0.97 以上，集成增益极小（过去加更强的 convnext_base 只值 +0.0003）。
+# 换 fold 是**真的换数据划分**：fold1 的训练集包含 fold0 的 val_studies，
+# 而 fold1 自己的 val_studies 不进训练。官方 valid 859 study 全程不参与训练，
+# 所以拿它评估仍然合规（规则第 2 条允许在官方数据上有监督微调）。
+#
+# 判据：**不看单模**。它大概率落在 0.805~0.812，略低于 c00 的 0.810949
+# （因为换了一份划分，不是更强的模型）。要看的是「加进成员池后，500MB 内
+# 重搜的 perclass macro-AUC 有没有超过 0.82237」。单模不如 c00 而集成有提升，
+# 是这个设计下预期中的结果，不是失败。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_base
+pretrained: true
+size: 320
+
+epochs: 6
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 1
+valid_official: false
+merge_official_valid: false
+agg: mean
+workers: 3
+
+grouped_batch: true
+hflip: 0.5

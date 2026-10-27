@@ -65,33 +65,29 @@ fi
 df -h /home/scc/pb24010438/projects | tail -1 || true
 
 echo ""
-echo "--- v1_384 缓存（这是整批的前提，不存在就立刻停）---"
+echo "--- v1_384 缓存：按内容校验，不数字面文件个数 ---"
+# 2026-10-27 第六次门卫事故就在这一行：原来写 `ls -1 | wc -l` 要求 ≥10 个条目，
+# 而这个缓存格式一共只有 4 个文件（images.npy / index.json / meta.json /
+# stats_train.json），连训出全部 15 个成员的 v1_320 也只有 4 个。作业 117024
+# 启动数秒就 exit 4，白烧黄建豪一整圈排队+回传流程。
+# 现在交给 ops/check_cache.py 按内容验：n / size / dtype / index 条数 /
+# entries_by_split 合计 / images.npy 的 shape 与字节数是否精确闭合 / stats。
+# 该脚本在本地已用真规模（33984×384×384 = 5,011,144,832 B）和 7 条失败路径测过。
 if [ ! -d "$CXR_CACHE_384" ]; then
   echo "[FAIL] 缓存目录不存在：$CXR_CACHE_384"
-  echo "       384 训练没有缓存就只能现场解码，四份跑不完 MaxWall。"
-  echo "       先把缓存做出来，或改用已有缓存的分辨率。"
   echo "       同目录下现有的缓存："
   ls -1 "$(dirname "$CXR_CACHE_384")" 2>/dev/null || true
   exit 4
 fi
-echo "[OK] $CXR_CACHE_384"
-echo "     条目数 $(ls -1 "$CXR_CACHE_384" | wc -l)"
-ls -1 "$CXR_CACHE_384" | head -12
-NFILE=$(ls -1 "$CXR_CACHE_384" | wc -l)
-if [ "$NFILE" -lt 10 ]; then
-  echo "[FAIL] 缓存目录里只有 $NFILE 个条目，明显不完整"
-  exit 4
-fi
-# 归一化统计量：训练要用 cache 自己的 stats，缺了会静默用默认值 → 口径错
-if ls "$CXR_CACHE_384"/stats_*.json >/dev/null 2>&1; then
-  echo "[OK] 找到 stats 文件："
-  ls -1 "$CXR_CACHE_384"/stats_*.json
-else
-  echo "[WARN] $CXR_CACHE_384 下没有 stats_*.json"
-  echo "       320 缓存里是有 stats_train.json 的，384 缺了会用默认归一化，"
-  echo "       那四份成员就与 320 那批口径不一致 —— 请先确认这一点再继续。"
-  echo "       同目录 320 缓存的 stats："
-  ls -1 "$(dirname "$CXR_CACHE_384")"/v1_320/stats_*.json 2>/dev/null || true
+"$CXR_PYTHON" ops/check_cache.py "$CXR_CACHE_384" --expect-size 384 2>&1 | tee "$LOGS/check_cache.log"
+CACHE_RC=${PIPESTATUS[0]}
+echo "check_cache rc=$CACHE_RC"
+if [ "$CACHE_RC" -ne 0 ]; then
+  echo "[FAIL] 缓存校验没过（理由见上）。缓存侧修好之后同一条 sbatch 命令重提即可，"
+  echo "       config 不用动。同目录下其它缓存作对照："
+  for d in "$(dirname "$CXR_CACHE_384")"/*; do
+    [ -d "$d" ] && echo "  --- $d ---" && "$CXR_PYTHON" ops/check_cache.py "$d" 2>&1 | tail -4
+  done
   exit 4
 fi
 

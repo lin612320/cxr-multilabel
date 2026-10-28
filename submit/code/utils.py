@@ -48,39 +48,44 @@ BASE_COLUMNS = ["Subject_id", "Study_id", "Predict_class", "Probability"]
 #   并集 7 成员逐类融合 = 0.82208  ← 提交并被接受，线上 77.51
 #   同 7 成员统一平均     = 0.81602
 #   最强单模 v01(e6,s42)  = 0.80540
+# 部署成员表 —— 线上 77.71 那一版（w02 版），权威来源 ops/perclass_w02.json。
+#
+# 2026-10-28 更正：本表长期停留在「线上 77.51」的 7 成员（含 v02/i04，缺 i05/w02），
+# 与 77.71 实际提交的成员集不一致 —— 用旧表跑 predict.py 复现会直接得到错的结果。
+# 现方案 7 成员并集 = g04/i05/k01/k04/m02/t02/w02，fp16 合计 479.11MB。
+# 改本表必须同步 ops/perclass_w02.json 与 submit/README.md，tests/test_submit_perclass.py 会把三者对上。
 PER_CLASS_MEMBERS: dict[str, list[str]] = {
     "c1": ["k01_convnext_t_320_e25_s7_full",
-           "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
-           "v02_efficientnetv2m_full_e6_grouped_hflip_s42"],
+          "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+          "w02_convnextbase_full_e10_grouped_hflip_s7"],
     "c2": ["g04_densenet201_320_e10_s42_full",
-           "t02_efficientnetv2s_full_e8_grouped_hflip_s7"],
+          "i05_efficientnetv2s_full_e6_grouped_hflip_s7"],
     "c3": ["g04_densenet201_320_e10_s42_full",
-           "k01_convnext_t_320_e25_s7_full",
-           "k04_convnext_s_320_e25_s42_full"],
+          "k01_convnext_t_320_e25_s7_full",
+          "k04_convnext_s_320_e25_s42_full"],
     "c4": ["k04_convnext_s_320_e25_s42_full",
-           "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
-           "v02_efficientnetv2m_full_e6_grouped_hflip_s42"],
+          "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+          "w02_convnextbase_full_e10_grouped_hflip_s7"],
     "c5": ["g04_densenet201_320_e10_s42_full",
-           "k01_convnext_t_320_e25_s7_full",
-           "k04_convnext_s_320_e25_s42_full",
-           "m02_convnext_t_ssl_320_e10_s42_full",
-           "v02_efficientnetv2m_full_e6_grouped_hflip_s42",
-           "i04_efficientnetv2s_full_e6_grouped_hflip_s42"],
+          "k01_convnext_t_320_e25_s7_full",
+          "m02_convnext_t_ssl_320_e10_s42_full",
+          "w02_convnextbase_full_e10_grouped_hflip_s7"],
     "c6": ["k04_convnext_s_320_e25_s42_full",
-           "m02_convnext_t_ssl_320_e10_s42_full",
-           "t02_efficientnetv2s_full_e8_grouped_hflip_s7"],
-    "c7": ["k04_convnext_s_320_e25_s42_full",
-           "m02_convnext_t_ssl_320_e10_s42_full",
-           "t02_efficientnetv2s_full_e8_grouped_hflip_s7"],
-    "c8": ["m02_convnext_t_ssl_320_e10_s42_full",
-           "i04_efficientnetv2s_full_e6_grouped_hflip_s42"],
+          "m02_convnext_t_ssl_320_e10_s42_full",
+          "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+          "w02_convnextbase_full_e10_grouped_hflip_s7"],
+    "c7": ["g04_densenet201_320_e10_s42_full",
+          "m02_convnext_t_ssl_320_e10_s42_full",
+          "w02_convnextbase_full_e10_grouped_hflip_s7"],
+    "c8": ["i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+          "k04_convnext_s_320_e25_s42_full",
+          "m02_convnext_t_ssl_320_e10_s42_full",
+          "t02_efficientnetv2s_full_e8_grouped_hflip_s7"],
     "c9": ["g04_densenet201_320_e10_s42_full",
-           "k04_convnext_s_320_e25_s42_full",
-           "m02_convnext_t_ssl_320_e10_s42_full",
-           "i04_efficientnetv2s_full_e6_grouped_hflip_s42"],
+          "w02_convnextbase_full_e10_grouped_hflip_s7"],
     "c10": ["g04_densenet201_320_e10_s42_full",
-            "k01_convnext_t_320_e25_s7_full",
-            "i04_efficientnetv2s_full_e6_grouped_hflip_s42"],
+           "k01_convnext_t_320_e25_s7_full",
+           "w02_convnextbase_full_e10_grouped_hflip_s7"],
 }
 
 

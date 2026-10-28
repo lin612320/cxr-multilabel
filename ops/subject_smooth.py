@@ -167,10 +167,20 @@ def smooth(rows, alpha: float, mode: str):
 
 # ---------------------------------------------------------------- 评估
 def load_labels(path: Path) -> dict[str, "object"]:
-    """官方标签 CSV（Dicom_id,Subject_id,Study_id,ViewPosition,Predict_class）
-    或 (Subject_id,Study_id,Predict_class)。返回 study -> 10 维 0/1 向量。"""
+    """官方标签 CSV -> {study_id: 10 维 0/1 向量}。
+
+    必须与 `src/dataset.py:load_label_map` 完全同口径，两条都是硬要求：
+
+    1. **valid.csv 里出现过的每个 study 都要有条目。** 全阴性 study 的标签列是空的，
+       但它是一个合法的「10 类全 0」样本。丢掉它会让 AUC 虚高。
+       2026-10-28 就是丢了 348/859，算出 0.829468，而真值（fuse_search 口径）
+       是 0.8223656 —— 差 0.0071，整个平滑实验建立在一个只剩 59% 的子集上。
+    2. 标签列可能是分号多标签串 `'7;6;9'`，也可能每行一个单值，两种都要吃；
+       只认 `.isdigit()` 会把多标签串整行丢掉。
+    """
     import numpy as np
 
+    y: dict[str, "np.ndarray"] = {}
     with path.open(encoding="utf-8-sig", newline="") as f:
         rd = csv.reader(f)
         head = [h.strip() for h in next(rd)]
@@ -178,21 +188,23 @@ def load_labels(path: Path) -> dict[str, "object"]:
         if "study_id" not in low or "predict_class" not in low:
             die(f"  [FAIL] 标签表头要含 Study_id/Predict_class，实际 {head}")
         i_s, i_c = low.index("study_id"), low.index("predict_class")
-        pos: dict[str, set[int]] = defaultdict(set)
         for r in rd:
             if not r or len(r) <= max(i_s, i_c):
                 continue
-            c = r[i_c].strip()
-            if not c.isdigit():
+            s = r[i_s].strip()
+            if not s:
                 continue
-            pos[r[i_s].strip()].add(int(c))
-    y = {}
-    for s, cs in pos.items():
-        v = np.zeros(NUM_CLASSES, dtype=np.float64)
-        for c in cs:
-            if 1 <= c <= NUM_CLASSES:
-                v[c - 1] = 1.0
-        y[s] = v
+            v = y.get(s)
+            if v is None:                     # 先建条目，再看有没有标签
+                v = np.zeros(NUM_CLASSES, dtype=np.float64)
+                y[s] = v
+            raw = r[i_c].strip()
+            if not raw or raw.lower() in ("nan", "none", "null"):
+                continue                      # 全阴性：条目已建好，保持全 0
+            for p in raw.split(";"):
+                p = p.strip()
+                if p.isdigit() and 1 <= int(p) <= NUM_CLASSES:
+                    v[int(p) - 1] = 1.0
     return y
 
 
@@ -242,6 +254,11 @@ def main() -> int:
     ap.add_argument("--alpha", type=float)
     ap.add_argument("--mode", default="mean", choices=["mean", "max", "median"])
     ap.add_argument("--labels-csv")
+    ap.add_argument("--allow-missing-labels", action="store_true",
+                    help="标签表缺 study 时降级为 WARN（默认 FAIL，与 fuse_search 一致）")
+    ap.add_argument("--expect-auc", type=float,
+                    help="口径锚点：alpha=1 的 macroAUC 必须等于它，用来证明评估口径正确")
+    ap.add_argument("--expect-tol", type=float, default=5e-6)
     ap.add_argument("--grid", help="逗号分隔的 alpha 列表，例如 1.0,0.8,0.6,0.4,0.0")
     ap.add_argument("--out-dir")
     ap.add_argument("--report-json")
@@ -278,9 +295,15 @@ def main() -> int:
 
     labels = load_labels(Path(args.labels_csv)) if args.labels_csv else None
     if labels is not None:
-        miss = [s for s in sizes if s not in labels]
-        print(f"  标签 {len(labels)} study；底座里缺标签的 {len(miss)} 个"
-              f"{'（前 3：' + str(miss[:3]) + '）' if miss else ''}")
+        miss = sorted(s for s in sizes if s not in labels)
+        print(f"  标签 {len(labels)} study；底座 {len(sizes)} study 里缺标签 {len(miss)} 个")
+        if miss:
+            print(f"    前 5 个缺标签：{miss[:5]}")
+            if not args.allow_missing_labels:
+                return fail(f"缺 {len(miss)} 个 study 的标签 —— 与 fuse_search 口径不一致，"
+                            f"AUC 会虚高（全阴性样本被丢掉）。确认标签文件完整，"
+                            f"或加 --allow-missing-labels 明确降级")
+            print("    [WARN] --allow-missing-labels 已显式降级，AUC 口径不标准")
 
     # ---- 网格模式 ----
     if args.grid:
@@ -315,6 +338,15 @@ def main() -> int:
 
         if labels is not None and res and res[0].get("auc"):
             ref = res[0]["auc"]
+            if args.expect_auc is not None:
+                dev = abs(ref - args.expect_auc)
+                if dev > args.expect_tol:
+                    print(f"  [FAIL] 口径锚点不符：alpha=1 算出 {ref:.6f}，"
+                          f"期望 {args.expect_auc:.6f}，偏差 {dev:.2e} > {args.expect_tol:.0e}")
+                    print("    → 评估口径有问题（标签覆盖、聚合方式、study 顺序），"
+                          "这轮所有 alpha 结论都不可用")
+                    return fail("口径锚点不符，拒绝出结论")
+                print(f"  [OK] 口径锚点通过：alpha=1 = {ref:.6f}（期望 {args.expect_auc:.6f}）")
             best = max(res, key=lambda r: r["auc"] if r.get("auc") else -9)
             for r in res:
                 if r.get("auc"):

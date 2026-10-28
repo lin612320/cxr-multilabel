@@ -19,7 +19,7 @@
 │   ├── ssl_pretrain.py     成员 m02 的自监督预训练
 │   └── make_submission.py  工程内旧的提交入口（保留以便对照）
 ├── model/
-│   ├── *.pth               7 个微调成员（fp32，合计 412.91 MB）
+│   ├── *.pth               7 个微调成员（fp32，合计 479.11 MB）
 │   ├── norm_stats.json     归一化统计量（mean=0.492905, std=0.293502）
 │   └── MANIFEST.md         权重 SHA-256 与体积清单（打包时生成）
 ├── pretrain_model/         ImageNet-1k 预训练权重说明与下载校验方法
@@ -87,7 +87,7 @@ python code/train.py --config configs/v02_efficientnetv2m_full_e6_grouped_hflip_
 - **第 3 条**：**未**将验证集并入训练（因此可合法用于 checkpoint 选择与阈值分析）。
 - **第 5 条**：测试集图像未进入任何训练环节，未使用测试集统计量/阈值/先验。
 - **第 6 条**：推理期参数冻结；最终提交**未使用 TTA**，使用 7 模型集成（规则明确允许）。
-- **第 8 条**：推理实际加载 412.91 MB（< 500 MB）。
+- **第 8 条**：推理实际加载 479.11 MB（< 500 MB）。
 - **第 11 条**：探索阶段评估过的医学预训练权重全部未采用，逐项申报于
   `licenses/PROVENANCE.md` 第 4 节（含一次已废弃的历史提交说明）。
 

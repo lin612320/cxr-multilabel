@@ -1,0 +1,37 @@
+{
+  "source_ckpt": "/home/scc/pb24010438/projects/cxr-multilabel/results/batch_20261020_a/01_rs_swin_t_320_e14_seed42/best.pth",
+  "model": "swin_t",
+  "size": 320,
+  "fold": 0,
+  "agg": "max",
+  "mode": "weighted",
+  "epochs": 5,
+  "lr": 0.001,
+  "before": {
+    "macro_auc": 0.7930847907633697,
+    "per_class_auc": {
+      "1": 0.6792028319317884,
+      "2": 0.8184364421269934,
+      "3": 0.796483002231437,
+      "4": 0.7062741512202177,
+      "5": 0.8592829527511554,
+      "6": 0.7791540720789705,
+      "7": 0.784468998987828,
+      "8": 0.7349590502596207,
+      "9": 0.902908546364374,
+      "10": 0.8696778596813116
+    }
+  },
+  "after": {
+    "macro_auc": 0.7930847907633697,
+    "epoch": 0,
+    "per_class_auc": null
+  },
+  "delta": 0.0,
+  "n_trainable": 7690,
+  "n_train_img": 24283,
+  "n_val_img": 6061,
+  "seconds": 224.2,
+  "saved": "crt_no_gain.pth",
+  "val_pred": "/home/scc/pb24010438/projects/cxr-multilabel/results/batch_20261020_a/crt_01_rs_swin_seed42/val_pred/crt_01_rs_swin_seed42.npz"
+}

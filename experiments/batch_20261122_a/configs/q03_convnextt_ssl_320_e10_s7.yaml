@@ -1,4 +1,13 @@
 # q03 —— convnext_t @320 e10 **seed 7**，SSL 预训练权重。与 m02 只差 `seed` 一行。
+# ⚠️ 2026-11-24 更正（batch_20261124_a 的口径核查发现，证据见该批 caliber_check.log）
+#   上面「与底座只差 seed 一行」**不成立**。本份同时改了 5 个东西：
+#     valid_official: false   ← 只吃 fold0 的 80% 数据；而底座成员全是 true（全量 30,344 图）
+#     agg: mean               ← 底座成员是 max
+#     grouped_batch: true / hflip: 0.5 / warmup_epochs: 1
+#   所以它在官方 valid 上比底座低 0.0143 / 0.0101 / 0.0073，**不能归因给 seed**。
+#   结论：「seed 42→7」这条方向至今没有被公平测过。全量口径的 s7 双胞胎在
+#   experiments/batch_20261124_a/（r01 = g04 的 s7 全量版、r02 = m02 的 s7 全量版）。
+#   本文件除这段注释外原样保留，作为历史记录。
 #
 # 依据见 q01 顶部。m02 是底座里第三个还是 seed 42 的成员，用在 c5/c7/c8 三类，
 # 体积 53.08MB。

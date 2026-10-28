@@ -1,0 +1,18 @@
+{
+  "file": "submit_k01toc02.csv",
+  "sha256": "91f84ac7a65e05f7848de16df2f25b2ad36f5c5c39b2f6e71222f09d8e7fccef",
+  "bytes": 538781,
+  "rows": 14140,
+  "swap": "k01 → c02",
+  "why": "k01 单模 0.7950 是底座里最弱的；c02 同体积 53.08MB",
+  "union_mb": 479.11,
+  "touched_classes": [
+    1,
+    3,
+    5,
+    10
+  ],
+  "rows_changed": 5654,
+  "max_abs_delta": 0.287056,
+  "base": "submission77.71.csv (线上 77.71)"
+}

@@ -1,0 +1,119 @@
+{
+  "batch": "batch_20261118_a",
+  "created_local": "2026-10-27T00:20:00+08:00",
+  "purpose": "推理期 hflip TTA 在集成上的验证 + 13 成员重搜；不训练",
+  "server": {
+    "repo": "/home/scc/pb24010438/projects/cxr-multilabel",
+    "git_head": "52b52a423e09dd80bde9f24aabc271814e1c987b",
+    "head_min_required": "52b52a4",
+    "python": "/home/scc/pb24010438/projects/cxr-venv/bin/python"
+  },
+  "job": {
+    "job_id": "116096",
+    "job_name": "b1118a-main",
+    "state": "COMPLETED",
+    "node": "anode16",
+    "gpu": "NVIDIA A100-SXM4-80GB, 81920 MiB",
+    "start": "2026-10-26T16:06:11Z",
+    "end": "2026-10-26T16:11:19Z",
+    "elapsed": "05:08"
+  },
+  "gates": {
+    "head_ge_52b52a4": true,
+    "valid_probs15_present": true,
+    "test_probs15_present": true
+  },
+  "collect": {
+    "members_requested": 13,
+    "members_ok_valid": 13,
+    "members_ok_test": 13,
+    "valid": {
+      "studies": 859,
+      "images": 1422,
+      "plain_npz_bytes": 311698,
+      "tta_npz_bytes": 331305
+    },
+    "test": {
+      "studies": 1414,
+      "images": 2218,
+      "plain_npz_bytes": 480048,
+      "tta_npz_bytes": 513957
+    },
+    "tta": "hflip",
+    "valid_plain_vs_tta_mean_abs_delta": 0.030205886104764563,
+    "valid_plain_vs_tta_max_abs_delta": 0.4735603332519531
+  },
+  "picker": {
+    "budget_mb": 500,
+    "variant": "plain",
+    "tta_adopted": false,
+    "best_plain_single_subset_auc": 0.8161379132970314,
+    "best_hflip_single_subset_auc_log": 0.8132,
+    "tta_gain_log": -0.00294,
+    "min_tta_gain": 0.002,
+    "gate": {
+      "skipped": false,
+      "got": {
+        "auc_all": 0.8151397716038472,
+        "auc_nopa": 0.768119600610655,
+        "mb": 273.56
+      },
+      "expect": {
+        "auc_all": 0.81514,
+        "auc_nopa": 0.76812,
+        "mb": 273.56
+      },
+      "passed": true
+    },
+    "adopted": "perclass",
+    "members_for_submission": [
+      "g04_densenet201_320_e10_s42_full",
+      "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+      "k01_convnext_t_320_e25_s7_full",
+      "k04_convnext_s_320_e25_s42_full",
+      "m02_convnext_t_ssl_320_e10_s42_full",
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "w01_convnextbase_full_e10_grouped_hflip_s42"
+    ],
+    "mb_for_submission": 479.11,
+    "expect_online": 78.09
+  },
+  "local_metrics_official_valid_859": {
+    "baseline_single_subset_auc_all": 0.8161379132970314,
+    "baseline_single_subset_auc_nopa": 0.7695830486842681,
+    "baseline_single_subset_auc_hapa": 0.8770620588154028,
+    "perclass_auc_all": 0.8223656340184344,
+    "perclass_auc_nopa": 0.7790271398266818,
+    "perclass_auc_hapa": 0.8770951057791889,
+    "note": "口径=官方 valid 859 study，非 cv5 fold0 3703 study；本地分辨力半宽约 ±0.0187"
+  },
+  "compare_old_csv": {
+    "old_sha256": "a9fa20cbc3385487ea2e09e985cb859573f33f2c07167ca920868d5fa754e257",
+    "same_as_old": false,
+    "changed_probability_rows": 2057,
+    "changed_rows_total": 14140,
+    "max_abs_delta": 0.00033600000000000296,
+    "mean_abs_delta": 8.61357850070729e-06,
+    "per_class_members_identical_to_old": true,
+    "interpretation": "成员集合与逐类选择未变，差异来自重新推理的浮点级概率变化（≤3.36e-4），不是新模型组合"
+  },
+  "csv": {
+    "filename": "submission.csv",
+    "sha256": "d475c78053c46d832d8087d4300d4985cd1283afa43aa9034ef6efe614ee5d86",
+    "bytes": 524640,
+    "lines_including_header": 14141,
+    "data_rows": 14140,
+    "studies": 1414,
+    "classes_per_study": 10,
+    "bom": false,
+    "prob_min": 0.00019,
+    "prob_max": 0.99707,
+    "prob_mean": 0.42334311414427156
+  },
+  "upload_decision": {
+    "rule": "任务6优先级2：与旧版不同且 perclass.auc_all < 0.82237 → 仍应上传（本地分辨力 ±0.0187）",
+    "upload_executed": false,
+    "blocker": "本机浏览器无 www.ncccu.org.cn 队伍账号登录态（考生登录页仅显示绑定QQ一键登录）；历史流程由林子航/子航上传",
+    "official_score": null
+  }
+}

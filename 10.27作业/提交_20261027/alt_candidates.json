@@ -1,0 +1,92 @@
+[
+  {
+    "tag": "A",
+    "path": "10.27作业\\提交_20261027\\altA.csv",
+    "sha256": "e13a0b3f17f76e265c26400b6f8db34f86550d65b305bd8179d632733ed4d8d6",
+    "bytes": 538781,
+    "rows": 14140,
+    "why": "同架构只换 seed（42→7），体积完全不变",
+    "swap": "w01 → w02",
+    "touched_classes": [
+      1,
+      4,
+      5,
+      6,
+      7,
+      9,
+      10
+    ],
+    "union_mb": 479.11,
+    "union": [
+      "g04_densenet201_320_e10_s42_full",
+      "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+      "k01_convnext_t_320_e25_s7_full",
+      "k04_convnext_s_320_e25_s42_full",
+      "m02_convnext_t_ssl_320_e10_s42_full",
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "diff_rows": 9886,
+    "max_abs_delta": 0.22180199999999994,
+    "rows_changed_outside_touched": 0
+  },
+  {
+    "tag": "B",
+    "path": "10.27作业\\提交_20261027\\altB.csv",
+    "sha256": "157dd20d7bda9bb3f0aae8f030b36ed49893c1466125aa768c431505843b7063",
+    "bytes": 538781,
+    "rows": 14140,
+    "why": "同架构 + mixup0.2 训练，体积完全不变",
+    "swap": "w01 → x01",
+    "touched_classes": [
+      1,
+      4,
+      5,
+      6,
+      7,
+      9,
+      10
+    ],
+    "union_mb": 479.11,
+    "union": [
+      "g04_densenet201_320_e10_s42_full",
+      "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+      "k01_convnext_t_320_e25_s7_full",
+      "k04_convnext_s_320_e25_s42_full",
+      "m02_convnext_t_ssl_320_e10_s42_full",
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "x01_convnextbase_mixup02_e6_s42"
+    ],
+    "diff_rows": 9885,
+    "max_abs_delta": 0.20422299999999993,
+    "rows_changed_outside_touched": 0
+  },
+  {
+    "tag": "C",
+    "path": "10.27作业\\提交_20261027\\altC.csv",
+    "sha256": "1560e29ffe38eef63f1ad42f0b07bba2d3d164b936d78208398567c6ec8e71e2",
+    "bytes": 538781,
+    "rows": 14140,
+    "why": "convnext_s→convnexttiny_ssl_ft，体积 94.34→53.08，省 41MB",
+    "swap": "k04 → c02",
+    "touched_classes": [
+      3,
+      4,
+      6,
+      8
+    ],
+    "union_mb": 437.85,
+    "union": [
+      "g04_densenet201_320_e10_s42_full",
+      "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+      "k01_convnext_t_320_e25_s7_full",
+      "m02_convnext_t_ssl_320_e10_s42_full",
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "w01_convnextbase_full_e10_grouped_hflip_s42",
+      "c02_convnexttiny_ssl_ft_e6_s42"
+    ],
+    "diff_rows": 5654,
+    "max_abs_delta": 0.278031,
+    "rows_changed_outside_touched": 0
+  }
+]

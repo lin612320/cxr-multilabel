@@ -1,0 +1,59 @@
+{
+  "_comment": "现方案 77.71 的逐类成员表（w02 版）。来源 tmp/fb_118a/server/pick_report.json，把 w01 换成 w02 —— 77.71 的底座用的就是 w02，逐类表必须与底座同版本，否则 force_swap 会判「旧成员不在逐类表里」。",
+  "base_csv": "10.27作业/提交_20261027/submission77.71.csv",
+  "base_sha256_prefix": "e13a0b3f17f76e26",
+  "official_valid_auc_all": 0.8223656340184344,
+  "per_class_members": {
+    "c1": [
+      "k01_convnext_t_320_e25_s7_full",
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c2": [
+      "g04_densenet201_320_e10_s42_full",
+      "i05_efficientnetv2s_full_e6_grouped_hflip_s7"
+    ],
+    "c3": [
+      "g04_densenet201_320_e10_s42_full",
+      "k01_convnext_t_320_e25_s7_full",
+      "k04_convnext_s_320_e25_s42_full"
+    ],
+    "c4": [
+      "k04_convnext_s_320_e25_s42_full",
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c5": [
+      "g04_densenet201_320_e10_s42_full",
+      "k01_convnext_t_320_e25_s7_full",
+      "m02_convnext_t_ssl_320_e10_s42_full",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c6": [
+      "k04_convnext_s_320_e25_s42_full",
+      "m02_convnext_t_ssl_320_e10_s42_full",
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c7": [
+      "g04_densenet201_320_e10_s42_full",
+      "m02_convnext_t_ssl_320_e10_s42_full",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c8": [
+      "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+      "k04_convnext_s_320_e25_s42_full",
+      "m02_convnext_t_ssl_320_e10_s42_full",
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7"
+    ],
+    "c9": [
+      "g04_densenet201_320_e10_s42_full",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c10": [
+      "g04_densenet201_320_e10_s42_full",
+      "k01_convnext_t_320_e25_s7_full",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ]
+  }
+}

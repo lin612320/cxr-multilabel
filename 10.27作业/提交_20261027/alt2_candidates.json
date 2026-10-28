@@ -1,0 +1,142 @@
+[
+  {
+    "tag": "X1",
+    "file": "alt2_X1.csv",
+    "sha256": "157dd20d7bda9bb3f0aae8f030b36ed49893c1466125aa768c431505843b7063",
+    "bytes": 538781,
+    "swap": "w02 → x01",
+    "why": "convnext_base + mixup0.2 训练（同体积）",
+    "union_mb": 479.11,
+    "touched": [
+      1,
+      4,
+      5,
+      6,
+      7,
+      9,
+      10
+    ],
+    "rows_changed": 9877,
+    "max_abs_delta": 0.201172
+  },
+  {
+    "tag": "X2",
+    "file": "alt2_X2.csv",
+    "sha256": "d3c0a0ecaf0ac15a253ea21eecb294a7c6af7497e44b4917e787b647747df3c7",
+    "bytes": 538781,
+    "swap": "w02 → x02",
+    "why": "convnext_base + mixup0.2 + 10 轮（同体积）",
+    "union_mb": 479.11,
+    "touched": [
+      1,
+      4,
+      5,
+      6,
+      7,
+      9,
+      10
+    ],
+    "rows_changed": 9887,
+    "max_abs_delta": 0.248841
+  },
+  {
+    "tag": "X3",
+    "file": "alt2_X3.csv",
+    "sha256": "374fa87668a5238eee0b4f84b5d19b696acfdac3323de5b70e0c8351a51ecad3",
+    "bytes": 538781,
+    "swap": "i05 → i04",
+    "why": "effv2s 的另一个 seed（42 vs 7，同体积）",
+    "union_mb": 479.11,
+    "touched": [
+      2,
+      8
+    ],
+    "rows_changed": 2825,
+    "max_abs_delta": 0.385139
+  },
+  {
+    "tag": "X4",
+    "file": "alt2_X4.csv",
+    "sha256": "9b283227e4a05e89f63abdb780c18eb418193f5d08064bd6f28e9ada1cae0e59",
+    "bytes": 538781,
+    "swap": "t02 → i04",
+    "why": "effv2s e8 → e6（同体积）",
+    "union_mb": 479.11,
+    "touched": [
+      1,
+      4,
+      6,
+      8
+    ],
+    "rows_changed": 5650,
+    "max_abs_delta": 0.246948
+  },
+  {
+    "tag": "X5",
+    "file": "alt2_X5.csv",
+    "sha256": "e161fe4a3cacb6f523f19dccd6fe5fa62073a5fc774328dffdb99c27a9522c30",
+    "bytes": 538781,
+    "swap": "k04 → v02",
+    "why": "convnext_s → effv2m（换架构族，体积 94.34→100.84）",
+    "union_mb": 485.61,
+    "touched": [
+      3,
+      4,
+      6,
+      8
+    ],
+    "rows_changed": 5653,
+    "max_abs_delta": 0.288857
+  },
+  {
+    "tag": "X6",
+    "file": "alt2_X6.csv",
+    "sha256": "ef688d7222d0aaec3d1aba119d899319a30027d1b6dbc5d8f6fe50c427574515",
+    "bytes": 538781,
+    "swap": "k04 → c02",
+    "why": "convnext_s → convnext_tiny+SSL 微调（省 41MB）",
+    "union_mb": 437.85,
+    "touched": [
+      3,
+      4,
+      6,
+      8
+    ],
+    "rows_changed": 5654,
+    "max_abs_delta": 0.278031
+  },
+  {
+    "tag": "X7",
+    "file": "alt2_X7.csv",
+    "sha256": "1cb6f1bf5d2f03e3915f8c9c2f69841b4ac9a91c500d3d185bff89514bff5f74",
+    "bytes": 538781,
+    "swap": "i05 → c02",
+    "why": "effv2s → convnext_tiny+SSL 微调（体积 38.51→53.08）",
+    "union_mb": 493.68,
+    "touched": [
+      2,
+      8
+    ],
+    "rows_changed": 2824,
+    "max_abs_delta": 0.399475
+  },
+  {
+    "tag": "X8",
+    "file": "alt2_X8.csv",
+    "sha256": "b31a633eb86cfa6b35721b13840cc442a5ffb500e0b930f09535ac5c9f0028a5",
+    "bytes": 538781,
+    "swap": "g04 → c02",
+    "why": "densenet201 → convnext_tiny+SSL（体积 34.55→53.08）",
+    "union_mb": 497.64,
+    "touched": [
+      2,
+      3,
+      5,
+      7,
+      9,
+      10
+    ],
+    "rows_changed": 8475,
+    "max_abs_delta": 0.48162
+  }
+]

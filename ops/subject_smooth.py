@@ -89,10 +89,24 @@ def read_sub(path: Path):
     return head, rows
 
 
-def write_sub(path: Path, head: list[str], rows) -> bytes:
+def read_eol(path: Path) -> bytes:
+    """探测输入文件用的换行符，输出必须跟随它。
+
+    为什么必须跟随：同一个 CSV 在 Windows 检出里是 CRLF、在 Linux 检出里是 LF，
+    git 的 `* text=auto eol=lf` 会在入库/检出时改换行符而不改数值。如果工具固定
+    写 CRLF，那么「alpha=1 应逐字节等于底座」这条判据在 Linux 上必然失败 ——
+    2026-10-28 就是被这条卡住（底座 e13a0b3f CRLF vs 检出 10ecd803 LF，
+    差 14,141 字节 = 行数 × 1）。跟随输入后两边都真恒等，判据不再依赖平台。
+    """
+    raw = path.read_bytes()
+    return b"\r\n" if b"\r\n" in raw[:8192] else b"\n"
+
+
+def write_sub(path: Path, head: list[str], rows,
+             eol: bytes = b"\n") -> bytes:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8", newline="") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator=eol.decode())
         w.writerow(head)
         for subj, study, cls, p in rows:
             w.writerow([subj, study, cls, f"{p:.6f}"])
@@ -134,14 +148,19 @@ def smooth(rows, alpha: float, mode: str):
             v = alpha * p + (1.0 - alpha) * g
             out[i] = (subj, study, cls, min(1.0, max(0.0, v)))
 
-    subj_size = {s: len(v) for s, v in
-                 ((s, [i for i, r in enumerate(rows) if r[0] == s])
-                  for s in {r[0] for r in rows})}
+    # 注意：这里必须按 study 计，不能按行计。每 study 有 10 类，按行会把
+    # 「62 个 study 的 subject」误报成 620（2026-10-28 报告第 10 节指出的口径混用）。
+    studies_by_subj: dict[str, set[str]] = defaultdict(set)
+    for subj, study, _c, _p in rows:
+        studies_by_subj[subj].add(study)
+    n_per = {s: len(v) for s, v in studies_by_subj.items()}
     info = {
-        "groups": len(groups),
-        "subjects": len(subj_size),
-        "single_groups": n_single,
-        "max_subject_studies": max(subj_size.values()) if subj_size else 0,
+        "class_groups": len(groups),          # (subject, class) 组数 = subject 数 × 10
+        "subjects": len(n_per),
+        "studies": len({r[1] for r in rows}),
+        "single_study_subjects": sum(1 for v in n_per.values() if v == 1),
+        "single_class_groups": n_single,      # 只有一个成员的 (subject,class) 组
+        "max_studies_per_subject": max(n_per.values()) if n_per else 0,
     }
     return out, info
 
@@ -232,7 +251,9 @@ def main() -> int:
     if not base.exists():
         return fail(f"找不到 {base}")
     head, rows = read_sub(base)
-    sha_in = hashlib.sha256(base.read_bytes()).hexdigest()
+    raw_in = base.read_bytes()
+    sha_in = hashlib.sha256(raw_in).hexdigest()
+    eol = read_eol(base)
     print("=" * 78)
     print(f"底座 {base.name}  {len(rows):,} 行  sha256 {sha_in[:16]}")
     print(f"  {len({r[0] for r in rows})} subject / {len({r[1] for r in rows})} study"
@@ -244,9 +265,16 @@ def main() -> int:
 
     sizes = study_sizes(rows)
     import numpy as np
-    sv = np.asarray(list(sizes.values()))
-    print(f"  每 subject study 数：均值 {sv.mean():.2f} 中位 {np.median(sv):.0f}"
-          f" 最大 {sv.max()}   >1 的占比 {100*(sv > 1).mean():.1f}%")
+    # 这里必须按 subject 平均（1414/136 = 10.40），不能按 study 加权（会得到 21.67）。
+    # 2026-10-28 报告第 10 节已经点过我口径混用，别再让日志里出现两个都能叫
+    # 「每 subject study 数」的数。
+    _by_subj: dict[str, set[str]] = defaultdict(set)
+    for subj, study, _c, _p in rows:
+        _by_subj[subj].add(study)
+    sv = np.asarray([len(v) for v in _by_subj.values()], dtype=float)
+    print(f"  每 subject 的 study 数（按 subject 平均，非按 study 加权）："
+          f"均值 {sv.mean():.2f} 中位 {np.median(sv):.0f} 最大 {sv.max():.0f}"
+          f"  >1 个 study 的 subject 占 {100*(sv > 1).mean():.1f}%")
 
     labels = load_labels(Path(args.labels_csv)) if args.labels_csv else None
     if labels is not None:
@@ -318,7 +346,7 @@ def main() -> int:
         for name, a, m in picks:
             new, _info = smooth(rows, a, m)
             p = out_dir / f"{name}.csv"
-            raw = write_sub(p, head, new)
+            raw = write_sub(p, head, new, eol)
             same = hashlib.sha256(raw).hexdigest() == sha_in
             print(f"  写出 {p}  {len(raw)} B  {len(new):,} 行"
                   f"{'  （与底座逐字节相同 ✅）' if same else ''}")
@@ -338,17 +366,22 @@ def main() -> int:
         return fail("单点模式必须给 --out")
     new, info = smooth(rows, args.alpha, args.mode)
     nch = sum(1 for x, y in zip(rows, new) if abs(x[3] - y[3]) > 1e-9)
-    raw = write_sub(Path(args.out), head, new)
+    raw = write_sub(Path(args.out), head, new, eol)
     sha_out = hashlib.sha256(raw).hexdigest()
 
     print("")
     print(f"  alpha={args.alpha}  mode={args.mode}")
-    print(f"  组 {info['groups']:,}  单元素组 {info['single_groups']:,}"
-          f"  最大 subject {info['max_subject_studies']} study")
+    print(f"  {info['subjects']} subject / {info['studies']} study"
+          f"  → (subject,class) 组 {info['class_groups']:,}"
+          f"，其中只有 1 个成员的组 {info['single_class_groups']:,}")
+    print(f"  只有 1 个 study 的 subject 有 {info['single_study_subjects']} 个"
+          f"（这些行必须逐位不变）")
     print(f"  {nch:,} / {len(rows):,} 行改变（{100*nch/len(rows):.1f}%）")
     if args.alpha >= 1.0 - 1e-12:
         if sha_out == sha_in:
-            print("  ✅ alpha=1 与底座逐字节相同（恒等性成立）")
+            print(f"  ✅ alpha=1 与底座逐字节相同（恒等性成立，换行符 {eol!r}）")
+        elif raw.replace(b"\r\n", b"\n") == raw_in.replace(b"\r\n", b"\n"):
+            print("  ✅ alpha=1 数值恒等（归一化换行符后逐字节相同）")
         else:
             mx = max(abs(x[3] - y[3]) for x, y in zip(rows, new))
             print(f"  [WARN] alpha=1 逐字节不同，最大|Δ|={mx:.3e}"

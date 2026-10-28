@@ -76,7 +76,13 @@ CONFIGS=experiments/batch_20261124_a/configs
 mkdir -p "$LOGS" "$SCRATCH" "$CONFIGS"
 
 BASE_CSV="10.27作业/提交_20261027/submission77.71.csv"
-BASE_SHA_EXPECT="e13a0b3f17f76e26"          # 线上 77.71 那份的前 16 位
+# 线上 77.71 的上传件 altA.csv 是 CRLF（538,781 B，sha e13a0b3f…）。
+# 仓库 .gitattributes 有 `* text=auto eol=lf`，Linux 检出后是 LF（524,640 B，
+# sha 10ecd803…）——**同一份数值、两串字节**，差 14,141 B 正好等于行数 × 1。
+# 所以绝不能用上传件的 sha 去卡底座：那是结构上不可满足的条件。
+# 2026-10-28 就是这么被卡住的（而且任务 7 同一根因，会在训练 3 小时后才炸）。
+UPLOADED_SHA="e13a0b3f17f76e265c26400b6f8db34f86550d65b305bd8179d632733ed4d8d6"
+UPLOADED_SHA_LF="10ecd8038cc381c3fa8649fc3db52e2c40e657fcf518a93c5a7048283651fd20"
 PERCLASS=ops/perclass_w02.json               # w02 版逐类表（与底座同版本）
 VALID_LABELS=$CXR_DATA/cxr_first/valid.csv
 BASE7="g04_densenet201_320_e10_s42_full
@@ -123,12 +129,44 @@ for f in ops/subject_smooth.py ops/gen_prob_csv.py ops/force_swap.py \
          "$PERCLASS" "$BASE_CSV" "$VALID_LABELS"; do
   [ -s "$f" ] && echo "[OK] $f" || { echo "[FAIL] 缺 $f"; exit 4; }
 done
-BASE_SHA=$(sha256sum "$BASE_CSV" | awk '{print $1}')
-echo "底座 sha256=$BASE_SHA"
-case "$BASE_SHA" in
-  ${BASE_SHA_EXPECT}*) echo "[OK] 底座是线上 77.71 那一份" ;;
-  *) echo "[FAIL] 底座 sha 不是 77.71（期望前缀 $BASE_SHA_EXPECT），拒绝继续"; exit 4 ;;
-esac
+# 底座校验走**语义**，不走 sha：输出换行符随平台变（CRLF/LF），sha 跟着变，
+# 用它当门卫等于给「任何一次 git checkout」设一个必然失败的条件。
+# sha 只打印，另用「归一化后 == 上传件归一化后」证明数值就是线上那一份。
+"$CXR_PYTHON" - "$BASE_CSV" "$UPLOADED_SHA" "$UPLOADED_SHA_LF" <<'PY' 2>&1 | tee "$LOGS/base_check.log"
+import csv, hashlib, sys
+from pathlib import Path
+p = Path(sys.argv[1]); up, up_lf = sys.argv[2], sys.argv[3]
+raw = p.read_bytes()
+sha = hashlib.sha256(raw).hexdigest()
+sha_lf = hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()
+eol = "CRLF" if b"\r\n" in raw[:8192] else "LF"
+print(f"  文件 {len(raw):,} B  换行符 {eol}  CR={raw.count(bytes([13]))}")
+print(f"  sha256          {sha}")
+print(f"  归一化后 sha256 {sha_lf}")
+if sha == up:
+    print("  [OK] 本机底座就是线上 77.71 的上传件原样（CRLF 未被 git 动过）")
+elif sha_lf == up_lf:
+    print("  [OK] 本机底座是上传件的 LF 归一版（数值同一份，换行符被 git 归一）")
+else:
+    print("  [FAIL] 底座数值与线上 77.71 上传件不一致")
+    raise SystemExit(4)
+rows = list(csv.reader(p.open(encoding="utf-8-sig")))
+assert rows[0] == ["Subject_id", "Study_id", "Predict_class", "Probability"], rows[0]
+body, per, subj = rows[1:], {}, set()
+for r in body:
+    assert len(r) == 4, r
+    sid, cls, prob = r[1], int(r[2]), float(r[3])
+    assert 1 <= cls <= 10, r
+    assert 0.0 <= prob <= 1.0, r
+    per[sid] = per.get(sid, 0) + 1
+    subj.add(r[0])
+assert len(body) == 14140, len(body)
+assert len(per) == 1414, len(per)
+assert all(v == 10 for v in per.values()), "有 study 不是 10 类"
+print(f"  [OK] {len(body):,} 行 / {len(per):,} study / {len(subj)} subject"
+      f" / 每 study 10 类 / 概率 ∈[0,1]")
+PY
+[ "${PIPESTATUS[0]}" -eq 0 ] || { echo "[FAIL] 底座语义校验没过"; exit 4; }
 "$CXR_PYTHON" -c "
 import json,sys
 d=json.load(open('$PERCLASS',encoding='utf-8'))
@@ -428,14 +466,33 @@ CANDS="$OUT/candidates.txt"
 if [ -s "$BASE_CSV" ]; then
   "$CXR_PYTHON" ops/subject_smooth.py --base-csv "$BASE_CSV" --alpha 1.0 \
     --out "$OUT/submission_control.csv" 2>&1 | tee "$LOGS/control.log"
-  CTRL_SHA=$(sha256sum "$OUT/submission_control.csv" | awk '{print $1}')
-  if [ "$CTRL_SHA" = "$BASE_SHA" ]; then
-    echo "  [OK] control 逐字节 == 77.71（管线完整）"
-    echo "control	$OUT/submission_control.csv	expect=77.71	逐字节等同底座，不是候选，只是凭据" >> "$CANDS"
-  else
-    echo "  [FAIL] control 与 77.71 不同！sha=$CTRL_SHA 期望 $BASE_SHA —— 平滑脚本有问题"
+  # 控制组的语义是「平滑管线能否逐字节复现线上 77.71」。工具现在跟随输入的
+  # 换行符，所以直接与底座逐字节比即可；再加一条「归一化后 == 上传件归一化后」
+  # 证明数值就是线上那一份，不受平台换行符影响（2026-10-28 两个门卫同一根因）。
+  CTRL_RC=0
+  "$CXR_PYTHON" - "$OUT/submission_control.csv" "$BASE_CSV" "$UPLOADED_SHA_LF" \
+    > "$LOGS/control_check.log" 2>&1 <<'PY' || CTRL_RC=$?
+import hashlib, sys
+from pathlib import Path
+ctrl = Path(sys.argv[1]).read_bytes()
+base = Path(sys.argv[2]).read_bytes()
+up_lf = sys.argv[3]
+c_sha, b_sha = hashlib.sha256(ctrl).hexdigest(), hashlib.sha256(base).hexdigest()
+c_lf = hashlib.sha256(ctrl.replace(b"\r\n", b"\n")).hexdigest()
+print(f"  control {len(ctrl):,} B  sha={c_sha[:16]}")
+print(f"  底座    {len(base):,} B  sha={b_sha[:16]}")
+same_bytes, same_lf = (c_sha == b_sha), (c_lf == up_lf)
+print(f"  {'[OK]' if same_bytes else '[FAIL]'} 逐字节 == 底座")
+print(f"  {'[OK]' if same_lf else '[FAIL]'} 归一化 == 线上 77.71 上传件（数值同一份）")
+raise SystemExit(0 if (same_bytes and same_lf) else 1)
+PY
+  cat "$LOGS/control_check.log"
+  if [ "$CTRL_RC" -ne 0 ]; then
+    echo "  [FAIL] control 不能复现线上 77.71 —— 平滑脚本有问题，停下"
     exit 4
   fi
+  echo "  [OK] control 逐字节 == 底座，且数值 == 线上 77.71（管线完整）"
+  echo "control	$OUT/submission_control.csv	expect=77.71	逐字节等同底座（凭据，不提交）" >> "$CANDS"
 fi
 
 # (2) 平滑候选（仅当 valid 上 Δ ≥ 5e-4 才推荐）

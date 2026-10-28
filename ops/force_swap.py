@@ -70,6 +70,19 @@ def load_any(p: Path):
     return np.load(p, allow_pickle=True)
 
 
+def read_eol(path: Path) -> bytes:
+    """探测输入文件用的换行符，输出必须跟随它。
+
+    为什么必须跟随：同一个 CSV 在 Windows 检出里是 CRLF、在 Linux 检出里是 LF，
+    git 的 `* text=auto eol=lf` 会在入库/检出时改换行符而不改数值。如果工具固定
+    写 CRLF，那么「alpha=1 应逐字节等于底座」这条判据在 Linux 上必然失败 ——
+    2026-10-28 就是被这条卡住（底座 e13a0b3f CRLF vs 检出 10ecd803 LF，
+    差 14,141 字节 = 行数 × 1）。跟随输入后两边都真恒等，判据不再依赖平台。
+    """
+    raw = path.read_bytes()
+    return b"\r\n" if b"\r\n" in raw[:8192] else b"\n"
+
+
 def load_per_class(path: Path) -> dict[int, list[str]]:
     d = json.loads(path.read_text(encoding="utf-8"))
     # 吃两种格式：扁平 {c1:[...]} 和 pick_report 的 perclass.per_class_members
@@ -204,8 +217,9 @@ def main() -> int:
     pos = {s: i for i, s in enumerate(study_order)}
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
+    _eol = read_eol(Path(args.base_csv)).decode()
     with out.open("w", encoding="utf-8", newline="") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator=_eol)
         w.writerow(HEADER)
         for s in study_order:
             i = pos[s]

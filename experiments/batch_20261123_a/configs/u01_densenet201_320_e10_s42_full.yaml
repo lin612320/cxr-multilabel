@@ -1,0 +1,50 @@
+# u01 —— densenet201 @320 e10，**全量训练**。与 g04 只差 `valid_official` 一行。
+#
+# 这一批打的是全部历史里唯一一个 4/4 同配置对照为正、且我们一直没用的东西：
+#
+#   `项目历程复盘.md` 第七节：
+#     | 2 | 全量数据训练（CV 折 24,283 → 全部 30,344 图） | +0.003 | 4/4 同配置对照为正 |
+#
+#   而现有 15 个成员的 config 全是 `valid_official: false` + `fold: 0` ——
+#   `src/dataset.py:460` 写着「valid_official=True：用官方 valid 做验证，
+#   训练集用全部 train」。反过来说，fold0 模式下训练集只有 cv5 fold0 的
+#   train 部分：**24,283 图 / 14,810 study，只占全部的 80%**。
+#   也就是说每个成员都少看了 6,061 图 / 3,703 study。
+#
+# 为什么这条不用赌：
+#   · 本地能测 —— 全量训练后用**官方 valid 859 study** 评估，是干净口径
+#     （官方 valid 全程不参与训练，合规、无泄漏）
+#   · 有历史对照 —— 4/4 同配置对照为正，不是 2 次运气
+#   · 机制直接 —— 多 25% 训练数据，不是换个玄学超参
+#
+# 与 g04（densenet201 @320 e10 s42，fold0）的唯一变量：`valid_official`
+# false → true，即训练集 24,283 → 30,344 图。其余全部一字不动。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: densenet201
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: true
+merge_official_valid: false
+agg: mean
+workers: 3
+
+grouped_batch: true
+hflip: 0.5

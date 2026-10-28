@@ -1,0 +1,35 @@
+# u05 —— effv2s @320 e6 seed 7，**全量训练**。与 i05 只差 `valid_official`。
+#
+# 依据见 u01 顶部。i05 单模 0.8039 是底座里最强的成员（虽然只用在 c2/c8 两类），
+# 体积 38.51MB。它也是 1113a 那次线上 +0.12 换进来的那个。
+#
+# 与 i05（effv2s @320 e6 s7，fold0）的唯一变量：valid_official false → true。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: efficientnet_v2_s
+pretrained: true
+size: 320
+
+epochs: 6
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 7
+fold: 0
+valid_official: true
+merge_official_valid: false
+agg: mean
+workers: 3
+
+grouped_batch: true
+hflip: 0.5

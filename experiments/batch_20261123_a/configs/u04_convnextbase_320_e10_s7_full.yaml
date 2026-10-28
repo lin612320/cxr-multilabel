@@ -1,0 +1,36 @@
+# u04 —— convnext_base @320 **e10 seed 7**，**全量训练**。与 w02 只差 `valid_official`。
+#
+# 依据见 u01 顶部。w02 是**底座里参与最多类的成员（7/10 类，167.04MB）**，
+# 也是 altA 那次线上 +0.08 换进来的那个。它如果因为全量数据变强 0.003，
+# 对整体的影响面比其他成员都大。
+#
+# 与 w02（convnext_base @320 e10 s7，fold0）的唯一变量：valid_official false → true。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_base
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 7
+fold: 0
+valid_official: true
+merge_official_valid: false
+agg: mean
+workers: 3
+
+grouped_batch: true
+hflip: 0.5

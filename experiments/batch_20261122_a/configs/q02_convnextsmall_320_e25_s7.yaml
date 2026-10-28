@@ -1,0 +1,39 @@
+# q02 —— convnext_s @320 e25 **seed 7**。与 k04 只差 `seed` 一行。
+#
+# 依据见 q01 顶部：线上两次「seed 42→7」都涨（i04→i05 +0.12、w01→w02 +0.08），
+# 唯一那次换训练配方（w01→x01 mixup02）没涨。所以 k04 这个 seed 42 成员
+# 也值得换成 seed 7 —— 而现有 13 个成员里没有它的 seed 7 版本。
+#
+# k04 用在 c3/c4/c6/c8 四类，体积 94.34MB（底座里第二大），
+# 换掉它不改变总预算（同架构同 seed 换 seed，体积完全一致）。
+#
+# 与 k04（convnext_s @320 e25 s42）的变量：只有 seed。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_small
+pretrained: true
+size: 320
+
+epochs: 25
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 7
+fold: 0
+valid_official: false
+merge_official_valid: false
+agg: mean
+workers: 3
+
+grouped_batch: true
+hflip: 0.5

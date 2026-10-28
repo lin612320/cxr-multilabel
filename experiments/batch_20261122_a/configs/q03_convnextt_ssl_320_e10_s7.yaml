@@ -1,0 +1,46 @@
+# q03 —— convnext_t @320 e10 **seed 7**，SSL 预训练权重。与 m02 只差 `seed` 一行。
+#
+# 依据见 q01 顶部。m02 是底座里第三个还是 seed 42 的成员，用在 c5/c7/c8 三类，
+# 体积 53.08MB。
+#
+# ⚠️ 这一份的关键风险：m02 的 `convnext_t_ssl` 不是从 ImageNet 初始化，
+# 而是从 SSL 预训练权重微调的（名字里的 ssl）。所以它的 config 里
+# `pretrained` 之外还有 `init_from` 指向 SSL 权重。本份**必须沿用同一份
+# SSL 权重**，否则换进底座时就不是"只换 seed"这一个变量了 ——
+# 那会让线上涨跌无法归因，白烧一次试错机会。
+#
+# SSL 权重路径已确认：results/ssl/cnx_t_ssl.pth（m02 当初就是用这份微调的，
+# 见 FEEDBACK_batch25b_rerun_20261022.md 的 cfg.init_from 原文）。
+# 另外历史上已经训过 m01_convnext_t_ssl_320_e10_s7_full —— 那就是 m02 的
+# seed 7 版本。所以作业脚本会**先检查 m01 是否已有可用权重，有就直接复用，
+# 没有才训这一份**，不白占卡位。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_tiny
+pretrained: false
+size: 320
+init_from: results/ssl/cnx_t_ssl.pth
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 7
+fold: 0
+valid_official: false
+merge_official_valid: false
+agg: mean
+workers: 3
+
+grouped_batch: true
+hflip: 0.5

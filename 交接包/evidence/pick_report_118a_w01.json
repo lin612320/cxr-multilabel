@@ -1,0 +1,136 @@
+{
+  "variant": "plain",
+  "gate": {
+    "skipped": false,
+    "got": {
+      "auc_all": 0.8151397716038472,
+      "auc_nopa": 0.768119600610655,
+      "mb": 273.56
+    },
+    "expect": {
+      "auc_all": 0.81514,
+      "auc_nopa": 0.76812,
+      "mb": 273.56
+    },
+    "passed": true
+  },
+  "baseline": {
+    "members": [
+      "g04_densenet201_320_e10_s42_full",
+      "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+      "k01_convnext_t_320_e25_s7_full",
+      "k04_convnext_s_320_e25_s42_full",
+      "m02_convnext_t_ssl_320_e10_s42_full",
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "w01_convnextbase_full_e10_grouped_hflip_s42"
+    ],
+    "mb": 479.11,
+    "auc_all": 0.8161379132970314,
+    "auc_nopa": 0.7695830486842681,
+    "auc_hapa": 0.8770620588154028
+  },
+  "perclass": {
+    "per_class_auc": {
+      "c1": 0.7578842315369262,
+      "c2": 0.8807785888077859,
+      "c3": 0.8084523236536714,
+      "c4": 0.773908678515654,
+      "c5": 0.882637914913511,
+      "c6": 0.7906787945060225,
+      "c7": 0.8016462057912835,
+      "c8": 0.7306744910526697,
+      "c9": 0.914447155515603,
+      "c10": 0.8825479558912173
+    },
+    "per_class_members": {
+      "c1": [
+        "k01_convnext_t_320_e25_s7_full",
+        "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+        "w01_convnextbase_full_e10_grouped_hflip_s42"
+      ],
+      "c2": [
+        "g04_densenet201_320_e10_s42_full",
+        "i05_efficientnetv2s_full_e6_grouped_hflip_s7"
+      ],
+      "c3": [
+        "g04_densenet201_320_e10_s42_full",
+        "k01_convnext_t_320_e25_s7_full",
+        "k04_convnext_s_320_e25_s42_full"
+      ],
+      "c4": [
+        "k04_convnext_s_320_e25_s42_full",
+        "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+        "w01_convnextbase_full_e10_grouped_hflip_s42"
+      ],
+      "c5": [
+        "g04_densenet201_320_e10_s42_full",
+        "k01_convnext_t_320_e25_s7_full",
+        "m02_convnext_t_ssl_320_e10_s42_full",
+        "w01_convnextbase_full_e10_grouped_hflip_s42"
+      ],
+      "c6": [
+        "k04_convnext_s_320_e25_s42_full",
+        "m02_convnext_t_ssl_320_e10_s42_full",
+        "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+        "w01_convnextbase_full_e10_grouped_hflip_s42"
+      ],
+      "c7": [
+        "g04_densenet201_320_e10_s42_full",
+        "m02_convnext_t_ssl_320_e10_s42_full",
+        "w01_convnextbase_full_e10_grouped_hflip_s42"
+      ],
+      "c8": [
+        "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+        "k04_convnext_s_320_e25_s42_full",
+        "m02_convnext_t_ssl_320_e10_s42_full",
+        "t02_efficientnetv2s_full_e8_grouped_hflip_s7"
+      ],
+      "c9": [
+        "g04_densenet201_320_e10_s42_full",
+        "w01_convnextbase_full_e10_grouped_hflip_s42"
+      ],
+      "c10": [
+        "g04_densenet201_320_e10_s42_full",
+        "k01_convnext_t_320_e25_s7_full",
+        "w01_convnextbase_full_e10_grouped_hflip_s42"
+      ]
+    },
+    "auc_all": 0.8223656340184344,
+    "auc_nopa": 0.7790271398266818,
+    "auc_hapa": 0.8770951057791889,
+    "union_members": [
+      "g04_densenet201_320_e10_s42_full",
+      "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+      "k01_convnext_t_320_e25_s7_full",
+      "k04_convnext_s_320_e25_s42_full",
+      "m02_convnext_t_ssl_320_e10_s42_full",
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "w01_convnextbase_full_e10_grouped_hflip_s42"
+    ],
+    "union_mb": 479.11
+  },
+  "adopted": "perclass",
+  "members_for_submission": [
+    "g04_densenet201_320_e10_s42_full",
+    "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+    "k01_convnext_t_320_e25_s7_full",
+    "k04_convnext_s_320_e25_s42_full",
+    "m02_convnext_t_ssl_320_e10_s42_full",
+    "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+    "w01_convnextbase_full_e10_grouped_hflip_s42"
+  ],
+  "mb_for_submission": 479.11,
+  "expect_online": 78.09,
+  "csv": "results/batch_20261118_a/_mb500_tta/submission_best.csv",
+  "csv_rows": 14140,
+  "test_studies": 1414,
+  "test_members_used": [
+    "g04_densenet201_320_e10_s42_full",
+    "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+    "k01_convnext_t_320_e25_s7_full",
+    "k04_convnext_s_320_e25_s42_full",
+    "m02_convnext_t_ssl_320_e10_s42_full",
+    "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+    "w01_convnextbase_full_e10_grouped_hflip_s42"
+  ]
+}

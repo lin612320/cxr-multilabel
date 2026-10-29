@@ -1,0 +1,41 @@
+同口径复算记录（REPORT §2.3 的原始输出）
+================================================================
+口径   : 官方 valid 859 study / 1,422 图 / 228 subject（无 PA 537，含 PA 322）
+聚合   : mean（agg=mean），与本轮 fuse 一致
+指标   : scripts/fuse_search.py 的 fs.macro（逐类 AUC 再平均）
+数据   : ~/projects/cxr-multilabel/results/batch_20261122_a/_probs_all/valid_all.npz
+          （本批 18 成员的概率池，含 q01/q02/m01）
+方法自检: g04=0.798120、k04=0.801637、m02=0.802006 与 fuse_search.py 中
+          硬编码参考值（0.7981 / 0.8016 / 0.8020）完全吻合，证明口径正确。
+
+---------------- 远端原始输出（cat /tmp/auc7d.txt，逐字） ----------------
+
+N_V 859
+0.804696  w01_convnextbase_full_e10_grouped_hflip_s42
+0.803949  t02_efficientnetv2s_full_e8_grouped_hflip_s7
+0.803890  i05_efficientnetv2s_full_e6_grouped_hflip_s7
+0.803464  w02_convnextbase_full_e10_grouped_hflip_s7
+0.803066  x01_convnextbase_mixup02_e6_s42
+0.802245  v02_efficientnetv2m_full_e6_grouped_hflip_s42
+0.802006  m02_convnext_t_ssl_320_e10_s42_full
+0.801637  k04_convnext_s_320_e25_s42_full
+0.800992  i04_efficientnetv2s_full_e6_grouped_hflip_s42
+0.800367  x02_convnextbase_mixup02_e10_s42
+0.799515  c02_convnexttiny_ssl_ft_e6_s42
+0.798120  g04_densenet201_320_e10_s42_full
+0.796376  p01_convnexttiny_pad320_e6_grouped_hflip_s42
+0.794986  k01_convnext_t_320_e25_s7_full
+0.794691  m01_convnext_t_ssl_320_e10_s7_full
+0.791887  p02_efficientnetv2s_pad320_e6_grouped_hflip_s7
+0.791533  q02_convnextsmall_320_e25_s7
+0.783853  q01_densenet201_320_e10_s7
+--- delta ---
+q01_densenet201_320_e10_s7 0.783853 vs g04_densenet201_320_e10_s42_full 0.798120 d=-0.014267
+q02_convnextsmall_320_e25_s7 0.791533 vs k04_convnext_s_320_e25_s42_full 0.801637 d=-0.010104
+m01_convnext_t_ssl_320_e10_s7_full 0.794691 vs m02_convnext_t_ssl_320_e10_s42_full 0.802006 d=-0.007314
+i05_efficientnetv2s_full_e6_grouped_hflip_s7 0.803890 vs g04_densenet201_320_e10_s42_full 0.798120 d=+0.005770
+AUC7_OK
+
+---------------- 报告 §2.3 额外引用的差值（由本表相减） ----------------
+
+w02_convnextbase_full_e10_grouped_hflip_s7 0.803464 vs w01_convnextbase_full_e10_grouped_hflip_s42 0.804696  d=-0.001232

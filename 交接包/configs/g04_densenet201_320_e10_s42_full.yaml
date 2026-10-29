@@ -1,0 +1,38 @@
+# G4 · DenseNet201 @320 e10 seed42（全量重训）
+#
+# 与 g03 同族、加深一档（6.96M → 18.11M / 69.1MB）。
+# 目的：区分「DenseNet 不行」和「DenseNet121 容量不够」这两种情况。
+# 如果 121 只到 0.77 而 201 到 0.79，说明这个族有用但需要容量；
+# 若两个都在 0.77 附近，整族判死。
+#
+# 【全量数据重训】⇒ fold-0 无意义，只看官方 valid
+#
+# 本地冒烟：params 18.11M, fp32 69.1MB, 320 forward ✅
+# 估计耗时：约 26 分钟（A100）
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: densenet201
+pretrained: true
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: true
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

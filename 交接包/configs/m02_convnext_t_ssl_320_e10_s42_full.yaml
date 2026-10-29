@@ -1,0 +1,43 @@
+# M2 · ConvNeXt-T 微调，自监督骨干，seed42（第二个种子）
+#
+# 【验证 Track B】M1 的同参版，只换种子。
+#
+# 为什么必须跑第二个种子：m01 与 f01 的差别只有初始化这一项，而单次运行的
+# 官方 valid 波动约 ±0.005。只跑一个种子的 +0.008 分不清是自监督有效还是运气。
+# 两个种子都 ≥ 0.7991 才算这条杠杆成立。
+#
+# 与 M1 一起还能给下一批提供素材：若两个种子都过关，就把 SSL 骨干铺到
+# EfficientNetV2 和 ConvNeXt-S 上，再进集成。
+#
+# ⚠️ 前置条件：results/ssl/cnx_t_ssl.pth
+#
+# 判据：mean ≥ 0.7991 算成立
+# 估计耗时：约 18 分钟（A100）
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_tiny
+pretrained: true
+init_from: results/ssl/cnx_t_ssl.pth
+size: 320
+
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: true
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。

@@ -7,3 +7,5 @@ User goal: exceed online 78, pursue 82; no online improvement claimed without sc
 5. All work scripts in tracked tests. 57 pre-change regressions passed. Slurm gpu1/cpu4/mem16G. Startup failures 120649/anode21 and 120659/anode22: signal53 at 0s, no Python log. CPU probe120668/anode16 passed; exclude anode21/anode22 for this round. Fullnetwork120672 on anode23; crop cache120678 depends on it; localdetail120683 depends on cache. Explicit deadlines even if jobs queued late. No competition submissions, captain retains account.
 
 23:18 add fixed BN-buffer restoration diagnostic after both objectives declined OOF. Restore only running_mean/running_var/num_batches_tracked from each own pre-finetune train-only checkpoint; no refit or test statistics. Job120707 follows120672; crop120678 now follows120707. Exploratory follow-up after observing losses, not an independent untouched confirmation.
+
+Deployment followups:120730 raw detail swap/blend20 after120683;120731 BCE swap control after120730;120734 paired patient bootstrap after120731. All have absolute00:45 deadline. CSV reproduction does not imply recommendation.

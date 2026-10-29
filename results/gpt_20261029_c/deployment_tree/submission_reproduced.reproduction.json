@@ -1,0 +1,9 @@
+{
+  "kind": "tree",
+  "sha256": "367a6718fe95f9f961fc8ceb95833089a971d8a5577a851dbb76dd030b4c0cfc",
+  "bytes": 538781,
+  "actual_T4_latency": "unmeasured",
+  "max_abs": 0.0,
+  "changed_values": 0,
+  "expected_sha256": "367a6718fe95f9f961fc8ceb95833089a971d8a5577a851dbb76dd030b4c0cfc"
+}

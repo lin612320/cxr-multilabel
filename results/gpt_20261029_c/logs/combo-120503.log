@@ -1,0 +1,10 @@
+SPATIAL_OOF_EXTRACT 0 train 20022 12219
+SPATIAL_OOF_EXTRACT 0 heldout 10322 6294
+SPATIAL_OOF_FOLD {'fold': 0, 'selected_l2': 0.01, 'trials': [{'l2': 0.01, 'auc': 0.7969901306037527}, {'l2': 0.001, 'auc': 0.7968185436127415}], 'c8_baseline': 0.7294207064949967, 'c8_spatial': 0.7194405193197345}
+SPATIAL_OOF_EXTRACT 1 train 20392 12434
+SPATIAL_OOF_EXTRACT 1 heldout 9952 6079
+SPATIAL_OOF_FOLD {'fold': 1, 'selected_l2': 0.01, 'trials': [{'l2': 0.01, 'auc': 0.7824318622174381}, {'l2': 0.001, 'auc': 0.7821494079655543}], 'c8_baseline': 0.7429430114608783, 'c8_spatial': 0.7364661202740107}
+SPATIAL_OOF_EXTRACT 2 train 20274 12373
+SPATIAL_OOF_EXTRACT 2 heldout 10070 6140
+SPATIAL_OOF_FOLD {'fold': 2, 'selected_l2': 0.01, 'trials': [{'l2': 0.01, 'auc': 0.7608781459692122}, {'l2': 0.001, 'auc': 0.7605460844939821}], 'c8_baseline': 0.7430108285643721, 'c8_spatial': 0.7326282941400735}
+SPATIAL_COMBO_OOF_DONE {'job': '120503', 'nested_patient_isolation': True, 'combination': 'add fixed spatial and contextual logit residuals; no tuned mixture', 'baseline_c8': 0.7376233358158625, 'spatial_c8': 0.7275689503716983, 'combined_c8': 0.7242832687147163, 'spatial_folds': [{'fold': 0, 'selected_l2': 0.01, 'trials': [{'l2': 0.01, 'auc': 0.7969901306037527}, {'l2': 0.001, 'auc': 0.7968185436127415}], 'c8_baseline': 0.7294207064949967, 'c8_spatial': 0.7194405193197345}, {'fold': 1, 'selected_l2': 0.01, 'trials': [{'l2': 0.01, 'auc': 0.7824318622174381}, {'l2': 0.001, 'auc': 0.7821494079655543}], 'c8_baseline': 0.7429430114608783, 'c8_spatial': 0.7364661202740107}, {'fold': 2, 'selected_l2': 0.01, 'trials': [{'l2': 0.01, 'auc': 0.7608781459692122}, {'l2': 0.001, 'auc': 0.7605460844939821}], 'c8_baseline': 0.7430108285643721, 'c8_spatial': 0.7326282941400735}], 'combined_folds': [{'fold': 0, 'baseline': 0.7294207064949967, 'spatial': 0.7194405193197345, 'combined': 0.71853586862457}, {'fold': 1, 'baseline': 0.7429430114608783, 'spatial': 0.7364661202740107, 'combined': 0.7330375127649513}, {'fold': 2, 'baseline': 0.7430108285643721, 'spatial': 0.7326282941400735, 'combined': 0.7272589363474911}]}

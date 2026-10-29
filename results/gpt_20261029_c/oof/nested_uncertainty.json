@@ -1,0 +1,64 @@
+{
+  "replicates": 500,
+  "seed": 20261029,
+  "patients": 11055,
+  "studies": 18513,
+  "warning": "Exploratory repeated OOF evaluation; intervals do not correct model/direction selection or guarantee online transfer",
+  "methods": {
+    "graph": {
+      "pooled_delta": 1.3938487553710743e-05,
+      "pooled_patient_ci95": [
+        -4.214181509468172e-06,
+        3.173785193486822e-05
+      ],
+      "mean_fold_patient_ci95": [
+        -1.905006740676544e-05,
+        1.2706113545712937e-05
+      ]
+    },
+    "tree": {
+      "pooled_delta": 0.00025595339730044575,
+      "pooled_patient_ci95": [
+        -0.0006027585226443755,
+        0.001139345759787424
+      ],
+      "mean_fold_patient_ci95": [
+        -0.0004980363662624748,
+        0.0012131422219782625
+      ]
+    },
+    "rank": {
+      "pooled_delta": 0.00017967977591970552,
+      "pooled_patient_ci95": [
+        -0.00030592587549836957,
+        0.0006031025305567483
+      ],
+      "mean_fold_patient_ci95": [
+        -0.00010276167287980492,
+        0.0007435888237107926
+      ]
+    },
+    "spatial": {
+      "pooled_delta": -0.010054385444164149,
+      "pooled_patient_ci95": [
+        -0.012874768577632914,
+        -0.007495639746746988
+      ],
+      "mean_fold_patient_ci95": [
+        -0.011623828411717536,
+        -0.006420490984654331
+      ]
+    },
+    "combined": {
+      "pooled_delta": -0.013340067101146214,
+      "pooled_patient_ci95": [
+        -0.016704798240948095,
+        -0.009941342657334446
+      ],
+      "mean_fold_patient_ci95": [
+        -0.015525153732337451,
+        -0.008943362540673318
+      ]
+    }
+  }
+}

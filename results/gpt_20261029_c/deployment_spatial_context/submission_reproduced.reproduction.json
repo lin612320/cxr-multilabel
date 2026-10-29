@@ -1,0 +1,8 @@
+{
+  "precision": "Conv/Linear AMP FP16, normalization and layer scale FP32; sigmoid matches cached half logits",
+  "bytes": 538781,
+  "sha256": "8422ebedee480644592dfffe47a55832f5dbd8689393b081f4215bed1cfb11e9",
+  "max_abs": 0.0,
+  "changed_values": 0,
+  "expected_sha256": "8422ebedee480644592dfffe47a55832f5dbd8689393b081f4215bed1cfb11e9"
+}

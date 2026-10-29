@@ -1,0 +1,108 @@
+RANK_FOLD {'fold': 0, 'baseline': 0.7294207064949967, 'rank': 0.7293380100841582}
+RANK_FOLD {'fold': 1, 'baseline': 0.7429430114608783, 'rank': 0.74380265865877}
+RANK_FOLD {'fold': 2, 'baseline': 0.7430108285643721, 'rank': 0.743275446812018}
+RANK_DONE {'job': '120540', 'nested': True, 'preregistered_recipe': {'kind': 'rank', 'columns': [0, 1, 2, 3, 4, 5, 6, 8, 9], 'mu': [-1.6713564719041494, -3.173642690357804, -1.711258858096788, -0.6386791819587248, -1.551034296890061, -0.6421505322506216, -0.5800889300403114, -1.3317713913534346, -0.29711011793500575], 'sd': [1.6371253609036052, 2.50713840394054, 2.2117755742850775, 1.321929856496638, 2.88345543186495, 1.850967420640517, 1.8638720526347892, 2.9579416803118117, 2.2226921023518416], 'w': [-0.040560923516750336, -0.05346204712986946, -0.09763801097869873, -0.1889895647764206, -0.06679865717887878, -0.05534922704100609, -0.09418697655200958, -0.01930907927453518, 0.11539887636899948], 'alpha': 0.3, 'steps': 300, 'l2': 0.01, 'pairs': 32768, 'seed': 20261029}, 'trials': [{'fold': 0, 'baseline': 0.7294207064949967, 'rank': 0.7293380100841582}, {'fold': 1, 'baseline': 0.7429430114608783, 'rank': 0.74380265865877}, {'fold': 2, 'baseline': 0.7430108285643721, 'rank': 0.743275446812018}], 'baseline_c8': 0.7376233358158625, 'rank_c8': 0.7378030155917822, 'valid_single_c8': 0.7267333188437297, 'valid_ensemble_c8': 0.7311164239658047, 'valid_macro': 0.8212967821453375, 'online_status': 'not submitted'}
+==============================================================================
+PREDICT
+==============================================================================
+  数据根   /home/scc/pb24010438/projects/cxr-data/extracted
+  test.csv /home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/test.csv
+  图片目录 /home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/test
+  权重目录 /home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261029_c/deployment_tree/model
+  目录内图片 2,218 张
+  study 1,414   图 2,218   平均每 study 1.57 张
+  逐类成员表 /home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261029_c/deployment_tree/model/per_class_members.json
+  成员 7 个（逐类子集的并集）
+  ✅ g04_densenet201_320_e10_s42_full  densenet201@320  epoch=None
+  ✅ i05_efficientnetv2s_full_e6_grouped_hflip_s7  efficientnet_v2_s@320  epoch=None
+  ✅ k02_effv2s_320_e25_s42_full  efficientnet_v2_s@320  epoch=None
+  ✅ k04_convnext_s_320_e25_s42_full  convnext_small@320  epoch=None
+  ✅ m02_convnext_t_ssl_320_e10_s42_full  convnext_tiny@320  epoch=None
+  ✅ t02_efficientnetv2s_full_e8_grouped_hflip_s7  efficientnet_v2_s@320  epoch=None
+  ✅ w02_convnextbase_full_e10_grouped_hflip_s7  convnext_base@320  epoch=None
+  归一化 mean=0.492905 std=0.293502  device=cuda fp16=False
+
+  开始前向：2,218 图 × 7 成员
+PREPROCESS_ONCE 0 2218
+PREPROCESS_ONCE 500 2218
+PREPROCESS_ONCE 1000 2218
+PREPROCESS_ONCE 1500 2218
+PREPROCESS_ONCE 2000 2218
+RAW_MEMBER g04_densenet201_320_e10_s42_full
+RAW_MEMBER i05_efficientnetv2s_full_e6_grouped_hflip_s7
+RAW_MEMBER k02_effv2s_320_e25_s42_full
+RAW_MEMBER k04_convnext_s_320_e25_s42_full
+RAW_MEMBER m02_convnext_t_ssl_320_e10_s42_full
+RAW_MEMBER t02_efficientnetv2s_full_e8_grouped_hflip_s7
+RAW_MEMBER w02_convnextbase_full_e10_grouped_hflip_s7
+  前向完成 204.5s
+
+  -> /home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261029_c/deployment_tree/submission_reproduced.csv  (512 KB, 14,140 行)
+
+  c1  mean=0.1696 min=0.0000 max=0.9932
+  c2  mean=0.2346 min=0.0008 max=0.9971
+  c3  mean=0.4230 min=0.0012 max=0.9873
+  c4  mean=0.4316 min=0.0246 max=0.9137
+  c5  mean=0.5394 min=0.0008 max=0.9842
+  c6  mean=0.5697 min=0.0041 max=0.9766
+  c7  mean=0.5221 min=0.0247 max=0.9329
+  c8  mean=0.5665 min=0.0395 max=0.9243
+  c9  mean=0.5209 min=0.0011 max=0.9907
+  c10 mean=0.1819 min=0.0215 max=0.9188
+
+  总耗时 221.4s
+PREDICT OK
+RAW_REPRODUCTION_DONE {'kind': 'tree', 'sha256': '367a6718fe95f9f961fc8ceb95833089a971d8a5577a851dbb76dd030b4c0cfc', 'bytes': 538781, 'actual_T4_latency': 'unmeasured', 'max_abs': 0.0, 'changed_values': 0, 'expected_sha256': '367a6718fe95f9f961fc8ceb95833089a971d8a5577a851dbb76dd030b4c0cfc'}
+DEPLOY_VERIFIED tree {'kind': 'tree', 'sha256': '367a6718fe95f9f961fc8ceb95833089a971d8a5577a851dbb76dd030b4c0cfc', 'bytes': 538781, 'actual_T4_latency': 'unmeasured', 'max_abs': 0.0, 'changed_values': 0, 'expected_sha256': '367a6718fe95f9f961fc8ceb95833089a971d8a5577a851dbb76dd030b4c0cfc'}
+==============================================================================
+PREDICT
+==============================================================================
+  数据根   /home/scc/pb24010438/projects/cxr-data/extracted
+  test.csv /home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/test.csv
+  图片目录 /home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/test
+  权重目录 /home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261029_c/deployment_spatial_context/model
+  目录内图片 2,218 张
+  study 1,414   图 2,218   平均每 study 1.57 张
+  逐类成员表 /home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261029_c/deployment_spatial_context/model/per_class_members.json
+  成员 7 个（逐类子集的并集）
+  ✅ g04_densenet201_320_e10_s42_full  densenet201@320  epoch=None
+  ✅ i05_efficientnetv2s_full_e6_grouped_hflip_s7  efficientnet_v2_s@320  epoch=None
+  ✅ k02_effv2s_320_e25_s42_full  efficientnet_v2_s@320  epoch=None
+  ✅ k04_convnext_s_320_e25_s42_full  convnext_small@320  epoch=None
+  ✅ m02_convnext_t_ssl_320_e10_s42_full  convnext_tiny@320  epoch=None
+  ✅ t02_efficientnetv2s_full_e8_grouped_hflip_s7  efficientnet_v2_s@320  epoch=None
+  ✅ w02_convnextbase_full_e10_grouped_hflip_s7  convnext_base@320  epoch=None
+  归一化 mean=0.492905 std=0.293502  device=cuda fp16=False
+
+  开始前向：2,218 图 × 7 成员
+PREPROCESS_ONCE 0 2218
+PREPROCESS_ONCE 500 2218
+PREPROCESS_ONCE 1000 2218
+PREPROCESS_ONCE 1500 2218
+PREPROCESS_ONCE 2000 2218
+RAW_MEMBER g04_densenet201_320_e10_s42_full batch 32
+RAW_MEMBER i05_efficientnetv2s_full_e6_grouped_hflip_s7 batch 32
+RAW_MEMBER k02_effv2s_320_e25_s42_full batch 32
+RAW_MEMBER k04_convnext_s_320_e25_s42_full batch 32
+RAW_MEMBER m02_convnext_t_ssl_320_e10_s42_full batch 32
+RAW_MEMBER t02_efficientnetv2s_full_e8_grouped_hflip_s7 batch 32
+RAW_MEMBER w02_convnextbase_full_e10_grouped_hflip_s7 batch 32
+  前向完成 119.4s
+
+  -> /home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261029_c/deployment_spatial_context/submission_reproduced.csv  (512 KB, 14,140 行)
+
+  c1  mean=0.1696 min=0.0000 max=0.9932
+  c2  mean=0.2346 min=0.0008 max=0.9971
+  c3  mean=0.4230 min=0.0012 max=0.9873
+  c4  mean=0.4316 min=0.0246 max=0.9137
+  c5  mean=0.5394 min=0.0008 max=0.9842
+  c6  mean=0.5697 min=0.0041 max=0.9766
+  c7  mean=0.5221 min=0.0247 max=0.9329
+  c8  mean=0.5600 min=0.0399 max=0.9034
+  c9  mean=0.5209 min=0.0011 max=0.9907
+  c10 mean=0.1819 min=0.0215 max=0.9188
+
+  总耗时 129.3s
+PREDICT OK
+RAW_REPRODUCTION_DONE {'precision': 'Conv/Linear AMP FP16, normalization and layer scale FP32; sigmoid matches cached half logits', 'bytes': 538781, 'sha256': '8422ebedee480644592dfffe47a55832f5dbd8689393b081f4215bed1cfb11e9', 'max_abs': 0.0, 'changed_values': 0, 'expected_sha256': '8422ebedee480644592dfffe47a55832f5dbd8689393b081f4215bed1cfb11e9'}
+DEPLOY_VERIFIED spatial_context {'precision': 'Conv/Linear AMP FP16, normalization and layer scale FP32; sigmoid matches cached half logits', 'bytes': 538781, 'sha256': '8422ebedee480644592dfffe47a55832f5dbd8689393b081f4215bed1cfb11e9', 'max_abs': 0.0, 'changed_values': 0, 'expected_sha256': '8422ebedee480644592dfffe47a55832f5dbd8689393b081f4215bed1cfb11e9'}

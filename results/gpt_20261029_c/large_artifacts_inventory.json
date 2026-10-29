@@ -1,0 +1,242 @@
+[
+  {
+    "path": "results/gpt_20261029_c/shallow/valid_patches.npy",
+    "bytes": 29122688
+  },
+  {
+    "path": "results/gpt_20261029_c/shallow/train_patches.npy",
+    "bytes": 621445248
+  },
+  {
+    "path": "results/gpt_20261029_c/c1_spatial/train_patches.npy",
+    "bytes": 1242890368
+  },
+  {
+    "path": "results/gpt_20261029_c/c1_spatial/valid_patches.npy",
+    "bytes": 58245248
+  },
+  {
+    "path": "results/gpt_20261029_c/oof/fold0/best.pth",
+    "bytes": 81584231
+  },
+  {
+    "path": "results/gpt_20261029_c/oof/fold0/epoch_01.pth",
+    "bytes": 81628919
+  },
+  {
+    "path": "results/gpt_20261029_c/oof/fold0/epoch_03.pth",
+    "bytes": 81628919
+  },
+  {
+    "path": "results/gpt_20261029_c/oof/fold0/epoch_04.pth",
+    "bytes": 81628919
+  },
+  {
+    "path": "results/gpt_20261029_c/oof/fold0/epoch_06.pth",
+    "bytes": 81628919
+  },
+  {
+    "path": "results/gpt_20261029_c/oof/fold0/epoch_02.pth",
+    "bytes": 81628919
+  },
+  {
+    "path": "results/gpt_20261029_c/oof/fold0/epoch_05.pth",
+    "bytes": 81628919
+  },
+  {
+    "path": "results/gpt_20261029_c/oof/fold1/epoch_02.pth",
+    "bytes": 81628919
+  },
+  {
+    "path": "results/gpt_20261029_c/oof/fold1/best.pth",
+    "bytes": 81584231
+  },
+  {
+    "path": "results/gpt_20261029_c/oof/fold1/epoch_01.pth",
+    "bytes": 81628919
+  },
+  {
+    "path": "results/gpt_20261029_c/oof/fold1/epoch_03.pth",
+    "bytes": 81628919
+  },
+  {
+    "path": "results/gpt_20261029_c/oof/fold1/epoch_04.pth",
+    "bytes": 81628919
+  },
+  {
+    "path": "results/gpt_20261029_c/oof/fold1/epoch_05.pth",
+    "bytes": 81628919
+  },
+  {
+    "path": "results/gpt_20261029_c/oof/fold1/epoch_06.pth",
+    "bytes": 81628919
+  },
+  {
+    "path": "results/gpt_20261029_c/oof/fold2/epoch_03.pth",
+    "bytes": 81628919
+  },
+  {
+    "path": "results/gpt_20261029_c/oof/fold2/epoch_05.pth",
+    "bytes": 81628919
+  },
+  {
+    "path": "results/gpt_20261029_c/oof/fold2/best.pth",
+    "bytes": 81584231
+  },
+  {
+    "path": "results/gpt_20261029_c/oof/fold2/epoch_01.pth",
+    "bytes": 81628919
+  },
+  {
+    "path": "results/gpt_20261029_c/oof/fold2/epoch_02.pth",
+    "bytes": 81628919
+  },
+  {
+    "path": "results/gpt_20261029_c/oof/fold2/epoch_04.pth",
+    "bytes": 81628919
+  },
+  {
+    "path": "results/gpt_20261029_c/oof/fold2/epoch_06.pth",
+    "bytes": 81628919
+  },
+  {
+    "path": "results/gpt_20261029_c/oof_inner/fold1/epoch_03.pth",
+    "bytes": 81628919
+  },
+  {
+    "path": "results/gpt_20261029_c/oof_inner/fold1/epoch_04.pth",
+    "bytes": 81628919
+  },
+  {
+    "path": "results/gpt_20261029_c/oof_inner/fold1/epoch_06.pth",
+    "bytes": 81628919
+  },
+  {
+    "path": "results/gpt_20261029_c/oof_inner/fold1/best.pth",
+    "bytes": 81584231
+  },
+  {
+    "path": "results/gpt_20261029_c/oof_inner/fold1/epoch_01.pth",
+    "bytes": 81628919
+  },
+  {
+    "path": "results/gpt_20261029_c/oof_inner/fold1/epoch_02.pth",
+    "bytes": 81628919
+  },
+  {
+    "path": "results/gpt_20261029_c/oof_inner/fold1/epoch_05.pth",
+    "bytes": 81628919
+  },
+  {
+    "path": "results/gpt_20261029_c/oof_inner/fold0/best.pth",
+    "bytes": 81584231
+  },
+  {
+    "path": "results/gpt_20261029_c/oof_inner/fold0/epoch_01.pth",
+    "bytes": 81628919
+  },
+  {
+    "path": "results/gpt_20261029_c/oof_inner/fold0/epoch_05.pth",
+    "bytes": 81628919
+  },
+  {
+    "path": "results/gpt_20261029_c/oof_inner/fold0/epoch_06.pth",
+    "bytes": 81628919
+  },
+  {
+    "path": "results/gpt_20261029_c/oof_inner/fold0/epoch_02.pth",
+    "bytes": 81628919
+  },
+  {
+    "path": "results/gpt_20261029_c/oof_inner/fold0/epoch_03.pth",
+    "bytes": 81628919
+  },
+  {
+    "path": "results/gpt_20261029_c/oof_inner/fold0/epoch_04.pth",
+    "bytes": 81628919
+  },
+  {
+    "path": "results/gpt_20261029_c/oof_inner/fold2/best.pth",
+    "bytes": 81584231
+  },
+  {
+    "path": "results/gpt_20261029_c/oof_inner/fold2/epoch_02.pth",
+    "bytes": 81628919
+  },
+  {
+    "path": "results/gpt_20261029_c/oof_inner/fold2/epoch_04.pth",
+    "bytes": 81628919
+  },
+  {
+    "path": "results/gpt_20261029_c/oof_inner/fold2/epoch_05.pth",
+    "bytes": 81628919
+  },
+  {
+    "path": "results/gpt_20261029_c/oof_inner/fold2/epoch_06.pth",
+    "bytes": 81628919
+  },
+  {
+    "path": "results/gpt_20261029_c/oof_inner/fold2/epoch_01.pth",
+    "bytes": 81628919
+  },
+  {
+    "path": "results/gpt_20261029_c/oof_inner/fold2/epoch_03.pth",
+    "bytes": 81628919
+  },
+  {
+    "path": "results/gpt_20261029_c/deployment_spatial_context/model/i05_efficientnetv2s_full_e6_grouped_hflip_s7.pth",
+    "bytes": 41644743
+  },
+  {
+    "path": "results/gpt_20261029_c/deployment_spatial_context/model/k02_effv2s_320_e25_s42_full.pth",
+    "bytes": 41629939
+  },
+  {
+    "path": "results/gpt_20261029_c/deployment_spatial_context/model/k04_convnext_s_320_e25_s42_full.pth",
+    "bytes": 99290911
+  },
+  {
+    "path": "results/gpt_20261029_c/deployment_spatial_context/model/m02_convnext_t_ssl_320_e10_s42_full.pth",
+    "bytes": 55844835
+  },
+  {
+    "path": "results/gpt_20261029_c/deployment_spatial_context/model/t02_efficientnetv2s_full_e8_grouped_hflip_s7.pth",
+    "bytes": 41644743
+  },
+  {
+    "path": "results/gpt_20261029_c/deployment_spatial_context/model/g04_densenet201_320_e10_s42_full.pth",
+    "bytes": 38018581
+  },
+  {
+    "path": "results/gpt_20261029_c/deployment_spatial_context/model/w02_convnextbase_full_e10_grouped_hflip_s7.pth",
+    "bytes": 175607721
+  },
+  {
+    "path": "results/gpt_20261029_c/deployment_tree/model/i05_efficientnetv2s_full_e6_grouped_hflip_s7.pth",
+    "bytes": 41644743
+  },
+  {
+    "path": "results/gpt_20261029_c/deployment_tree/model/k02_effv2s_320_e25_s42_full.pth",
+    "bytes": 41629939
+  },
+  {
+    "path": "results/gpt_20261029_c/deployment_tree/model/k04_convnext_s_320_e25_s42_full.pth",
+    "bytes": 99290911
+  },
+  {
+    "path": "results/gpt_20261029_c/deployment_tree/model/m02_convnext_t_ssl_320_e10_s42_full.pth",
+    "bytes": 55844835
+  },
+  {
+    "path": "results/gpt_20261029_c/deployment_tree/model/t02_efficientnetv2s_full_e8_grouped_hflip_s7.pth",
+    "bytes": 41644743
+  },
+  {
+    "path": "results/gpt_20261029_c/deployment_tree/model/w02_convnextbase_full_e10_grouped_hflip_s7.pth",
+    "bytes": 175607721
+  },
+  {
+    "path": "results/gpt_20261029_c/deployment_tree/model/g04_densenet201_320_e10_s42_full.pth",
+    "bytes": 38018581
+  }
+]

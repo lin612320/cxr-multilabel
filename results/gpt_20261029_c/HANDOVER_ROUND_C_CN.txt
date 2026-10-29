@@ -1,0 +1,102 @@
+2026-10-29 Round C 正式交接（覆盖 Round B 对空间头的优先推荐）
+
+结论与提交安排
+目前线上只确认历史最高77.71。本轮没有登录比赛账号、没有提交比赛，也没有新线上得分。不能把离线提升换算为预计线上得分。
+新候选：c1 k02专家表 + c8 OOF树上下文修正，作为稳定编号10。它相对5号只改c8；相对77.71还包含此前c1/c3/c5/c10成员表变化，不能把全部macro增益归因于本轮。
+原1—4的身份和顺序保留；提交前队长核对实时记录，已交过则跳过。5号与10号适合做低成本线上对照。6号留作备选。
+7/8号仍有十进制500MB体积问题。9号空间头及本轮空间+上下文组合在严格患者OOF中均下降，降为HOLD研究对照，不抢占原队列的提交名额；CSV保留，未宣称线上必降。
+
+真实基线与已完成实验
+w02真实valid macro=0.821252588854024，c8=0.7306744910526697。0.8223656属于旧w01，不能混用。cv_gain没有用作门槛。q01/q02没有参与本轮候选比较。
+以下valid均是重复使用官方valid的探索性诊断，不是独立线上证据；没有根据test分布拟合任何参数。
+1. 冻结i05的c8最后卷积分支，6轮、两个人员隔离的头部holdout：AUC margin .3/.5与BCE同预算对照。选择由训练holdout完成。AUC .3的融合c8=.7311526479750778、macro=.8213004045462649；BCE对照c8=.7335072085778455、macro=.8215358606065417。AUC目标未胜过BCE。
+2. 浅层stage5特征头：mean融合c8=.7326160979497212；attention=.7322103890458596。无明显优势。
+3. 学习同study多图权重：融合c8=.731533000072448。小幅valid变化，无可靠突破。
+4. k02 c1空间头：c1 .7669660678642715 -> .7544910179640719，关闭。首次identity断言失败因极小概率被1e-5截断，已改为保留原p的odds更新，identity最大误差0；失败日志保留。
+5. 线性Label Graph：alpha=.3，A零初始化、对角零、L1 sum .001；冻结study级版本，不是论文联合image级训练复现。valid融合c8=.7306962254582337，基本不动。
+6. 非线性上下文树：64棵深度2树，lr=.03，叶子最少128，固定原c8概率作init，只学习logit残差；没有搜索树超参。valid融合c8=.7319061073679635。
+7. 固定空间+上下文logit残差叠加：valid c8=.7349344345432152，macro=.8228184008435571，但严格OOF明显下降，因此HOLD。
+8. 有界pairwise排序上下文：其他9类logit标准化，9个可训系数，修正幅度≤.3，L2=.01，300步、每步32768正负对、Adam .02；配置固定，无valid调参。valid融合c8=.7311164239658047。保留研究结果，不另占提交候选编号。
+上述头部holdout所用旧骨干已经见过训练图像，因此仅是head holdout，不能称为完整backbone OOF。completed_head_comparison.json中的valid患者bootstrap区间均跨零。
+
+本轮新增真正的患者隔离验证资产
+新训6个诊断骨干，均从允许的ImageNet初始化开始，无外部医学预训练、教师或标签先验。
+3个outer骨干各用2/3患者，3个inner骨干各用1/3患者；固定6轮，统一使用epoch_06.pth，禁止用heldout最佳轮选权重。归一化仅从各自训练患者的5000张图片计算。
+outer三折覆盖18513个训练study一次，每个study对应预测的骨干没有见过该患者。nested头的训练特征来自同时排除了outer测试患者与该样本患者的inner骨干。
+这些部分数据骨干只用于OOF诊断，绝不作为全量30344图成员参赛，不与q01/q02混为候选成员。实际交付仍是已有7个全量骨干。
+OOF全局c8基线=.7376233358158625：
+- 线性图=.7376372743034162（近零）；macro .7941225890323966 -> .7941825255124492。
+- 树上下文=.7378792892131629；三折 .7294207065->.7302739550、.7429430115->.7438481289、.7430108286->.7421746920。两升一降，证据很弱。
+- pairwise排序=.7378030155917822；三折 .7293380101、.7438026587、.7432754468。两升一轻降。
+- 空间头=.7275689503716983；三折均下降。空间+树=.7242832687147163，三折也均下降。
+不要把更早的非nested tree三折全升当最终结论；非nested存在上游训练特征依赖，最终以nested_summary.json为准。
+500次患者bootstrap：树的c8增益95%区间[-.00060276,.00113935]，排序[-.00030593,.00060310]，均跨零；空间[-.01287477,-.00749564]，组合[-.01670480,-.00994134]，均为负。详细结果见oof/nested_uncertainty.json。它是探索性、未经方向选择校正的区间，不是线上成功概率，也不作cv_gain式机械门槛。
+
+部署与再现
+10号模型目录：results/gpt_20261029_c/deployment_tree/model
+10号默认入口：results/gpt_20261029_c/deployment_tree/code/predict.py
+研究组合目录：results/gpt_20261029_c/deployment_spatial_context
+默认predict.py已改为候选对应流程，原通用推理保留为predict_base.py；不会静默绕过新修正器。仓库submit/code的77.71原方案没有被覆盖。
+在GPU sbatch中运行：python <部署目录>/code/predict.py --data-root ~/projects/cxr-data/extracted --model-dir <部署目录>/model --out <输出CSV> --expected-csv <候选CSV>
+模型使用Conv/Linear紧凑FP16存储，归一化与LayerScale保留FP32，加载后CUDA autocast；sigmoid直接作用于half logits。固定test batch32、study/dicom排序、float64聚合再float32再float64。这些细节都影响逐字节复现。
+每份CSV都是CRLF、6位小数、14140行数据、1414 study×10类；Predict_class为数字字符串1到10，不能写c1等。不要用Excel重存。候选manifest包含精确SHA、模型文件SHA、总字节及原图复现结果。
+10号7模型+配置合计493706637字节；研究组合493726445字节，均低于保守500000000字节限额。
+实际T4 batch1延迟仍未测。A100原图推理成功不能证明T4≤100ms；历史467ms是折算，不是T4实测。规则风险仍在，未宣称达标。
+
+代码、检查与资源
+共享私有仓库git@github-cxr:lin612320/cxr-multilabel.git，分支results/gpt-20261029-a；全部新增可运行脚本在tests/并已git ls-files核验。
+修改交付前、最终交付均运行原57项回归，含tests/test_submit_perclass.py，日志在logs/*final.log。候选还做完整2218张原图、14140个输出的逐字节对照。
+未覆盖既有experiments/batch_20261019_a/l2_paths.env改动，其SHA仍为673fdff64ae2f4ae62033a5b7d027d450fb079964e2928171e5a9b85e3282a15。其他旧实验目录未清理。
+训练均sbatch：gpu1/cpu4/mem16G；新作业有绝对22:45 Asia/Shanghai截止保护。后续日期重跑不能原样沿用过期的gpt_deadline_runner.py截止时间。
+原图首次复现完成后，因修复默认入口，再用实际交付predict.py重新验证。入口import路径初次作业120538失败，已修复并保留日志；不是训练结果。默认入口作业120553中tree已通过、组合因未导出main函数失败；已补main并仅重验受影响组合，失败日志保留。
+大权重与特征缓存留107，不放轻量ZIP。外层/内层各折provenance.json、checkpoints.jsonl、训练日志、固定配置均保留；MANIFEST_SHA256.json逐文件校验轻量交接内容。
+
+联网资料（只使用方法，不引入外部医学数据/模型）
+Deep AUC Maximization: https://arxiv.org/abs/2012.03173
+LibAUC官方目标实现: https://docs.libauc.org/_modules/libauc/losses/auc.html
+多尺度中间特征: https://arxiv.org/abs/1808.08280
+Attention MIL: https://proceedings.mlr.press/v80/ilse18a.html
+Label Graph原文: https://arxiv.org/html/2511.07801v1
+sklearn GradientBoostingClassifier: https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.GradientBoostingClassifier.html
+本轮AUC variance+margin目标是解析消元后的条件经验改写，不是PESG完整复现。
+
+下一步建议
+优先拿现有候选的真实线上反馈，记录提交时间、CSV SHA256、分数；不要继续只按复用valid挑小数点后的赢家。
+若继续训练，六个隔离骨干和OOF缓存可复用来验证新损失或新的小型修正器，先固定方案再比较；不要把已经证伪的空间头重新包装为强证据。
+没有任何动作需要用户逐阶段转述。本交接包与共享分支是后续接手入口；只有比赛提交权限及实际线上得分仍由队长提供。
+
+生成时间：2026-10-29T21:56:11.222683+08:00
+生成时Git：1721b7f19b6f60e08c8b8f67af0a594bbda775da
+
+c1_k02_oof_tree 最终清单：{
+  "sha256": "367a6718fe95f9f961fc8ceb95833089a971d8a5577a851dbb76dd030b4c0cfc",
+  "status": "PASS raw A100 reproduction, CSV byte identical",
+  "valid_macro": 0.8225155681260319,
+  "valid_c8": 0.7319061073679635,
+  "total_model_bytes": 493706637,
+  "raw_reproduction": {
+    "kind": "tree",
+    "sha256": "367a6718fe95f9f961fc8ceb95833089a971d8a5577a851dbb76dd030b4c0cfc",
+    "bytes": 538781,
+    "actual_T4_latency": "unmeasured",
+    "max_abs": 0.0,
+    "changed_values": 0,
+    "expected_sha256": "367a6718fe95f9f961fc8ceb95833089a971d8a5577a851dbb76dd030b4c0cfc"
+  }
+}
+
+c1_k02_spatial_context 最终清单：{
+  "sha256": "8422ebedee480644592dfffe47a55832f5dbd8689393b081f4215bed1cfb11e9",
+  "status": "PASS raw A100 reproduction, CSV byte identical",
+  "valid_macro": 0.8228184008435571,
+  "valid_c8": 0.7349344345432152,
+  "total_model_bytes": 493726445,
+  "raw_reproduction": {
+    "precision": "Conv/Linear AMP FP16, normalization and layer scale FP32; sigmoid matches cached half logits",
+    "bytes": 538781,
+    "sha256": "8422ebedee480644592dfffe47a55832f5dbd8689393b081f4215bed1cfb11e9",
+    "max_abs": 0.0,
+    "changed_values": 0,
+    "expected_sha256": "8422ebedee480644592dfffe47a55832f5dbd8689393b081f4215bed1cfb11e9"
+  }
+}

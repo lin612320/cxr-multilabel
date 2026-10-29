@@ -1,0 +1,56 @@
+{
+  "source_sha256": "75e522aac3a8a7652201744a4f4d78d78441897b1830510302368ffbefdb7720",
+  "design": "ImageNet initialization; 3 disjoint patient folds; fixed epoch06, never best.pth; fold-only pixel normalization; OOF models are NOT partial-data submission candidates",
+  "folds": [
+    {
+      "fold": 0,
+      "train_images": 10322,
+      "heldout_images": 20022,
+      "train_studies": 6294,
+      "heldout_studies": 12219,
+      "normalization_train_only": true,
+      "mean": 0.4931680176317387,
+      "std": 0.29335292473966396,
+      "config_diff": [
+        "norm_mean",
+        "norm_std",
+        "save_all_epochs",
+        "valid_official"
+      ]
+    },
+    {
+      "fold": 1,
+      "train_images": 9952,
+      "heldout_images": 20392,
+      "train_studies": 6079,
+      "heldout_studies": 12434,
+      "normalization_train_only": true,
+      "mean": 0.4923247981617654,
+      "std": 0.29384255332821296,
+      "config_diff": [
+        "fold",
+        "norm_mean",
+        "norm_std",
+        "save_all_epochs",
+        "valid_official"
+      ]
+    },
+    {
+      "fold": 2,
+      "train_images": 10070,
+      "heldout_images": 20274,
+      "train_studies": 6140,
+      "heldout_studies": 12373,
+      "normalization_train_only": true,
+      "mean": 0.49216797277879965,
+      "std": 0.2938818803615752,
+      "config_diff": [
+        "fold",
+        "norm_mean",
+        "norm_std",
+        "save_all_epochs",
+        "valid_official"
+      ]
+    }
+  ]
+}

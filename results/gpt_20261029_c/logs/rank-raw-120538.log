@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/home/scc/pb24010438/projects/cxr-multilabel/tests/gpt_nested_rank_context.py", line 10, in <module>
+    from gpt_c_research_common import R,guard
+  File "/home/scc/pb24010438/projects/cxr-multilabel/tests/gpt_c_research_common.py", line 9, in <module>
+    from src.train import build_model,_head_module
+ModuleNotFoundError: No module named 'src'

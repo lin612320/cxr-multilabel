@@ -1,0 +1,75 @@
+{
+  "valid_studies": 859,
+  "valid_patients": 228,
+  "bootstrap": 1000,
+  "selection_warning": "exploratory reused valid; intervals not adjusted for experiment selection and not online confidence",
+  "baseline_w02_c8": 0.7306744910526697,
+  "rows": [
+    {
+      "name": "round_B_spatial",
+      "c8_auc": 0.73329710932406,
+      "macro_delta_vs_w02": 0.00026226182713903203,
+      "c8_delta_vs_round_B": 0.0,
+      "patient_bootstrap_95_delta_vs_round_B": [
+        0.0,
+        0.0
+      ],
+      "spearman_vs_round_B": 1.0
+    },
+    {
+      "name": "auc_margin_03",
+      "c8_auc": 0.7311526479750778,
+      "macro_delta_vs_w02": 4.7815692240815724e-05,
+      "c8_delta_vs_round_B": -0.002144461348982163,
+      "patient_bootstrap_95_delta_vs_round_B": [
+        -0.005610445550773455,
+        0.0007221912627936139
+      ],
+      "spearman_vs_round_B": 0.9981910609086613
+    },
+    {
+      "name": "matched_BCE",
+      "c8_auc": 0.7335072085778455,
+      "macro_delta_vs_w02": 0.00028327175251757764,
+      "c8_delta_vs_round_B": 0.00021009925378545624,
+      "patient_bootstrap_95_delta_vs_round_B": [
+        -0.002948811835270737,
+        0.0038875752306510073
+      ],
+      "spearman_vs_round_B": 0.9979255549659211
+    },
+    {
+      "name": "shallow_mean",
+      "c8_auc": 0.7326160979497212,
+      "macro_delta_vs_w02": 0.00019416068970514732,
+      "c8_delta_vs_round_B": -0.0006810113743388468,
+      "patient_bootstrap_95_delta_vs_round_B": [
+        -0.004896678762171406,
+        0.004048163782756606
+      ],
+      "spearman_vs_round_B": 0.9965438979354565
+    },
+    {
+      "name": "shallow_attention",
+      "c8_auc": 0.7322103890458596,
+      "macro_delta_vs_w02": 0.0001535897993189872,
+      "c8_delta_vs_round_B": -0.0010867202782004481,
+      "patient_bootstrap_95_delta_vs_round_B": [
+        -0.0050683202314103035,
+        0.003447380812390743
+      ],
+      "spearman_vs_round_B": 0.9964385210046742
+    },
+    {
+      "name": "view_gate",
+      "c8_auc": 0.731533000072448,
+      "macro_delta_vs_w02": 8.585090197783529e-05,
+      "c8_delta_vs_round_B": -0.0017641092516119672,
+      "patient_bootstrap_95_delta_vs_round_B": [
+        -0.005865559206103229,
+        0.0016389101395065965
+      ],
+      "spearman_vs_round_B": 0.9972653492176744
+    }
+  ]
+}

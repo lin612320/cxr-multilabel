@@ -31,8 +31,11 @@ g=[set(r['Subject_id'] for r in csv.DictReader(open(DATA/(split+'.csv')))) for s
 val_loader=DataLoader(va,batch_size=32,shuffle=False,num_workers=3,pin_memory=True)
 z=np.load(ROOT/'results/batch_20261125_a/_probs_all/valid_all20.npz'); assert np.array_equal(z['study_ids'].astype(str),va.study_list)
 table=json.load(open(ROOT/'ops/perclass_w02.json'))['per_class_members']; member='i05_efficientnetv2s_full_e6_grouped_hflip_s7'
-assert [c for c,ms in table.items() if member in ms]==['c8']
+assert [c for c,ms in table.items() if member in ms]==['c2','c8']
 other=np.sum([z[m+'__probs'][:,7].astype(float) for m in table['c8'] if m!=member],axis=0)
+other2=np.sum([z[m+'__probs'][:,1].astype(float) for m in table['c2'] if m!=member],axis=0)
+base2=roc_auc_score(Y[:,1],(other2+z[member+'__probs'][:,1])/len(table['c2']))
+base8=roc_auc_score(Y[:,7],(other+z[member+'__probs'][:,7])/len(table['c8']))
 @torch.no_grad()
 def evaluate(model):
     model.eval(); acc=np.zeros((859,10),np.float64); count=np.zeros(859)
@@ -41,7 +44,8 @@ def evaluate(model):
         with torch.amp.autocast('cuda',dtype=torch.float16): p=model(x).sigmoid().float().cpu().numpy()
         ix=b['study_idx'].numpy(); np.add.at(acc,ix,p); np.add.at(count,ix,1)
     assert (count>0).all(); p=acc/count[:,None]
-    return p,dict(single_c8=float(roc_auc_score(Y[:,7],p[:,7])),ensemble_c8=float(roc_auc_score(Y[:,7],(other+p[:,7])/4)))
+    a2=float(roc_auc_score(Y[:,1],(other2+p[:,1])/len(table['c2']))); a8=float(roc_auc_score(Y[:,7],(other+p[:,7])/len(table['c8'])))
+    return p,dict(single_c8=float(roc_auc_score(Y[:,7],p[:,7])),ensemble_c8=a8,ensemble_c2=a2,delta_macro_replace_i05=(a2-base2+a8-base8)/10)
 common=dict(seed=20261029,epochs=3,lr=2e-5,weight_decay=1e-4,freeze_first_blocks=4,batch_size=32,train_images=30344,study_equal=True,batchnorm_frozen=True)
 configs={mode:dict(common,focus_c8=(mode=='specialist')) for mode in ('control','specialist')}
 assert [k for k in configs['control'] if configs['control'][k]!=configs['specialist'][k]]==['focus_c8']

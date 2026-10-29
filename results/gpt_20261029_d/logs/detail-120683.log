@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/scc/pb24010438/projects/cxr-multilabel/tests/gpt_d_detail.py", line 70, in <module>
+    for f in ([0] if args.stage=='full' else [int(x) for x in args.folds.split(',')]): run(args.stage,f,args.epochs)
+                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/scc/pb24010438/projects/cxr-multilabel/tests/gpt_d_detail.py", line 64, in run
+    prob=logits.float().sigmoid(); uniq,inv=torch.unique(si,return_inverse=True); cnt=torch.bincount(inv,minlength=len(uniq)).float(); pp=torch.zeros((len(uniq),10),device='cuda').index_add(0,inv,prob)/cnt[:,None]; ys=torch.zeros_like(pp).index_add(0,inv,y)/cnt[:,None]; pp=pp.clamp(1e-6,1-1e-6); loss=-(pw*ys*pp.log()+(1-ys)*torch.log1p(-pp)).mean(); assert torch.isfinite(loss); scaler.scale(loss).backward(); scaler.unscale_(opt); norm=torch.nn.utils.clip_grad_norm_(model.parameters(),5.); assert torch.isfinite(norm); scaler.step(opt); scaler.update(); steps+=1; losses.append(float(loss.detach()))
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     ^^^^^^^^^^^^^^^^^^^^
+AssertionError

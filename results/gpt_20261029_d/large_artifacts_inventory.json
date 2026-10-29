@@ -1,0 +1,198 @@
+[
+  {
+    "path": "results/gpt_20261029_d/detail_cache/native_crops.npy",
+    "bytes": 6959923328
+  },
+  {
+    "path": "results/gpt_20261029_d/detail_global_only/full/fold0/low/final.pth",
+    "bytes": 81574267
+  },
+  {
+    "path": "results/gpt_20261029_d/detail_global_only/full/fold0/raw/final.pth",
+    "bytes": 81574267
+  },
+  {
+    "path": "results/gpt_20261029_d/deployment/fullnetwork_auc/common_model/g04_densenet201_320_e10_s42_full.pth",
+    "bytes": 38018581
+  },
+  {
+    "path": "results/gpt_20261029_d/deployment/fullnetwork_auc/common_model/k02_effv2s_320_e25_s42_full.pth",
+    "bytes": 41629939
+  },
+  {
+    "path": "results/gpt_20261029_d/deployment/fullnetwork_auc/common_model/w02_convnextbase_full_e10_grouped_hflip_s7.pth",
+    "bytes": 175607721
+  },
+  {
+    "path": "results/gpt_20261029_d/deployment/fullnetwork_auc/common_model/d_fullnetwork_auc_full_20261029.pth",
+    "bytes": 41633283
+  },
+  {
+    "path": "results/gpt_20261029_d/deployment/fullnetwork_auc/common_model/k04_convnext_s_320_e25_s42_full.pth",
+    "bytes": 99290911
+  },
+  {
+    "path": "results/gpt_20261029_d/deployment/fullnetwork_auc/common_model/m02_convnext_t_ssl_320_e10_s42_full.pth",
+    "bytes": 55844835
+  },
+  {
+    "path": "results/gpt_20261029_d/deployment/fullnetwork_auc/common_model/t02_efficientnetv2s_full_e8_grouped_hflip_s7.pth",
+    "bytes": 41644743
+  },
+  {
+    "path": "results/gpt_20261029_d/deployment/fullnetwork_auc/swap/model/g04_densenet201_320_e10_s42_full.pth",
+    "bytes": 38018581
+  },
+  {
+    "path": "results/gpt_20261029_d/deployment/fullnetwork_auc/swap/model/w02_convnextbase_full_e10_grouped_hflip_s7.pth",
+    "bytes": 175607721
+  },
+  {
+    "path": "results/gpt_20261029_d/deployment/fullnetwork_auc/swap/model/d_fullnetwork_auc_full_20261029.pth",
+    "bytes": 41633283
+  },
+  {
+    "path": "results/gpt_20261029_d/deployment/fullnetwork_auc/swap/model/k04_convnext_s_320_e25_s42_full.pth",
+    "bytes": 99290911
+  },
+  {
+    "path": "results/gpt_20261029_d/deployment/fullnetwork_auc/swap/model/m02_convnext_t_ssl_320_e10_s42_full.pth",
+    "bytes": 55844835
+  },
+  {
+    "path": "results/gpt_20261029_d/deployment/fullnetwork_auc/swap/model/t02_efficientnetv2s_full_e8_grouped_hflip_s7.pth",
+    "bytes": 41644743
+  },
+  {
+    "path": "results/gpt_20261029_d/deployment/fullnetwork_auc/swap/model/k02_effv2s_320_e25_s42_full.pth",
+    "bytes": 41629939
+  },
+  {
+    "path": "results/gpt_20261029_d/deployment/fullnetwork_bce/common_model/g04_densenet201_320_e10_s42_full.pth",
+    "bytes": 38018581
+  },
+  {
+    "path": "results/gpt_20261029_d/deployment/fullnetwork_bce/common_model/k04_convnext_s_320_e25_s42_full.pth",
+    "bytes": 99290911
+  },
+  {
+    "path": "results/gpt_20261029_d/deployment/fullnetwork_bce/common_model/t02_efficientnetv2s_full_e8_grouped_hflip_s7.pth",
+    "bytes": 41644743
+  },
+  {
+    "path": "results/gpt_20261029_d/deployment/fullnetwork_bce/common_model/w02_convnextbase_full_e10_grouped_hflip_s7.pth",
+    "bytes": 175607721
+  },
+  {
+    "path": "results/gpt_20261029_d/deployment/fullnetwork_bce/common_model/d_fullnetwork_bce_full_20261029.pth",
+    "bytes": 41633283
+  },
+  {
+    "path": "results/gpt_20261029_d/deployment/fullnetwork_bce/common_model/k02_effv2s_320_e25_s42_full.pth",
+    "bytes": 41629939
+  },
+  {
+    "path": "results/gpt_20261029_d/deployment/fullnetwork_bce/common_model/m02_convnext_t_ssl_320_e10_s42_full.pth",
+    "bytes": 55844835
+  },
+  {
+    "path": "results/gpt_20261029_d/deployment/fullnetwork_bce/swap/model/w02_convnextbase_full_e10_grouped_hflip_s7.pth",
+    "bytes": 175607721
+  },
+  {
+    "path": "results/gpt_20261029_d/deployment/fullnetwork_bce/swap/model/d_fullnetwork_bce_full_20261029.pth",
+    "bytes": 41633283
+  },
+  {
+    "path": "results/gpt_20261029_d/deployment/fullnetwork_bce/swap/model/k02_effv2s_320_e25_s42_full.pth",
+    "bytes": 41629939
+  },
+  {
+    "path": "results/gpt_20261029_d/deployment/fullnetwork_bce/swap/model/m02_convnext_t_ssl_320_e10_s42_full.pth",
+    "bytes": 55844835
+  },
+  {
+    "path": "results/gpt_20261029_d/deployment/fullnetwork_bce/swap/model/g04_densenet201_320_e10_s42_full.pth",
+    "bytes": 38018581
+  },
+  {
+    "path": "results/gpt_20261029_d/deployment/fullnetwork_bce/swap/model/k04_convnext_s_320_e25_s42_full.pth",
+    "bytes": 99290911
+  },
+  {
+    "path": "results/gpt_20261029_d/deployment/fullnetwork_bce/swap/model/t02_efficientnetv2s_full_e8_grouped_hflip_s7.pth",
+    "bytes": 41644743
+  },
+  {
+    "path": "results/gpt_20261029_d/fullnetwork/full/fold0/bce/final.pth",
+    "bytes": 81574075
+  },
+  {
+    "path": "results/gpt_20261029_d/fullnetwork/full/fold0/auc/final.pth",
+    "bytes": 81574075
+  },
+  {
+    "path": "results/gpt_20261029_d/fullnetwork/oof/fold1/bce/final.pth",
+    "bytes": 81574075
+  },
+  {
+    "path": "results/gpt_20261029_d/fullnetwork/oof/fold1/auc/final.pth",
+    "bytes": 81574075
+  },
+  {
+    "path": "results/gpt_20261029_d/fullnetwork/oof/fold0/bce/final.pth",
+    "bytes": 81574075
+  },
+  {
+    "path": "results/gpt_20261029_d/fullnetwork/oof/fold0/auc/final.pth",
+    "bytes": 81574075
+  },
+  {
+    "path": "results/gpt_20261029_d/fullnetwork/oof/fold2/bce/final.pth",
+    "bytes": 81574075
+  },
+  {
+    "path": "results/gpt_20261029_d/fullnetwork/oof/fold2/auc/final.pth",
+    "bytes": 81574075
+  },
+  {
+    "path": "results/gpt_20261029_d/bn_reset/full/fold0/auc/final.pth",
+    "bytes": 81574267
+  },
+  {
+    "path": "results/gpt_20261029_d/bn_reset/full/fold0/bce/final.pth",
+    "bytes": 81574267
+  },
+  {
+    "path": "results/gpt_20261029_d/detail/oof/fold1/low/final.pth",
+    "bytes": 81680567
+  },
+  {
+    "path": "results/gpt_20261029_d/detail/oof/fold1/raw/final.pth",
+    "bytes": 81680567
+  },
+  {
+    "path": "results/gpt_20261029_d/detail/oof/fold0/low/final.pth",
+    "bytes": 81680567
+  },
+  {
+    "path": "results/gpt_20261029_d/detail/oof/fold0/raw/final.pth",
+    "bytes": 81680567
+  },
+  {
+    "path": "results/gpt_20261029_d/detail/oof/fold2/low/final.pth",
+    "bytes": 81680567
+  },
+  {
+    "path": "results/gpt_20261029_d/detail/oof/fold2/raw/final.pth",
+    "bytes": 81680567
+  },
+  {
+    "path": "results/gpt_20261029_d/detail/full/fold0/low/final.pth",
+    "bytes": 81680567
+  },
+  {
+    "path": "results/gpt_20261029_d/detail/full/fold0/raw/final.pth",
+    "bytes": 81680567
+  }
+]

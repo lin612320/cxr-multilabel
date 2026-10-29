@@ -1,0 +1,9 @@
+RAW_MEMBER d_fullnetwork_bce_full_20261029 2218
+RAW_MEMBER g04_densenet201_320_e10_s42_full 2218
+RAW_MEMBER k02_effv2s_320_e25_s42_full 2218
+RAW_MEMBER k04_convnext_s_320_e25_s42_full 2218
+RAW_MEMBER m02_convnext_t_ssl_320_e10_s42_full 2218
+RAW_MEMBER t02_efficientnetv2s_full_e8_grouped_hflip_s7 2218
+RAW_MEMBER w02_convnextbase_full_e10_grouped_hflip_s7 2218
+RAW_REPRODUCTION_DONE {'studies': 1414, 'images': 2218, 'rows': 14140, 'bytes': 538781, 'sha256': 'e7cf9f862517d992b055a3fa023351f59630ef291a81a601853d9430a44297ad', 'seconds': 208.98653531074524, 'actual_T4_latency': 'unmeasured', 'byte_identical': True, 'max_abs': 0.0, 'changed_values': 0}
+D_CANDIDATE_DONE fullnetwork_bce_swap {'macro': 0.8226511801975211, 'per_class': [0.7669660678642715, 0.8832938778194253, 0.8063265415262848, 0.7736483974120621, 0.8836313697989715, 0.7901361896714547, 0.7983747996701366, 0.7307469390712165, 0.9130409657120843, 0.8803466534293041]} {'studies': 1414, 'images': 2218, 'rows': 14140, 'bytes': 538781, 'sha256': 'e7cf9f862517d992b055a3fa023351f59630ef291a81a601853d9430a44297ad', 'seconds': 208.98653531074524, 'actual_T4_latency': 'unmeasured', 'byte_identical': True, 'max_abs': 0.0, 'changed_values': 0}

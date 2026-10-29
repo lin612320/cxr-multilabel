@@ -1,0 +1,96 @@
+{
+  "candidate": "fullnetwork_bce_swap",
+  "config": {
+    "family": "fullnetwork",
+    "arm": "bce",
+    "new_member": "d_fullnetwork_bce_full_20261029",
+    "blend": 0.0
+  },
+  "status": "PASS cached and full raw test reproduction; online untested",
+  "online_status": "not submitted",
+  "train_images": 30344,
+  "valid": {
+    "macro": 0.8226511801975211,
+    "per_class": [
+      0.7669660678642715,
+      0.8832938778194253,
+      0.8063265415262848,
+      0.7736483974120621,
+      0.8836313697989715,
+      0.7901361896714547,
+      0.7983747996701366,
+      0.7307469390712165,
+      0.9130409657120843,
+      0.8803466534293041
+    ]
+  },
+  "compact_valid_max_abs": 0.0,
+  "sha256": "e7cf9f862517d992b055a3fa023351f59630ef291a81a601853d9430a44297ad",
+  "total_model_bytes": 493671711,
+  "actual_T4_latency": "unmeasured",
+  "source_checkpoint_sha256": "ba761535fa176329613f08c7284c828bb8bf52fbdb8bea4dfa6faa8ebdcafb70",
+  "model_files": [
+    {
+      "name": "candidate.json",
+      "bytes": 112,
+      "sha256": "0f2f886e6499b37edd5a4d0bf415424be81bd18ed9748d26cbfeb2205a0d5d3d"
+    },
+    {
+      "name": "d_fullnetwork_bce_full_20261029.pth",
+      "bytes": 41633283,
+      "sha256": "54d1595c2a6f3a6fe23cc2f9ff69509cc5c4127f7c06172f8523148f5e0976c1"
+    },
+    {
+      "name": "g04_densenet201_320_e10_s42_full.pth",
+      "bytes": 38018581,
+      "sha256": "a050eb4223a614d80b5a3905bca18deb6b778258f874378645518e1e77f05b17"
+    },
+    {
+      "name": "k02_effv2s_320_e25_s42_full.pth",
+      "bytes": 41629939,
+      "sha256": "65006cabcdbab2016f7bb12b57634727ca98fa33a163724be23f7970c1e3b659"
+    },
+    {
+      "name": "k04_convnext_s_320_e25_s42_full.pth",
+      "bytes": 99290911,
+      "sha256": "4a67f28168d4f16c3f5366dbaf8c89e9409fc7d34dfa078b6ff55203b4dfcba0"
+    },
+    {
+      "name": "m02_convnext_t_ssl_320_e10_s42_full.pth",
+      "bytes": 55844835,
+      "sha256": "4be02fa74832d4ab737df3e970f7e016ca99223c650efc1e47ae9eb6de52875f"
+    },
+    {
+      "name": "norm_stats.json",
+      "bytes": 306,
+      "sha256": "8670d21cf4f632d8670cc127bd5d50277f0f26b4677d7e2e536d3273128c6e50"
+    },
+    {
+      "name": "per_class_members.json",
+      "bytes": 1280,
+      "sha256": "293440cd2f8b306df82c7ede6158d98fc67fdf5be9ac70a04bb3504d4909a1b6"
+    },
+    {
+      "name": "t02_efficientnetv2s_full_e8_grouped_hflip_s7.pth",
+      "bytes": 41644743,
+      "sha256": "01b2215de42e47927112639f8cd7bcb81f0b6a266af2b67e711eaf6de9130682"
+    },
+    {
+      "name": "w02_convnextbase_full_e10_grouped_hflip_s7.pth",
+      "bytes": 175607721,
+      "sha256": "c963536e673c386e948d092af789a847633290da957b0765d63dafe670a7fae9"
+    }
+  ],
+  "raw_reproduction": {
+    "studies": 1414,
+    "images": 2218,
+    "rows": 14140,
+    "bytes": 538781,
+    "sha256": "e7cf9f862517d992b055a3fa023351f59630ef291a81a601853d9430a44297ad",
+    "seconds": 208.98653531074524,
+    "actual_T4_latency": "unmeasured",
+    "byte_identical": true,
+    "max_abs": 0.0,
+    "changed_values": 0
+  }
+}

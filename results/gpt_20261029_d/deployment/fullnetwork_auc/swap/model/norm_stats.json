@@ -1,0 +1,6 @@
+{
+  "mean": 0.492905,
+  "std": 0.293502,
+  "source": "cache/v1_320/stats_train.json",
+  "note": "train split、5000 张、seed 0 确定性采样得到。训练与推理必须同一口径，否则分数会安静地掉。改这个文件等于改预处理，需重跑 predict.py --verify-against 确认。"
+}

@@ -1,0 +1,1386 @@
+{
+  "config": {
+    "stage": "oof",
+    "fold": 2,
+    "epochs": 3,
+    "seed": 20261030,
+    "model": "efficientnet_v2_s",
+    "batch_images": 64,
+    "lr": 1e-05,
+    "head_lr_mult": 10.0,
+    "weight_decay": 0.0001,
+    "hflip": 0.5,
+    "margin": 1.0,
+    "auxiliary_lr": 0.05,
+    "source": "results/gpt_20261029_c/oof/fold2/epoch_06.pth",
+    "source_sha256": "30ac5a4ac8cd0971196bc80d420fe5e44e994e54a213794ae1d38f10fbc248ed",
+    "norm_mean": 0.49273252783394633,
+    "norm_std": 0.2935895230280916,
+    "aggregation": "study mean probabilities; one loss contribution per study",
+    "precision": "AMP FP16 forward; FP32 loss",
+    "loss": "auc",
+    "bn_buffers": "restored from pre-finetune train-only checkpoint"
+  },
+  "job": "120672",
+  "train_images": 20274,
+  "train_studies": 12373,
+  "heldout_studies": 6140,
+  "steps": 959,
+  "order_sha256": "d83465d125a94dc98da9bce1d438c3d4cd1a8ca2b568e510447b5dc1111ceec0",
+  "all_trainable_parameters": 20190298,
+  "first_conv_gradient_norm": 0.7818970084190369,
+  "first_conv_change_norm": 0.005493964534252882,
+  "minutes": 2.55117236773173,
+  "macro": 0.7921683183654374,
+  "per_class": [
+    0.6504636947389295,
+    0.817614692495215,
+    0.773142312146604,
+    0.6999880190935317,
+    0.865464706068096,
+    0.7871175923141767,
+    0.8035479424091616,
+    0.7434010065635324,
+    0.9037500789773749,
+    0.8771931388477521
+  ],
+  "checkpoint_sha256": "5d5c54403c1335e6ecd03c311150b31b1b229db6b284e85b16f2977c2b531294",
+  "ablation_job": "120707",
+  "before_reset": {
+    "macro": 0.7913475700431346,
+    "per_class": [
+      0.6415996866938651,
+      0.8197698797644459,
+      0.7712604400844745,
+      0.6984356415755644,
+      0.8662348548418486,
+      0.7868097552886258,
+      0.8038791711239619,
+      0.7452517630146112,
+      0.9033035652825214,
+      0.8769309427614269
+    ]
+  },
+  "buffers": [
+    {
+      "key": "features.0.1.running_mean",
+      "delta_norm": 0.021772194653749466
+    },
+    {
+      "key": "features.0.1.running_var",
+      "delta_norm": 0.23626840114593506
+    },
+    {
+      "key": "features.0.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.1.0.block.0.1.running_mean",
+      "delta_norm": 0.06184889003634453
+    },
+    {
+      "key": "features.1.0.block.0.1.running_var",
+      "delta_norm": 0.7418971061706543
+    },
+    {
+      "key": "features.1.0.block.0.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.1.1.block.0.1.running_mean",
+      "delta_norm": 0.2746201753616333
+    },
+    {
+      "key": "features.1.1.block.0.1.running_var",
+      "delta_norm": 1.897552251815796
+    },
+    {
+      "key": "features.1.1.block.0.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.2.0.block.0.1.running_mean",
+      "delta_norm": 0.594936192035675
+    },
+    {
+      "key": "features.2.0.block.0.1.running_var",
+      "delta_norm": 7.365763187408447
+    },
+    {
+      "key": "features.2.0.block.0.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.2.0.block.1.1.running_mean",
+      "delta_norm": 0.1600513905286789
+    },
+    {
+      "key": "features.2.0.block.1.1.running_var",
+      "delta_norm": 3.6144514083862305
+    },
+    {
+      "key": "features.2.0.block.1.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.2.1.block.0.1.running_mean",
+      "delta_norm": 0.40012872219085693
+    },
+    {
+      "key": "features.2.1.block.0.1.running_var",
+      "delta_norm": 6.767555236816406
+    },
+    {
+      "key": "features.2.1.block.0.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.2.1.block.1.1.running_mean",
+      "delta_norm": 0.02499530464410782
+    },
+    {
+      "key": "features.2.1.block.1.1.running_var",
+      "delta_norm": 0.10664567351341248
+    },
+    {
+      "key": "features.2.1.block.1.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.2.2.block.0.1.running_mean",
+      "delta_norm": 0.347737580537796
+    },
+    {
+      "key": "features.2.2.block.0.1.running_var",
+      "delta_norm": 7.340821743011475
+    },
+    {
+      "key": "features.2.2.block.0.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.2.2.block.1.1.running_mean",
+      "delta_norm": 0.01675301231443882
+    },
+    {
+      "key": "features.2.2.block.1.1.running_var",
+      "delta_norm": 0.03144173324108124
+    },
+    {
+      "key": "features.2.2.block.1.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.2.3.block.0.1.running_mean",
+      "delta_norm": 0.5060133934020996
+    },
+    {
+      "key": "features.2.3.block.0.1.running_var",
+      "delta_norm": 6.121082782745361
+    },
+    {
+      "key": "features.2.3.block.0.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.2.3.block.1.1.running_mean",
+      "delta_norm": 0.020521797239780426
+    },
+    {
+      "key": "features.2.3.block.1.1.running_var",
+      "delta_norm": 0.009180724620819092
+    },
+    {
+      "key": "features.2.3.block.1.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.3.0.block.0.1.running_mean",
+      "delta_norm": 0.6461880803108215
+    },
+    {
+      "key": "features.3.0.block.0.1.running_var",
+      "delta_norm": 40.671382904052734
+    },
+    {
+      "key": "features.3.0.block.0.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.3.0.block.1.1.running_mean",
+      "delta_norm": 0.025608113035559654
+    },
+    {
+      "key": "features.3.0.block.1.1.running_var",
+      "delta_norm": 0.5089213252067566
+    },
+    {
+      "key": "features.3.0.block.1.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.3.1.block.0.1.running_mean",
+      "delta_norm": 0.42638376355171204
+    },
+    {
+      "key": "features.3.1.block.0.1.running_var",
+      "delta_norm": 6.966851711273193
+    },
+    {
+      "key": "features.3.1.block.0.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.3.1.block.1.1.running_mean",
+      "delta_norm": 0.015363238751888275
+    },
+    {
+      "key": "features.3.1.block.1.1.running_var",
+      "delta_norm": 0.009874016977846622
+    },
+    {
+      "key": "features.3.1.block.1.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.3.2.block.0.1.running_mean",
+      "delta_norm": 0.6064372062683105
+    },
+    {
+      "key": "features.3.2.block.0.1.running_var",
+      "delta_norm": 5.347573280334473
+    },
+    {
+      "key": "features.3.2.block.0.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.3.2.block.1.1.running_mean",
+      "delta_norm": 0.018297113478183746
+    },
+    {
+      "key": "features.3.2.block.1.1.running_var",
+      "delta_norm": 0.004052920266985893
+    },
+    {
+      "key": "features.3.2.block.1.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.3.3.block.0.1.running_mean",
+      "delta_norm": 0.9993643164634705
+    },
+    {
+      "key": "features.3.3.block.0.1.running_var",
+      "delta_norm": 6.100764274597168
+    },
+    {
+      "key": "features.3.3.block.0.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.3.3.block.1.1.running_mean",
+      "delta_norm": 0.02315024845302105
+    },
+    {
+      "key": "features.3.3.block.1.1.running_var",
+      "delta_norm": 0.004949592985212803
+    },
+    {
+      "key": "features.3.3.block.1.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.4.0.block.0.1.running_mean",
+      "delta_norm": 0.27791446447372437
+    },
+    {
+      "key": "features.4.0.block.0.1.running_var",
+      "delta_norm": 7.1907429695129395
+    },
+    {
+      "key": "features.4.0.block.0.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.4.0.block.1.1.running_mean",
+      "delta_norm": 0.017638452351093292
+    },
+    {
+      "key": "features.4.0.block.1.1.running_var",
+      "delta_norm": 0.08449310064315796
+    },
+    {
+      "key": "features.4.0.block.1.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.4.0.block.3.1.running_mean",
+      "delta_norm": 0.09885253012180328
+    },
+    {
+      "key": "features.4.0.block.3.1.running_var",
+      "delta_norm": 0.18394474685192108
+    },
+    {
+      "key": "features.4.0.block.3.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.4.1.block.0.1.running_mean",
+      "delta_norm": 0.0027506535407155752
+    },
+    {
+      "key": "features.4.1.block.0.1.running_var",
+      "delta_norm": 2.240678071975708
+    },
+    {
+      "key": "features.4.1.block.0.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.4.1.block.1.1.running_mean",
+      "delta_norm": 0.0177898146212101
+    },
+    {
+      "key": "features.4.1.block.1.1.running_var",
+      "delta_norm": 0.012617611326277256
+    },
+    {
+      "key": "features.4.1.block.1.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.4.1.block.3.1.running_mean",
+      "delta_norm": 0.02222050167620182
+    },
+    {
+      "key": "features.4.1.block.3.1.running_var",
+      "delta_norm": 0.0046421242877841
+    },
+    {
+      "key": "features.4.1.block.3.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.4.2.block.0.1.running_mean",
+      "delta_norm": 0.27800193428993225
+    },
+    {
+      "key": "features.4.2.block.0.1.running_var",
+      "delta_norm": 3.7355620861053467
+    },
+    {
+      "key": "features.4.2.block.0.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.4.2.block.1.1.running_mean",
+      "delta_norm": 0.016326267272233963
+    },
+    {
+      "key": "features.4.2.block.1.1.running_var",
+      "delta_norm": 0.014494674280285835
+    },
+    {
+      "key": "features.4.2.block.1.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.4.2.block.3.1.running_mean",
+      "delta_norm": 0.02141411229968071
+    },
+    {
+      "key": "features.4.2.block.3.1.running_var",
+      "delta_norm": 0.012845851480960846
+    },
+    {
+      "key": "features.4.2.block.3.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.4.3.block.0.1.running_mean",
+      "delta_norm": 0.26752084493637085
+    },
+    {
+      "key": "features.4.3.block.0.1.running_var",
+      "delta_norm": 3.863351821899414
+    },
+    {
+      "key": "features.4.3.block.0.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.4.3.block.1.1.running_mean",
+      "delta_norm": 0.014412752352654934
+    },
+    {
+      "key": "features.4.3.block.1.1.running_var",
+      "delta_norm": 0.01794757880270481
+    },
+    {
+      "key": "features.4.3.block.1.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.4.3.block.3.1.running_mean",
+      "delta_norm": 0.020028207451105118
+    },
+    {
+      "key": "features.4.3.block.3.1.running_var",
+      "delta_norm": 0.0036636495497077703
+    },
+    {
+      "key": "features.4.3.block.3.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.4.4.block.0.1.running_mean",
+      "delta_norm": 0.39188963174819946
+    },
+    {
+      "key": "features.4.4.block.0.1.running_var",
+      "delta_norm": 5.088036060333252
+    },
+    {
+      "key": "features.4.4.block.0.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.4.4.block.1.1.running_mean",
+      "delta_norm": 0.01373602356761694
+    },
+    {
+      "key": "features.4.4.block.1.1.running_var",
+      "delta_norm": 0.040935732424259186
+    },
+    {
+      "key": "features.4.4.block.1.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.4.4.block.3.1.running_mean",
+      "delta_norm": 0.03171857073903084
+    },
+    {
+      "key": "features.4.4.block.3.1.running_var",
+      "delta_norm": 0.010295695625245571
+    },
+    {
+      "key": "features.4.4.block.3.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.4.5.block.0.1.running_mean",
+      "delta_norm": 0.4026917815208435
+    },
+    {
+      "key": "features.4.5.block.0.1.running_var",
+      "delta_norm": 6.802789688110352
+    },
+    {
+      "key": "features.4.5.block.0.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.4.5.block.1.1.running_mean",
+      "delta_norm": 0.00995567999780178
+    },
+    {
+      "key": "features.4.5.block.1.1.running_var",
+      "delta_norm": 0.029891103506088257
+    },
+    {
+      "key": "features.4.5.block.1.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.4.5.block.3.1.running_mean",
+      "delta_norm": 0.020423168316483498
+    },
+    {
+      "key": "features.4.5.block.3.1.running_var",
+      "delta_norm": 0.012235570698976517
+    },
+    {
+      "key": "features.4.5.block.3.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.5.0.block.0.1.running_mean",
+      "delta_norm": 0.5359877943992615
+    },
+    {
+      "key": "features.5.0.block.0.1.running_var",
+      "delta_norm": 20.58294105529785
+    },
+    {
+      "key": "features.5.0.block.0.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.5.0.block.1.1.running_mean",
+      "delta_norm": 0.026668954640626907
+    },
+    {
+      "key": "features.5.0.block.1.1.running_var",
+      "delta_norm": 0.05605514347553253
+    },
+    {
+      "key": "features.5.0.block.1.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.5.0.block.3.1.running_mean",
+      "delta_norm": 0.042684148997068405
+    },
+    {
+      "key": "features.5.0.block.3.1.running_var",
+      "delta_norm": 0.09460120648145676
+    },
+    {
+      "key": "features.5.0.block.3.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.5.1.block.0.1.running_mean",
+      "delta_norm": 0.003253868781030178
+    },
+    {
+      "key": "features.5.1.block.0.1.running_var",
+      "delta_norm": 2.3965675830841064
+    },
+    {
+      "key": "features.5.1.block.0.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.5.1.block.1.1.running_mean",
+      "delta_norm": 0.01967475563287735
+    },
+    {
+      "key": "features.5.1.block.1.1.running_var",
+      "delta_norm": 0.02243817038834095
+    },
+    {
+      "key": "features.5.1.block.1.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.5.1.block.3.1.running_mean",
+      "delta_norm": 0.023632213473320007
+    },
+    {
+      "key": "features.5.1.block.3.1.running_var",
+      "delta_norm": 0.0024733846075832844
+    },
+    {
+      "key": "features.5.1.block.3.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.5.2.block.0.1.running_mean",
+      "delta_norm": 0.10635893791913986
+    },
+    {
+      "key": "features.5.2.block.0.1.running_var",
+      "delta_norm": 3.5437090396881104
+    },
+    {
+      "key": "features.5.2.block.0.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.5.2.block.1.1.running_mean",
+      "delta_norm": 0.020573636516928673
+    },
+    {
+      "key": "features.5.2.block.1.1.running_var",
+      "delta_norm": 0.026336045935750008
+    },
+    {
+      "key": "features.5.2.block.1.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.5.2.block.3.1.running_mean",
+      "delta_norm": 0.020099960267543793
+    },
+    {
+      "key": "features.5.2.block.3.1.running_var",
+      "delta_norm": 0.0035176004748791456
+    },
+    {
+      "key": "features.5.2.block.3.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.5.3.block.0.1.running_mean",
+      "delta_norm": 0.48008063435554504
+    },
+    {
+      "key": "features.5.3.block.0.1.running_var",
+      "delta_norm": 6.207653999328613
+    },
+    {
+      "key": "features.5.3.block.0.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.5.3.block.1.1.running_mean",
+      "delta_norm": 0.018255939707159996
+    },
+    {
+      "key": "features.5.3.block.1.1.running_var",
+      "delta_norm": 0.028344057500362396
+    },
+    {
+      "key": "features.5.3.block.1.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.5.3.block.3.1.running_mean",
+      "delta_norm": 0.018173962831497192
+    },
+    {
+      "key": "features.5.3.block.3.1.running_var",
+      "delta_norm": 0.008948826231062412
+    },
+    {
+      "key": "features.5.3.block.3.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.5.4.block.0.1.running_mean",
+      "delta_norm": 0.41206303238868713
+    },
+    {
+      "key": "features.5.4.block.0.1.running_var",
+      "delta_norm": 6.966591835021973
+    },
+    {
+      "key": "features.5.4.block.0.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.5.4.block.1.1.running_mean",
+      "delta_norm": 0.02426813542842865
+    },
+    {
+      "key": "features.5.4.block.1.1.running_var",
+      "delta_norm": 0.027368979528546333
+    },
+    {
+      "key": "features.5.4.block.1.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.5.4.block.3.1.running_mean",
+      "delta_norm": 0.021791424602270126
+    },
+    {
+      "key": "features.5.4.block.3.1.running_var",
+      "delta_norm": 0.0036138826981186867
+    },
+    {
+      "key": "features.5.4.block.3.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.5.5.block.0.1.running_mean",
+      "delta_norm": 0.3424428105354309
+    },
+    {
+      "key": "features.5.5.block.0.1.running_var",
+      "delta_norm": 5.155714988708496
+    },
+    {
+      "key": "features.5.5.block.0.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.5.5.block.1.1.running_mean",
+      "delta_norm": 0.023642534390091896
+    },
+    {
+      "key": "features.5.5.block.1.1.running_var",
+      "delta_norm": 0.027693677693605423
+    },
+    {
+      "key": "features.5.5.block.1.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.5.5.block.3.1.running_mean",
+      "delta_norm": 0.024806279689073563
+    },
+    {
+      "key": "features.5.5.block.3.1.running_var",
+      "delta_norm": 0.003822755068540573
+    },
+    {
+      "key": "features.5.5.block.3.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.5.6.block.0.1.running_mean",
+      "delta_norm": 0.3595707416534424
+    },
+    {
+      "key": "features.5.6.block.0.1.running_var",
+      "delta_norm": 6.765567302703857
+    },
+    {
+      "key": "features.5.6.block.0.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.5.6.block.1.1.running_mean",
+      "delta_norm": 0.03592666611075401
+    },
+    {
+      "key": "features.5.6.block.1.1.running_var",
+      "delta_norm": 0.04808341711759567
+    },
+    {
+      "key": "features.5.6.block.1.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.5.6.block.3.1.running_mean",
+      "delta_norm": 0.026897121220827103
+    },
+    {
+      "key": "features.5.6.block.3.1.running_var",
+      "delta_norm": 0.0030398222152143717
+    },
+    {
+      "key": "features.5.6.block.3.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.5.7.block.0.1.running_mean",
+      "delta_norm": 0.5655735731124878
+    },
+    {
+      "key": "features.5.7.block.0.1.running_var",
+      "delta_norm": 5.986704349517822
+    },
+    {
+      "key": "features.5.7.block.0.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.5.7.block.1.1.running_mean",
+      "delta_norm": 0.01867564022541046
+    },
+    {
+      "key": "features.5.7.block.1.1.running_var",
+      "delta_norm": 0.02745317481458187
+    },
+    {
+      "key": "features.5.7.block.1.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.5.7.block.3.1.running_mean",
+      "delta_norm": 0.024296440184116364
+    },
+    {
+      "key": "features.5.7.block.3.1.running_var",
+      "delta_norm": 0.0026193084195256233
+    },
+    {
+      "key": "features.5.7.block.3.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.5.8.block.0.1.running_mean",
+      "delta_norm": 0.6218342185020447
+    },
+    {
+      "key": "features.5.8.block.0.1.running_var",
+      "delta_norm": 5.973442554473877
+    },
+    {
+      "key": "features.5.8.block.0.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.5.8.block.1.1.running_mean",
+      "delta_norm": 0.02335362322628498
+    },
+    {
+      "key": "features.5.8.block.1.1.running_var",
+      "delta_norm": 0.0324660986661911
+    },
+    {
+      "key": "features.5.8.block.1.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.5.8.block.3.1.running_mean",
+      "delta_norm": 0.036399658769369125
+    },
+    {
+      "key": "features.5.8.block.3.1.running_var",
+      "delta_norm": 0.007467819377779961
+    },
+    {
+      "key": "features.5.8.block.3.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.0.block.0.1.running_mean",
+      "delta_norm": 0.672662615776062
+    },
+    {
+      "key": "features.6.0.block.0.1.running_var",
+      "delta_norm": 18.003334045410156
+    },
+    {
+      "key": "features.6.0.block.0.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.0.block.1.1.running_mean",
+      "delta_norm": 0.025656865909695625
+    },
+    {
+      "key": "features.6.0.block.1.1.running_var",
+      "delta_norm": 0.06330559402704239
+    },
+    {
+      "key": "features.6.0.block.1.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.0.block.3.1.running_mean",
+      "delta_norm": 0.2542417347431183
+    },
+    {
+      "key": "features.6.0.block.3.1.running_var",
+      "delta_norm": 0.09966856241226196
+    },
+    {
+      "key": "features.6.0.block.3.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.1.block.0.1.running_mean",
+      "delta_norm": 0.004495170898735523
+    },
+    {
+      "key": "features.6.1.block.0.1.running_var",
+      "delta_norm": 3.3932759761810303
+    },
+    {
+      "key": "features.6.1.block.0.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.1.block.1.1.running_mean",
+      "delta_norm": 0.03208804503083229
+    },
+    {
+      "key": "features.6.1.block.1.1.running_var",
+      "delta_norm": 0.03412164747714996
+    },
+    {
+      "key": "features.6.1.block.1.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.1.block.3.1.running_mean",
+      "delta_norm": 0.05140197277069092
+    },
+    {
+      "key": "features.6.1.block.3.1.running_var",
+      "delta_norm": 0.002496550790965557
+    },
+    {
+      "key": "features.6.1.block.3.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.2.block.0.1.running_mean",
+      "delta_norm": 0.24533268809318542
+    },
+    {
+      "key": "features.6.2.block.0.1.running_var",
+      "delta_norm": 4.338593482971191
+    },
+    {
+      "key": "features.6.2.block.0.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.2.block.1.1.running_mean",
+      "delta_norm": 0.026497473940253258
+    },
+    {
+      "key": "features.6.2.block.1.1.running_var",
+      "delta_norm": 0.029484713450074196
+    },
+    {
+      "key": "features.6.2.block.1.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.2.block.3.1.running_mean",
+      "delta_norm": 0.057386815547943115
+    },
+    {
+      "key": "features.6.2.block.3.1.running_var",
+      "delta_norm": 0.00507673155516386
+    },
+    {
+      "key": "features.6.2.block.3.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.3.block.0.1.running_mean",
+      "delta_norm": 0.2062324434518814
+    },
+    {
+      "key": "features.6.3.block.0.1.running_var",
+      "delta_norm": 4.594094753265381
+    },
+    {
+      "key": "features.6.3.block.0.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.3.block.1.1.running_mean",
+      "delta_norm": 0.024042455479502678
+    },
+    {
+      "key": "features.6.3.block.1.1.running_var",
+      "delta_norm": 0.01770036295056343
+    },
+    {
+      "key": "features.6.3.block.1.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.3.block.3.1.running_mean",
+      "delta_norm": 0.05397858843207359
+    },
+    {
+      "key": "features.6.3.block.3.1.running_var",
+      "delta_norm": 0.003008901374414563
+    },
+    {
+      "key": "features.6.3.block.3.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.4.block.0.1.running_mean",
+      "delta_norm": 0.23576882481575012
+    },
+    {
+      "key": "features.6.4.block.0.1.running_var",
+      "delta_norm": 5.352572917938232
+    },
+    {
+      "key": "features.6.4.block.0.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.4.block.1.1.running_mean",
+      "delta_norm": 0.026681052520871162
+    },
+    {
+      "key": "features.6.4.block.1.1.running_var",
+      "delta_norm": 0.06360048055648804
+    },
+    {
+      "key": "features.6.4.block.1.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.4.block.3.1.running_mean",
+      "delta_norm": 0.03889099135994911
+    },
+    {
+      "key": "features.6.4.block.3.1.running_var",
+      "delta_norm": 0.0024567851796746254
+    },
+    {
+      "key": "features.6.4.block.3.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.5.block.0.1.running_mean",
+      "delta_norm": 0.42650535702705383
+    },
+    {
+      "key": "features.6.5.block.0.1.running_var",
+      "delta_norm": 7.613057613372803
+    },
+    {
+      "key": "features.6.5.block.0.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.5.block.1.1.running_mean",
+      "delta_norm": 0.02214255928993225
+    },
+    {
+      "key": "features.6.5.block.1.1.running_var",
+      "delta_norm": 0.05274202674627304
+    },
+    {
+      "key": "features.6.5.block.1.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.5.block.3.1.running_mean",
+      "delta_norm": 0.0422537587583065
+    },
+    {
+      "key": "features.6.5.block.3.1.running_var",
+      "delta_norm": 0.0038213985972106457
+    },
+    {
+      "key": "features.6.5.block.3.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.6.block.0.1.running_mean",
+      "delta_norm": 0.3976578712463379
+    },
+    {
+      "key": "features.6.6.block.0.1.running_var",
+      "delta_norm": 7.982746601104736
+    },
+    {
+      "key": "features.6.6.block.0.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.6.block.1.1.running_mean",
+      "delta_norm": 0.01957119069993496
+    },
+    {
+      "key": "features.6.6.block.1.1.running_var",
+      "delta_norm": 0.012894812971353531
+    },
+    {
+      "key": "features.6.6.block.1.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.6.block.3.1.running_mean",
+      "delta_norm": 0.04891040548682213
+    },
+    {
+      "key": "features.6.6.block.3.1.running_var",
+      "delta_norm": 0.005922326818108559
+    },
+    {
+      "key": "features.6.6.block.3.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.7.block.0.1.running_mean",
+      "delta_norm": 0.7972931265830994
+    },
+    {
+      "key": "features.6.7.block.0.1.running_var",
+      "delta_norm": 9.552553176879883
+    },
+    {
+      "key": "features.6.7.block.0.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.7.block.1.1.running_mean",
+      "delta_norm": 0.017890647053718567
+    },
+    {
+      "key": "features.6.7.block.1.1.running_var",
+      "delta_norm": 0.009169493801891804
+    },
+    {
+      "key": "features.6.7.block.1.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.7.block.3.1.running_mean",
+      "delta_norm": 0.041515711694955826
+    },
+    {
+      "key": "features.6.7.block.3.1.running_var",
+      "delta_norm": 0.004771215375512838
+    },
+    {
+      "key": "features.6.7.block.3.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.8.block.0.1.running_mean",
+      "delta_norm": 0.8581539392471313
+    },
+    {
+      "key": "features.6.8.block.0.1.running_var",
+      "delta_norm": 9.715998649597168
+    },
+    {
+      "key": "features.6.8.block.0.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.8.block.1.1.running_mean",
+      "delta_norm": 0.020812582224607468
+    },
+    {
+      "key": "features.6.8.block.1.1.running_var",
+      "delta_norm": 0.008433446288108826
+    },
+    {
+      "key": "features.6.8.block.1.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.8.block.3.1.running_mean",
+      "delta_norm": 0.05159924924373627
+    },
+    {
+      "key": "features.6.8.block.3.1.running_var",
+      "delta_norm": 0.003951288294047117
+    },
+    {
+      "key": "features.6.8.block.3.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.9.block.0.1.running_mean",
+      "delta_norm": 1.0258535146713257
+    },
+    {
+      "key": "features.6.9.block.0.1.running_var",
+      "delta_norm": 10.599308013916016
+    },
+    {
+      "key": "features.6.9.block.0.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.9.block.1.1.running_mean",
+      "delta_norm": 0.01981140673160553
+    },
+    {
+      "key": "features.6.9.block.1.1.running_var",
+      "delta_norm": 0.01041302178055048
+    },
+    {
+      "key": "features.6.9.block.1.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.9.block.3.1.running_mean",
+      "delta_norm": 0.06468049436807632
+    },
+    {
+      "key": "features.6.9.block.3.1.running_var",
+      "delta_norm": 0.00404497841373086
+    },
+    {
+      "key": "features.6.9.block.3.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.10.block.0.1.running_mean",
+      "delta_norm": 1.2072275876998901
+    },
+    {
+      "key": "features.6.10.block.0.1.running_var",
+      "delta_norm": 11.616533279418945
+    },
+    {
+      "key": "features.6.10.block.0.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.10.block.1.1.running_mean",
+      "delta_norm": 0.023701515048742294
+    },
+    {
+      "key": "features.6.10.block.1.1.running_var",
+      "delta_norm": 0.00924173928797245
+    },
+    {
+      "key": "features.6.10.block.1.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.10.block.3.1.running_mean",
+      "delta_norm": 0.08413321524858475
+    },
+    {
+      "key": "features.6.10.block.3.1.running_var",
+      "delta_norm": 0.0057285623624920845
+    },
+    {
+      "key": "features.6.10.block.3.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.11.block.0.1.running_mean",
+      "delta_norm": 1.153908610343933
+    },
+    {
+      "key": "features.6.11.block.0.1.running_var",
+      "delta_norm": 13.952218055725098
+    },
+    {
+      "key": "features.6.11.block.0.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.11.block.1.1.running_mean",
+      "delta_norm": 0.04385656490921974
+    },
+    {
+      "key": "features.6.11.block.1.1.running_var",
+      "delta_norm": 0.016507010906934738
+    },
+    {
+      "key": "features.6.11.block.1.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.11.block.3.1.running_mean",
+      "delta_norm": 0.08375124633312225
+    },
+    {
+      "key": "features.6.11.block.3.1.running_var",
+      "delta_norm": 0.008952478878200054
+    },
+    {
+      "key": "features.6.11.block.3.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.12.block.0.1.running_mean",
+      "delta_norm": 1.6973316669464111
+    },
+    {
+      "key": "features.6.12.block.0.1.running_var",
+      "delta_norm": 31.309741973876953
+    },
+    {
+      "key": "features.6.12.block.0.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.12.block.1.1.running_mean",
+      "delta_norm": 0.05491446331143379
+    },
+    {
+      "key": "features.6.12.block.1.1.running_var",
+      "delta_norm": 0.028031786903738976
+    },
+    {
+      "key": "features.6.12.block.1.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.12.block.3.1.running_mean",
+      "delta_norm": 0.08085906505584717
+    },
+    {
+      "key": "features.6.12.block.3.1.running_var",
+      "delta_norm": 0.017838481813669205
+    },
+    {
+      "key": "features.6.12.block.3.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.13.block.0.1.running_mean",
+      "delta_norm": 2.0441415309906006
+    },
+    {
+      "key": "features.6.13.block.0.1.running_var",
+      "delta_norm": 81.25995635986328
+    },
+    {
+      "key": "features.6.13.block.0.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.13.block.1.1.running_mean",
+      "delta_norm": 0.09602704644203186
+    },
+    {
+      "key": "features.6.13.block.1.1.running_var",
+      "delta_norm": 0.0671759620308876
+    },
+    {
+      "key": "features.6.13.block.1.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.13.block.3.1.running_mean",
+      "delta_norm": 0.05316365137696266
+    },
+    {
+      "key": "features.6.13.block.3.1.running_var",
+      "delta_norm": 0.03530324995517731
+    },
+    {
+      "key": "features.6.13.block.3.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.14.block.0.1.running_mean",
+      "delta_norm": 2.4411230087280273
+    },
+    {
+      "key": "features.6.14.block.0.1.running_var",
+      "delta_norm": 130.4551544189453
+    },
+    {
+      "key": "features.6.14.block.0.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.14.block.1.1.running_mean",
+      "delta_norm": 0.12638169527053833
+    },
+    {
+      "key": "features.6.14.block.1.1.running_var",
+      "delta_norm": 0.09284871071577072
+    },
+    {
+      "key": "features.6.14.block.1.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.6.14.block.3.1.running_mean",
+      "delta_norm": 0.09383060038089752
+    },
+    {
+      "key": "features.6.14.block.3.1.running_var",
+      "delta_norm": 0.1368158906698227
+    },
+    {
+      "key": "features.6.14.block.3.1.num_batches_tracked",
+      "delta_norm": 959.0
+    },
+    {
+      "key": "features.7.1.running_mean",
+      "delta_norm": 2.2710089683532715
+    },
+    {
+      "key": "features.7.1.running_var",
+      "delta_norm": 98.25309753417969
+    },
+    {
+      "key": "features.7.1.num_batches_tracked",
+      "delta_norm": 959.0
+    }
+  ]
+}

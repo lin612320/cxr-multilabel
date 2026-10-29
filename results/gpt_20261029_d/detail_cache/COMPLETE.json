@@ -1,0 +1,334 @@
+{
+  "job": "120678",
+  "shape": [
+    33984,
+    2,
+    320,
+    320
+  ],
+  "boxes": [
+    [
+      0.0,
+      0.1,
+      0.6,
+      0.9
+    ],
+    [
+      0.4,
+      0.1,
+      1.0,
+      0.9
+    ]
+  ],
+  "index_sha256": "dd16b879846918d31c70aa227c70912725c82046c658022cacacc239392fba8e",
+  "source": "original JPEG after existing crop_black",
+  "checks": [
+    {
+      "index": 0,
+      "source_shape": [
+        2312,
+        2588
+      ],
+      "cached_global_max_abs": 0,
+      "native_vs_lowres_mae": 1.256865234375
+    },
+    {
+      "index": 1000,
+      "source_shape": [
+        2022,
+        1700
+      ],
+      "cached_global_max_abs": 0,
+      "native_vs_lowres_mae": 0.98896484375
+    },
+    {
+      "index": 2000,
+      "source_shape": [
+        3052,
+        2539
+      ],
+      "cached_global_max_abs": 0,
+      "native_vs_lowres_mae": 0.987373046875
+    },
+    {
+      "index": 3000,
+      "source_shape": [
+        3050,
+        2538
+      ],
+      "cached_global_max_abs": 0,
+      "native_vs_lowres_mae": 1.1609619140625
+    },
+    {
+      "index": 4000,
+      "source_shape": [
+        3050,
+        2538
+      ],
+      "cached_global_max_abs": 0,
+      "native_vs_lowres_mae": 1.0434765625
+    },
+    {
+      "index": 5000,
+      "source_shape": [
+        2140,
+        1760
+      ],
+      "cached_global_max_abs": 0,
+      "native_vs_lowres_mae": 0.857099609375
+    },
+    {
+      "index": 6000,
+      "source_shape": [
+        3035,
+        2241
+      ],
+      "cached_global_max_abs": 0,
+      "native_vs_lowres_mae": 0.9779296875
+    },
+    {
+      "index": 7000,
+      "source_shape": [
+        3044,
+        2492
+      ],
+      "cached_global_max_abs": 0,
+      "native_vs_lowres_mae": 0.8141796875
+    },
+    {
+      "index": 8000,
+      "source_shape": [
+        2539,
+        2936
+      ],
+      "cached_global_max_abs": 0,
+      "native_vs_lowres_mae": 1.2300390625
+    },
+    {
+      "index": 9000,
+      "source_shape": [
+        2538,
+        2630
+      ],
+      "cached_global_max_abs": 0,
+      "native_vs_lowres_mae": 1.6427587890625
+    },
+    {
+      "index": 10000,
+      "source_shape": [
+        2539,
+        2905
+      ],
+      "cached_global_max_abs": 0,
+      "native_vs_lowres_mae": 1.010830078125
+    },
+    {
+      "index": 11000,
+      "source_shape": [
+        2516,
+        3050
+      ],
+      "cached_global_max_abs": 0,
+      "native_vs_lowres_mae": 1.1474951171875
+    },
+    {
+      "index": 12000,
+      "source_shape": [
+        2543,
+        3055
+      ],
+      "cached_global_max_abs": 0,
+      "native_vs_lowres_mae": 1.053779296875
+    },
+    {
+      "index": 13000,
+      "source_shape": [
+        2984,
+        2484
+      ],
+      "cached_global_max_abs": 0,
+      "native_vs_lowres_mae": 1.1449609375
+    },
+    {
+      "index": 14000,
+      "source_shape": [
+        2597,
+        2539
+      ],
+      "cached_global_max_abs": 0,
+      "native_vs_lowres_mae": 1.095517578125
+    },
+    {
+      "index": 15000,
+      "source_shape": [
+        1520,
+        1540
+      ],
+      "cached_global_max_abs": 0,
+      "native_vs_lowres_mae": 1.681494140625
+    },
+    {
+      "index": 16000,
+      "source_shape": [
+        2730,
+        2161
+      ],
+      "cached_global_max_abs": 0,
+      "native_vs_lowres_mae": 1.061357421875
+    },
+    {
+      "index": 17000,
+      "source_shape": [
+        3020,
+        2539
+      ],
+      "cached_global_max_abs": 0,
+      "native_vs_lowres_mae": 1.005869140625
+    },
+    {
+      "index": 18000,
+      "source_shape": [
+        2022,
+        1675
+      ],
+      "cached_global_max_abs": 0,
+      "native_vs_lowres_mae": 0.9552197265625
+    },
+    {
+      "index": 19000,
+      "source_shape": [
+        3052,
+        2539
+      ],
+      "cached_global_max_abs": 0,
+      "native_vs_lowres_mae": 0.7906640625
+    },
+    {
+      "index": 20000,
+      "source_shape": [
+        3036,
+        2535
+      ],
+      "cached_global_max_abs": 0,
+      "native_vs_lowres_mae": 0.813701171875
+    },
+    {
+      "index": 21000,
+      "source_shape": [
+        2543,
+        3052
+      ],
+      "cached_global_max_abs": 0,
+      "native_vs_lowres_mae": 1.37927734375
+    },
+    {
+      "index": 22000,
+      "source_shape": [
+        2446,
+        2501
+      ],
+      "cached_global_max_abs": 0,
+      "native_vs_lowres_mae": 1.4490478515625
+    },
+    {
+      "index": 23000,
+      "source_shape": [
+        2500,
+        2983
+      ],
+      "cached_global_max_abs": 0,
+      "native_vs_lowres_mae": 1.14708984375
+    },
+    {
+      "index": 24000,
+      "source_shape": [
+        2895,
+        2163
+      ],
+      "cached_global_max_abs": 0,
+      "native_vs_lowres_mae": 1.0635009765625
+    },
+    {
+      "index": 25000,
+      "source_shape": [
+        3055,
+        2394
+      ],
+      "cached_global_max_abs": 0,
+      "native_vs_lowres_mae": 0.81240234375
+    },
+    {
+      "index": 26000,
+      "source_shape": [
+        2254,
+        3049
+      ],
+      "cached_global_max_abs": 0,
+      "native_vs_lowres_mae": 1.08916015625
+    },
+    {
+      "index": 27000,
+      "source_shape": [
+        3053,
+        2540
+      ],
+      "cached_global_max_abs": 0,
+      "native_vs_lowres_mae": 0.949638671875
+    },
+    {
+      "index": 28000,
+      "source_shape": [
+        3052,
+        2492
+      ],
+      "cached_global_max_abs": 0,
+      "native_vs_lowres_mae": 0.9109912109375
+    },
+    {
+      "index": 29000,
+      "source_shape": [
+        3055,
+        2160
+      ],
+      "cached_global_max_abs": 0,
+      "native_vs_lowres_mae": 1.178994140625
+    },
+    {
+      "index": 30000,
+      "source_shape": [
+        2021,
+        2021
+      ],
+      "cached_global_max_abs": 0,
+      "native_vs_lowres_mae": 1.391298828125
+    },
+    {
+      "index": 31000,
+      "source_shape": [
+        3051,
+        2539
+      ],
+      "cached_global_max_abs": 0,
+      "native_vs_lowres_mae": 0.9605517578125
+    },
+    {
+      "index": 32000,
+      "source_shape": [
+        2021,
+        2021
+      ],
+      "cached_global_max_abs": 0,
+      "native_vs_lowres_mae": 1.2398779296875
+    },
+    {
+      "index": 33000,
+      "source_shape": [
+        2021,
+        1765
+      ],
+      "cached_global_max_abs": 0,
+      "native_vs_lowres_mae": 1.4441796875
+    }
+  ],
+  "minutes": 17.90309235652288
+}

@@ -1,0 +1,20 @@
+{
+  "stage": "full",
+  "fold": 0,
+  "epochs": 2,
+  "seed": 20261030,
+  "source": "results/batch_20261105_a/i05_efficientnetv2s_full_e6_grouped_hflip_s7/best.pth",
+  "source_sha256": "75e522aac3a8a7652201744a4f4d78d78441897b1830510302368ffbefdb7720",
+  "batch_images": 32,
+  "lr": 1e-05,
+  "head_lr": 0.0001,
+  "weight_decay": 0.0001,
+  "hflip": 0.5,
+  "bn_running_stats": "frozen",
+  "amp_initial_scale": 1024.0,
+  "amp_growth_interval": 1000000,
+  "norm_mean": 0.492905,
+  "norm_std": 0.293502,
+  "views": "global plus two fixed crops, shared backbone",
+  "detail_source": "low"
+}

@@ -1,0 +1,21 @@
+{
+  "stage": "full",
+  "fold": 0,
+  "epochs": 3,
+  "seed": 20261030,
+  "model": "efficientnet_v2_s",
+  "batch_images": 64,
+  "lr": 1e-05,
+  "head_lr_mult": 10.0,
+  "weight_decay": 0.0001,
+  "hflip": 0.5,
+  "margin": 1.0,
+  "auxiliary_lr": 0.05,
+  "source": "results/batch_20261105_a/i05_efficientnetv2s_full_e6_grouped_hflip_s7/best.pth",
+  "source_sha256": "75e522aac3a8a7652201744a4f4d78d78441897b1830510302368ffbefdb7720",
+  "norm_mean": 0.492905,
+  "norm_std": 0.293502,
+  "aggregation": "study mean probabilities; one loss contribution per study",
+  "precision": "AMP FP16 forward; FP32 loss",
+  "loss": "bce"
+}

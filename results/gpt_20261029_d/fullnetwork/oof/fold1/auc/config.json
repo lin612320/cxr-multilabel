@@ -1,0 +1,21 @@
+{
+  "stage": "oof",
+  "fold": 1,
+  "epochs": 3,
+  "seed": 20261030,
+  "model": "efficientnet_v2_s",
+  "batch_images": 64,
+  "lr": 1e-05,
+  "head_lr_mult": 10.0,
+  "weight_decay": 0.0001,
+  "hflip": 0.5,
+  "margin": 1.0,
+  "auxiliary_lr": 0.05,
+  "source": "results/gpt_20261029_c/oof/fold1/epoch_06.pth",
+  "source_sha256": "65c130ee5581172812bba1e5fbcbf4f9077db24d08382a36e99699157fa417d7",
+  "norm_mean": 0.4928456849494492,
+  "norm_std": 0.2935230744511547,
+  "aggregation": "study mean probabilities; one loss contribution per study",
+  "precision": "AMP FP16 forward; FP32 loss",
+  "loss": "auc"
+}

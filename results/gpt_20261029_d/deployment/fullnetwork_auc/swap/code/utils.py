@@ -1,0 +1,523 @@
+#!/usr/bin/env python3
+"""code/utils.py — 预处理、权重装载、study 聚合与 CSV 读写。
+
+`predict.py` 和 `cost.py` **都从这里拿推理逻辑**，不存在第二条推理路径。
+这是官方第 7 条的硬要求（cost.py 必须 import 并调用与 predict.py 相同的
+推理/加载逻辑），所以这个文件里不允许出现「只在计费时走」的分支。
+
+预处理为什么必须逐位复刻 make_cache.py
+--------------------------------------
+训练用的 npy 缓存是这样生成的（scripts/make_cache.py）：
+
+    灰度读 JPEG → 裁四边整行/整列全黑硬补边 → LANCZOS 直接拉伸到 size×size
+    → uint8 存盘；训练时再 /255 并按 train 统计量归一化
+
+推理侧如果少一步或者换了插值方式，输入分布就会和训练时不同 —— 这类错
+不会报错，只会让分数安静地掉。所以这里把常量（DARK / CROP_CAP_FRAC /
+MIN_SIDE）和调用顺序全部照搬，并保留 `reducing_gap=2.0`。
+"""
+
+from __future__ import annotations
+
+import csv
+import json
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+# ---- 与 scripts/make_cache.py 逐字一致的裁边常量 ----
+DARK = 12              # 像素值 <= 此值视为黑
+CROP_CAP_FRAC = 0.15   # 单边最多裁掉短边的 15%（保护影像自身暗边）
+MIN_SIDE = 32          # 裁完小于此值就放弃裁剪
+
+NUM_CLASSES = 10
+PROB_DECIMALS = 6
+IMG_EXTS = (".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff")
+
+BASE_COLUMNS = ["Subject_id", "Study_id", "Predict_class", "Probability"]
+
+# --------------------------------------------------------------------------
+# 最终集成：每类用哪几个成员
+# --------------------------------------------------------------------------
+# 来源：results/batch_20261107_a/_final/pick_report.json 的 per_class_members。
+# 逐类独立选子集是合法的：官方 AUC 是「逐类算完再平均」，所以每一类都可以
+# 有自己的一组模型；约束只有「部署并集 ≤ 500MB」这一条（实际 412.91MB）。
+#
+# 分数记录（官方 valid 859 study macro-AUC）：
+#   并集 7 成员逐类融合 = 0.82208  ← 提交并被接受，线上 77.51
+#   同 7 成员统一平均     = 0.81602
+#   最强单模 v01(e6,s42)  = 0.80540
+# 部署成员表 —— 线上 77.71 那一版（w02 版），权威来源 ops/perclass_w02.json。
+#
+# 2026-10-28 更正：本表长期停留在「线上 77.51」的 7 成员（含 v02/i04，缺 i05/w02），
+# 与 77.71 实际提交的成员集不一致 —— 用旧表跑 predict.py 复现会直接得到错的结果。
+# 现方案 7 成员并集 = g04/i05/k01/k04/m02/t02/w02，fp16 合计 479.11MB。
+# 改本表必须同步 ops/perclass_w02.json 与 submit/README.md，tests/test_submit_perclass.py 会把三者对上。
+PER_CLASS_MEMBERS: dict[str, list[str]] = {
+    "c1": ["k01_convnext_t_320_e25_s7_full",
+          "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+          "w02_convnextbase_full_e10_grouped_hflip_s7"],
+    "c2": ["g04_densenet201_320_e10_s42_full",
+          "i05_efficientnetv2s_full_e6_grouped_hflip_s7"],
+    "c3": ["g04_densenet201_320_e10_s42_full",
+          "k01_convnext_t_320_e25_s7_full",
+          "k04_convnext_s_320_e25_s42_full"],
+    "c4": ["k04_convnext_s_320_e25_s42_full",
+          "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+          "w02_convnextbase_full_e10_grouped_hflip_s7"],
+    "c5": ["g04_densenet201_320_e10_s42_full",
+          "k01_convnext_t_320_e25_s7_full",
+          "m02_convnext_t_ssl_320_e10_s42_full",
+          "w02_convnextbase_full_e10_grouped_hflip_s7"],
+    "c6": ["k04_convnext_s_320_e25_s42_full",
+          "m02_convnext_t_ssl_320_e10_s42_full",
+          "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+          "w02_convnextbase_full_e10_grouped_hflip_s7"],
+    "c7": ["g04_densenet201_320_e10_s42_full",
+          "m02_convnext_t_ssl_320_e10_s42_full",
+          "w02_convnextbase_full_e10_grouped_hflip_s7"],
+    "c8": ["i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+          "k04_convnext_s_320_e25_s42_full",
+          "m02_convnext_t_ssl_320_e10_s42_full",
+          "t02_efficientnetv2s_full_e8_grouped_hflip_s7"],
+    "c9": ["g04_densenet201_320_e10_s42_full",
+          "w02_convnextbase_full_e10_grouped_hflip_s7"],
+    "c10": ["g04_densenet201_320_e10_s42_full",
+           "k01_convnext_t_320_e25_s7_full",
+           "w02_convnextbase_full_e10_grouped_hflip_s7"],
+}
+
+
+def union_members(per_class: dict[str, list[str]] | None = None) -> list[str]:
+    """要部署的成员并集（排序后固定顺序，保证任何机器上顺序一致）。"""
+    sel = per_class or PER_CLASS_MEMBERS
+    out: set[str] = set()
+    for v in sel.values():
+        out.update(v)
+    return sorted(out)
+
+
+def restrict_per_class(members: list[str],
+                       per_class: dict[str, list[str]] | None = None
+                       ) -> dict[str, list[str]]:
+    """把逐类成员表裁剪成「只用这批成员」。
+
+    存在的意义：冒烟测试和单模型计时只想加载 1~2 个成员，但融合逻辑不能因此
+    变成另一套实现。把成员表裁一裁继续走 `fuse_per_class`，融合代码就只有一份。
+
+    某一类在这批成员里一个都不剩时**报错而不是跳过** —— 静默跳过会让那个类的
+    概率变成 0，写出来的 csv 仍然格式合法，是最难发现的一类错。
+    """
+    sel = per_class or PER_CLASS_MEMBERS
+    avail = set(members)
+    out: dict[str, list[str]] = {}
+    for k, v in sel.items():
+        keep = [m for m in v if m in avail]
+        if not keep:
+            raise KeyError(f"{k} 在这批成员里一个都没有（可用: {sorted(avail)}）")
+        out[k] = keep
+    return out
+
+
+# --------------------------------------------------------------------------
+# 日志
+# --------------------------------------------------------------------------
+
+def log(msg: str) -> None:
+    try:
+        print(msg, flush=True)
+    except UnicodeEncodeError:
+        enc = getattr(__import__("sys").stdout, "encoding", None) or "utf-8"
+        print(msg.encode(enc, "replace").decode(enc, "replace"), flush=True)
+
+
+# --------------------------------------------------------------------------
+# 预处理（与 make_cache.py 等价）
+# --------------------------------------------------------------------------
+
+def _run_len(mask: np.ndarray) -> int:
+    """从头开始连续为 True 的长度。"""
+    if not mask.any():
+        return 0
+    idx = int(np.argmin(mask))       # 第一个 False 的位置；全 True 时为 0
+    return idx if not mask[idx] else int(mask.size)
+
+
+def crop_black(arr: np.ndarray) -> tuple[np.ndarray, tuple[int, int, int, int]]:
+    """裁掉四边连续全黑的边带，返回 (裁剪后图像, (top,bottom,left,right))。"""
+    h, w = arr.shape
+    d = arr <= DARK
+    top = _run_len(d.all(axis=1))
+    bottom = _run_len(d.all(axis=1)[::-1])
+    left = _run_len(d.all(axis=0))
+    right = _run_len(d.all(axis=0)[::-1])
+
+    cap = int(min(h, w) * CROP_CAP_FRAC)
+    top, bottom, left, right = (min(x, cap) for x in (top, bottom, left, right))
+
+    if h - top - bottom < MIN_SIDE or w - left - right < MIN_SIDE:
+        return arr, (0, 0, 0, 0)     # 安全阀：裁过头就放弃
+    return arr[top:h - bottom, left:w - right], (top, bottom, left, right)
+
+
+def load_gray(path: str | Path) -> np.ndarray:
+    """读成 uint8 单通道。官方图本就是 8-bit 单通道 SOF0，convert('L') 是恒等。"""
+    with Image.open(path) as im:
+        return np.asarray(im.convert("L"))
+
+
+def preprocess_array(arr: np.ndarray, size: int) -> np.ndarray:
+    """uint8 灰度 → 裁黑边 → LANCZOS 直接拉伸到 size×size。返回 uint8。"""
+    cropped, _ = crop_black(arr)
+    return np.asarray(Image.fromarray(cropped).resize(
+        (int(size), int(size)), Image.LANCZOS, reducing_gap=2.0))
+
+
+def to_tensor_chw(img_u8: np.ndarray, mean: float, std: float):
+    """uint8 (S,S) → float32 (3,S,S)，与训练期 Transform 逐位等价。
+
+    单通道时 repeat 成三通道（torchvision backbone 的 conv1 都是 3 通道入口）。
+    """
+    import torch
+
+    # .copy()：调用方可能传进来只读视图（np.memmap 切片、frombuffer 结果），
+    # torch.from_numpy 遇到不可写数组会出 UserWarning 并有未定义行为风险。
+    # 一张 320×320 只 102 KB，拷贝成本远低于风险。
+    x = torch.from_numpy(np.ascontiguousarray(img_u8).copy()).unsqueeze(0)  # (1,S,S) uint8
+    x = x.to(torch.float32).div_(255.0)
+    x = x.sub_(mean).div_(std)
+    return x.repeat(3, 1, 1)
+
+
+# --------------------------------------------------------------------------
+# 索引 / CSV
+# --------------------------------------------------------------------------
+
+def read_meta_csv(path: str | Path) -> list[dict]:
+    """读官方 test.csv（Dicom_id, Subject_id, Study_id, ViewPosition, ...）。
+
+    只取需要的四列，其余原样保留在 dict 里 —— 主办方给的表字段可能有增减，
+    硬要求列数会因为多一列就崩。
+    """
+    path = Path(path)
+    if not path.exists():
+        raise FileNotFoundError(f"元数据表不存在: {path}")
+    with open(path, "r", encoding="utf-8-sig", newline="") as fh:
+        rdr = csv.DictReader(fh)
+        need = {"Dicom_id", "Study_id"}
+        miss = need - set(rdr.fieldnames or [])
+        if miss:
+            raise ValueError(f"{path} 缺少必需列 {sorted(miss)}，"
+                             f"实际列 {rdr.fieldnames}")
+        return [dict(r) for r in rdr]
+
+
+def index_images(data_root: str | Path) -> dict[str, Path]:
+    """Dicom_id → 图片路径。递归扫描，键取文件名去掉扩展名。"""
+    root = Path(data_root)
+    if not root.exists():
+        raise FileNotFoundError(f"图片目录不存在: {root}")
+    out: dict[str, Path] = {}
+    dup: list[str] = []
+    for p in sorted(root.rglob("*")):
+        if p.is_file() and p.suffix.lower() in IMG_EXTS:
+            k = p.stem
+            if k in out:
+                dup.append(k)
+            out[k] = p
+    if dup:
+        # 同名不同路径会静默错配 —— 宁可停下
+        raise RuntimeError(f"{len(dup)} 个 Dicom_id 在目录里重复，例如 {dup[:3]}")
+    if not out:
+        raise RuntimeError(f"{root} 下没有找到任何图片（后缀 {IMG_EXTS}）")
+    return out
+
+
+def locate_layouts(data_root: str | Path) -> tuple[Path, Path]:
+    """在数据根下定位 (test.csv, 图片目录)。
+
+    兼容三种摆放，因为主办方打包方式我们控制不了：
+        <root>/test.csv + <root>/test/
+        <root>/cxr_first/test.csv + <root>/cxr_first/test/
+        <root>/test.csv + <root>/   （图直接摊在根下）
+    """
+    root = Path(data_root)
+    cands = [root, root / "cxr_first", root / "test", root / "cxr_first" / "test"]
+    for c in cands:
+        csv_p = c / "test.csv"
+        if csv_p.exists():
+            img_dirs = [c / "test", c]
+            for d in img_dirs:
+                if d.exists() and any(d.rglob("*")):
+                    return csv_p, d
+            return csv_p, c
+    raise FileNotFoundError(
+        f"在 {root} 下找不到 test.csv（找过: "
+        + ", ".join(str(c) for c in cands) + "）")
+
+
+def write_submission_csv(path: str | Path, study_ids: list[str],
+                         study_subjects: list[str], probs: np.ndarray) -> Path:
+    """按官方格式写 csv：每个 study 固定 10 行。
+
+    格式与工程里 `src/submission.py:write_submission` 逐字节一致
+    （utf-8 无 BOM、\\n 换行、6 位小数），这样历史被接受的版本可以直接对上。
+    """
+    path = Path(path)
+    probs = np.asarray(probs, dtype=np.float64)
+    n = len(study_ids)
+    if probs.shape != (n, NUM_CLASSES):
+        raise ValueError(f"probs 形状 {probs.shape} 与 study 数 {n} 不符")
+    if len(study_subjects) != n:
+        raise ValueError("study_subjects 长度与 study_ids 不符")
+    if not np.isfinite(probs).all():
+        raise ValueError("probs 含 NaN/Inf —— 拒绝写出")
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="") as fh:
+        w = csv.writer(fh, lineterminator="\n")
+        w.writerow(BASE_COLUMNS)
+        for k in range(n):
+            for c in range(NUM_CLASSES):
+                w.writerow([study_subjects[k], study_ids[k], c + 1,
+                            f"{probs[k, c]:.{PROB_DECIMALS}f}"])
+    return path
+
+
+def read_submission_csv(path: str | Path) -> tuple[list[str], np.ndarray]:
+    """读回提交文件 → (study_ids, (N,10) 概率)。用于复现校验。"""
+    path = Path(path)
+    order: list[str] = []
+    rows: list[list[float]] = []
+    with open(path, "r", encoding="utf-8-sig", newline="") as fh:
+        rdr = csv.DictReader(fh)
+        cols = rdr.fieldnames or []
+        if cols[:4] != BASE_COLUMNS:
+            raise ValueError(f"表头前四列应为 {BASE_COLUMNS}，实际 {cols[:4]}")
+        for r in rdr:
+            sid = str(r["Study_id"])
+            c = int(r["Predict_class"])
+            if sid not in order:
+                order.append(sid)
+                rows.append([float("nan")] * NUM_CLASSES)
+            rows[order.index(sid)][c - 1] = float(r["Probability"])
+    return order, np.asarray(rows, dtype=np.float64)
+
+
+# --------------------------------------------------------------------------
+# study 聚合
+# --------------------------------------------------------------------------
+
+def agg_study_mean(img_probs: np.ndarray, study_idx: np.ndarray,
+                   n_study: int) -> np.ndarray:
+    """图级 → study 级，study 内取**算术平均**。
+
+    为什么是 mean 不是 max：全流程（缓存收集、离线搜组合、写 CSV）一直是 mean，
+    max 在这份数据上实测 −0.0564。聚合口径一变，离线分数和提交就对不上了。
+    """
+    acc = np.zeros((n_study, NUM_CLASSES), dtype=np.float64)
+    np.add.at(acc, np.asarray(study_idx, dtype=np.int64),
+              np.asarray(img_probs, dtype=np.float64))
+    cnt = np.bincount(np.asarray(study_idx, dtype=np.int64), minlength=n_study)
+    return (acc / np.maximum(cnt, 1)[:, None]).astype(np.float64)
+
+
+def fuse_per_class(member_study_probs: dict[str, np.ndarray],
+                   per_class: dict[str, list[str]] | None = None) -> np.ndarray:
+    """逐类按各自的成员子集平均。"""
+    sel = per_class or PER_CLASS_MEMBERS
+    names = sorted(member_study_probs)
+    n = member_study_probs[names[0]].shape[0]
+    out = np.zeros((n, NUM_CLASSES), dtype=np.float64)
+    for ci in range(NUM_CLASSES):
+        key = f"c{ci + 1}"
+        members = sel[key]
+        missing = [m for m in members if m not in member_study_probs]
+        if missing:
+            raise KeyError(f"{key} 需要的成员没算出来: {missing}")
+        out[:, ci] = np.mean([member_study_probs[m][:, ci] for m in members], axis=0)
+    return out
+
+
+# --------------------------------------------------------------------------
+# 权重装载 + 推理
+# --------------------------------------------------------------------------
+
+DEFAULT_NORM = {"mean": 0.492905, "std": 0.293502}
+
+
+def load_norm_stats(model_dir: str | Path) -> tuple[float, float]:
+    """读归一化统计量。
+
+    默认值就是 cache/v1_320/stats_train.json 的内容（train split、5000 张、
+    seed 0 确定性采样）。model/norm_stats.json 存在时以文件为准 —— 这样主办方
+    复测时不用改代码就能换口径。
+    """
+    p = Path(model_dir) / "norm_stats.json"
+    if p.exists():
+        d = json.loads(p.read_text(encoding="utf-8"))
+        return float(d["mean"]), float(d["std"])
+    return float(DEFAULT_NORM["mean"]), float(DEFAULT_NORM["std"])
+
+
+def load_per_class_json(path: str | Path) -> dict[str, list[str]]:
+    """从 json 读逐类成员表。
+
+    为什么要有这个口子：延迟合规会逼着我们反复改成员组合（今天已经从 7 成员
+    砍到 2~3 成员了）。如果每次都改 `PER_CLASS_MEMBERS` 常量，就多出一个
+    「代码里的表」和「决策报告里的表」两份真值，迟早对不上 —— 而这份表决定
+    提交文件里每个类的概率，对不上就是静默错分。
+    所以把表外置成文件，代码只认文件。
+
+    两种格式都吃：
+      1) 扁平：  {"c1": [...], "c2": [...], ...}
+      2) 报告：  pick_latency_aware.py 产出的 pick_latency_report.json，
+                 有 chosen.per_class_members 就自动取它
+    顺带做完整性校验：10 个类必须都在，类名必须 c1..c10。
+    """
+    p = Path(path)
+    if not p.exists():
+        raise FileNotFoundError(f"逐类成员表不存在: {p}")
+    d = json.loads(p.read_text(encoding="utf-8"))
+    if isinstance(d, dict) and isinstance(d.get("chosen"), dict):
+        d = d["chosen"].get("per_class_members", d["chosen"])
+    if not isinstance(d, dict):
+        raise ValueError(f"{p} 结构不对，需要 dict")
+    need = [f"c{i}" for i in range(1, NUM_CLASSES + 1)]
+    miss = [k for k in need if k not in d]
+    if miss:
+        raise ValueError(f"{p} 缺少这些类: {miss}（需要 c1..c{NUM_CLASSES} 共 "
+                         f"{NUM_CLASSES} 个键）")
+    out: dict[str, list[str]] = {}
+    for k in need:
+        v = d[k]
+        if isinstance(v, str):
+            v = [v]
+        if not isinstance(v, list) or not v or not all(isinstance(x, str) for x in v):
+            raise ValueError(f"{p} 里 {k} 应该是一个非空的成员名列表，实际 {v!r}")
+        out[k] = list(v)
+    return out
+
+
+class Inferencer:
+    """一次装载全部成员，按需逐个前向。
+
+    设计取舍：**不做「一个大 ensemble 对象」**，因为每个成员的输入尺寸可能
+    不同（当前都是 320）。这里按 size 分组缓存模型，任何 size 混合的成员清单
+    都不会静默用错尺寸。
+    """
+
+    def __init__(self, model_dir: str | Path, members: list[str] | None = None,
+                 device: str | None = None, fp16: bool = False,
+                 per_class: dict[str, list[str]] | None = None):
+        import torch
+
+        self.model_dir = Path(model_dir)
+        # 给了外部逐类表又没给成员清单时，成员就用**表里出现过的并集**。
+        # 否则会退回内置 7 成员并集、白加载一堆不参与融合的权重（显存和装载时间都浪费，
+        # 而且日志上的成员数会和实际融合的不一致，排查时误导人）。
+        if members is None and per_class is not None:
+            members = sorted({m for v in per_class.values() for m in v})
+        self.members = list(members or union_members())
+        # 逐类成员表：给了外部 json 就用它（延迟合规换组合时不必改代码），
+        # 否则退回内置常量；两种情况下都裁剪到「这次真的要加载的成员」。
+        self.per_class = restrict_per_class(self.members, per_class)
+        self.device = torch.device(
+            device or ("cuda" if torch.cuda.is_available() else "cpu"))
+        self.fp16 = bool(fp16) and self.device.type == "cuda"
+        self.mean, self.std = load_norm_stats(self.model_dir)
+        self.models: dict[str, dict] = {}
+        self._torch = torch
+
+    # ---- 装载 ----
+    def load(self, verbose: bool = True) -> "Inferencer":
+        from model import build_model          # 同目录，code/ 是 sys.path[0]
+
+        for rid in self.members:
+            ck = self.model_dir / f"{rid}.pth"
+            if not ck.exists():
+                raise FileNotFoundError(
+                    f"权重缺失: {ck}\n  model/ 下现有: "
+                    + ", ".join(sorted(p.name for p in self.model_dir.glob("*.pth"))))
+            state = self._torch.load(ck, map_location="cpu", weights_only=False)
+            name = state.get("model_name") or (state.get("config") or {}).get("model")
+            if not name:
+                raise ValueError(f"{ck} 里没有 model_name，无法重建结构")
+            size = int(state.get("size") or (state.get("config") or {}).get("size") or 320)
+            # `proj.*` 是 SupCon 的训练期投影头，推理时不存在（训练侧保存时也会剔掉）。
+            # 这里再剔一次是无害的兜底；除此之外**不放过任何键** —— strict=True 会
+            # 在结构对不上时直接报错，避免「少加载了一层但照样出数」这种静默错误。
+            sd = {k: v for k, v in state["model"].items()
+                  if not k.startswith("proj.")}
+            model = build_model(name, NUM_CLASSES, pretrained=False, size=size)
+            model.load_state_dict(sd, strict=True)
+            model.to(self.device).eval()
+            if self.fp16:
+                model.half()
+            self.models[rid] = {"net": model, "size": size, "model": name,
+                                "epoch": state.get("epoch"),
+                                "val_macro_auc": state.get("macro_auc")}
+            if verbose:
+                log(f"  ✅ {rid}  {name}@{size}  epoch={state.get('epoch')}")
+        if verbose:
+            log(f"  归一化 mean={self.mean:.6f} std={self.std:.6f}  "
+                f"device={self.device} fp16={self.fp16}")
+        return self
+
+    # ---- 预处理 ----
+    def make_chw(self, path: str | Path, size: int):
+        return to_tensor_chw(preprocess_array(load_gray(path), size), self.mean, self.std)
+
+    # ---- 单张 ----
+    def predict_one_all(self, path: str | Path) -> dict[str, np.ndarray]:
+        """一张图 → 每个成员的 10 维概率。cost.py 的 batch=1 走这条路径。
+
+        关键设计：**一张图只解码/裁边/缩放一次**，再喂给所有同尺寸的成员。
+        之前逐个成员各跑一遍预处理，等于同一张 JPEG 解码 N 遍 —— 既慢又不符合
+        真实部署（线上服务不会为了第二个模型重新读盘）。第 7 条计的是「单图端到端」，
+        所以这里省掉的是真实浪费，不是把成本藏到计时区间外：预处理仍在计时区间内。
+        """
+        torch = self._torch
+        by_size: dict[int, list[str]] = {}
+        for rid, m in self.models.items():
+            by_size.setdefault(int(m["size"]), []).append(rid)
+        out: dict[str, np.ndarray] = {}
+        for size, rids in by_size.items():
+            x = self.make_chw(path, size).unsqueeze(0)      # (1,3,S,S)
+            for rid in rids:
+                out[rid] = self._forward_tensor(x, self.models[rid]["net"])[0]
+        return out
+
+    def _forward_tensor(self, xs, net) -> np.ndarray:
+        """已预处理好的 (B,3,S,S) → sigmoid 概率 (B,10)。"""
+        torch = self._torch
+        xs = xs.to(self.device, non_blocking=True)
+        if self.fp16:
+            xs = xs.half()
+        with torch.no_grad():
+            with torch.autocast(device_type=self.device.type, dtype=torch.float16,
+                                enabled=self.fp16):
+                logits = net(xs)
+        return torch.sigmoid(logits.float()).cpu().numpy()
+
+    def _forward(self, paths: list, size: int, net) -> np.ndarray:
+        torch = self._torch
+        xs = torch.stack([self.make_chw(p, size) for p in paths], dim=0)
+        return self._forward_tensor(xs, net)
+
+    # ---- 批量 ----
+    def predict_paths(self, paths: list, batch_size: int = 32,
+                      verbose: bool = True) -> dict[str, np.ndarray]:
+        """一批图 → {成员: (N,10)}。按成员各自 size 分组前向。"""
+        out: dict[str, np.ndarray] = {}
+        total = len(paths)
+        for rid, m in self.models.items():
+            chunks = []
+            for s in range(0, total, max(1, int(batch_size))):
+                chunks.append(self._forward(paths[s:s + batch_size],
+                                            m["size"], m["net"]))
+            out[rid] = np.concatenate(chunks, axis=0)
+            if verbose:
+                log(f"  📤 {rid}: {total} 图")
+        return out

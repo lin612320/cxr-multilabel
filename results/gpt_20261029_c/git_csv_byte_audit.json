@@ -1,0 +1,86 @@
+[
+  {
+    "path": "results/gpt_20261029_a/c1_candidates/i08/submission.csv",
+    "worktree_sha": "ff32d65d183defd40415933b2758d0630ef323b52045d23ace77bad4712f51bc",
+    "previous_git_sha": "ff32d65d183defd40415933b2758d0630ef323b52045d23ace77bad4712f51bc",
+    "crlf": 14141,
+    "lf": 14141
+  },
+  {
+    "path": "results/gpt_20261029_a/c1_candidates/i08_specialist/submission.csv",
+    "worktree_sha": "c4b21e555c25c6daf7adf19ddd6741c851b4f3e3aa130052bdfbb858e45cb8c3",
+    "previous_git_sha": "c4b21e555c25c6daf7adf19ddd6741c851b4f3e3aa130052bdfbb858e45cb8c3",
+    "crlf": 14141,
+    "lf": 14141
+  },
+  {
+    "path": "results/gpt_20261029_a/c1_candidates/k02/submission.csv",
+    "worktree_sha": "a85500f191c2beba7f93db0d3c06a646351f92af4181288904799ce38b7c3212",
+    "previous_git_sha": "a85500f191c2beba7f93db0d3c06a646351f92af4181288904799ce38b7c3212",
+    "crlf": 14141,
+    "lf": 14141
+  },
+  {
+    "path": "results/gpt_20261029_a/c1_candidates/k02_specialist/submission.csv",
+    "worktree_sha": "e8ddac1fb6330ee61dc78e3cace887f7298b4f9412095ea3a8cab16b4ec287bd",
+    "previous_git_sha": "e8ddac1fb6330ee61dc78e3cace887f7298b4f9412095ea3a8cab16b4ec287bd",
+    "crlf": 14141,
+    "lf": 14141
+  },
+  {
+    "path": "results/gpt_20261029_b/candidate_1122a/submission.csv",
+    "worktree_sha": "94a68a35b3df30032f589712abe60dc46d57d6602bfc55484a8c06c33fd5418d",
+    "previous_git_sha": "94a68a35b3df30032f589712abe60dc46d57d6602bfc55484a8c06c33fd5418d",
+    "crlf": 14141,
+    "lf": 14141
+  },
+  {
+    "path": "results/gpt_20261029_b/deployment/submission_reproduced.csv",
+    "worktree_sha": "64ec3c690fba971a9ee1bc6b742b83457744e3a0bf229c738758fcea52b8569c",
+    "previous_git_sha": "64ec3c690fba971a9ee1bc6b742b83457744e3a0bf229c738758fcea52b8569c",
+    "crlf": 14141,
+    "lf": 14141
+  },
+  {
+    "path": "results/gpt_20261029_b/spatial_candidates/c1_k02_plus_c8_spatial/submission.csv",
+    "worktree_sha": "64ec3c690fba971a9ee1bc6b742b83457744e3a0bf229c738758fcea52b8569c",
+    "previous_git_sha": "64ec3c690fba971a9ee1bc6b742b83457744e3a0bf229c738758fcea52b8569c",
+    "crlf": 14141,
+    "lf": 14141
+  },
+  {
+    "path": "results/gpt_20261029_b/spatial_candidates/c8_spatial_only/submission.csv",
+    "worktree_sha": "93a68aef93e8a2ecd68d84819e2b1b963ac2fe0d1ff67ab00628e01cb2fc17fc",
+    "previous_git_sha": "93a68aef93e8a2ecd68d84819e2b1b963ac2fe0d1ff67ab00628e01cb2fc17fc",
+    "crlf": 14141,
+    "lf": 14141
+  },
+  {
+    "path": "results/gpt_20261029_c/candidates/c1_k02_oof_tree/submission.csv",
+    "worktree_sha": "367a6718fe95f9f961fc8ceb95833089a971d8a5577a851dbb76dd030b4c0cfc",
+    "previous_git_sha": "8f1a673d559ced7d678a32a702ce914253deb3cc85b73140f8232a27f53ae466",
+    "crlf": 14141,
+    "lf": 14141
+  },
+  {
+    "path": "results/gpt_20261029_c/candidates/c1_k02_spatial_context/submission.csv",
+    "worktree_sha": "8422ebedee480644592dfffe47a55832f5dbd8689393b081f4215bed1cfb11e9",
+    "previous_git_sha": "ad42047fb57eaa3b751449e5e6f6dc12bb8dd8a2fe73d409a987f63160db029e",
+    "crlf": 14141,
+    "lf": 14141
+  },
+  {
+    "path": "results/gpt_20261029_c/deployment_spatial_context/submission_reproduced.csv",
+    "worktree_sha": "8422ebedee480644592dfffe47a55832f5dbd8689393b081f4215bed1cfb11e9",
+    "previous_git_sha": "ad42047fb57eaa3b751449e5e6f6dc12bb8dd8a2fe73d409a987f63160db029e",
+    "crlf": 14141,
+    "lf": 14141
+  },
+  {
+    "path": "results/gpt_20261029_c/deployment_tree/submission_reproduced.csv",
+    "worktree_sha": "367a6718fe95f9f961fc8ceb95833089a971d8a5577a851dbb76dd030b4c0cfc",
+    "previous_git_sha": "8f1a673d559ced7d678a32a702ce914253deb3cc85b73140f8232a27f53ae466",
+    "crlf": 14141,
+    "lf": 14141
+  }
+]

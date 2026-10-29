@@ -20,3 +20,6 @@
 reports/*.json  linguist-generated=true
 *_measurements.json linguist-generated=true
 *_census.json       linguist-generated=true
+
+# Submission CSV bytes are part of the verified artifact identity
+**/submission*.csv -text

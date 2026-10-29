@@ -1,4 +1,5 @@
 [
+  ".gitattributes",
   "results/gpt_20261029_c/HANDOVER_ROUND_C_CN.txt",
   "results/gpt_20261029_c/RESEARCH_PLAN.txt",
   "results/gpt_20261029_c/auc_margin/auc_m03_adapter.pth",
@@ -50,6 +51,7 @@
   "results/gpt_20261029_c/deployment_tree/submission_reproduced.csv",
   "results/gpt_20261029_c/deployment_tree/submission_reproduced.reproduction.json",
   "results/gpt_20261029_c/final_queue.txt",
+  "results/gpt_20261029_c/git_csv_byte_audit.json",
   "results/gpt_20261029_c/job_accounting.txt",
   "results/gpt_20261029_c/large_artifacts_inventory.json",
   "results/gpt_20261029_c/logs/auc-120432.log",

@@ -65,8 +65,10 @@ sklearn GradientBoostingClassifier: https://scikit-learn.org/stable/modules/gene
 若继续训练，六个隔离骨干和OOF缓存可复用来验证新损失或新的小型修正器，先固定方案再比较；不要把已经证伪的空间头重新包装为强证据。
 没有任何动作需要用户逐阶段转述。本交接包与共享分支是后续接手入口；只有比赛提交权限及实际线上得分仍由队长提供。
 
-生成时间：2026-10-29T21:56:11.222683+08:00
-生成时Git：1721b7f19b6f60e08c8b8f67af0a594bbda775da
+Git字节补充审计：归档时发现新4份CSV会被默认text=auto/eol=lf转换。已新增 **/submission*.csv -text，重新入库并验证12份已有GPT提交CSV的Git blob与工作区逐字节一致；其中仅新4份的Git blob需要修复。旧候选CSV字节不变。详细见git_csv_byte_audit.json。
+
+生成时间：2026-10-29T21:59:36.510170+08:00
+生成时Git：b1477b05afceea7949eb65551310e267b3a2fbf5
 
 c1_k02_oof_tree 最终清单：{
   "sha256": "367a6718fe95f9f961fc8ceb95833089a971d8a5577a851dbb76dd030b4c0cfc",

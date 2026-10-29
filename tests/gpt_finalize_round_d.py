@@ -39,7 +39,7 @@ BN消融只将running_mean/running_var/num_batches_tracked恢复为各自训练�
 资料：LibAUC https://docs.libauc.org/api/libauc.losses.html ; Deep AUC https://arxiv.org/abs/2012.03173 。没有引入外部医学预训练/教师/分割器，也没有测试集拟合。
 '''
 text=head+'\n生成时间：'+datetime.now().astimezone().isoformat()+'\n'
-for family in ['fullnetwork','bn_reset','detail']:
+for family in ['fullnetwork','bn_reset','detail','detail_global_only']:
     p=O/(family+'_comparison.json')
     if p.exists(): text+='\n'+family+'完整比较：\n'+json.dumps(json.load(open(p)),ensure_ascii=False,indent=2)+'\n'
 if (O/'DECISIONS_CN.txt').exists(): text+='\n最终决策：\n'+(O/'DECISIONS_CN.txt').read_text()

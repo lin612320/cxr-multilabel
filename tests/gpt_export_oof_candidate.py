@@ -19,7 +19,7 @@ old=list(csv.DictReader((R/'results/gpt_20261029_a/c1_candidates/k02_specialist/
 with (S/'submission.csv').open('w',newline='') as fh:
     w=csv.writer(fh,lineterminator='\r\n'); w.writerow(['Subject_id','Study_id','Predict_class','Probability'])
     for i,r in enumerate(old):
-        j=i%10; assert r['Predict_class']=='c'+str(j+1); value=format(pt[i//10,j],'.6f')
+        j=i%10; assert r['Predict_class']==str(j+1); value=format(pt[i//10,j],'.6f')
         if j!=7: assert value==r['Probability'],(i,value,r['Probability'])
         w.writerow([r['Subject_id'],r['Study_id'],r['Predict_class'],value])
 raw=(S/'submission.csv').read_bytes(); assert raw.count(b'\r\n')==14141 and raw.count(b'\n')==14141

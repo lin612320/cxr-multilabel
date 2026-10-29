@@ -15,3 +15,8 @@ def refine_c8(P,head):
         out=1/(1+np.exp(-z))
     else: raise ValueError('Unknown refiner kind')
     assert np.isfinite(out).all() and (out>=0).all() and (out<=1).all(); return out
+
+def combine_c8(original,spatial_prob,head):
+    original=np.asarray(original,dtype=np.float64); spatial=np.asarray(spatial_prob,dtype=np.float64); refined=refine_c8(original,head)
+    p=np.clip(original[:,7],1e-12,1-1e-12); q=np.clip(refined,1e-12,1-1e-12); delta=np.log(q/(1-q))-np.log(p/(1-p)); e=np.exp(np.clip(delta,-30,30)); out=spatial*e/(1-spatial+spatial*e)
+    assert np.isfinite(out).all() and (out>=0).all() and (out<=1).all(); return out

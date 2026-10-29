@@ -160,7 +160,7 @@ check("控制组内容不对 → rc≠0", r.returncode != 0, r.stdout[-200:])
 print("\n[4] 常量自洽：UPLOADED_SHA_LF 必须等于上传件归一化后的 sha")
 import hashlib                                                    # noqa: E402
 real_crlf = BASE.read_bytes()
-check("本机底座 == UPLOADED_SHA", hashlib.sha256(real_crlf).hexdigest() == UPLOADED_SHA,
+check("本机底座匹配已知 CRLF 或 LF 哈希", hashlib.sha256(real_crlf).hexdigest() in {UPLOADED_SHA, UPLOADED_SHA_LF},
       hashlib.sha256(real_crlf).hexdigest())
 check("归一化 == UPLOADED_SHA_LF",
       hashlib.sha256(real_crlf.replace(b"\r\n", b"\n")).hexdigest() == UPLOADED_SHA_LF)

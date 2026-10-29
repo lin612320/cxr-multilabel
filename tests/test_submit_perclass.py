@@ -91,10 +91,11 @@ check("README 不再写旧的 412.91", "412.91" not in rt)
 check("README 写 7 个成员", "7 个微调成员" in rt)
 
 print("\n[5] 与历史 npz 的成员名对得上（防止拼错）")
-NPZ = ROOT / "tmp" / "fb_118a" / "server" / "npz" / "valid_plain.npz"
+CANDIDATE_NPZS = [ROOT / "results/batch_20261125_a/_probs_all/valid_all20.npz", ROOT / "results/batch_20261118_a/_probs/valid_plain.npz", ROOT / "tmp/fb_118a/server/npz/valid_plain.npz"]
+NPZ = next((p for p in CANDIDATE_NPZS if p.exists()), CANDIDATE_NPZS[0])
 if NPZ.exists():
     import numpy as np
-    d = np.load(NPZ, allow_pickle=True)
+    d = np.load(NPZ, allow_pickle=False)
     have = {k[: -len("__probs")] for k in d.files if k.endswith("__probs")}
     miss = [m for m in union if m not in have]
     check("7 个成员名在 118a 的 npz 里都存在", not miss, str(miss))

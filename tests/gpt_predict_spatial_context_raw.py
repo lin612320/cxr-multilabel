@@ -20,5 +20,6 @@ class SpatialContextInferencer(spatial.SpatialInferencer):
         if net is self.spatial_net:
             self.original_blocks.append(p.cpu().numpy().copy()); f=self.f[0].float(); score=f@self.w; a=torch.softmax(((f-self.mu)/self.sd)@self.q/(len(self.q)**.5),dim=-1); residual=self.alpha*((a*score).sum(-1)-score.mean(-1)); p[:,7]=torch.sigmoid(torch.logit(p[:,7].clamp(1e-5,1-1e-5))+residual)
         return p.cpu().numpy()
-if __name__=='__main__':
+def main():
     spatial.SpatialInferencer=SpatialContextInferencer; spatial.main()
+if __name__=='__main__': main()

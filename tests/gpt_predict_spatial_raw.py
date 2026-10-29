@@ -16,6 +16,18 @@ class SpatialInferencer(Inferencer):
         self.spatial_net=self.models['i05_efficientnetv2s_full_e6_grouped_hflip_s7']['net']
         self.spatial_net.features.register_forward_hook(lambda m,i,o:self.f.append(torch.nn.functional.adaptive_avg_pool2d(o.float(),(4,4)).flatten(2).transpose(1,2).half()))
         return self
+    def predict_paths(self,paths,batch_size=32,verbose=True):
+        assert {m['size'] for m in self.models.values()}=={320}
+        cached=torch.empty((len(paths),3,320,320),dtype=torch.float32)
+        for i,path in enumerate(paths):
+            cached[i]=self.make_chw(path,320)
+            if i%500==0: print('PREPROCESS_ONCE',i,len(paths),flush=True)
+        out={}
+        for rid,m in self.models.items():
+            bs=32 if rid.startswith(('k02_','i05_')) else 64
+            out[rid]=np.concatenate([self._forward_tensor(cached[k:k+bs],m['net']) for k in range(0,len(paths),bs)])
+            print('RAW_MEMBER',rid,'batch',bs,flush=True)
+        return out
     @torch.no_grad()
     def _forward_tensor(self,xs,net):
         self.f.clear(); xs=xs.to(self.device,non_blocking=True).float()

@@ -9,3 +9,5 @@ User goal: exceed online 78, pursue 82; no online improvement claimed without sc
 23:18 add fixed BN-buffer restoration diagnostic after both objectives declined OOF. Restore only running_mean/running_var/num_batches_tracked from each own pre-finetune train-only checkpoint; no refit or test statistics. Job120707 follows120672; crop120678 now follows120707. Exploratory follow-up after observing losses, not an independent untouched confirmation.
 
 Deployment followups:120730 raw detail swap/blend20 after120683;120731 BCE swap control after120730;120734 paired patient bootstrap after120731. All have absolute00:45 deadline. CSV reproduction does not imply recommendation.
+
+23:49 detail120683 failed nonfinite gradient before any epoch completion. Preserved initial config/log; both arms restarted from same fixed source with GradScaler init_scale1024 and growth_interval1000000. Finite-gradient guard remains and no skipped updates allowed. No outcome-driven parameter tuning.

@@ -1,0 +1,18 @@
+{
+  "stage": "oof",
+  "fold": 0,
+  "epochs": 2,
+  "seed": 20261030,
+  "source": "results/gpt_20261029_c/oof/fold0/epoch_06.pth",
+  "source_sha256": "da2a33744f00f71c997e24565210feaf0d30c67e6421bbc78d2cbe495249c044",
+  "batch_images": 32,
+  "lr": 1e-05,
+  "head_lr": 0.0001,
+  "weight_decay": 0.0001,
+  "hflip": 0.5,
+  "bn_running_stats": "frozen",
+  "norm_mean": 0.4925987767386652,
+  "norm_std": 0.29365948591699464,
+  "views": "global plus two fixed crops, shared backbone",
+  "detail_source": "low"
+}

@@ -45,7 +45,7 @@ c8={branch['replacement_c8']:.10f}，macro={branch['replacement_macro']:.10f}，
 本地macro={old['macro']:.10f}，相对真实w02增益{old['delta_vs_current_w02']:.10f}；原报告写的gain_full用了旧基线，不能照搬。
 原报告cv_gain={old['original_report_cv_gain']}，只作诊断，未用其作硬门槛。体积{old['fp16_total_bytes']}字节，超保守500000000字节界。
 8：spatial_candidates/c8_spatial_only/submission.csv，SHA256 {candidates[0]['csv_sha256']}。
-只改c8，适合作单因素线上试验；继承原7模型体积超限问题，不应误称最终合规包。
+只改c8，保留作研究对照；继承原7模型保守十进制体积超限问题，容量口径解决前暂缓提交，不应误称最终合规包。
 9：spatial_candidates/c1_k02_plus_c8_spatial/submission.csv，SHA256 {candidates[1]['csv_sha256']}。
 与上一轮5号k02专家比只增加c8空间头；相对77.71改c1/c3/c5/c8/c10（c3/c5/c10变化来自移除k01以控制体积）。
 macro={candidates[1]['macro']:.10f}，c1={candidates[1]['per_class_auc'][0]:.10f}，c8={candidates[1]['per_class_auc'][7]:.10f}。
@@ -56,8 +56,8 @@ macro={candidates[1]['macro']:.10f}，c1={candidates[1]['per_class_auc'][0]:.10f
 服务器目录：{O/'deployment'}
 实际必要模型+norm+成员表+空间头：{dep['total_model_bytes']}字节 = {dep['decimal_MB']:.6f} MB，低于500000000字节。
 只把Conv/Linear权重存FP16，归一化/LayerScale保留FP32，运行CUDA autocast；不调用整个model.half()。
-历史g04缓存batch=64；用batch=32原权重也会产生0.00048828125差异。精度对照确认同batch原/紧凑权重逐值一致，64与旧缓存逐值一致。
-正式复现路径固定逐成员batch并按原缓存使用half logits sigmoid、study mean转float32再float64融合。
+历史g04 valid缓存batch=64；用batch=32原权重也会产生0.00048828125差异。精度对照确认同batch原/紧凑权重逐值一致，64与旧缓存逐值一致。
+test七个成员均batch=32，与历史test缓存逐值一致；原图按Study_id、Dicom_id排序。固定half logits sigmoid、study mean转float32再float64融合。
 完整原始test图片推理复现：{json.dumps(dep['raw'],ensure_ascii=False)}
 运行命令（须sbatch，登录节点无GPU）：
 ~/projects/cxr-venv/bin/python results/gpt_20261029_b/deployment/code/spatial_predict.py --data-root ~/projects/cxr-data/extracted --model-dir results/gpt_20261029_b/deployment/model --out results/gpt_20261029_b/deployment/recheck.csv --expected-csv results/gpt_20261029_b/spatial_candidates/c1_k02_plus_c8_spatial/submission.csv

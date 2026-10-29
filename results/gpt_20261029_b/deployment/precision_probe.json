@@ -1,0 +1,26 @@
+[
+  {
+    "kind": "source32",
+    "max_vs_cache": 0.00048828125,
+    "changed": 1507,
+    "max_vs_source32": 0.0
+  },
+  {
+    "kind": "mixed32",
+    "max_vs_cache": 0.00048828125,
+    "changed": 1507,
+    "max_vs_source32": 0.0
+  },
+  {
+    "kind": "source64",
+    "max_vs_cache": 0.0,
+    "changed": 0,
+    "max_vs_source32": 0.00048828125
+  },
+  {
+    "kind": "mixed64",
+    "max_vs_cache": 0.0,
+    "changed": 0,
+    "max_vs_source32": 0.00048828125
+  }
+]

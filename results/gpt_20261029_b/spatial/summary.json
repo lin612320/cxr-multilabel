@@ -1,0 +1,31 @@
+{
+  "design": "c8 spatial query; frozen i05; 4x4 patches; alpha=.5; six fixed epochs; train subject holdout not backbone OOF",
+  "job": "120347",
+  "parameters": 1280,
+  "train_images": 30344,
+  "train_studies": 18513,
+  "identity_max_abs": 5.960464477539063e-08,
+  "member_reproduction_max_abs": 0.0,
+  "trials": [
+    {
+      "l2": 0.01,
+      "auc": 0.7855160934424809
+    },
+    {
+      "l2": 0.001,
+      "auc": 0.785282632913411
+    }
+  ],
+  "selected": {
+    "l2": 0.01,
+    "auc": 0.7855160934424809
+  },
+  "baseline_macro": 0.821252588854024,
+  "baseline_c8": 0.7306744910526697,
+  "head_c8": 0.7280953415924075,
+  "replacement_c8": 0.73329710932406,
+  "replacement_macro": 0.821514850681163,
+  "half_blend_c8": 0.7330073172498732,
+  "half_blend_macro": 0.8214858714737444,
+  "official_valid_status": "exploratory; reused for prior backbone and ensemble selection; no online result"
+}

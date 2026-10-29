@@ -1,0 +1,1 @@
+Initial default whitespace check flagged intentional CRLF CSV endings. CSV bytes were preserved and Git blob equality passed for all four CSV files. Final check explicitly treats CR as end-of-line; see git_check_final.log.

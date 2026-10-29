@@ -1,0 +1,23 @@
+==============================================================================
+PREDICT
+==============================================================================
+  数据根   /home/scc/pb24010438/projects/cxr-data/extracted
+  test.csv /home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/test.csv
+  图片目录 /home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/test
+  权重目录 results/gpt_20261029_b/deployment/model
+  目录内图片 2,218 张
+  study 1,414   图 2,218   平均每 study 1.57 张
+  逐类成员表 results/gpt_20261029_b/deployment/model/per_class_members.json
+  成员 7 个（逐类子集的并集）
+  ✅ g04_densenet201_320_e10_s42_full  densenet201@320  epoch=None
+  ✅ i05_efficientnetv2s_full_e6_grouped_hflip_s7  efficientnet_v2_s@320  epoch=None
+  ✅ k02_effv2s_320_e25_s42_full  efficientnet_v2_s@320  epoch=None
+  ✅ k04_convnext_s_320_e25_s42_full  convnext_small@320  epoch=None
+  ✅ m02_convnext_t_ssl_320_e10_s42_full  convnext_tiny@320  epoch=None
+  ✅ t02_efficientnetv2s_full_e8_grouped_hflip_s7  efficientnet_v2_s@320  epoch=None
+  ✅ w02_convnextbase_full_e10_grouped_hflip_s7  convnext_base@320  epoch=None
+  归一化 mean=0.492905 std=0.293502  device=cuda fp16=False
+
+  开始前向：2,218 图 × 7 成员
+RAW_MEMBER g04_densenet201_320_e10_s42_full batch 64
+[2026-10-29T19:05:49.441] error: *** JOB 120382 ON anode23 CANCELLED AT 2026-10-29T19:05:49 DUE to SIGNAL Terminated ***

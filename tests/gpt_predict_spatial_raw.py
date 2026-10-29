@@ -24,7 +24,7 @@ class SpatialInferencer(Inferencer):
             if i%500==0: print('PREPROCESS_ONCE',i,len(paths),flush=True)
         out={}
         for rid,m in self.models.items():
-            bs=32 if rid.startswith(('k02_','i05_')) else 64
+            bs=32
             out[rid]=np.concatenate([self._forward_tensor(cached[k:k+bs],m['net']) for k in range(0,len(paths),bs)])
             print('RAW_MEMBER',rid,'batch',bs,flush=True)
         return out
@@ -46,6 +46,7 @@ def main():
     def strict_table(*a,**kw):
         result=original_table(*a,**kw)
         if result[3]: raise RuntimeError('Missing official input images')
+        for images in result[2]: images.sort(key=lambda p:p.stem)
         return result
     base_predict.build_study_table=strict_table
     rc=base_predict.run_predict(args.data_root,args.model_dir,args.out,None,args.batch_size,False,0,None,args.model_dir/'per_class_members.json'); assert rc==0

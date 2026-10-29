@@ -1,0 +1,6 @@
+SOURCE_SHA [('/home/scc/pb24010438/projects/cxr-multilabel/submit/model/g04_densenet201_320_e10_s42_full.pth', '30ec181aefd2b558540557fd08c1e971e7be18cfb3e5dd320f120a59b3ee48df'), ('/home/scc/pb24010438/projects/cxr-multilabel/results/batch_20261021_b/g04_densenet201_320_e10_s42_full/best.pth', '30ec181aefd2b558540557fd08c1e971e7be18cfb3e5dd320f120a59b3ee48df')]
+PRECISION {'kind': 'source32', 'max_vs_cache': 0.00048828125, 'changed': 1507, 'max_vs_source32': 0.0}
+PRECISION {'kind': 'mixed32', 'max_vs_cache': 0.00048828125, 'changed': 1507, 'max_vs_source32': 0.0}
+PRECISION {'kind': 'source64', 'max_vs_cache': 0.0, 'changed': 0, 'max_vs_source32': 0.00048828125}
+PRECISION {'kind': 'mixed64', 'max_vs_cache': 0.0, 'changed': 0, 'max_vs_source32': 0.00048828125}
+PROBE_DONE

@@ -1,0 +1,37 @@
+MIXED_WEIGHT {'member': 'g04_densenet201_320_e10_s42_full', 'bytes': 38018581, 'sha256': 'a050eb4223a614d80b5a3905bca18deb6b778258f874378645518e1e77f05b17', 'valid_max_abs': 0.0}
+MIXED_WEIGHT {'member': 'i05_efficientnetv2s_full_e6_grouped_hflip_s7', 'bytes': 41644743, 'sha256': 'f88470b5f511cf7e6b09d422c3e9796a6b5d488c6ef0c801f8930d4eb480f881', 'valid_max_abs': 0.0}
+MIXED_WEIGHT {'member': 'k02_effv2s_320_e25_s42_full', 'bytes': 41629939, 'sha256': '65006cabcdbab2016f7bb12b57634727ca98fa33a163724be23f7970c1e3b659', 'valid_max_abs': 0.0}
+MIXED_WEIGHT {'member': 'k04_convnext_s_320_e25_s42_full', 'bytes': 99290911, 'sha256': '4a67f28168d4f16c3f5366dbaf8c89e9409fc7d34dfa078b6ff55203b4dfcba0', 'valid_max_abs': 0.0}
+MIXED_WEIGHT {'member': 'm02_convnext_t_ssl_320_e10_s42_full', 'bytes': 55844835, 'sha256': '4be02fa74832d4ab737df3e970f7e016ca99223c650efc1e47ae9eb6de52875f', 'valid_max_abs': 0.0}
+MIXED_WEIGHT {'member': 't02_efficientnetv2s_full_e8_grouped_hflip_s7', 'bytes': 41644743, 'sha256': '01b2215de42e47927112639f8cd7bcb81f0b6a266af2b67e711eaf6de9130682', 'valid_max_abs': 0.0}
+MIXED_WEIGHT {'member': 'w02_convnextbase_full_e10_grouped_hflip_s7', 'bytes': 175607721, 'sha256': 'c963536e673c386e948d092af789a847633290da957b0765d63dafe670a7fae9', 'valid_max_abs': 0.0}
+RAW_COMMAND ['/home/scc/pb24010438/projects/cxr-venv/bin/python', '/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261029_b/deployment/code/spatial_predict.py', '--data-root', '/home/scc/pb24010438/projects/cxr-data/extracted', '--model-dir', '/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261029_b/deployment/model', '--out', '/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261029_b/deployment/submission_reproduced.csv', '--expected-csv', '/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261029_b/spatial_candidates/c1_k02_plus_c8_spatial/submission.csv']
+==============================================================================
+PREDICT
+==============================================================================
+  数据根   /home/scc/pb24010438/projects/cxr-data/extracted
+  test.csv /home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/test.csv
+  图片目录 /home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/test
+  权重目录 /home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261029_b/deployment/model
+  目录内图片 2,218 张
+  study 1,414   图 2,218   平均每 study 1.57 张
+Traceback (most recent call last):
+  File "/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261029_b/deployment/code/spatial_predict.py", line 55, in <module>
+    if __name__=='__main__': main()
+                             ^^^^^^
+  File "/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261029_b/deployment/code/spatial_predict.py", line 46, in main
+    rc=base_predict.run_predict(args.data_root,args.model_dir,args.out,None,args.batch_size,False,0,None,args.model_dir/'per_class_members.json'); assert rc==0
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261029_b/deployment/code/predict.py", line 118, in run_predict
+    per_class = load_per_class_json(per_class_json) if per_class_json else None
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261029_b/deployment/code/utils.py", line 390, in load_per_class_json
+    raise ValueError(f"{p} 缺少这些类: {miss}（需要 c1..c{NUM_CLASSES} 共 "
+ValueError: /home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261029_b/deployment/model/per_class_members.json 缺少这些类: ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10']（需要 c1..c10 共 10 个键）
+Traceback (most recent call last):
+  File "/home/scc/pb24010438/projects/cxr-multilabel/tests/gpt_build_spatial_deploy.py", line 29, in <module>
+    print('RAW_COMMAND',cmd,flush=True); subprocess.run(cmd,check=True)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/home/scc/pb24010438/projects/cxr-venv/bin/python', '/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261029_b/deployment/code/spatial_predict.py', '--data-root', '/home/scc/pb24010438/projects/cxr-data/extracted', '--model-dir', '/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261029_b/deployment/model', '--out', '/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261029_b/deployment/submission_reproduced.csv', '--expected-csv', '/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261029_b/spatial_candidates/c1_k02_plus_c8_spatial/submission.csv']' returned non-zero exit status 1.

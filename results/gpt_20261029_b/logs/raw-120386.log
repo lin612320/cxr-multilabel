@@ -1,0 +1,58 @@
+==============================================================================
+PREDICT
+==============================================================================
+  数据根   /home/scc/pb24010438/projects/cxr-data/extracted
+  test.csv /home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/test.csv
+  图片目录 /home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/test
+  权重目录 results/gpt_20261029_b/deployment/model
+  目录内图片 2,218 张
+  study 1,414   图 2,218   平均每 study 1.57 张
+  逐类成员表 results/gpt_20261029_b/deployment/model/per_class_members.json
+  成员 7 个（逐类子集的并集）
+  ✅ g04_densenet201_320_e10_s42_full  densenet201@320  epoch=None
+  ✅ i05_efficientnetv2s_full_e6_grouped_hflip_s7  efficientnet_v2_s@320  epoch=None
+  ✅ k02_effv2s_320_e25_s42_full  efficientnet_v2_s@320  epoch=None
+  ✅ k04_convnext_s_320_e25_s42_full  convnext_small@320  epoch=None
+  ✅ m02_convnext_t_ssl_320_e10_s42_full  convnext_tiny@320  epoch=None
+  ✅ t02_efficientnetv2s_full_e8_grouped_hflip_s7  efficientnet_v2_s@320  epoch=None
+  ✅ w02_convnextbase_full_e10_grouped_hflip_s7  convnext_base@320  epoch=None
+  归一化 mean=0.492905 std=0.293502  device=cuda fp16=False
+
+  开始前向：2,218 图 × 7 成员
+PREPROCESS_ONCE 0 2218
+PREPROCESS_ONCE 500 2218
+PREPROCESS_ONCE 1000 2218
+PREPROCESS_ONCE 1500 2218
+PREPROCESS_ONCE 2000 2218
+RAW_MEMBER g04_densenet201_320_e10_s42_full batch 64
+RAW_MEMBER i05_efficientnetv2s_full_e6_grouped_hflip_s7 batch 32
+RAW_MEMBER k02_effv2s_320_e25_s42_full batch 32
+RAW_MEMBER k04_convnext_s_320_e25_s42_full batch 64
+RAW_MEMBER m02_convnext_t_ssl_320_e10_s42_full batch 64
+RAW_MEMBER t02_efficientnetv2s_full_e8_grouped_hflip_s7 batch 64
+RAW_MEMBER w02_convnextbase_full_e10_grouped_hflip_s7 batch 64
+  前向完成 124.2s
+
+  -> results/gpt_20261029_b/deployment/submission_reproduced.csv  (512 KB, 14,140 行)
+
+  c1  mean=0.1696 min=0.0000 max=0.9932
+  c2  mean=0.2346 min=0.0008 max=0.9971
+  c3  mean=0.4230 min=0.0012 max=0.9873
+  c4  mean=0.4316 min=0.0246 max=0.9137
+  c5  mean=0.5394 min=0.0008 max=0.9842
+  c6  mean=0.5697 min=0.0041 max=0.9766
+  c7  mean=0.5221 min=0.0247 max=0.9329
+  c8  mean=0.5614 min=0.0391 max=0.9095
+  c9  mean=0.5209 min=0.0011 max=0.9907
+  c10 mean=0.1819 min=0.0215 max=0.9188
+
+  总耗时 131.7s
+PREDICT OK
+Traceback (most recent call last):
+  File "/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261029_b/deployment/code/spatial_predict.py", line 60, in <module>
+    if __name__=='__main__': main()
+                             ^^^^^^
+  File "/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261029_b/deployment/code/spatial_predict.py", line 58, in main
+    report.update(max_abs=float(diff.max()),changed_values=int((diff>0).sum()),expected_sha256=hashlib.sha256(args.expected_csv.read_bytes()).hexdigest()); assert diff.max()<=1.01e-6,report
+                                                                                                                                                                   ^^^^^^^^^^^^^^^^^^^
+AssertionError: {'precision': 'Conv/Linear AMP FP16, normalization and layer scale FP32; sigmoid matches cached half logits', 'bytes': 538781, 'sha256': '1cbbd760c1fc3cc85881b828d84f525588441de0d5c6df47d3dbe5f598d324e3', 'max_abs': 0.00024500000000005073, 'changed_values': 1799, 'expected_sha256': '64ec3c690fba971a9ee1bc6b742b83457744e3a0bf229c738758fcea52b8569c'}

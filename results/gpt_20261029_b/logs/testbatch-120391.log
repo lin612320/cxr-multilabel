@@ -1,0 +1,8 @@
+TEST_BATCH {'member': 'g04_densenet201_320_e10_s42_full', 'batch_size': 32, 'max_abs': 0.0, 'changed': 0}
+TEST_BATCH {'member': 'i05_efficientnetv2s_full_e6_grouped_hflip_s7', 'batch_size': 32, 'max_abs': 0.0, 'changed': 0}
+TEST_BATCH {'member': 'k02_effv2s_320_e25_s42_full', 'batch_size': 32, 'max_abs': 0.0, 'changed': 0}
+TEST_BATCH {'member': 'k04_convnext_s_320_e25_s42_full', 'batch_size': 32, 'max_abs': 0.0, 'changed': 0}
+TEST_BATCH {'member': 'm02_convnext_t_ssl_320_e10_s42_full', 'batch_size': 32, 'max_abs': 0.0, 'changed': 0}
+TEST_BATCH {'member': 't02_efficientnetv2s_full_e8_grouped_hflip_s7', 'batch_size': 32, 'max_abs': 0.0, 'changed': 0}
+TEST_BATCH {'member': 'w02_convnextbase_full_e10_grouped_hflip_s7', 'batch_size': 32, 'max_abs': 0.0, 'changed': 0}
+TEST_BATCH_DONE

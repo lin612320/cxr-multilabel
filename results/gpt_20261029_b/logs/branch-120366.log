@@ -1,0 +1,30 @@
+BRANCH_EXTRACT train 0
+BRANCH_EXTRACT train 100
+BRANCH_EXTRACT train 200
+BRANCH_EXTRACT train 300
+BRANCH_EXTRACT train 400
+BRANCH_EXTRACT train 500
+BRANCH_EXTRACT train 600
+BRANCH_EXTRACT train 700
+BRANCH_EXTRACT train 800
+BRANCH_EXTRACT train 900
+BRANCH_EXTRACT valid 0
+BRANCH_FIT group_holdout 0.1 1 0.833752463963671
+BRANCH_FIT group_holdout 0.1 2 0.824908647357378
+BRANCH_FIT group_holdout 0.1 3 0.8178782527335869
+BRANCH_FIT group_holdout 0.1 4 0.8123678389120315
+BRANCH_FIT group_holdout 0.1 5 0.807047081957383
+BRANCH_FIT group_holdout 0.1 6 0.8019565849452788
+BRANCH_FIT group_holdout 0.01 1 0.8318103085309408
+BRANCH_FIT group_holdout 0.01 2 0.8200477484562791
+BRANCH_FIT group_holdout 0.01 3 0.8057306487366559
+BRANCH_FIT group_holdout 0.01 4 0.8002878030248634
+BRANCH_FIT group_holdout 0.01 5 0.7911755969206256
+BRANCH_FIT group_holdout 0.01 6 0.7851146232063293
+BRANCH_FIT full_train 0.1 1 0.8396564048325514
+BRANCH_FIT full_train 0.1 2 0.8268484544896979
+BRANCH_FIT full_train 0.1 3 0.8211935042452788
+BRANCH_FIT full_train 0.1 4 0.8151554398325991
+BRANCH_FIT full_train 0.1 5 0.8059513632819634
+BRANCH_FIT full_train 0.1 6 0.8036483265473623
+BRANCH_DONE {'job': '120366', 'design': 'c8 independent final convolution plus spatial query; frozen BN; original other nine outputs untouched; train-only selection NOT backbone OOF', 'train_images': 30344, 'train_studies': 18513, 'parameters': 328960, 'identity_max_abs': 5.960464477539063e-08, 'trials': [{'anchor': 0.1, 'auc': 0.7889079797498868}, {'anchor': 0.01, 'auc': 0.7845197651747426}], 'selected': {'anchor': 0.1, 'auc': 0.7889079797498868}, 'baseline_macro': 0.821252588854024, 'baseline_c8': 0.7306744910526697, 'head_c8': 0.7303702093747736, 'replacement_c8': 0.7332029268999493, 'replacement_macro': 0.821505432438752, 'adapter_bytes': 1355333, 'source_sha256': '75e522aac3a8a7652201744a4f4d78d78441897b1830510302368ffbefdb7720'}

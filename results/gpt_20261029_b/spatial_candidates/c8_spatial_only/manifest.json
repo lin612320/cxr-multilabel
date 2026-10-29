@@ -1,0 +1,35 @@
+{
+  "name": "c8_spatial_only",
+  "status": "UNSUBMITTED; local valid does not establish online improvement",
+  "job": "120360",
+  "changed_classes": [
+    8
+  ],
+  "macro": 0.821514850681163,
+  "delta_macro": 0.0002622618271390653,
+  "per_class_auc": [
+    0.7512974051896208,
+    0.8807785888077859,
+    0.8084523236536714,
+    0.7736483974120621,
+    0.883146330060776,
+    0.7901361896714547,
+    0.7983747996701366,
+    0.73329710932406,
+    0.9130409657120843,
+    0.8829763973099788
+  ],
+  "csv_sha256": "93a68aef93e8a2ecd68d84819e2b1b963ac2fe0d1ff67ab00628e01cb2fc17fc",
+  "bytes": 538781,
+  "valid_inference_max_abs": 1.1920928955078125e-07,
+  "c8_subject_bootstrap_delta_ci95": [
+    -0.0010612245120613039,
+    0.006137694887204994
+  ],
+  "bootstrap_note": "descriptive paired subject bootstrap, not correcting prior model selection",
+  "fp16_file_total_bytes": 504782263,
+  "decimal_500MB_pass": false,
+  "fp16_equivalence_and_T4_latency": "not certified",
+  "head_sha256": "8826aa61549efd4a206e2dc0ff13848e0f9a33222b636a8845dc1648bd133492",
+  "source_checkpoint_sha256": "75e522aac3a8a7652201744a4f4d78d78441897b1830510302368ffbefdb7720"
+}

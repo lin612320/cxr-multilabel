@@ -28,10 +28,13 @@ assert all(row['Probability']==f"{bt[index[row['Study_id']],int(row['Predict_cla
 size_report=json.load(open(R/'results/gpt_20261029_a/fp16_size_summary.json')); old_size=next(x['bytes'] for x in size_report['files'] if x['member']==old)
 results=[]
 for path in paths:
-    rid=path.name; ck=path/'best.pth'; st=torch.load(ck,map_location='cpu',weights_only=False); cfg=st['config']; met=json.load(open(path/'metrics.json')); prov=json.load(open(path/'provenance.json'))
+    rid=path.name; ck=path/'best.pth'; st=torch.load(ck,map_location='cpu',weights_only=False); cfg=st['config']; met=json.load(open(path/'metrics.json')); prov=json.load(open(path/'provenance.json')) if (path/'provenance.json').exists() else {}
     assert met['train_images']==30344 and met['val_studies']==859 and cfg['valid_official']
     assert not cfg.get('init_from') and not cfg.get('distill_from') and cfg.get('resample')!='test_matched'
     assert not prov.get('medical_pretrained_used') and not prov.get('test_peek_used')
+    if not prov:
+        assert rid=='k02_effv2s_320_e25_s42_full' and cfg.get('pretrained') is True
+        evidence=(path/'train.log').read_text(); assert 'ImageNet' in evidence and '30,344' in evidence
     print('SOURCE',rid,cfg,flush=True)
     pv,_,ids,cnt,meta=predict_study(ck,DATA,CACHE,'valid',32,3,torch.device('cuda'))
     assert np.array_equal(ids,vz['study_ids']) and cnt.sum()==1422
@@ -59,6 +62,6 @@ for path in paths:
     weight=dest/(rid+'.pth'); sd={k:(v.half() if v.is_floating_point() else v) for k,v in st['model'].items()}; torch.save(dict(model=sd,model_name=st.get('model_name') or cfg['model'],size=320),weight)
     baseline_table_bytes=(R/'results/gpt_20261029_a/fp16_probe/perclass_w02.json').stat().st_size
     deployed_bytes=size_report['total_bytes']-old_size+weight.stat().st_size-baseline_table_bytes+(dest/'per_class_members.json').stat().st_size
-    report=dict(member=rid,replacement=old,changed_classes=[j+1 for j in changed],source_sha256=hashlib.sha256(ck.read_bytes()).hexdigest(),reproduction_max_abs=err,single_c1=float(roc_auc_score(Y[:,0],pv[:,0])),baseline_per_class=ba.tolist(),candidate_per_class=qa.tolist(),macro=float(qa.mean()),delta_macro=float(qa.mean()-ba.mean()),csv_sha256=hashlib.sha256(data).hexdigest(),bytes=len(data),fp16_file_total_bytes=deployed_bytes,decimal_500MB_pass=deployed_bytes<=500000000,job=os.getenv('SLURM_JOB_ID'),status='UNSUBMITTED; valid diagnostic only; FP16 output equivalence and T4 latency not certified')
+    report=dict(provenance_method='original_provenance' if prov else 'retrospective_config_and_train_log; original provenance file absent',train_log_sha256=hashlib.sha256((path/'train.log').read_bytes()).hexdigest(),member=rid,replacement=old,changed_classes=[j+1 for j in changed],source_sha256=hashlib.sha256(ck.read_bytes()).hexdigest(),reproduction_max_abs=err,single_c1=float(roc_auc_score(Y[:,0],pv[:,0])),baseline_per_class=ba.tolist(),candidate_per_class=qa.tolist(),macro=float(qa.mean()),delta_macro=float(qa.mean()-ba.mean()),csv_sha256=hashlib.sha256(data).hexdigest(),bytes=len(data),fp16_file_total_bytes=deployed_bytes,decimal_500MB_pass=deployed_bytes<=500000000,job=os.getenv('SLURM_JOB_ID'),status='UNSUBMITTED; valid diagnostic only; FP16 output equivalence and T4 latency not certified')
     (dest/'manifest.json').write_text(json.dumps(report,indent=2)); np.savez_compressed(dest/'predictions.npz',valid=pv,test=pt); results.append(report); print('CANDIDATE',report,flush=True)
 (O/'candidate_summary.json').write_text(json.dumps(results,indent=2)); print('C1_CANDIDATES_DONE',flush=True)

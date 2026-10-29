@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 import torch
 from sklearn.metrics import roc_auc_score
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from gpt_c_research_common import R,guard
 assert os.getenv('SLURM_JOB_ID'); torch.set_num_threads(4)
 O=R/'results/gpt_20261029_c/oof'; d=np.load(O/'oof_predictions.npz'); inn=np.load(O.parent/'oof_inner/inner_predictions.npz'); P=d['probs'].astype(float); Y=d['y']; fold=d['fold']; IP=inn['probs']; ids=d['study_ids']; groups=d['groups']; assert np.array_equal(ids,inn['study_ids']); assert np.array_equal(Y,inn['y'])

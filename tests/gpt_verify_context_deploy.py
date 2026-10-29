@@ -1,6 +1,7 @@
 """Reproduce frozen candidate CSVs from raw images using delivered code."""
 import os,sys,json,subprocess,hashlib
 from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from gpt_c_research_common import R,guard
 assert os.getenv('SLURM_JOB_ID'); O=R/'results/gpt_20261029_c'
 for kind in ['tree','spatial_context']:

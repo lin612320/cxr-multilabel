@@ -21,7 +21,7 @@ for p in (O/'logs').glob('*.log'):
     m=re.search(r'-(\d+)\.log$',p.name)
     if m: jobs.add(m.group(1))
 queue=subprocess.check_output(['squeue','-h','-u','pb24010438','-o','%i %T %j'],text=True); assert not any(line.split()[0] in jobs for line in queue.splitlines() if line.strip()),queue
-(O/'final_queue.txt').write_text(queue or 'No active jobs for user at final audit.\n'); (O/'job_accounting.txt').write_text(subprocess.check_output(['sacct','-j',','.join(sorted(jobs)),'--format=JobID,JobName,State,Elapsed,ExitCode,AllocTRES%90','--parsable2'],text=True))
+(O/'final_queue.txt').write_text(queue or 'No active jobs for user at final audit.\n'); (O/'job_accounting.txt').write_text(subprocess.check_output(['sacct','--starttime=2026-10-29T00:00:00','--endtime=2026-10-31T00:00:00','-j',','.join(sorted(jobs)),'--format=JobID,JobName,State,Elapsed,ExitCode,AllocTRES%90','--parsable2'],text=True))
 head='''2026-10-29/30 Round D 交接
 
 线上：仍只确认历史最高77.71；本轮未提交比赛，未确认78或82。不要把valid/OOF小数换算为线上分数。比赛提交仍由队长执行，不需要用户逐阶段转述。

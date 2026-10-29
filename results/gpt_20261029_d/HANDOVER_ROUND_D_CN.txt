@@ -14,7 +14,7 @@ BN消融只将running_mean/running_var/num_batches_tracked恢复为各自训练�
 保留原l2_paths.env未提交修改及其他实验，未清理他人文件。大权重/原图缓存留107，轻包逐文件SHA在MANIFEST_SHA256.json。
 资料：LibAUC https://docs.libauc.org/api/libauc.losses.html ; Deep AUC https://arxiv.org/abs/2012.03173 。没有引入外部医学预训练/教师/分割器，也没有测试集拟合。
 
-生成时间：2026-10-30T00:46:32.784466+08:00
+生成时间：2026-10-30T00:48:53.622241+08:00
 
 fullnetwork完整比较：
 {
@@ -1306,3 +1306,5 @@ detail_global_only完整比较：
 57项原回归改前改后均通过，portable零头等价与裁剪一致性通过。所有新脚本在tests入库。模型+配置按500000000字节硬限校验；真实T4延迟尚未测。所有权重留107，轻包含SHA/日志/预测/代码，不含大权重。原l2_paths.env用户改动保留。
 
 最终状态补记：00:45:30队列为空；AUC导出被绝对截止保护终止，raw导出与bootstrap取消。仅13号新增PASS，模型及配置493671711字节。四组comparison complete_oof均为true；bootstrap未完成，没有置信区间结果。
+
+作业审计限制：sacct指定跨日窗口仍只返回表头，不能据此声称数据库已确认作业成功。保留scontrol快照、完成日志/summary和最终空队列；训练完成判断来自全部配对summary与日志。

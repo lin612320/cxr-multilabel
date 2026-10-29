@@ -1,0 +1,122 @@
+JOB 120649 RC 1
+slurm_load_jobs error: Invalid job id specified
+
+JOB 120659 RC 1
+slurm_load_jobs error: Invalid job id specified
+
+JOB 120668 RC 1
+slurm_load_jobs error: Invalid job id specified
+
+JOB 120672 RC 1
+slurm_load_jobs error: Invalid job id specified
+
+JOB 120678 RC 1
+slurm_load_jobs error: Invalid job id specified
+
+JOB 120683 RC 1
+slurm_load_jobs error: Invalid job id specified
+
+JOB 120707 RC 1
+slurm_load_jobs error: Invalid job id specified
+
+JOB 120730 RC 0
+JobId=120730 JobName=gpt-d-export
+   UserId=pb24010438(68135) GroupId=pb24010438(68135) MCS_label=N/A
+   Priority=1 Nice=0 Account=stu QOS=qos_stu_default
+   JobState=CANCELLED Reason=DependencyNeverSatisfied Dependency=afterok:120799(failed)
+   Requeue=0 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   RunTime=00:00:00 TimeLimit=00:20:00 TimeMin=N/A
+   SubmitTime=2026-10-29T23:34:28 EligibleTime=Unknown
+   AccrueTime=Unknown
+   StartTime=2026-10-30T00:45:06 EndTime=2026-10-30T00:45:06 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-10-29T23:34:28 Scheduler=Main
+   Partition=Students AllocNode:Sid=tradmin-02:1117090
+   ReqNodeList=(null) ExcNodeList=anode[21-22]
+   NodeList=
+   NumNodes=1 NumCPUs=4 NumTasks=N/A CPUs/Task=4 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=4,mem=16G,node=1,billing=4,gres/gpu=1
+   AllocTRES=(null)
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   MinCPUsNode=4 MinMemoryNode=16G MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=OK Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null)
+   Command=(null)
+   SubmitLine=sbatch -p Students --qos=qos_stu_default --exclude=anode21,anode22 --gres=gpu:A100:1 --cpus-per-task=4 --mem=16G --time=00:20:00 --dependency=afterok:120683 --job-name=gpt-d-export --output=results/gpt_20261029_d/logs/exportdetail-%j.log --wrap=cd /home/scc/pb24010438/projects/cxr-multilabel && ~/projects/cxr-venv/bin/python tests/gpt_d_deadline.py tests/gpt_d_export.py --family detail --arms raw --forms swap,blend20
+   WorkDir=/home/scc/pb24010438/projects/cxr-multilabel
+   StdErr=
+   StdIn=/dev/null
+   StdOut=/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261029_d/logs/exportdetail-120730.log
+   TresPerNode=gres/gpu:A100:1
+   TresPerTask=cpu=4
+
+
+JOB 120731 RC 1
+slurm_load_jobs error: Invalid job id specified
+
+JOB 120734 RC 0
+JobId=120734 JobName=gpt-d-ci
+   UserId=pb24010438(68135) GroupId=pb24010438(68135) MCS_label=N/A
+   Priority=1 Nice=0 Account=stu QOS=qos_stu_default
+   JobState=CANCELLED Reason=Dependency Dependency=afterok:120730(unfulfilled)
+   Requeue=0 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   RunTime=00:00:00 TimeLimit=00:05:00 TimeMin=N/A
+   SubmitTime=2026-10-29T23:36:44 EligibleTime=Unknown
+   AccrueTime=Unknown
+   StartTime=2026-10-30T00:45:06 EndTime=2026-10-30T00:45:06 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-10-29T23:36:44 Scheduler=Main
+   Partition=Students AllocNode:Sid=tradmin-02:1117090
+   ReqNodeList=(null) ExcNodeList=anode[21-22]
+   NodeList=
+   NumNodes=1 NumCPUs=1 NumTasks=N/A CPUs/Task=1 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=1,mem=4G,node=1,billing=1
+   AllocTRES=(null)
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   MinCPUsNode=1 MinMemoryNode=4G MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=OK Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null)
+   Command=(null)
+   SubmitLine=sbatch -p Students --qos=qos_stu_default --exclude=anode21,anode22 --cpus-per-task=1 --mem=4G --time=00:05:00 --dependency=afterok:120731 --job-name=gpt-d-ci --output=results/gpt_20261029_d/logs/uncertainty-%j.log --wrap=cd /home/scc/pb24010438/projects/cxr-multilabel && OPENBLAS_NUM_THREADS=1 ~/projects/cxr-venv/bin/python tests/gpt_d_deadline.py tests/gpt_d_analyze.py && OPENBLAS_NUM_THREADS=1 ~/projects/cxr-venv/bin/python tests/gpt_d_deadline.py tests/gpt_d_uncertainty.py
+   WorkDir=/home/scc/pb24010438/projects/cxr-multilabel
+   StdErr=
+   StdIn=/dev/null
+   StdOut=/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261029_d/logs/uncertainty-120734.log
+   TresPerTask=cpu=1
+
+
+JOB 120767 RC 1
+slurm_load_jobs error: Invalid job id specified
+
+JOB 120799 RC 0
+JobId=120799 JobName=gpt-d-auccsv
+   UserId=pb24010438(68135) GroupId=pb24010438(68135) MCS_label=N/A
+   Priority=1 Nice=0 Account=stu QOS=qos_stu_default
+   JobState=FAILED Reason=NonZeroExitCode Dependency=(null)
+   Requeue=0 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=124:0
+   RunTime=00:01:42 TimeLimit=00:10:00 TimeMin=N/A
+   SubmitTime=2026-10-30T00:04:06 EligibleTime=2026-10-30T00:42:48
+   AccrueTime=2026-10-30T00:42:48
+   StartTime=2026-10-30T00:43:18 EndTime=2026-10-30T00:45:00 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-10-30T00:43:18 Scheduler=Backfill
+   Partition=Students AllocNode:Sid=tradmin-02:1448081
+   ReqNodeList=(null) ExcNodeList=anode[21-22]
+   NodeList=anode23
+   BatchHost=anode23
+   NumNodes=1 NumCPUs=4 NumTasks=1 CPUs/Task=4 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=4,mem=16G,node=1,billing=4,gres/gpu=1
+   AllocTRES=cpu=4,node=1,billing=4,gres/gpu=1
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   MinCPUsNode=4 MinMemoryNode=16G MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=OK Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null)
+   Command=(null)
+   SubmitLine=sbatch -p Students --qos=qos_stu_default --exclude=anode21,anode22 --gres=gpu:A100:1 --cpus-per-task=4 --mem=16G --time=00:10:00 --dependency=afterok:120731 --job-name=gpt-d-auccsv --output=results/gpt_20261029_d/logs/exportauc-%j.log --wrap=cd /home/scc/pb24010438/projects/cxr-multilabel && ~/projects/cxr-venv/bin/python tests/gpt_d_deadline.py tests/gpt_d_export.py --family fullnetwork --arms auc --forms swap
+   WorkDir=/home/scc/pb24010438/projects/cxr-multilabel
+   StdErr=
+   StdIn=/dev/null
+   StdOut=/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261029_d/logs/exportauc-120799.log
+   TresPerNode=gres/gpu:A100:1
+   TresPerTask=cpu=4
+
+
+JOB 120846 RC 1
+slurm_load_jobs error: Invalid job id specified

@@ -1,0 +1,62 @@
+[
+  {
+    "kind": "c1 single expert; k01 removed from c3,c5,c10",
+    "member": "k02_effv2s_320_e25_s42_full",
+    "source_manifest": "results/gpt_20261029_a/c1_candidates/k02/manifest.json",
+    "macro": 0.8223924064945025,
+    "delta_macro": 0.0011398176404785465,
+    "per_class": [
+      0.7669660678642715,
+      0.8807785888077859,
+      0.8063265415262848,
+      0.7736483974120621,
+      0.8836313697989715,
+      0.7901361896714547,
+      0.7983747996701366,
+      0.7306744910526697,
+      0.9130409657120843,
+      0.8803466534293041
+    ],
+    "changed_classes": [
+      1,
+      3,
+      5,
+      10
+    ],
+    "csv_sha256": "e8ddac1fb6330ee61dc78e3cace887f7298b4f9412095ea3a8cab16b4ec287bd",
+    "bytes": 538781,
+    "fp16_file_total_bytes": 489990790,
+    "decimal_500MB_pass": true,
+    "status": "UNSUBMITTED; exploratory selection on reused valid; online score unknown; actual T4 and FP16 output equivalence pending"
+  },
+  {
+    "kind": "c1 single expert; k01 removed from c3,c5,c10",
+    "member": "i08_resnet50_full_e6_grouped_hflip_s7",
+    "source_manifest": "results/gpt_20261029_a/c1_candidates/i08/manifest.json",
+    "macro": 0.8218185541990934,
+    "delta_macro": 0.0005659653450694746,
+    "per_class": [
+      0.7612275449101796,
+      0.8807785888077859,
+      0.8063265415262848,
+      0.7736483974120621,
+      0.8836313697989715,
+      0.7901361896714547,
+      0.7983747996701366,
+      0.7306744910526697,
+      0.9130409657120843,
+      0.8803466534293041
+    ],
+    "changed_classes": [
+      1,
+      3,
+      5,
+      10
+    ],
+    "csv_sha256": "c4b21e555c25c6daf7adf19ddd6741c851b4f3e3aa130052bdfbb858e45cb8c3",
+    "bytes": 538781,
+    "fp16_file_total_bytes": 496315344,
+    "decimal_500MB_pass": true,
+    "status": "UNSUBMITTED; exploratory selection on reused valid; online score unknown; actual T4 and FP16 output equivalence pending"
+  }
+]

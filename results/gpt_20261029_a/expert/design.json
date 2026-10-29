@@ -1,0 +1,31 @@
+{
+  "configs": {
+    "control": {
+      "seed": 20261029,
+      "epochs": 3,
+      "lr": 2e-05,
+      "weight_decay": 0.0001,
+      "freeze_first_blocks": 4,
+      "batch_size": 32,
+      "train_images": 30344,
+      "study_equal": true,
+      "batchnorm_frozen": true,
+      "focus_c8": false
+    },
+    "specialist": {
+      "seed": 20261029,
+      "epochs": 3,
+      "lr": 2e-05,
+      "weight_decay": 0.0001,
+      "freeze_first_blocks": 4,
+      "batch_size": 32,
+      "train_images": 30344,
+      "study_equal": true,
+      "batchnorm_frozen": true,
+      "focus_c8": true
+    }
+  },
+  "source_sha256": "75e522aac3a8a7652201744a4f4d78d78441897b1830510302368ffbefdb7720",
+  "primary": "fixed epoch3",
+  "job": "120162"
+}

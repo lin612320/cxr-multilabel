@@ -1,0 +1,9 @@
+COMPARABLE {'baseline_macro': 0.821252588854024, 'primary': 'epoch3; all earlier epochs descriptive', 'rounding': 'image-to-study means cast float32, then float64 ensemble, same as existing cache', 'runs': [{'mode': 'control', 'epoch': 1, 'c2': 0.8802525152890117, 'c8': 0.7275302470477432, 'macro': 0.8208855571016539, 'delta_macro': -0.0003670317523700728}, {'mode': 'control', 'epoch': 2, 'c2': 0.8833760768067337, 'c8': 0.7290878794464971, 'macro': 0.8213536764933016, 'delta_macro': 0.00010108763927763054}, {'mode': 'control', 'epoch': 3, 'c2': 0.8798908397448544, 'c8': 0.7287002825472724, 'macro': 0.8209663930971912, 'delta_macro': -0.0002861957568327522}, {'mode': 'specialist', 'epoch': 1, 'c2': 0.8786085355428421, 'c8': 0.729692820401362, 'macro': 0.8209374164623988, 'delta_macro': -0.0003151723916251514}, {'mode': 'specialist', 'epoch': 2, 'c2': 0.864420990333399, 'c8': 0.7268818372817504, 'macro': 0.8192375636294933, 'delta_macro': -0.0020150252245306755}, {'mode': 'specialist', 'epoch': 3, 'c2': 0.872838166633787, 'c8': 0.7264000579584149, 'macro': 0.8200311033271985, 'delta_macro': -0.0012214855268254388}]}
+EXPORTED g04_densenet201_320_e10_s42_full 37102293
+EXPORTED i05_efficientnetv2s_full_e6_grouped_hflip_s7 40958663
+EXPORTED k01_convnext_t_320_e25_s7_full 55715511
+EXPORTED k04_convnext_s_320_e25_s42_full 99038111
+EXPORTED m02_convnext_t_ssl_320_e10_s42_full 55716451
+EXPORTED t02_efficientnetv2s_full_e8_grouped_hflip_s7 40958663
+EXPORTED w02_convnextbase_full_e10_grouped_hflip_s7 175270697
+FP16_SIZE 504762966 504.762966 481.3794765472412

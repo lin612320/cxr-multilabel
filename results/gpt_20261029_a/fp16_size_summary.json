@@ -1,0 +1,52 @@
+{
+  "total_bytes": 504762966,
+  "decimal_MB": 504.762966,
+  "binary_MiB": 481.3794765472412,
+  "within_500000000_bytes": false,
+  "within_500MiB": true,
+  "files": [
+    {
+      "member": "g04_densenet201_320_e10_s42_full",
+      "source_bytes": 73747433,
+      "bytes": 37102293,
+      "sha256": "806c4d93f1cecfe128ae0b59a693704c4bcd7686fe3e5930e4ecd11a2a4f83ef"
+    },
+    {
+      "member": "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+      "source_bytes": 81617383,
+      "bytes": 40958663,
+      "sha256": "17ed19e5bb74d2e70ee6e0f7c924a711964dda5fb91f645a0859415148a98314"
+    },
+    {
+      "member": "k01_convnext_t_320_e25_s7_full",
+      "source_bytes": 111366495,
+      "bytes": 55715511,
+      "sha256": "bd664190482a3d3e15371a53a84d7585b55a210329b2db7453b8eee22090fa5d"
+    },
+    {
+      "member": "k04_convnext_s_320_e25_s42_full",
+      "source_bytes": 197953589,
+      "bytes": 99038111,
+      "sha256": "840dee2b54afac6bcfe04265ff26d5f2aa2ca540517857d3103e67977d11ffb4"
+    },
+    {
+      "member": "m02_convnext_t_ssl_320_e10_s42_full",
+      "source_bytes": 111366559,
+      "bytes": 55716451,
+      "sha256": "9b81e7448090f2ac965c4f6329f6680714140c41749f9af811f66138878f88fb"
+    },
+    {
+      "member": "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "source_bytes": 81584167,
+      "bytes": 40958663,
+      "sha256": "89c078df3976ec737511c8686442ff4b1692427f32e24a4dae3ef46b660434ea"
+    },
+    {
+      "member": "w02_convnextbase_full_e10_grouped_hflip_s7",
+      "source_bytes": 350394229,
+      "bytes": 175270697,
+      "sha256": "b6e8203b73308921bf29691baaac63cdd6fc7eb53f172fb79339ecae54a30c50"
+    }
+  ],
+  "note": "strict-load checked only; numerical inference equivalence and actual T4 latency NOT certified"
+}

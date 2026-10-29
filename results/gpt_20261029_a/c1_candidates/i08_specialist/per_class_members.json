@@ -1,0 +1,50 @@
+{
+  "per_class_members": {
+    "c1": [
+      "i08_resnet50_full_e6_grouped_hflip_s7"
+    ],
+    "c2": [
+      "g04_densenet201_320_e10_s42_full",
+      "i05_efficientnetv2s_full_e6_grouped_hflip_s7"
+    ],
+    "c3": [
+      "g04_densenet201_320_e10_s42_full",
+      "k04_convnext_s_320_e25_s42_full"
+    ],
+    "c4": [
+      "k04_convnext_s_320_e25_s42_full",
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c5": [
+      "g04_densenet201_320_e10_s42_full",
+      "m02_convnext_t_ssl_320_e10_s42_full",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c6": [
+      "k04_convnext_s_320_e25_s42_full",
+      "m02_convnext_t_ssl_320_e10_s42_full",
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c7": [
+      "g04_densenet201_320_e10_s42_full",
+      "m02_convnext_t_ssl_320_e10_s42_full",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c8": [
+      "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+      "k04_convnext_s_320_e25_s42_full",
+      "m02_convnext_t_ssl_320_e10_s42_full",
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7"
+    ],
+    "c9": [
+      "g04_densenet201_320_e10_s42_full",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c10": [
+      "g04_densenet201_320_e10_s42_full",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ]
+  }
+}

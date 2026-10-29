@@ -1,0 +1,29 @@
+EXTRACT train 0 949
+EXTRACT train 100 949
+EXTRACT train 200 949
+EXTRACT train 300 949
+EXTRACT train 400 949
+EXTRACT train 500 949
+EXTRACT train 600 949
+EXTRACT train 700 949
+EXTRACT train 800 949
+EXTRACT train 900 949
+SAVED train 18513 1280
+EXTRACT valid 0 45
+SAVED valid 859 1280
+I05_VALID_MAX_ABS 0.0
+SELECT 1 {'kind': 'mean', 'l2': 1.0, 'train_holdout_auc': 0.9358077598804656, 'optimizer': {'success': True, 'nit': 21, 'loss': 0.303456489332061}}
+SELECT 1 {'kind': 'mean', 'l2': 0.1, 'train_holdout_auc': 0.927124553251345, 'optimizer': {'success': True, 'nit': 62, 'loss': 0.2614792686129133}}
+SELECT 1 {'kind': 'mean', 'l2': 0.01, 'train_holdout_auc': 0.9121417116836062, 'optimizer': {'success': True, 'nit': 150, 'loss': 0.18524962640494907}}
+SELECT 1 {'kind': 'mean_spread', 'l2': 1.0, 'train_holdout_auc': 0.9361881461778018, 'optimizer': {'success': True, 'nit': 28, 'loss': 0.298812075109191}}
+SELECT 1 {'kind': 'mean_spread', 'l2': 0.1, 'train_holdout_auc': 0.9248367622831934, 'optimizer': {'success': True, 'nit': 78, 'loss': 0.24734973834192106}}
+SELECT 1 {'kind': 'mean_spread', 'l2': 0.01, 'train_holdout_auc': 0.8985025368208464, 'optimizer': {'success': True, 'nit': 174, 'loss': 0.1604412751250694}}
+VALID 1 {'selection': {'kind': 'mean_spread', 'l2': 1.0, 'train_holdout_auc': 0.9361881461778018, 'optimizer': {'success': True, 'nit': 28, 'loss': 0.298812075109191}}, 'refit_optimizer': {'success': True, 'nit': 28, 'loss': 0.30010661019116736}, 'trials': [{'kind': 'mean', 'l2': 1.0, 'train_holdout_auc': 0.9358077598804656, 'optimizer': {'success': True, 'nit': 21, 'loss': 0.303456489332061}}, {'kind': 'mean', 'l2': 0.1, 'train_holdout_auc': 0.927124553251345, 'optimizer': {'success': True, 'nit': 62, 'loss': 0.2614792686129133}}, {'kind': 'mean', 'l2': 0.01, 'train_holdout_auc': 0.9121417116836062, 'optimizer': {'success': True, 'nit': 150, 'loss': 0.18524962640494907}}, {'kind': 'mean_spread', 'l2': 1.0, 'train_holdout_auc': 0.9361881461778018, 'optimizer': {'success': True, 'nit': 28, 'loss': 0.298812075109191}}, {'kind': 'mean_spread', 'l2': 0.1, 'train_holdout_auc': 0.9248367622831934, 'optimizer': {'success': True, 'nit': 78, 'loss': 0.24734973834192106}}, {'kind': 'mean_spread', 'l2': 0.01, 'train_holdout_auc': 0.8985025368208464, 'optimizer': {'success': True, 'nit': 174, 'loss': 0.1604412751250694}}], 'baseline_auc': 0.7512974051896208, 'i05_auc': 0.7175149700598803, 'head_auc': 0.7039421157684631, 'blend_auc': 0.7382734530938124, 'single': {'n': 391, 'baseline': 0.6476950354609929, 'blend': 0.625886524822695}, 'multi': {'n': 468, 'baseline': 0.8278867102396514, 'blend': 0.841442749939482}}
+SELECT 8 {'kind': 'mean', 'l2': 1.0, 'train_holdout_auc': 0.7997012165248654, 'optimizer': {'success': True, 'nit': 22, 'loss': 0.5307285660069496}}
+SELECT 8 {'kind': 'mean', 'l2': 0.1, 'train_holdout_auc': 0.8001669875311377, 'optimizer': {'success': True, 'nit': 66, 'loss': 0.5142373931299515}}
+SELECT 8 {'kind': 'mean', 'l2': 0.01, 'train_holdout_auc': 0.7874209626854172, 'optimizer': {'success': True, 'nit': 179, 'loss': 0.4856623399057988}}
+SELECT 8 {'kind': 'mean_spread', 'l2': 1.0, 'train_holdout_auc': 0.8010920125831008, 'optimizer': {'success': True, 'nit': 31, 'loss': 0.5260212863165552}}
+SELECT 8 {'kind': 'mean_spread', 'l2': 0.1, 'train_holdout_auc': 0.7945719851965324, 'optimizer': {'success': True, 'nit': 86, 'loss': 0.4942125485707437}}
+SELECT 8 {'kind': 'mean_spread', 'l2': 0.01, 'train_holdout_auc': 0.7618392089483236, 'optimizer': {'success': True, 'nit': 230, 'loss': 0.4382886159880469}}
+VALID 8 {'selection': {'kind': 'mean_spread', 'l2': 1.0, 'train_holdout_auc': 0.8010920125831008, 'optimizer': {'success': True, 'nit': 31, 'loss': 0.5260212863165552}}, 'refit_optimizer': {'success': True, 'nit': 31, 'loss': 0.5276713050354619}, 'trials': [{'kind': 'mean', 'l2': 1.0, 'train_holdout_auc': 0.7997012165248654, 'optimizer': {'success': True, 'nit': 22, 'loss': 0.5307285660069496}}, {'kind': 'mean', 'l2': 0.1, 'train_holdout_auc': 0.8001669875311377, 'optimizer': {'success': True, 'nit': 66, 'loss': 0.5142373931299515}}, {'kind': 'mean', 'l2': 0.01, 'train_holdout_auc': 0.7874209626854172, 'optimizer': {'success': True, 'nit': 179, 'loss': 0.4856623399057988}}, {'kind': 'mean_spread', 'l2': 1.0, 'train_holdout_auc': 0.8010920125831008, 'optimizer': {'success': True, 'nit': 31, 'loss': 0.5260212863165552}}, {'kind': 'mean_spread', 'l2': 0.1, 'train_holdout_auc': 0.7945719851965324, 'optimizer': {'success': True, 'nit': 86, 'loss': 0.4942125485707437}}, {'kind': 'mean_spread', 'l2': 0.01, 'train_holdout_auc': 0.7618392089483236, 'optimizer': {'success': True, 'nit': 230, 'loss': 0.4382886159880469}}], 'baseline_auc': 0.7306744910526697, 'i05_auc': 0.7251684416431211, 'head_auc': 0.724712019126277, 'blend_auc': 0.7309570383250017, 'single': {'n': 391, 'baseline': 0.6710299442496696, 'blend': 0.6640324156560722}, 'multi': {'n': 468, 'baseline': 0.7176902381505962, 'blend': 0.7240841000431792}}
+STUDY_HEAD_DONE 0.821252588854024 0.8199784483716763

@@ -1,0 +1,6 @@
+INIT_CONFIG {'data_dir': '${CXR_DATA}', 'cache_dir': '${CXR_CACHE_320}', 'model': 'efficientnet_v2_s', 'pretrained': True, 'size': 320, 'epochs': 6, 'batch_size': 32, 'lr': 0.0001, 'head_lr_mult': 10.0, 'weight_decay': 0.0001, 'loss': 'bce', 'pos_weight': 'auto', 'warmup_epochs': 1, 'amp': True, 'seed': 7, 'fold': 0, 'valid_official': True, 'agg': 'mean', 'workers': 3, 'grouped_batch': True, 'hflip': 0.5}
+Traceback (most recent call last):
+  File "/home/scc/pb24010438/projects/cxr-multilabel/tests/gpt_c8_expert.py", line 34, in <module>
+    assert [c for c,ms in table.items() if member in ms]==['c8']
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

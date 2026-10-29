@@ -1,0 +1,264 @@
+{
+  "eligible_members": [
+    "c02_convnexttiny_ssl_ft_e6_s42",
+    "g04_densenet201_320_e10_s42_full",
+    "i04_efficientnetv2s_full_e6_grouped_hflip_s42",
+    "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+    "k01_convnext_t_320_e25_s7_full",
+    "k04_convnext_s_320_e25_s42_full",
+    "m01_convnext_t_ssl_320_e10_s7_full",
+    "m02_convnext_t_ssl_320_e10_s42_full",
+    "p01_convnexttiny_pad320_e6_grouped_hflip_s42",
+    "p02_efficientnetv2s_pad320_e6_grouped_hflip_s7",
+    "r01_densenet201_320_e10_s7_full",
+    "r02_convnextt_ssl_320_e10_s7_full",
+    "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+    "v02_efficientnetv2m_full_e6_grouped_hflip_s42",
+    "w01_convnextbase_full_e10_grouped_hflip_s42",
+    "w02_convnextbase_full_e10_grouped_hflip_s7",
+    "x01_convnextbase_mixup02_e6_s42",
+    "x02_convnextbase_mixup02_e10_s42"
+  ],
+  "excluded_nonfull_members": [
+    "q01_densenet201_320_e10_s7",
+    "q02_convnextsmall_320_e25_s7"
+  ],
+  "studies": 859,
+  "subjects": 228,
+  "baseline_macro_auc": 0.821252588854024,
+  "baseline_per_class": [
+    0.7512974051896208,
+    0.8807785888077859,
+    0.8084523236536714,
+    0.7736483974120621,
+    0.883146330060776,
+    0.7901361896714547,
+    0.7983747996701366,
+    0.7306744910526697,
+    0.9130409657120843,
+    0.8829763973099788
+  ],
+  "positive_counts": [
+    24,
+    37,
+    46,
+    68,
+    115,
+    177,
+    193,
+    214,
+    260,
+    306
+  ],
+  "focus": {
+    "c8": {
+      "baseline_auc": 0.7306744910526697,
+      "positive_studies": 214,
+      "ranking": [
+        {
+          "member": "i04_efficientnetv2s_full_e6_grouped_hflip_s42",
+          "auc": 0.7316597841049047,
+          "delta_vs_ensemble": 0.0009852930522350478
+        },
+        {
+          "member": "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+          "auc": 0.7251684416431211,
+          "delta_vs_ensemble": -0.005506049409548575
+        },
+        {
+          "member": "m02_convnext_t_ssl_320_e10_s42_full",
+          "auc": 0.7214446134898211,
+          "delta_vs_ensemble": -0.009229877562848543
+        },
+        {
+          "member": "v02_efficientnetv2m_full_e6_grouped_hflip_s42",
+          "auc": 0.7212453814388177,
+          "delta_vs_ensemble": -0.009429109613852016
+        },
+        {
+          "member": "c02_convnexttiny_ssl_ft_e6_s42",
+          "auc": 0.7203325364051293,
+          "delta_vs_ensemble": -0.010341954647540397
+        },
+        {
+          "member": "w02_convnextbase_full_e10_grouped_hflip_s7",
+          "auc": 0.7200898355429979,
+          "delta_vs_ensemble": -0.010584655509671803
+        },
+        {
+          "member": "k04_convnext_s_320_e25_s42_full",
+          "auc": 0.7185684271535173,
+          "delta_vs_ensemble": -0.012106063899152364
+        },
+        {
+          "member": "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+          "auc": 0.7184452655219881,
+          "delta_vs_ensemble": -0.01222922553068162
+        },
+        {
+          "member": "w01_convnextbase_full_e10_grouped_hflip_s42",
+          "auc": 0.7182387886691298,
+          "delta_vs_ensemble": -0.01243570238353986
+        },
+        {
+          "member": "m01_convnext_t_ssl_320_e10_s7_full",
+          "auc": 0.7125081504020866,
+          "delta_vs_ensemble": -0.01816634065058309
+        },
+        {
+          "member": "r02_convnextt_ssl_320_e10_s7_full",
+          "auc": 0.7125081504020866,
+          "delta_vs_ensemble": -0.01816634065058309
+        },
+        {
+          "member": "x01_convnextbase_mixup02_e6_s42",
+          "auc": 0.7114938781424327,
+          "delta_vs_ensemble": -0.019180612910236983
+        },
+        {
+          "member": "r01_densenet201_320_e10_s7_full",
+          "auc": 0.7103745562558864,
+          "delta_vs_ensemble": -0.02029993479678327
+        },
+        {
+          "member": "p02_efficientnetv2s_pad320_e6_grouped_hflip_s7",
+          "auc": 0.7103491994493951,
+          "delta_vs_ensemble": -0.020325291603274565
+        },
+        {
+          "member": "x02_convnextbase_mixup02_e10_s42",
+          "auc": 0.7098420633195681,
+          "delta_vs_ensemble": -0.020832427733101566
+        },
+        {
+          "member": "p01_convnexttiny_pad320_e6_grouped_hflip_s42",
+          "auc": 0.7049735564732303,
+          "delta_vs_ensemble": -0.02570093457943934
+        },
+        {
+          "member": "k01_convnext_t_320_e25_s7_full",
+          "auc": 0.7022024197638195,
+          "delta_vs_ensemble": -0.02847207128885021
+        },
+        {
+          "member": "g04_densenet201_320_e10_s42_full",
+          "auc": 0.6973737593276823,
+          "delta_vs_ensemble": -0.033300731724987376
+        }
+      ],
+      "leave_one_out_auc": {
+        "i05_efficientnetv2s_full_e6_grouped_hflip_s7": 0.7292726218937912,
+        "k04_convnext_s_320_e25_s42_full": 0.7293052235021372,
+        "m02_convnext_t_ssl_320_e10_s42_full": 0.7278635079330581,
+        "t02_efficientnetv2s_full_e8_grouped_hflip_s7": 0.7299681228718395
+      }
+    },
+    "c1": {
+      "baseline_auc": 0.7512974051896208,
+      "positive_studies": 24,
+      "ranking": [
+        {
+          "member": "x02_convnextbase_mixup02_e10_s42",
+          "auc": 0.7433632734530939,
+          "delta_vs_ensemble": -0.007934131736526906
+        },
+        {
+          "member": "x01_convnextbase_mixup02_e6_s42",
+          "auc": 0.7401447105788422,
+          "delta_vs_ensemble": -0.011152694610778613
+        },
+        {
+          "member": "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+          "auc": 0.7352794411177646,
+          "delta_vs_ensemble": -0.016017964071856294
+        },
+        {
+          "member": "w01_convnextbase_full_e10_grouped_hflip_s42",
+          "auc": 0.7327095808383234,
+          "delta_vs_ensemble": -0.018587824351297466
+        },
+        {
+          "member": "k04_convnext_s_320_e25_s42_full",
+          "auc": 0.7273952095808383,
+          "delta_vs_ensemble": -0.023902195608782595
+        },
+        {
+          "member": "i04_efficientnetv2s_full_e6_grouped_hflip_s42",
+          "auc": 0.7262724550898204,
+          "delta_vs_ensemble": -0.025024950099800436
+        },
+        {
+          "member": "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+          "auc": 0.7175149700598803,
+          "delta_vs_ensemble": -0.03378243512974055
+        },
+        {
+          "member": "m02_convnext_t_ssl_320_e10_s42_full",
+          "auc": 0.7156686626746507,
+          "delta_vs_ensemble": -0.03562874251497017
+        },
+        {
+          "member": "k01_convnext_t_320_e25_s7_full",
+          "auc": 0.7152944111776447,
+          "delta_vs_ensemble": -0.03600299401197615
+        },
+        {
+          "member": "v02_efficientnetv2m_full_e6_grouped_hflip_s42",
+          "auc": 0.7136477045908183,
+          "delta_vs_ensemble": -0.03764970059880257
+        },
+        {
+          "member": "p01_convnexttiny_pad320_e6_grouped_hflip_s42",
+          "auc": 0.7113273453093812,
+          "delta_vs_ensemble": -0.039970059880239606
+        },
+        {
+          "member": "g04_densenet201_320_e10_s42_full",
+          "auc": 0.7105289421157684,
+          "delta_vs_ensemble": -0.0407684630738524
+        },
+        {
+          "member": "w02_convnextbase_full_e10_grouped_hflip_s7",
+          "auc": 0.7098053892215568,
+          "delta_vs_ensemble": -0.04149201596806407
+        },
+        {
+          "member": "c02_convnexttiny_ssl_ft_e6_s42",
+          "auc": 0.7079590818363274,
+          "delta_vs_ensemble": -0.04333832335329346
+        },
+        {
+          "member": "r01_densenet201_320_e10_s7_full",
+          "auc": 0.7062874251497007,
+          "delta_vs_ensemble": -0.04500998003992018
+        },
+        {
+          "member": "p02_efficientnetv2s_pad320_e6_grouped_hflip_s7",
+          "auc": 0.697629740518962,
+          "delta_vs_ensemble": -0.053667664670658866
+        },
+        {
+          "member": "m01_convnext_t_ssl_320_e10_s7_full",
+          "auc": 0.6900698602794412,
+          "delta_vs_ensemble": -0.061227544910179676
+        },
+        {
+          "member": "r02_convnextt_ssl_320_e10_s7_full",
+          "auc": 0.6900698602794412,
+          "delta_vs_ensemble": -0.061227544910179676
+        }
+      ],
+      "leave_one_out_auc": {
+        "k01_convnext_t_320_e25_s7_full": 0.7378243512974052,
+        "t02_efficientnetv2s_full_e8_grouped_hflip_s7": 0.7407684630738522,
+        "w02_convnextbase_full_e10_grouped_hflip_s7": 0.7523952095808384
+      }
+    }
+  },
+  "input_sha256": {
+    "results/batch_20261125_a/_probs_all/valid_all20.npz": "0774ee999c8f59bfbb911e3ba53feeea37e5fc31fc621b868b6c74335ccf38bc",
+    "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid.csv": "7e1930138718eee4595f48820c26b69d95fb021bc9d48b46006c0aacd2415df6",
+    "ops/perclass_w02.json": "7b8d66cb6bb9e477ae45a2d26d71f2f48e7b77d27bda5cb084789e7b1e8ff58a"
+  },
+  "interpretation": "Descriptive valid diagnostics, not a prediction of online gain."
+}

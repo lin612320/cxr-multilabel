@@ -7,7 +7,7 @@ R=Path(__file__).resolve().parents[1]; O=R/'results/gpt_20261029_d'; RID='i05_ef
 def sc(y,p): return dict(macro=float(roc_auc_score(y,p)),per_class=roc_auc_score(y,p,average=None).tolist())
 def main():
     ref=np.load(R/'results/gpt_20261029_c/oof/oof_predictions.npz'); ids=ref['study_ids']; ix={s:i for i,s in enumerate(ids)}; y=ref['y']; base=ref['probs']; all_reports={}
-    for family,arms in [('fullnetwork',['bce','auc']),('bn_reset',['bce','auc']),('detail',['low','raw'])]:
+    for family,arms in [('fullnetwork',['bce','auc']),('bn_reset',['bce','auc']),('detail',['low','raw']),('detail_global_only',['low','raw'])]:
         report=dict(family=family,baseline=sc(y,base),folds=[],complete_oof=False,online_status='not submitted'); predictions={arm:np.full_like(base,np.nan) for arm in arms}; covered={arm:np.zeros(len(ids),int) for arm in arms}
         for f in range(3):
             row=dict(fold=f,baseline=sc(y[ref['fold']==f],base[ref['fold']==f])); summaries=[]

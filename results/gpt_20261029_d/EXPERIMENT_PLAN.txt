@@ -13,3 +13,5 @@ Deployment followups:120730 raw detail swap/blend20 after120683;120731 BCE swap 
 23:49 detail120683 failed nonfinite gradient before any epoch completion. Preserved initial config/log; both arms restarted from same fixed source with GradScaler init_scale1024 and growth_interval1000000. Finite-gradient guard remains and no skipped updates allowed. No outcome-driven parameter tuning.
 
 AUC swap export120799 followsBCE120731; bootstrap120734 now follows120799. Both matched loss arms retain online-test CSVs; no online decision inferred solely from local gain.
+
+00:16 add fixed post-training global-only ablation for both low/raw arms after first two folds showed almost no native-detail difference. Remove local head and both crop views at inference; no weight update or fitting. Exploratory follow-up, not preregistered independent confirmation. Standard inference batch32, source SHA recorded.

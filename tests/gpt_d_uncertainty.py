@@ -17,7 +17,7 @@ def auc(items,weights):
 if __name__=='__main__':
     assert os.getenv('SLURM_JOB_ID'); result={}; rng=np.random.default_rng(20261030); t=time.time()
     y=rng.integers(0,2,(100,10)); p=rng.integers(0,10,(100,10)); w=rng.random(100); assert np.max(abs(auc(prep(y,p),w)-roc_auc_score(y,p,sample_weight=w,average=None)))<1e-12
-    for family,arms in [('fullnetwork',['bce','auc']),('bn_reset',['bce','auc']),('detail',['low','raw'])]:
+    for family,arms in [('fullnetwork',['bce','auc']),('bn_reset',['bce','auc']),('detail',['low','raw']),('detail_global_only',['low','raw'])]:
         path=O/(family+'_oof_comparison.npz')
         if not path.exists(): continue
         z=np.load(path); folds=[]

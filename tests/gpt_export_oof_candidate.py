@@ -31,6 +31,10 @@ for p in B.glob('*.pth'):
 shutil.copyfile(B/'norm_stats.json',M/'norm_stats.json'); shutil.copyfile(S/'per_class_members.json',M/'per_class_members.json'); shutil.copyfile(S/'refiner.json',M/'refiner.json')
 for n in ['utils.py','model.py','predict.py','requirements.txt']: shutil.copyfile(R/'submit/code'/n,C/n)
 for n in ['gpt_probability_refiner.py','gpt_predict_refined_raw.py']: shutil.copyfile(R/'tests'/n,C/n)
+shutil.copyfile(C/'predict.py',C/'predict_base.py')
+(C/'predict.py').write_text("from gpt_predict_refined_raw import main\nif __name__ == '__main__': main()\n")
+for ref in C.glob('gpt_predict*_raw.py'):
+    ref.write_text(ref.read_text().replace('import predict as base_predict','import predict_base as base_predict'))
 size=sum(p.stat().st_size for p in M.iterdir() if p.is_file()); assert size<=500000000,size
 report=dict(kind=args.kind,status='cached candidate verified; raw reproduction pending',sha256=hashlib.sha256(raw).hexdigest(),head_sha256=headsha,rows=14140,studies=1414,bytes=len(raw),valid_macro=float(roc_auc_score(Y,pv)),valid_c1=float(roc_auc_score(Y[:,0],pv[:,0])),valid_c8=float(roc_auc_score(Y[:,7],pv[:,7])),refiner_reproduction_max_abs=err,total_model_bytes=size,actual_T4_latency='unmeasured',online_status='not submitted',model_files=[dict(name=p.name,bytes=p.stat().st_size,sha256=hashlib.sha256(p.read_bytes()).hexdigest()) for p in sorted(M.iterdir()) if p.is_file()])
 (S/'manifest.json').write_text(json.dumps(report,indent=2)); (D/'manifest.json').write_text(json.dumps(report,indent=2)); print('OOF_CANDIDATE_EXPORTED',report,flush=True)

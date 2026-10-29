@@ -16,6 +16,7 @@ if '--pack' in sys.argv:
 assert sha(R/'experiments/batch_20261019_a/l2_paths.env')=='673fdff64ae2f4ae62033a5b7d027d450fb079964e2928171e5a9b85e3282a15'
 for n in ['gate_final.log','labels_final.log','submit_final.log']: assert '[OK]' in (O/'logs'/n).read_text()
 jobs=set(['120649','120659','120668','120672','120678','120683','120707'])
+if (O/'job_ids.json').exists(): jobs.update(json.load(open(O/'job_ids.json')))
 for p in (O/'logs').glob('*.log'):
     m=re.search(r'-(\d+)\.log$',p.name)
     if m: jobs.add(m.group(1))

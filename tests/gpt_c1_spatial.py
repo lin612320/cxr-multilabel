@@ -66,8 +66,9 @@ w=torch.from_numpy(weight).cuda(); ALPHA=.5
 
 def forward(d,q,mu,sd,ii):
     ix=d['idx'][ii]; mask=d['mask'][ii]; f=d['f'][ix].float(); a=torch.softmax(((f-mu)/sd)@q/(dim**.5),dim=-1); score=f@w
-    residual=ALPHA*((a*score).sum(-1)-score.mean(-1)); p=d['p'][ix].clamp(1e-5,1-1e-5)
-    return (torch.sigmoid(torch.logit(p)+residual)*mask).sum(-1)/mask.sum(-1)
+    residual=ALPHA*((a*score).sum(-1)-score.mean(-1)); p=d['p'][ix]; e=torch.exp(residual.clamp(-30,30))
+    revised=p*e/(1-p+p*e) # odds update preserves native tiny probabilities at zero residual
+    return (revised*mask).sum(-1)/mask.sum(-1)
 def predict(d,pars,indices):
     out=[]
     with torch.no_grad():

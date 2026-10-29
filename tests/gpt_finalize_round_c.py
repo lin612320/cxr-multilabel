@@ -9,6 +9,7 @@ def paths():
     selected=[]
     for p in O.rglob('*'):
         if p.is_file() and p.suffix in ['.json','.jsonl','.txt','.log','.csv','.npz','.py','.pth'] and p.stat().st_size<=5000000 and p.name not in ['MANIFEST_SHA256.json','delivery_paths.json'] and '__pycache__' not in p.parts: selected.append(p)
+    selected+=[R/'.gitattributes']
     selected+=list((R/'tests').glob('gpt*.py'))+list((R/'tests').glob('gpt*_20261029.json'))
     selected+=[R/'tests'/n for n in ['test_gate_1124a.py','test_label_caliber.py','test_submit_perclass.py']]
     return sorted(set(selected))
@@ -28,6 +29,7 @@ jobs=['120432','120435','120438','120439','120443','120447','120452','120467','1
 jobs=sorted(set(jobs+[m.group(1) for p in (O/'logs').glob('*.log') if (m:=re.search(r'-(\d+)\.log$',p.name))]))
 (O/'job_accounting.txt').write_text(subprocess.check_output(['sacct','-j',','.join(jobs),'--format=JobID,JobName,State,Elapsed,ExitCode,AllocTRES%90','--parsable2'],text=True))
 (O/'final_queue.txt').write_text(subprocess.check_output(['squeue','-u','pb24010438'],text=True))
+HANDOVER_TEXT += '\nGit字节补充审计：归档时发现新4份CSV会被默认text=auto/eol=lf转换。已新增 **/submission*.csv -text，重新入库并验证12份已有GPT提交CSV的Git blob与工作区逐字节一致；其中仅新4份的Git blob需要修复。旧候选CSV字节不变。详细见git_csv_byte_audit.json。\n'
 text=HANDOVER_TEXT+chr(10)+'生成时间：'+datetime.now().astimezone().isoformat()+chr(10)+'生成时Git：'+subprocess.check_output(['git','rev-parse','HEAD'],cwd=R,text=True).strip()+chr(10)
 for name in ['c1_k02_oof_tree','c1_k02_spatial_context']:
     m=json.load(open(O/'candidates'/name/'manifest.json')); text+=chr(10)+name+' 最终清单：'+json.dumps({k:m[k] for k in ['sha256','status','valid_macro','valid_c8','total_model_bytes','raw_reproduction']},ensure_ascii=False,indent=2)+chr(10)

@@ -1,8 +1,9 @@
 {
   "_comment": "现方案 77.71 的逐类成员表（w02 版）。来源 tmp/fb_118a/server/pick_report.json，把 w01 换成 w02 —— 77.71 的底座用的就是 w02，逐类表必须与底座同版本，否则 force_swap 会判「旧成员不在逐类表里」。",
+  "official_valid_auc_all_w02": 0.8212526,
+  "_auc_note": "现方案 77.71 用 w02 表，其 valid auc_all = 0.8212526（独立复算两次一致）。0.8223656 属于【w01 表】（1118a 提交件），不是本表，别再混用。",
   "base_csv": "10.27作业/提交_20261027/submission77.71.csv",
   "base_sha256_prefix": "e13a0b3f17f76e26",
-  "official_valid_auc_all": 0.8223656340184344,
   "per_class_members": {
     "c1": [
       "k01_convnext_t_320_e25_s7_full",

@@ -14,6 +14,8 @@ SOURCE=R/'results/batch_20261024_b'/IDS['k01']/'best.pth'
 def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
 def prepare(variant):
     dest=O/'packed_legacy/k01_int8.pth'; dest.parent.mkdir(parents=True,exist_ok=True)
+    metrics=json.load(open(SOURCE.parent/'metrics.json')); assert metrics['train_images']==30344 and metrics['model']=='convnext_tiny'
+    (dest.parent/'k01_training_metrics.json').write_text(json.dumps(metrics,indent=2))
     if not dest.exists():
         ck=torch.load(SOURCE,map_location='cpu',weights_only=False); original=ck['model']; state={}; scales={}; errors={}
         for name,w in original.items():
@@ -22,6 +24,7 @@ def prepare(variant):
             else: state[name]=w
         torch.save(dict(model=state,quant_scales=scales,model_name=ck['model_name'],format='symmetric per-output-channel int8 weights; float32 dequantize on load',source_sha256=sha(SOURCE),full_training_images=30344),dest)
         (dest.with_suffix('.json')).write_text(json.dumps(dict(source=str(SOURCE),source_sha256=sha(SOURCE),packed_sha256=sha(dest),packed_bytes=dest.stat().st_size,quantized_tensors=len(scales),maximum_weight_error=errors,calibration_data='none'),indent=2))
+    provenance=json.load(open(dest.with_suffix('.json'))); assert provenance['source_sha256']==sha(SOURCE) and provenance['packed_sha256']==sha(dest)
     selected=['g04','eff','k01','k04','m02','t02',variant]; sources={k:R/'results/gpt_20261029_b/deployment/model'/(v+'.pth') for k,v in IDS.items()}; sources['k01']=dest; sources[variant]=O/'production'/({'dino':'initial','short':'short','sam':'sam'}[variant])/'full/fold0/model.pth'; return selected,sources
 def weights(selected):
     variant=selected[-1]; reverse={v:k for k,v in IDS.items()}; table=json.load(open(R/'ops/perclass_w02.json'))['per_class_members']; w=np.zeros((10,len(selected)))

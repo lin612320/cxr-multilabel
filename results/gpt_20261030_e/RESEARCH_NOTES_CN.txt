@@ -1,0 +1,43 @@
+Round E 研究与规则记录（2026-10-30；结果以最终 manifest 为准）
+
+目标：提出值得消耗有限线上提交名额的新模型。线上最高已知仍为77.71；用户确认昨晚后没有新提交结果。任何OOF或valid结果都不能证明线上达到78，更不能声称已追上82。
+
+1. 官网核对
+赛项主页：https://www.ncccu.org.cn/index/Paper/case1.html
+赛项规程原件：https://ncccu2026.oss-cn-zhangjiakou.aliyuncs.com/ueditor/20261023/aa80bececc2ee40e69cde5f8f2a0eaec.pdf
+补充参赛规则：https://ncccu2026.oss-cn-zhangjiakou.aliyuncs.com/ueditor/20261027/b23d6a1f19602da2a9bd4048108175d0.pdf
+核对到每天2次提交、study级十类macro-AUC。权重与必要配套文件解压后合计≤500MB，不能用参数量估算代替实际文件大小。规则禁止外部医学预训练/续训、NC许可和需另签协议的gated权重，禁止测试集拟合和跨测试样本自适应。一般自然图像/公开文本主数据集预训练允许，少量医学内容混入通用数据不等于医学预训练。
+测速要求：batch=1，另5张预热，100张连续跑3轮，先逐图平均再平均100张，含读图、预处理、后处理和写预测，不计加载与预热。cost.py必须调用predict.py同样的加载与推理逻辑。100ms是上限，超过150ms不计分；官方最终复测结果为准。没有查到公开CSV评分器或行尾敏感性的明确保证，因此维持CRLF、6位小数、键一致与SHA校验。不能把历史CSV有效提交解读为延迟要求取消，也未找到可独立核实的82分方案。
+本轮sinfo列出A100和RTX5090，未见T4。所有A100测试都明确标记不是T4复测，使用本地确定性样本时也明确不是官方固定100张。
+
+2. DINOv2
+官方：https://github.com/facebookresearch/dinov2
+模型卡：https://github.com/facebookresearch/dinov2/blob/main/MODEL_CARD.md
+许可证：https://github.com/facebookresearch/dinov2/blob/main/LICENSE
+本轮仅用通用LVD-142M的ViT-B/14、4个register版本，Apache-2.0，公开无需申请。
+权重：https://dl.fbaipublicfiles.com/dinov2/dinov2_vitb14/dinov2_vitb14_reg4_pretrain.pth
+SHA256：73182a088cf94833c94b1666d1c99e02fe87e2007bff57b564fb6206e25dba71
+未使用同仓库中的XRayDINO等医学权重。DINOv3虽然有值得研究的医学迁移文章，但其原始权重取得需要gated授权；没有用镜像绕过这一限制，也没有下载/训练DINOv3。
+初始方案是固定5轮：1轮只训头、4轮训最后4个block/末端norm/头。输入现有灰度320缓存，放大到336，ImageNet归一化，CLS与patch均值拼接；不把register当patch。它不是全网络微调。随后另做相同初始化、相同样本顺序和预算的全网络与最后4个block续训对照，以最终固定轮次比较，不选择held-out最高checkpoint。
+固定50/50 DINO+EffV2S在最初BF16三折的增益为+.01130889、+.00849933、+.00833791，均值+.00938205。这是相对各折EffV2S的结果，不是相对77.71七成员的完整OOF：旧七成员没有可用的完整患者OOF。全量初始DINO在官方valid上偏弱，w02替换也未胜旧表；保留这个矛盾，不能只报告好看的折。
+训练使用BF16；T4部署使用FP16。两者预测存在差异，故另行完成三折与全量FP16复评。最终交付进一步固定batch=1，与cost.py一致，并记录与batch32复评的差异。
+
+3. SigLIP 2
+论文：https://arxiv.org/abs/2502.14786
+Google模型卡：https://huggingface.co/google/siglip2-base-patch16-256
+视觉编码器转换：https://huggingface.co/timm/vit_base_patch16_siglip_256.v2_webli
+公开权重固定版本：https://huggingface.co/timm/vit_base_patch16_siglip_256.v2_webli/resolve/ac4cc431026674dcac29e34a00d3bd2048390eb3/model.safetensors
+SHA256：13ab9d238865f89b14005c5e92a099add04cbfab331a64245acab813509cb2b0
+WebLI通用图文预训练，Apache-2.0，只取视觉编码器，不用文本塔、医学提示或外部医学数据。它的图文、自监督和局部特征目标提供与DINO不同的迁移起点，但论文没有保证本比赛提分。
+固定5轮配方与初始DINO相近，原256位置编码插值至320，原attention pooling保留；解冻最后4个block/norm/attention pooling，头从随机初始化训练。不同骨干的归一化、池化与参数量不同，不能把它称为严格只改一个变量的因果对照。使用相同患者划分，预先固定CNN+DINO、CNN+SigLIP各50/50，三模型各1/3。
+107节点无法解析Hugging Face，改为本地从上游固定版本下载，经学校文件管理上传，校验上游公开SHA一致；没有替换来源。独立PyTorch实现先严格匹配state_dict并检验数值，再做实际GPU、FP16评估。
+
+4. 已否决的新尝试与不再重复的方向
+metadata残差在官方valid七成员上从.82125259到.82264807，但严格嵌套患者OOF三折全负，均值-.00074409，95%患者bootstrap区间[-.00111657,-.00041086]。不生成推荐提交。实际CSV没有Support Devices列，不能按官网描述假造特征。
+MedAug论文 https://proceedings.mlr.press/v149/vu21a.html 讨论同患者/同study增强配对，不是本轮metadata残差方法；没有声称复现其结论。
+ReadWindowNet https://pmc.ncbi.nlm.nih.gov/articles/PMC10743662/ 的增益涉及原始12bit DICOM，当前8bit JPG无法恢复丢失信息，因此没有按其幅度许诺增益或照搬做实验。
+此前全网络AUC/BCE、原图局部细节对照与hflip TTA等失败记录继续有效。本轮新方向是不同通用预训练表示，不重跑旧seed、loss、TTA和valid逐类大搜索。
+
+5. 解释与交付边界
+患者bootstrap按患者在固定折内重采样，区间是探索性的，没有校正反复研究与方向筛选。另按每患者study数分层，目的为诊断纵向检查人群的表现；不读测试数据做拟合，不改变固定预测。
+所有可供他人运行的脚本都进tests并用git ls-files确认。原77.71部署表不被新候选覆盖。q01/q02不参与比较。0.821252588854024才是w02基线；cv_gain不用作门槛。候选必须通过实际文件≤500MB、1414 study/14140行CSV结构、固定配置与权重SHA、原图独立复现及回归检查，才标记为可交；线上成绩仍需队长提交后确认。

@@ -1,0 +1,369 @@
+{
+  "candidate_id": 17,
+  "form": "pool20_expert_half",
+  "status": "PASS_RAW_REPRODUCTION_ONLINE_UNTESTED",
+  "device": "NVIDIA GeForce RTX 5090",
+  "baseline_same_device": {
+    "macro": 0.8212233158309227,
+    "per_class": [
+      0.7512974051896207,
+      0.8806799500230157,
+      0.808372105460185,
+      0.7736391016583625,
+      0.8831638616175783,
+      0.7900906274334378,
+      0.7983864693709253,
+      0.7306237774396871,
+      0.9130152818800565,
+      0.8829645782363578
+    ]
+  },
+  "candidate_same_device": {
+    "macro": 0.8246223743203986,
+    "per_class": [
+      0.7720558882235529,
+      0.8788058131123824,
+      0.8111931119311193,
+      0.7792351453855879,
+      0.8851273959794296,
+      0.7912752456218831,
+      0.7982892218643514,
+      0.7341882199521844,
+      0.9130891228971363,
+      0.8829645782363579
+    ]
+  },
+  "candidate_unquantized_same_device": {
+    "macro": 0.8246278453914411,
+    "per_class": [
+      0.7720558882235529,
+      0.8788058131123824,
+      0.8111931119311193,
+      0.779039934557894,
+      0.8850514258999532,
+      0.7914574945739516,
+      0.7982736622632995,
+      0.7342353111642398,
+      0.9131982791832541,
+      0.882967533004763
+    ]
+  },
+  "delta_macro": 0.00339905848947597,
+  "patient_bootstrap": {
+    "fold_deltas": [
+      0.003399058489475837
+    ],
+    "mean_fold_delta": 0.003399058489475837,
+    "macro_ci95": [
+      -0.0015683085339202668,
+      0.00887721305674543
+    ],
+    "per_class_ci95": [
+      [
+        -0.015967742813588877,
+        0.06566385318947107
+      ],
+      [
+        -0.018774665412209745,
+        0.007712929680971525
+      ],
+      [
+        -0.012136560714702089,
+        0.024518991313149024
+      ],
+      [
+        -0.0145023026278257,
+        0.02833344805663067
+      ],
+      [
+        -0.0037683911520554614,
+        0.00827935010853508
+      ],
+      [
+        -0.00967342593752751,
+        0.010629153949264825
+      ],
+      [
+        -0.006237542993781825,
+        0.0064917151414930945
+      ],
+      [
+        -0.01171906114971238,
+        0.01852578581529291
+      ],
+      [
+        -0.0030186431113774694,
+        0.0028508430680595203
+      ],
+      [
+        -0.00014552746012622687,
+        0.00017212957811016112
+      ]
+    ],
+    "finite_bootstrap_replicates": 500
+  },
+  "quantization": {
+    "macro_delta": -0.00015957735747618162,
+    "per_class_delta": [
+      -9.980039920165495e-05,
+      -0.0011672256197803321,
+      -0.0004010909674313501,
+      -0.0002138023350931606,
+      0.0003155680224404822,
+      -0.00023195321172353456,
+      -3.889900263009949e-06,
+      0.00010504962689250608,
+      -2.568383202761204e-05,
+      0.00012705504142584978
+    ],
+    "max_abs_probability_delta": 0.0201416015625,
+    "calibration_data": "none"
+  },
+  "total_deployment_bytes": 471133629,
+  "online_status": "not submitted",
+  "actual_T4": "unmeasured",
+  "caveat": "Historical table and c1 selected on repeatedly used official valid. Bootstrap is conditional, not selection-adjusted. No independent full-ensemble OOF and no online gain guarantee.",
+  "sha256": "4ef5f49be323f2d9aea34a7f714f57a862dee64eb43cb7a788fa12d3b0dbccb9",
+  "raw_reproduction": {
+    "images": 2218,
+    "studies": 1414,
+    "rows": 14140,
+    "sha256": "4ef5f49be323f2d9aea34a7f714f57a862dee64eb43cb7a788fa12d3b0dbccb9",
+    "bytes": 538781,
+    "seconds": 497.3408980369568,
+    "config_sha256": "22312bd0c6cab92da825662697966e7dd0921f6cc9275c2c7089f974c1df9bab",
+    "T4_measured": false,
+    "byte_identical": true,
+    "max_abs": 0.0,
+    "changed_values": 0
+  },
+  "recovery_note": "Export121697 was stopped after its raw child used a CPU core without log progress/GPU load for over20min. Immutable valid/test outputs retained. Raw predict.main invoked in a fresh standalone Slurm GPU process with logging-only wrappers; packaged inference code unchanged. Root cause not established.",
+  "latency": {
+    "device": "NVIDIA GeForce RTX 5090",
+    "batch_size": 1,
+    "samples": 100,
+    "rounds": 3,
+    "warmup_images": 5,
+    "mean_ms": 168.4426982700825,
+    "median_ms": 172.41097365816432,
+    "p95_ms": 181.32104482501745,
+    "per_image_three_round_mean_ms": [
+      151.2042973190546,
+      157.80570668478808,
+      172.89227806031704,
+      179.9168630192677,
+      171.59457691013813,
+      168.0469668159882,
+      148.91035171846548,
+      152.92053607602915,
+      155.0231675306956,
+      154.1280895471573,
+      148.79817329347134,
+      172.4683716893196,
+      170.79543198148409,
+      173.70081320405006,
+      173.86042264600596,
+      172.47524484992027,
+      172.52310427526632,
+      180.8326467871666,
+      170.79581320285797,
+      187.44571693241596,
+      170.7278061658144,
+      176.30977369844913,
+      177.9287743071715,
+      173.9394919325908,
+      178.9858459184567,
+      176.328860844175,
+      176.14786823590597,
+      166.52063901225725,
+      172.9360440125068,
+      159.18925777077675,
+      150.50887192289034,
+      149.73850175738335,
+      153.15447996060053,
+      175.51315451661745,
+      172.93870883683363,
+      172.63299599289894,
+      167.2376822680235,
+      154.19729861120382,
+      152.39987087746462,
+      184.568852186203,
+      173.13732330997786,
+      164.6591934065024,
+      174.36996971567473,
+      181.18043802678585,
+      178.17091879745325,
+      177.54553258419037,
+      150.68730028967062,
+      146.53869469960532,
+      179.41999124983946,
+      178.1584651519855,
+      180.45378228028616,
+      153.31526100635529,
+      153.1165341536204,
+      180.49892783164978,
+      172.35357562700906,
+      171.59760929644108,
+      172.74723636607328,
+      175.73637825747332,
+      173.97753583888212,
+      170.83515723546347,
+      176.34737119078636,
+      172.82567111154398,
+      149.09694281717142,
+      154.79154822727045,
+      153.27426294485727,
+      150.2495389431715,
+      177.02532932162285,
+      156.66911068061987,
+      176.7796582231919,
+      179.0225530664126,
+      178.81773971021175,
+      171.3562005509933,
+      156.68884168068567,
+      148.80177999536195,
+      175.74437521398067,
+      167.274068420132,
+      177.5462223837773,
+      170.95914793511233,
+      171.38873226940632,
+      153.46161896983782,
+      149.72489637633166,
+      184.420640890797,
+      172.04600820938745,
+      173.17807053526244,
+      177.67607979476452,
+      185.26381626725197,
+      180.3103188673655,
+      168.13958498338857,
+      178.9828147739172,
+      183.99257399141788,
+      173.53265484174094,
+      178.50480104486147,
+      178.385549535354,
+      149.81557987630367,
+      152.41238474845886,
+      149.16252344846725,
+      171.81277461349964,
+      170.44094701608023,
+      171.99426765243211,
+      169.8096493879954
+    ],
+    "includes": "read raw image through final prediction file write; excludes model loading and warmup",
+    "actual_T4": false,
+    "total_model_file_bytes": 471048633
+  },
+  "latency_cohort": "105 fixed local images; not official sample; RTX5090 not T4",
+  "files": [
+    {
+      "path": "code/cost.py",
+      "bytes": 2483,
+      "sha256": "5a65d03119768483504f384643e67c7045c2feed27095648ca4956eef58c6dff"
+    },
+    {
+      "path": "code/model.py",
+      "bytes": 5206,
+      "sha256": "9adfddabeed7a28b8c15b37f372a175b016b0dd3866c9962f53e0c02279a9b6c"
+    },
+    {
+      "path": "code/predict.py",
+      "bytes": 5510,
+      "sha256": "388c9646f446b377abefdf1492583d9d5458350298f2e62e986df7a76e12622a"
+    },
+    {
+      "path": "code/requirements.txt",
+      "bytes": 1175,
+      "sha256": "f7280eebdb6518b7827b50711d893b893af351f03db0703fdab9e232e54d990a"
+    },
+    {
+      "path": "code/utils.py",
+      "bytes": 24037,
+      "sha256": "3d376f2e05760d8f79dc2e654ae82dcf2e41acd949adcb02fba18b66e218ae82"
+    },
+    {
+      "path": "latency_RTX5090.json",
+      "bytes": 2785,
+      "sha256": "0735ac6242528da5eec3302a94ec5d825b5c8959b1efbb3a2c1803408cddabe5"
+    },
+    {
+      "path": "licenses/DINOv2_LICENSE.txt",
+      "bytes": 11359,
+      "sha256": "600cc67cc4cb2f5ea317dcfc687ad1c74dc4bec8782bbe9db0afd83513b935b7"
+    },
+    {
+      "path": "licenses/DINOv2_MODEL_CARD.md",
+      "bytes": 9152,
+      "sha256": "70ca59606bee0a5fbb1baec80e7e29a93cd7cfbe26ca1910c52a852c4aab09d0"
+    },
+    {
+      "path": "licenses/SigLIP2_MODEL_CARD.md",
+      "bytes": 3375,
+      "sha256": "3f093559c3a18d94d9336249cf2e4e42ec8752413f07eb6634e2820e4ea120ad"
+    },
+    {
+      "path": "licenses/SigLIP2_upstream_LICENSE.txt",
+      "bytes": 11356,
+      "sha256": "43070e2d4e532684de521b885f385d0841030efa2b1a20bafb76133a5e1379c1"
+    },
+    {
+      "path": "licenses/timm_LICENSE.txt",
+      "bytes": 11343,
+      "sha256": "71b111620fa32c17a80ccd6db2da759d31a591e497d8b5f382174f59d1b59d49"
+    },
+    {
+      "path": "model/candidate.json",
+      "bytes": 3320,
+      "sha256": "22312bd0c6cab92da825662697966e7dd0921f6cc9275c2c7089f974c1df9bab"
+    },
+    {
+      "path": "model/g04_densenet201_320_e10_s42_full.pth",
+      "bytes": 38062293,
+      "sha256": "fe8455d88a787a9128d28426c744f774f450f797f01f17d515a8bb19a6e191f8"
+    },
+    {
+      "path": "model/i04_efficientnetv2s_full_e6_grouped_hflip_s42.pth",
+      "bytes": 41608027,
+      "sha256": "d966abc619da73afaf207390cc777de8e21b07fff4305fc35edcccb049f7246a"
+    },
+    {
+      "path": "model/k01_convnext_t_320_e25_s7_full.pth",
+      "bytes": 55770295,
+      "sha256": "d15192bb54e8a807a2608b095dfb8e790b49d5aff453a230e80acdbaca3bdac2"
+    },
+    {
+      "path": "model/k02_effv2s_320_e25_s42_full.pth",
+      "bytes": 41592947,
+      "sha256": "21a8ecad61f859fc33f4488b4b278e9fb711e4bdd7db43a81610d7bafc40574d"
+    },
+    {
+      "path": "model/m01_convnext_t_ssl_320_e10_s7_full.pth",
+      "bytes": 55771047,
+      "sha256": "402a99e82ae056afb6012fcd9fa2168a77b1d7c6ce1532b09c0c580d8752c553"
+    },
+    {
+      "path": "model/t02_efficientnetv2s_full_e8_grouped_hflip_s7.pth",
+      "bytes": 41607239,
+      "sha256": "469f00098073bb7bca85c14d8d39b1f831d575c079bf875ffcf7a9d99e3b815c"
+    },
+    {
+      "path": "model/v02_efficientnetv2m_full_e6_grouped_hflip_s42.pth",
+      "bytes": 107929755,
+      "sha256": "dedf30f4d268889fe19948673b443b7fa37aff516890091a933c55cbe119a756"
+    },
+    {
+      "path": "model/w02_convnextbase_full_e10_grouped_hflip_s7.pth",
+      "bytes": 88703710,
+      "sha256": "9e5b3c4c41209613a7e8eb18499119e3bc4a7aed01b761e10b9697b0f6a88517"
+    },
+    {
+      "path": "submission_reproduced.csv",
+      "bytes": 538781,
+      "sha256": "4ef5f49be323f2d9aea34a7f714f57a862dee64eb43cb7a788fa12d3b0dbccb9"
+    },
+    {
+      "path": "submission_reproduced.reproduction.json",
+      "bytes": 365,
+      "sha256": "8621bcd044e38ade8b719a25fd8bc787f159477e161216a5ec369f5ee0a75e17"
+    }
+  ]
+}

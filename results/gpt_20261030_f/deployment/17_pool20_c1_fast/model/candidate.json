@@ -1,0 +1,164 @@
+{
+  "candidate_id": 17,
+  "form": "pool20_expert_half",
+  "batch_size": 1,
+  "fusion": "probability",
+  "norm": {
+    "mean": 0.492905,
+    "std": 0.293502
+  },
+  "members": [
+    {
+      "id": "g04_densenet201_320_e10_s42_full",
+      "file": "g04_densenet201_320_e10_s42_full.pth",
+      "kind": "standard",
+      "sha256": "fe8455d88a787a9128d28426c744f774f450f797f01f17d515a8bb19a6e191f8"
+    },
+    {
+      "id": "i04_efficientnetv2s_full_e6_grouped_hflip_s42",
+      "file": "i04_efficientnetv2s_full_e6_grouped_hflip_s42.pth",
+      "kind": "standard",
+      "sha256": "d966abc619da73afaf207390cc777de8e21b07fff4305fc35edcccb049f7246a"
+    },
+    {
+      "id": "k01_convnext_t_320_e25_s7_full",
+      "file": "k01_convnext_t_320_e25_s7_full.pth",
+      "kind": "standard",
+      "sha256": "d15192bb54e8a807a2608b095dfb8e790b49d5aff453a230e80acdbaca3bdac2"
+    },
+    {
+      "id": "k02_effv2s_320_e25_s42_full",
+      "file": "k02_effv2s_320_e25_s42_full.pth",
+      "kind": "standard",
+      "sha256": "21a8ecad61f859fc33f4488b4b278e9fb711e4bdd7db43a81610d7bafc40574d"
+    },
+    {
+      "id": "m01_convnext_t_ssl_320_e10_s7_full",
+      "file": "m01_convnext_t_ssl_320_e10_s7_full.pth",
+      "kind": "standard",
+      "sha256": "402a99e82ae056afb6012fcd9fa2168a77b1d7c6ce1532b09c0c580d8752c553"
+    },
+    {
+      "id": "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "file": "t02_efficientnetv2s_full_e8_grouped_hflip_s7.pth",
+      "kind": "standard",
+      "sha256": "469f00098073bb7bca85c14d8d39b1f831d575c079bf875ffcf7a9d99e3b815c"
+    },
+    {
+      "id": "v02_efficientnetv2m_full_e6_grouped_hflip_s42",
+      "file": "v02_efficientnetv2m_full_e6_grouped_hflip_s42.pth",
+      "kind": "standard",
+      "sha256": "dedf30f4d268889fe19948673b443b7fa37aff516890091a933c55cbe119a756"
+    },
+    {
+      "id": "w02_convnextbase_full_e10_grouped_hflip_s7",
+      "file": "w02_convnextbase_full_e10_grouped_hflip_s7.pth",
+      "kind": "standard",
+      "sha256": "9e5b3c4c41209613a7e8eb18499119e3bc4a7aed01b761e10b9697b0f6a88517"
+    }
+  ],
+  "weights": [
+    [
+      0,
+      0,
+      0.16666666666666666,
+      0.5,
+      0,
+      0.16666666666666666,
+      0.16666666666666666,
+      0
+    ],
+    [
+      0.5,
+      0,
+      0,
+      0,
+      0,
+      0.5,
+      0,
+      0
+    ],
+    [
+      0.3333333333333333,
+      0,
+      0.3333333333333333,
+      0,
+      0.3333333333333333,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.5,
+      0.5
+    ],
+    [
+      0,
+      0.3333333333333333,
+      0,
+      0,
+      0.3333333333333333,
+      0,
+      0,
+      0.3333333333333333
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0.5,
+      0,
+      0,
+      0.5
+    ],
+    [
+      0.25,
+      0,
+      0,
+      0,
+      0.25,
+      0.25,
+      0,
+      0.25
+    ],
+    [
+      0,
+      0.5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.5
+    ],
+    [
+      0.3333333333333333,
+      0.3333333333333333,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.3333333333333333
+    ],
+    [
+      0.3333333333333333,
+      0,
+      0.3333333333333333,
+      0,
+      0,
+      0,
+      0,
+      0.3333333333333333
+    ]
+  ],
+  "precision": "FP16 autocast and FP16 sigmoid, study mean then probability fusion",
+  "frozen_before_test": true
+}

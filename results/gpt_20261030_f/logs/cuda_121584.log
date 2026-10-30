@@ -1,0 +1,13 @@
+GPU_DRIVER NVIDIA GeForce RTX 5090, 580.159.03
+
+LD_LIBRARY_PATH None
+CUINIT 0
+CUDA_MAPS 709c30600000-709c30766000 r--p 00000000 fc:00 1334328                    /usr/lib/x86_64-linux-gnu/libcuda.so.580.159.03
+709c30766000-709c316ea000 r-xp 00166000 fc:00 1334328                    /usr/lib/x86_64-linux-gnu/libcuda.so.580.159.03
+709c316ea000-709c36095000 r--p 010ea000 fc:00 1334328                    /usr/lib/x86_64-linux-gnu/libcuda.so.580.159.03
+709c36095000-709c36096000 ---p 05a95000 fc:00 1334328                    /usr/lib/x86_64-linux-gnu/libcuda.so.580.159.03
+709c36096000-709c361cb000 r--p 05a95000 fc:00 1334328                    /usr/lib/x86_64-linux-gnu/libcuda.so.580.159.03
+709c361cb000-709c361d4000 rw-p 05bca000 fc:00 1334328                    /usr/lib/x86_64-linux-gnu/libcuda.so.580.159.03
+
+CLEAN_ENV_RESULT 0 {"job": "121584", "torch": "2.10.0+cu128", "cuda": "12.8", "device": "NVIDIA GeForce RTX 5090", "capability": [12, 0], "arch": ["sm_70", "sm_75", "sm_80", "sm_86", "sm_90", "sm_100", "sm_120"], "convolution_backward": true, "sdpa_forward": true}
+ 

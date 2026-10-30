@@ -1,0 +1,75 @@
+{
+  "eff_tail": {
+    "macro": 0.797424832496801,
+    "per_class": [
+      0.6706539352860204,
+      0.8284592708666012,
+      0.7842171810068805,
+      0.702807288503391,
+      0.8700115847037122,
+      0.7878706652440721,
+      0.8033611720490121,
+      0.7431674568550839,
+      0.906300394455767,
+      0.8773993759974694
+    ],
+    "sources": [
+      {
+        "path": "results/gpt_20261029_c/oof/fold2/epoch_04.pth",
+        "sha256": "f0222a6830e4fd1fe30765f1190e09208dfafe5d29d7aba694ecb78212f35a54",
+        "epoch": 4
+      },
+      {
+        "path": "results/gpt_20261029_c/oof/fold2/epoch_05.pth",
+        "sha256": "802f3386b6b6cbf76afd1e997ca6989c33c9be378a3afb43b7919613fee69960",
+        "epoch": 5
+      },
+      {
+        "path": "results/gpt_20261029_c/oof/fold2/epoch_06.pth",
+        "sha256": "30ac5a4ac8cd0971196bc80d420fe5e44e994e54a213794ae1d38f10fbc248ed",
+        "epoch": 6
+      }
+    ],
+    "bn_calibration": null,
+    "train_images": 20274,
+    "job": "121591"
+  },
+  "eff_tail_bn": {
+    "macro": 0.7974286363459788,
+    "per_class": [
+      0.6683634649866288,
+      0.8294644888093394,
+      0.7846103958035289,
+      0.7028088701412086,
+      0.8691818664115478,
+      0.7883621243550394,
+      0.8027768787822411,
+      0.7441877191135511,
+      0.907228546458697,
+      0.8773020085980071
+    ],
+    "sources": [
+      {
+        "path": "results/gpt_20261029_c/oof/fold2/epoch_04.pth",
+        "sha256": "f0222a6830e4fd1fe30765f1190e09208dfafe5d29d7aba694ecb78212f35a54",
+        "epoch": 4
+      },
+      {
+        "path": "results/gpt_20261029_c/oof/fold2/epoch_05.pth",
+        "sha256": "802f3386b6b6cbf76afd1e997ca6989c33c9be378a3afb43b7919613fee69960",
+        "epoch": 5
+      },
+      {
+        "path": "results/gpt_20261029_c/oof/fold2/epoch_06.pth",
+        "sha256": "30ac5a4ac8cd0971196bc80d420fe5e44e994e54a213794ae1d38f10fbc248ed",
+        "epoch": 6
+      }
+    ],
+    "bn_calibration": {
+      "training_images": 4096,
+      "index_sha256": "de6d5cf99a959d14b3c36143890eb1a4dd28b830381d86c9c0e144e15dd8facb"
+    },
+    "train_images": 20274,
+    "job": "121591"
+  }
+}

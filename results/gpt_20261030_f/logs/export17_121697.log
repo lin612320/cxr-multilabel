@@ -1,0 +1,33 @@
+EXPORT_NODE anode06 121697 2.10.0+cu128 12.8
+DRIVER NVIDIA GeForce RTX 5090, 580.159.03
+
+CUDA_KERNEL_PASS NVIDIA GeForce RTX 5090
+INFER_DONE 1422 g04_densenet201_320_e10_s42_full
+INFER_DONE 1422 i04_efficientnetv2s_full_e6_grouped_hflip_s42
+INFER_DONE 1422 k01_convnext_t_320_e25_s7_full
+INFER_DONE 1422 k02_effv2s_320_e25_s42_full
+INFER_DONE 1422 m01_convnext_t_ssl_320_e10_s7_full
+INFER_DONE 1422 t02_efficientnetv2s_full_e8_grouped_hflip_s7
+INFER_DONE 1422 v02_efficientnetv2m_full_e6_grouped_hflip_s42
+INFER_DONE 1422 w02_convnextbase_full_e10_grouped_hflip_s7
+INFER_DONE 1422 g04_densenet201_320_e10_s42_full_original
+INFER_DONE 1422 i04_efficientnetv2s_full_e6_grouped_hflip_s42_original
+INFER_DONE 1422 i05_efficientnetv2s_full_e6_grouped_hflip_s7_original
+INFER_DONE 1422 k01_convnext_t_320_e25_s7_full_original
+INFER_DONE 1422 k02_effv2s_320_e25_s42_full_original
+INFER_DONE 1422 k04_convnext_s_320_e25_s42_full_original
+INFER_DONE 1422 m01_convnext_t_ssl_320_e10_s7_full_original
+INFER_DONE 1422 m02_convnext_t_ssl_320_e10_s42_full_original
+INFER_DONE 1422 t02_efficientnetv2s_full_e8_grouped_hflip_s7_original
+INFER_DONE 1422 v02_efficientnetv2m_full_e6_grouped_hflip_s42_original
+INFER_DONE 1422 w02_convnextbase_full_e10_grouped_hflip_s7_original
+VALID_COMPLETE {"candidate_id": 17, "form": "pool20_expert_half", "status": "VALID_COMPLETE_TEST_PENDING", "device": "NVIDIA GeForce RTX 5090", "baseline_same_device": {"macro": 0.8212233158309227, "per_class": [0.7512974051896207, 0.8806799500230157, 0.808372105460185, 0.7736391016583625, 0.8831638616175783, 0.7900906274334378, 0.7983864693709253, 0.7306237774396871, 0.9130152818800565, 0.8829645782363578]}, "candidate_same_device": {"macro": 0.8246223743203986, "per_class": [0.7720558882235529, 0.8788058131123824, 0.8111931119311193, 0.7792351453855879, 0.8851273959794296, 0.7912752456218831, 0.7982892218643514, 0.7341882199521844, 0.9130891228971363, 0.8829645782363579]}, "candidate_unquantized_same_device": {"macro": 0.8246278453914411, "per_class": [0.7720558882235529, 0.8788058131123824, 0.8111931119311193, 0.779039934557894, 0.8850514258999532, 0.7914574945739516, 0.7982736622632995, 0.7342353111642398, 0.9131982791832541, 0.882967533004763]}, "delta_macro": 0.00339905848947597, "patient_bootstrap": {"fold_deltas": [0.003399058489475837], "mean_fold_delta": 0.003399058489475837, "macro_ci95": [-0.0015683085339202668, 0.00887721305674543], "per_class_ci95": [[-0.015967742813588877, 0.06566385318947107], [-0.018774665412209745, 0.007712929680971525], [-0.012136560714702089, 0.024518991313149024], [-0.0145023026278257, 0.02833344805663067], [-0.0037683911520554614, 0.00827935010853508], [-0.00967342593752751, 0.010629153949264825], [-0.006237542993781825, 0.0064917151414930945], [-0.01171906114971238, 0.01852578581529291], [-0.0030186431113774694, 0.0028508430680595203], [-0.00014552746012622687, 0.00017212957811016112]], "finite_bootstrap_replicates": 500}, "quantization": {"macro_delta": -0.00015957735747618162, "per_class_delta": [-9.980039920165495e-05, -0.0011672256197803321, -0.0004010909674313501, -0.0002138023350931606, 0.0003155680224404822, -0.00023195321172353456, -3.889900263009949e-06, 0.00010504962689250608, -2.568383202761204e-05, 0.00012705504142584978], "max_abs_probability_delta": 0.0201416015625, "calibration_data": "none"}, "total_deployment_bytes": 471133629, "online_status": "not submitted", "actual_T4": "unmeasured", "caveat": "Historical table and c1 selected on repeatedly used official valid. Bootstrap is conditional, not selection-adjusted. No independent full-ensemble OOF and no online gain guarantee."}
+INFER_DONE 2218 g04_densenet201_320_e10_s42_full
+INFER_DONE 2218 i04_efficientnetv2s_full_e6_grouped_hflip_s42
+INFER_DONE 2218 k01_convnext_t_320_e25_s7_full
+INFER_DONE 2218 k02_effv2s_320_e25_s42_full
+INFER_DONE 2218 m01_convnext_t_ssl_320_e10_s7_full
+INFER_DONE 2218 t02_efficientnetv2s_full_e8_grouped_hflip_s7
+INFER_DONE 2218 v02_efficientnetv2m_full_e6_grouped_hflip_s42
+INFER_DONE 2218 w02_convnextbase_full_e10_grouped_hflip_s7
+[2026-10-30T15:49:12.029] error: *** JOB 121697 ON anode06 CANCELLED AT 2026-10-30T15:49:12 DUE to SIGNAL Terminated ***

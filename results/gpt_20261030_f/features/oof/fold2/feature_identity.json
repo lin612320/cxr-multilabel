@@ -1,0 +1,19 @@
+{
+  "cross_device_reference_max_abs": {
+    "dino": 0.0022441744804382324,
+    "eff": 0.0029296875
+  },
+  "current_device": "NVIDIA GeForce RTX 5090",
+  "same_device_feature_head_identity": "bit exact every batch",
+  "train_images": 20274,
+  "sources": {
+    "eff": {
+      "path": "results/gpt_20261029_c/oof/fold2/epoch_06.pth",
+      "sha256": "30ac5a4ac8cd0971196bc80d420fe5e44e994e54a213794ae1d38f10fbc248ed"
+    },
+    "dino": {
+      "path": "results/gpt_20261030_e/dino/oof/fold2/final.pth",
+      "sha256": "3e1176f9fc0fc4b3f309c6fdd512378857dc2961fd6ebeec61a96f571b0cc960"
+    }
+  }
+}

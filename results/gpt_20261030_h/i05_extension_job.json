@@ -1,0 +1,21 @@
+{
+  "job": 122405,
+  "submitted_at": "2026-10-30T15:02:33.673957+00:00",
+  "command": [
+    "sbatch",
+    "--parsable",
+    "--partition=Students",
+    "--qos=qos_stu_default",
+    "--nodelist=anode07",
+    "--gres=gpu:1",
+    "--cpus-per-task=4",
+    "--mem=16G",
+    "--time=00:35:00",
+    "--job-name=gpt_h_i05_final",
+    "--output=results/gpt_20261030_h/i05_extension_%j.log",
+    "tests/gpt_h_i05_extension.sh"
+  ],
+  "git_commit": "4537f6b41fd886c347e76d567e3a4d90d3215770",
+  "compute_deadline": "2026-10-30T23:40:00+08:00",
+  "stop_check": "23:50 CST"
+}

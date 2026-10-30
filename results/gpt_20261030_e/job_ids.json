@@ -3,5 +3,14 @@
   "dino": 121121,
   "portable": 121136,
   "continuation_startup_failed": 121137,
-  "continuation": 121153
+  "continuation": 121153,
+  "bootstrap": 121154,
+  "production": 121155,
+  "production_analysis": 121156,
+  "siglip": 121165,
+  "siglip_production": 121169,
+  "foundation_analysis": 121170,
+  "history_strata": 121172,
+  "short_dino_and_production": 121174,
+  "short_analysis": 121180
 }

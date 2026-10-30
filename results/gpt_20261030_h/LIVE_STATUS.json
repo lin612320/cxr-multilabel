@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-10-30T10:39:16.706295+00:00",
-  "state": "RUNNING_SSL_BASELINE_PENDING",
+  "updated_at": "2026-10-30T10:56:32.673773+00:00",
+  "state": "RUNNING_BASELINE_FOLD0",
   "automation": "round-h",
   "deadline_local": "2026-10-30T24:00:00+08:00",
   "regression_checks": 57,
@@ -12,7 +12,9 @@
     122024
   ],
   "weighted_job": 122047,
-  "last_observed_ssl_epoch": 69,
+  "last_observed_ssl_epoch": 100,
   "online_best": 77.71,
-  "new_submission_recommendation": null
+  "new_submission_recommendation": null,
+  "first_ssl_complete": true,
+  "running_job": 122022
 }

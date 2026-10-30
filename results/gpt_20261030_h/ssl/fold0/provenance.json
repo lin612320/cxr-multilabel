@@ -1,0 +1,18 @@
+{
+  "fold": 0,
+  "train_images": 20022,
+  "train_studies": 12219,
+  "heldout_studies": 6294,
+  "train_patients": 7370,
+  "patient_overlap": 0,
+  "split_sha256": "232805ca902431ded3756410f351fef03cbba78a0455da857a675df2fb824084",
+  "normalization": [
+    0.4925987767386652,
+    0.29365948591699464
+  ],
+  "seed": 42,
+  "epochs": 100,
+  "source": "src/ssl_pretrain.py",
+  "source_sha256": "8bece41fba12a40bd8a7a6809b1693a3916c297235ffcc33c2e27e2df9fc3544",
+  "note": "SSL baseline and weighted supervised arms share this fold-local initializer; no heldout images used"
+}

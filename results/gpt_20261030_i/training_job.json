@@ -1,0 +1,20 @@
+{
+  "job": 122445,
+  "at": "2026-10-30T15:45:05.204660+00:00",
+  "command": [
+    "sbatch",
+    "--parsable",
+    "--partition=Students",
+    "--qos=qos_stu_default",
+    "--nodelist=anode07",
+    "--gres=gpu:1",
+    "--cpus-per-task=4",
+    "--mem=16G",
+    "--time=01:15:00",
+    "--job-name=gpt_i_probe1",
+    "--output=results/gpt_20261030_i/training_%j.log",
+    "--wrap",
+    "export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4; /home/scc/pb24010438/projects/cxr-venv/bin/python -u tests/gpt_i_run.py"
+  ],
+  "git_commit": "46ead35893718934523d7519bccda7ff1621c8a5"
+}

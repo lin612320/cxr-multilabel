@@ -27,6 +27,10 @@ def load_member(root,item):
         from gpt_e_siglip_portable import SiglipClassifier
         net=SiglipClassifier()
     else: net=build_model(ck['model_name'],10,pretrained=False,size=320)
+    if 'quant_scales' in ck:
+        for key,scale in ck['quant_scales'].items():
+            q=ck['model'][key]; assert q.dtype==torch.int8 and q.ndim>=2 and len(scale)==q.shape[0]
+            ck['model'][key]=q.float()*scale.reshape([len(scale)]+[1]*(q.ndim-1))
     net.load_state_dict(ck['model'],strict=True)
     if item['kind']!='standard':
         assert ck['train_images']==30344

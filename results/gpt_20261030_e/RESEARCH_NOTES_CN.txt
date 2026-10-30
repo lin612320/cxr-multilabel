@@ -41,3 +41,5 @@ ReadWindowNet https://pmc.ncbi.nlm.nih.gov/articles/PMC10743662/ 的增益涉及
 5. 解释与交付边界
 患者bootstrap按患者在固定折内重采样，区间是探索性的，没有校正反复研究与方向筛选。另按每患者study数分层，目的为诊断纵向检查人群的表现；不读测试数据做拟合，不改变固定预测。
 所有可供他人运行的脚本都进tests并用git ls-files确认。原77.71部署表不被新候选覆盖。q01/q02不参与比较。0.821252588854024才是w02基线；cv_gain不用作门槛。候选必须通过实际文件≤500MB、1414 study/14140行CSV结构、固定配置与权重SHA、原图独立复现及回归检查，才标记为可交；线上成绩仍需队长提交后确认。
+
+SAM follow-up: https://arxiv.org/abs/2010.01412 and official https://github.com/google-research/sam . Fixed rho=.05; same five epochs as initial DINO, epoch1 ordinary head probe, epochs2-5 two-pass SAM with AdamW. Same dropout mask for both passes; exact parameter restoration; RNG restored to single-pass progression. Assertions: only optimizer_variant differs in config, identical sample order and update count. Extra forward/backward compute, NOT equal compute. Three patient folds, fixed final epoch, production FP16, 500 patient bootstrap; exploratory multiple-direction selection. No inference architecture/size increase. See sam_comparison.json.

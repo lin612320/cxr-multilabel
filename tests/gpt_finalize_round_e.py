@@ -55,7 +55,7 @@ for job in sorted(jobs):
 (O/'job_controller_snapshot.txt').write_text('\n'.join(controllers)); (O/'large_artifacts_inventory.json').write_text(json.dumps([dict(path=str(p.relative_to(R)),bytes=p.stat().st_size,sha256=sha(p)) for p in O.rglob('*.pth') if p.is_file()],indent=2))
 assert (O/'DECISIONS_CN.txt').exists(); head='2026-10-30 Round E 交接\n\n线上最高已知仍为77.71。用户确认昨晚后无新提交结果。本轮没有代队长提交，没有证实78或82。\nw02基线valid=.821252588854024；不混用w01 .8223656。q01/q02不参与；cv_gain不是门槛。\n共享仓库：git@github-cxr:lin612320/cxr-multilabel.git；分支results/gpt-20261029-a。\n实际推理包独立code/model/licenses目录，不依赖107路径、timm或在线下载。以候选manifest核对模型字节、CSV SHA和原图复现。\n原77.71提交表未改；原l2_paths.env与其他人的文件保留。训练均sbatch，gpu1/cpu4/mem16G；排除anode21/22。\n用户本轮截止12:00，计算绝对截止11:40 +08:00。以后重跑训练须重新按授权设置截止，不能直接使用过期保护。\nOOF是患者隔离的固定终轮评估。旧七成员缺完整OOF，本轮增益参照各折EffV2S；500次患者bootstrap是探索性区间，未校正方向筛选。最终部署FP16且batch1，训练BF16与复评batch32差异单独记录。\n规则和文献见RESEARCH_NOTES_CN.txt与rules/、licenses/原件。A100延迟不是T4实测。\n若sacct返回空白或旧job不再保留，不能称为独立核验退出码；以日志、完成摘要、afterok依赖及最终空队列交叉记录。\n\n'
 text=head+(O/'DECISIONS_CN.txt').read_text()+'\n\n最终回归：\n'+json.dumps(results,ensure_ascii=False,indent=2)+'\n生成时源码HEAD：'+run(['git','rev-parse','HEAD']).strip()+'\n'
-for file in ['foundation_comparison.json','short_comparison.json','production/comparison.json']:
+for file in ['foundation_comparison.json','short_comparison.json','sam_comparison.json','production/comparison.json']:
     path=O/file
     if path.exists():
         r=json.load(open(path)); text+='\n'+file+'\n'; text+=json.dumps({k:v for k,v in r.items() if k in ['paired_patient_bootstrap','bootstrap','valid','caveat','prefix_audit','paired_control_audit']},ensure_ascii=False,indent=2)+'\n'

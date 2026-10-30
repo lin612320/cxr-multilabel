@@ -1,0 +1,53 @@
+Round I 最终交接｜2026-10-31
+结论：HOLD。本轮没有找到强于77.71原方案的完整融合证据，不推荐提交，不生成比赛CSV。
+原线上77.71保持不变；本轮没有线上提交。
+
+对照定义：三折患者隔离，固定原逐类七成员融合；mean-fold macro-AUC为预先指定主指标。
+H基线 .8047248188719781；历史官方valid(w02) .821252588854024；线上77.71，三者不可混用。
+
+baseline
+mean_fold_macro=0.8047248188719781
+delta=0.0
+fold_deltas=[0.0, 0.0, 0.0]
+patient_bootstrap_ci95=None
+equal_patient_pooled_delta=0.0
+
+probe1_replace_i05
+mean_fold_macro=0.8047217565150118
+delta=-3.0623569663434935e-06
+fold_deltas=[0.00010615715862538622, 0.00015661451863491216, -0.00027195874815932886]
+patient_bootstrap_ci95=[-0.00042941729966058945, 0.0004430743710658029]
+equal_patient_pooled_delta=0.00011853936126471343
+
+probe1_replace_w02
+mean_fold_macro=0.8045736884692638
+delta=-0.00015113040271430567
+fold_deltas=[0.0003009080569067457, -0.0001227249129920338, -0.0006315743520576289]
+patient_bootstrap_ci95=[-0.0005571901505974468, 0.00021418559491676644]
+equal_patient_pooled_delta=9.51299142160078e-06
+
+probe1_cumulative_i05_w02
+mean_fold_macro=0.8045706261122975
+delta=-0.00015419275968064916
+fold_deltas=[0.00040706521553213193, 3.388960564287835e-05, -0.0009035331002170688]
+patient_bootstrap_ci95=[-0.000701469318193264, 0.0004321802422301629]
+equal_patient_pooled_delta=0.00012805235268653625
+
+本轮方法：i05与w02各三折，从相同初始化开始；总6轮，第1轮冻结骨干参数与BN buffers仅训练分类头，第2轮起全网络。保留H原学习率schedule、seed、数据顺序与融合表，不挑外折best epoch。
+参考论文：Kumar等 ICLR2022 https://arxiv.org/abs/2202.10054；仅机制启发，未声称复现完整LP-FT，也不是胸片提分保证。
+累计替换c1 AUC变化 +0.0007293164882047343；c8 +0.00017472935416318336；其他类下降抵消，完整macro为负。不能只挑c1/c8宣布成功。
+患者等权的轻微正增益不推翻主指标；三个方案的bootstrap均跨零；反复使用相同fold，区间仍属探索性。
+
+验证：原57项回归与H协议4项通过；I新4项冻结/解冻测试通过。六个模型的初始化SHA、顺序SHA、训练图数逐个与H对照一致；预测SHA、骨干冻结含buffers及解冻改变均复核通过。
+基线预测重构与H完整融合逐元素一致；H21成员权重不重训；原src/train.py、ops/perclass_w02.json、submit/code/utils.py及他人的l2_paths.env SHA均保持原值。
+Slurm122443回归；122445训练00:30:11已COMPLETED，ExitCode0:0，用时45:05，gpu1/cpu4/mem16G；队列空。sacct查询仅表头，scontrol已提供明确结束证据，见FINAL_REVIEW.json。
+
+未执行：全30344图生产重训、官方valid新融合复核、模型部署大小/延迟新验收、比赛提交。原因是三个完整三折方案均无有效增益，不是把未完成当完成。
+下一步判断：当前证据不能支持突破78，更不能宣称追上82。本轮固定1轮warmup配方关闭；不应再调同一批OOF的类权重/epoch来凑增益。需要新的可检验假设和独立证据后才考虑下一候选。
+
+复核入口：results/gpt_20261030_i/FINAL_REVIEW.json、evaluation/summary.json、evaluation/full_fusion_oof.npz；六模型probe1/fold*/{i05,w02}/complete.json与heldout.npz。
+代码：tests/gpt_i_train.py、gpt_i_run.py、gpt_i_evaluate.py、test_gpt_i_protocol.py及tests/gpt_i_configs/*.json，均git ls-files确认入库。
+基线依赖放在交接包reference/ROUND_H_HANDOVER_20261030_FINAL.zip，先解压H参考包，再把本包tests/及results/合并到同一工作目录即可离线复核预测；无需重新训练。
+大模型pth未打入交接包；保留107原路径，可按complete.json里的checkpoint及SHA读取。包内预测不包含病人影像；仅比赛OOF复核数据。
+代码提交46ead35893718934523d7519bccda7ff1621c8a5，i05阶段证据c81afba02f6f3c8e446f1fc75c4eb228c45bef91；最终提交见包内GIT_COMMIT.txt。
+比赛提交仍由队长处理；本包是负结果与可复核交接，不是待提交候选。

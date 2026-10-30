@@ -1,0 +1,15 @@
+{
+  "member": "w02_convnextbase_full_e10_grouped_hflip_s7",
+  "short": "w02",
+  "fold": 1,
+  "arm": "probe1",
+  "config_sha256": "5e03e5e21bab612f31ee0716d96553d2ab70b946929f1394c6b9f0e1fce7eed8",
+  "checkpoint": "results/gpt_20261030_i/probe1/fold1/w02/epoch_06.pth",
+  "checkpoint_sha256": "0c8225c3b43e8d0ce1875d889b6fccd4c0dc29efda834db5c87a60758142d577",
+  "prediction_sha256": "ca7458c38d345a6c84285a4549f02084b29624852ab66f117597bf4ea23b1524",
+  "initial_state_sha256": "ef300b125ffb0ec76428a43b7757d1a5a04fa75e4c11c5bf4188b6c5c1ed29a8",
+  "order_sha256": "f92f666924401098a89070a0071515a8f5210a6e1d1fc8d80d220c6933973f6b",
+  "train_images": 20392,
+  "minutes": 7.862298814455668,
+  "job": "122445"
+}

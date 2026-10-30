@@ -1,0 +1,19 @@
+{
+  "checked_at": "2026-10-31T00:31:44.378818",
+  "state": "COMPLETED",
+  "job": "122445",
+  "complete_folds": {
+    "i05": [
+      0,
+      1,
+      2
+    ],
+    "w02": [
+      0,
+      1,
+      2
+    ]
+  },
+  "decision": "HOLD_ALL_NO_FULL_FUSION_GAIN",
+  "handoff": "preparing"
+}

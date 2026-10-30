@@ -8,6 +8,16 @@ from model import build_model
 from utils import crop_black,load_gray,index_images,locate_layouts,read_meta_csv,agg_study_mean
 
 def sha(path): return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+def preprocess(path):
+    raw,_=crop_black(load_gray(path)); return np.asarray(Image.fromarray(raw).resize((320,320),Image.Resampling.LANCZOS,reducing_gap=2.0))
+
+@torch.no_grad()
+def infer_member(net,gray,item,cfg):
+    x=torch.from_numpy(gray[:,None].copy()).float()/255
+    if item['kind']=='standard': x=((x-cfg['norm']['mean'])/cfg['norm']['std']).repeat(1,3,1,1)
+    with torch.autocast('cuda',dtype=torch.float16):
+        logits=net(x.cuda()); p=logits.sigmoid().float() if item['kind']=='standard' else logits.float().sigmoid()
+    return p.cpu().numpy()
 def load_member(root,item):
     path=root/item['file']; assert sha(path)==item['sha256']; ck=torch.load(path,map_location='cpu',weights_only=False)
     if item['kind']=='dino':
@@ -39,11 +49,7 @@ def predict(gray,model_dir,cfg):
     for item in cfg['members']:
         net=load_member(model_dir,item); parts=[]; batch=cfg.get('batch_size',32)
         for start in range(0,len(gray),batch):
-            x=torch.from_numpy(gray[start:start+batch,None].copy()).float().cuda()/255
-            if item['kind']=='standard': x=((x-cfg['norm']['mean'])/cfg['norm']['std']).repeat(1,3,1,1)
-            with torch.autocast('cuda',dtype=torch.float16):
-                logits=net(x); p=logits.sigmoid().float() if item['kind']=='standard' else logits.float().sigmoid()
-            parts.append(p.cpu().numpy())
+            parts.append(infer_member(net,gray[start:start+batch],item,cfg))
         result.append(np.concatenate(parts)); del net; gc.collect(); torch.cuda.empty_cache(); print('RAW_MEMBER_DONE',item['id'],len(gray),flush=True)
     return result
 
@@ -59,7 +65,7 @@ def main():
         assert len(set(groups[s]))==len(groups[s]); paths.extend(index[d] for d in sorted(groups[s])); study_index.extend([i]*len(groups[s]))
     gray=np.empty((len(paths),320,320),dtype=np.uint8)
     for i,path in enumerate(paths):
-        image,_=crop_black(load_gray(path)); gray[i]=np.asarray(Image.fromarray(image).resize((320,320),Image.Resampling.LANCZOS,reducing_gap=2.0))
+        gray[i]=preprocess(path)
     raw=predict(gray,a.model_dir,cfg); study=[agg_study_mean(p,np.asarray(study_index),len(ids)).astype(np.float32).astype(float) for p in raw]; p=fuse(study,cfg); a.out.parent.mkdir(parents=True,exist_ok=True)
     with a.out.open('w',newline='') as f:
         w=csv.writer(f,lineterminator='\r\n'); w.writerow(['Subject_id','Study_id','Predict_class','Probability'])

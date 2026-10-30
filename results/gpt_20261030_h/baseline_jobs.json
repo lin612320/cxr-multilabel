@@ -1,0 +1,18 @@
+[
+  {
+    "fold": 0,
+    "job": "122022",
+    "dependency": "122005",
+    "unit_validation": "4 tests PASS in srun step inside allocation 122005; redundant pending CPU job 122017 cancelled"
+  },
+  {
+    "fold": 1,
+    "job": "122023",
+    "dependency": "122022"
+  },
+  {
+    "fold": 2,
+    "job": "122024",
+    "dependency": "122023"
+  }
+]

@@ -64,6 +64,15 @@ def run(stage,f):
         del net,ck;gc.collect();torch.cuda.empty_cache()
     for split in ['train','heldout']:
         assert np.array_equal(sets['eff_'+split]['study_ids'],sets['dino_'+split]['study_ids'])
+    # A feature hook must not silently change the previously verified predictor.
+    dref=np.load(E/'production/initial'/stage/f'fold{f}/predictions.npz')
+    assert np.array_equal(dref['study_ids'],va.study_list)
+    errors={'dino':float(abs(dref['probs']-sets['dino_heldout']['probs']).max())}
+    if stage=='oof':eref=np.load(effsrc.parent/'heldout_predictions.npz')['probs']
+    else:eref=np.load(R/'results/batch_20261125_a/_probs_all/valid_all20.npz')[RID+'__probs']
+    errors['eff']=float(abs(eref-sets['eff_heldout']['probs']).max())
+    assert max(errors.values())<=1e-6,errors
+    save(dest/'feature_identity.json',dict(max_abs=errors,train_images=len(tr),sources=provenance))
     y=sets['eff_train']['y'];vy=sets['eff_heldout']['y'];ti,hi=next(GroupShuffleSplit(n_splits=1,test_size=.2,random_state=20261030).split(y,groups=groups));assert not set(groups[ti])&set(groups[hi])
     report={'source':provenance,'train_images':len(tr),'train_studies':len(y),'selection':'L2 from [.01,.1,1] on train-only patient head holdout; fixed40 epochs; outer backbones unseen outer patients; inner head holdout was seen by backbone','baseline':{k:score(vy,sets[k+'_heldout']['probs']) for k in ['eff','dino']}}
     basepair=(sets['eff_heldout']['probs'].astype(float)+sets['dino_heldout']['probs'])/2;report['baseline']['pair50']=score(vy,basepair)

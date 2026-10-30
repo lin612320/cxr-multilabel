@@ -1,0 +1,14 @@
+{
+  "time": "2026-10-31T00:35:39.238368",
+  "status": "FINAL_HANDOFF_COMPLETE_HOLD",
+  "package": "ROUND_I_HANDOVER_20261031_FINAL.zip",
+  "bytes": 15215477,
+  "sha256": "1e4e8c6395faba6ab5c25bf6376a743f588a7a821bf41cfe60299fe623f28647",
+  "package_git_commit": "5e21250de48b1091939201d4f18cdaeae66a8222",
+  "local_delivery": "D:/Matchs/ncccu/gpt_delivery_20261031_i/ROUND_I_HANDOVER_20261031_FINAL.zip",
+  "local_zip_crc_and_all_manifest_hashes_verified": true,
+  "archive_entries": 101,
+  "queue_snapshot": "",
+  "automation_round_h": "PAUSED",
+  "new_competition_candidate": false
+}

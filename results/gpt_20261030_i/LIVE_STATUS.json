@@ -15,5 +15,6 @@
     ]
   },
   "decision": "HOLD_ALL_NO_FULL_FUSION_GAIN",
-  "handoff": "preparing"
+  "handoff": "complete",
+  "automation": "PAUSED"
 }

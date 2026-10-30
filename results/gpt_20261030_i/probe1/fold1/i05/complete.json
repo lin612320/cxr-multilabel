@@ -1,0 +1,15 @@
+{
+  "member": "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+  "short": "i05",
+  "fold": 1,
+  "arm": "probe1",
+  "config_sha256": "53bc324b8a596321c8edd009600394e7fd8df42c3fbce011ae428e27d6fa4bb8",
+  "checkpoint": "results/gpt_20261030_i/probe1/fold1/i05/epoch_06.pth",
+  "checkpoint_sha256": "eb3d0cbbe8d8cd71e81be3d0359765ad07c47526db093936085a8356cdc91fb7",
+  "prediction_sha256": "d250fec34735c1b8393d75592f3fdbc5684db14fc39265d6de9111ce9eefc713",
+  "initial_state_sha256": "cc19888e48b4a8fcf246da8dc478979f54453438b99a593b230c24092839a6c3",
+  "order_sha256": "f92f666924401098a89070a0071515a8f5210a6e1d1fc8d80d220c6933973f6b",
+  "train_images": 20392,
+  "minutes": 7.113252329826355,
+  "job": "122445"
+}

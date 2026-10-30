@@ -1,0 +1,18 @@
+{
+  "updated_at": "2026-10-30T10:39:16.706295+00:00",
+  "state": "RUNNING_SSL_BASELINE_PENDING",
+  "automation": "round-h",
+  "deadline_local": "2026-10-30T24:00:00+08:00",
+  "regression_checks": 57,
+  "new_unit_checks": 4,
+  "first_ssl_job": 122005,
+  "baseline_jobs": [
+    122022,
+    122023,
+    122024
+  ],
+  "weighted_job": 122047,
+  "last_observed_ssl_epoch": 69,
+  "online_best": 77.71,
+  "new_submission_recommendation": null
+}

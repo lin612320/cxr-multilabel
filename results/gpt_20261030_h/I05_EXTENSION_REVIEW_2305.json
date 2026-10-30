@@ -1,0 +1,13 @@
+{
+  "at": "2026-10-30T15:02:09.159428+00:00",
+  "w02_complete": true,
+  "w02_mean_fold_delta": 1.552629415157991e-05,
+  "decision": "HOLD w02: negligible gain, CI crosses zero, one negative fold",
+  "old_compute_deadline": "23:20 CST",
+  "new_compute_deadline": "23:40 CST",
+  "user_hard_deadline": "24:00 CST",
+  "reason": "Finish predeclared i05 coverage of c2/c8; 22.61 baseline minutes total, conservative estimate 32.53 minutes; preserve final handoff time",
+  "scope": "i05 three folds only; no repeated w02 or baseline training",
+  "prior_job": 122047,
+  "prior_queue_empty": true
+}

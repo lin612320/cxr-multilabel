@@ -14,7 +14,7 @@ import torch.nn.functional as F
 R = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(R))
 SOURCE_SHA = '62df035432d29ceaf32088f69525eb66abfe382d9c4651f15c105469f41aca29'
-DEADLINE = datetime.fromisoformat('2026-10-30T23:20:00+08:00').timestamp()
+DEADLINE = datetime.fromisoformat('2026-10-30T23:40:00+08:00').timestamp()
 
 def guard():
     if time.time() >= DEADLINE:

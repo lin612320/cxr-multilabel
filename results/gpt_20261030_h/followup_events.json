@@ -1,0 +1,13 @@
+[
+  {
+    "member": "w02",
+    "status": "COMPLETE",
+    "promising_for_full_training": []
+  },
+  {
+    "member": "i05",
+    "status": "NOT_STARTED_INSUFFICIENT_TIME",
+    "estimated_seconds": 1951.565617132187,
+    "remaining_seconds": 1249.1053760051727
+  }
+]

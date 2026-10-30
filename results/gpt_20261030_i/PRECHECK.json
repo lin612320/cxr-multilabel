@@ -1,0 +1,12 @@
+{
+  "original_checks": 57,
+  "prior_protocol_tests": 4,
+  "regression_job": 122443,
+  "original_commit": "4920b89b9bd3f259bf3c3bf31af6c3f7e6797ace",
+  "upload_sha256": {
+    "gpt_i_evaluate.py": "454bbceb3fe038f8dbadf7742d63a7f8813649f12bc924ad92acc33cdfa40c37",
+    "gpt_i_run.py": "c2291f4f1e55381a4be17a9e7c9c31c691d43afd790a10b5e8965e37913b1529",
+    "gpt_i_train.py": "6bd8aaa79bd5b9363575b8f04bd1a1be9449f24babc742d50f402ebe6e5402ff",
+    "test_gpt_i_protocol.py": "8cc7bc06c2435a547b66d4dad6de1949f3d93c620034982c541c65f7f9202bc6"
+  }
+}

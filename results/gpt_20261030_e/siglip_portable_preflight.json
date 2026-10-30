@@ -1,0 +1,4 @@
+{
+  "strict_load": true,
+  "cpu_fp32_max": 0.0
+}

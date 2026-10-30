@@ -1,0 +1,101 @@
+==============================================================================
+  ✅ 抽到底座门卫代码
+  ✅ 抽到控制组门卫代码
+  ✅ 脚本不再用 BASE_SHA_EXPECT 卡门卫
+  ✅ 脚本里有 UPLOADED_SHA_LF
+
+[1] 底座门卫：CRLF 与 LF 都必须通过（事故回归）
+    CRLF: 538,781 B  CR=14141
+  ✅ CRLF 底座门卫 rc=0
+  ✅ CRLF 认出了数值是同一份
+    LF: 524,640 B  CR=0
+  ✅ LF 底座门卫 rc=0
+  ✅ LF 认出了数值是同一份
+
+[2] 底座门卫：底座真被弄坏时必须 rc=4（不能改成永远通过）
+  ✅ 概率 >1 → rc≠0
+  ✅ 少一行→某 study 不是 10 类 → rc≠0
+  ✅ 类别 0 越界 → rc≠0
+  ✅ 类别 11 越界 → rc≠0
+  ✅ 表头不对 → rc≠0
+  ✅ 数值被篡改 → rc≠0
+  ✅ 给出了明确原因
+
+[3] 控制组门卫：alpha=1 复现底座必须过，换成别的内容必须拦
+  ✅ CRLF 平滑 alpha=1 rc=0
+  ✅ CRLF 控制组门卫 rc=0
+  ✅ CRLF 报出逐字节相等
+  ✅ LF 平滑 alpha=1 rc=0
+  ✅ LF 控制组门卫 rc=0
+  ✅ LF 报出逐字节相等
+  ✅ 控制组内容不对 → rc≠0
+
+[4] 常量自洽：UPLOADED_SHA_LF 必须等于上传件归一化后的 sha
+  ✅ 本机底座匹配已知 CRLF 或 LF 哈希
+  ✅ 归一化 == UPLOADED_SHA_LF
+
+[OK] 1124a 两处门卫在 CRLF/LF 下均可过，且坏数据仍会拦
+[1] load_labels 必须保留全阴性 study、解析分号多标签
+  ✅ 条目数 == 20（实得 20）
+  ✅ 全阴性 study 有全 0 向量
+  ✅ 单标签 study 解析正确
+  ✅ 分号多标签串解析成 2 个 1
+
+[2] AUC 必须覆盖全部 20 study（旧代码只会覆盖 12）
+  ✅ rc=0
+  ✅ 参与 AUC 的 study 数 == 20（实得 20）
+  ✅ 全阴性 study 被算进去了
+  ✅ 日志里没有「缺标签」告警
+
+[3] 标签表缺 study 必须默认 FAIL，显式降级才放行
+  ✅ 缺 8 个 study 的标签 → rc=4
+  ✅ 报出了缺多少个
+  ✅ --allow-missing-labels → rc=0
+  ✅ 明确 WARN 口径不标准
+
+[4] --expect-auc 口径锚点：对不上必须 FAIL
+    本数据 alpha=1 AUC = 0.453775
+  ✅ 锚点给对 → rc=0
+  ✅ 打印锚点通过
+  ✅ 锚点给错（0.8223656）→ rc=4
+  ✅ 说明了这轮结论不可用
+  ✅ 锚点不符时不产 best csv
+
+[5] 与上游 src/dataset.py 的 load_label_map 对拍（同口径）
+  ✅ study 集合一致（上游 20 / 本地 20）
+  ✅ 10 维向量逐位一致
+
+[OK] 标签口径全部通过（全阴性保留 / 多标签解析 / 缺 study 拦截 / 锚点断言）
+==============================================================================
+[1] 语法与可解析性
+  ✅ utils.py 语法通过
+  ✅ predict.py 语法通过
+
+[2] 交付表 == 权威表（ops/perclass_w02.json）
+  ✅ 类别键完全一致
+  ✅ 每类成员顺序也一致
+
+[3] 并集与体积
+  ✅ 并集 7 个成员（实得 7）
+  ✅ 并集 == g04/i05/k01/k04/m02/t02/w02
+  ✅ fp16 合计 479.11 MB（实得 479.11）
+  ✅ 旧表成员已全部清掉（v02 / i04 不该出现）
+  ✅ w02 出现在 7 个类里
+  ✅ i05 出现在 2 个类里
+
+[4] README 与成员表口径一致
+  ✅ README 写 479.11 MB
+  ✅ README 不再写旧的 412.91
+  ✅ README 写 7 个成员
+
+[5] 与历史 npz 的成员名对得上（防止拼错）
+  ✅ 7 个成员名在 118a 的 npz 里都存在
+
+[OK] 交付成员表与线上 77.71 一致（utils.py ⇄ perclass_w02.json ⇄ README）
+AUC_OBJECTIVE_SELFTEST_PASS
+HISTORICAL_CACHE_DIFFERENCE 0.00390625
+FULLNETWORK_EPOCH oof 0 bce {'epoch': 1, 'steps': 316, 'images': 20022, 'loss': 0.5883924857347826, 'seconds': 81.90084671974182}
+FULLNETWORK_DONE oof 0 bce {'config': {'stage': 'oof', 'fold': 0, 'epochs': 1, 'seed': 20261030, 'model': 'efficientnet_v2_s', 'batch_images': 64, 'lr': 1e-05, 'head_lr_mult': 10.0, 'weight_decay': 0.0001, 'hflip': 0.5, 'margin': 1.0, 'auxiliary_lr': 0.05, 'source': 'results/gpt_20261029_c/oof/fold0/epoch_06.pth', 'source_sha256': 'da2a33744f00f71c997e24565210feaf0d30c67e6421bbc78d2cbe495249c044', 'norm_mean': 0.4925987767386652, 'norm_std': 0.29365948591699464, 'aggregation': 'study mean probabilities; one loss contribution per study', 'precision': 'AMP FP16 forward; FP32 loss', 'patient_weight_rule': 'inverse_sqrt_training_patient_study_count; global study mean normalized', 'patient_counts_training_only': True, 'loss': 'bce'}, 'job': '121986', 'train_images': 20022, 'train_studies': 12219, 'heldout_studies': 6294, 'steps': 316, 'order_sha256': 'c13e202868096ccdf03003424f9b7d438ad1005a1ba6a78d785308faa95a044d', 'all_trainable_parameters': 20190298, 'first_conv_gradient_norm': 0.4140998423099518, 'first_conv_change_norm': 0.004910580348223448, 'minutes': 1.7063379923502604, 'macro': 0.78774419388009, 'per_class': [0.616656034800787, 0.8288784312595039, 0.7811273835972349, 0.7000949894836723, 0.8727177375318529, 0.7842064995189995, 0.7898129698714256, 0.7298656200480805, 0.8965393706529841, 0.8775429020363582], 'checkpoint_sha256': '510965a92676a6bc4340fe94262dddd48fb610a09cfb517cfb487e9ebc329578'}
+FULLNETWORK_EPOCH oof 0 patient {'epoch': 1, 'steps': 316, 'images': 20022, 'loss': 0.5474745540679256, 'seconds': 39.46569514274597}
+FULLNETWORK_DONE oof 0 patient {'config': {'stage': 'oof', 'fold': 0, 'epochs': 1, 'seed': 20261030, 'model': 'efficientnet_v2_s', 'batch_images': 64, 'lr': 1e-05, 'head_lr_mult': 10.0, 'weight_decay': 0.0001, 'hflip': 0.5, 'margin': 1.0, 'auxiliary_lr': 0.05, 'source': 'results/gpt_20261029_c/oof/fold0/epoch_06.pth', 'source_sha256': 'da2a33744f00f71c997e24565210feaf0d30c67e6421bbc78d2cbe495249c044', 'norm_mean': 0.4925987767386652, 'norm_std': 0.29365948591699464, 'aggregation': 'study mean probabilities; one loss contribution per study', 'precision': 'AMP FP16 forward; FP32 loss', 'patient_weight_rule': 'inverse_sqrt_training_patient_study_count; global study mean normalized', 'patient_counts_training_only': True, 'loss': 'patient'}, 'job': '121986', 'train_images': 20022, 'train_studies': 12219, 'heldout_studies': 6294, 'steps': 316, 'order_sha256': 'c13e202868096ccdf03003424f9b7d438ad1005a1ba6a78d785308faa95a044d', 'all_trainable_parameters': 20190298, 'first_conv_gradient_norm': 0.3762633204460144, 'first_conv_change_norm': 0.005065741948783398, 'minutes': 0.895961320400238, 'macro': 0.7877273111209517, 'per_class': [0.6161134253566158, 0.8293820642355172, 0.7808693024626686, 0.7009647891332305, 0.8728072670185657, 0.7834626773689273, 0.7897069617876635, 0.7297672765155232, 0.8965733375692075, 0.8776260097615991], 'checkpoint_sha256': 'de1898aaca79ffca4a1bd13962869fd692592c3a9396b08b56016028420062c0'}
+MATCHED_PAIR_PASS oof 0

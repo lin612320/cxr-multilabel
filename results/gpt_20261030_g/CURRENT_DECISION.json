@@ -1,0 +1,15 @@
+{
+  "online_best": 77.71,
+  "recommended_new_submission": null,
+  "candidate17": {
+    "status": "SUBMITTED_FAILED_TO_IMPROVE",
+    "score": 77.37,
+    "receipt_id": 25960,
+    "csv_sha256": "4ef5f49be323f2d9aea34a7f714f57a862dee64eb43cb7a788fa12d3b0dbccb9"
+  },
+  "candidate15": "HOLD",
+  "candidate16": "HOLD",
+  "new_hypothesis": "training_patient_inverse_sqrt_frequency_weighting",
+  "next_trial_status": "PILOT_COMPLETE_NO_GAIN_NO_EXPORT",
+  "pilot_delta_macro": -1.6882759138037163e-05
+}

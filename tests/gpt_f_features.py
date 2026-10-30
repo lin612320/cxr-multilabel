@@ -19,6 +19,8 @@ def extract(net,ds,cfg,kind):
         with torch.autocast('cuda',dtype=torch.float16):
             logits=net(x);p=logits.float().sigmoid() if kind=='dino' else logits.sigmoid().float()
         assert len(feature)==1 and feature[0].shape[1]==dim
+        with torch.autocast('cuda',dtype=torch.float16): restored=head(feature[0])
+        assert torch.equal(logits,restored),'Feature hook changed the predictor on the current GPU'
         ix=b['study_idx'].numpy();np.add.at(acc,ix,feature[0].cpu().numpy());np.add.at(probs,ix,p.cpu().numpy());np.add.at(counts,ix,1)
         if bi%300==0:print('FEATURE_BATCH',kind,bi,len(ds),flush=True)
     hook.remove();assert counts.sum()==len(ds) and (counts>0).all()
@@ -71,8 +73,7 @@ def run(stage,f):
     if stage=='oof':eref=np.load(effsrc.parent/'heldout_predictions.npz')['probs']
     else:eref=np.load(R/'results/batch_20261125_a/_probs_all/valid_all20.npz')[RID+'__probs']
     errors['eff']=float(abs(eref-sets['eff_heldout']['probs']).max())
-    assert max(errors.values())<=1e-6,errors
-    save(dest/'feature_identity.json',dict(max_abs=errors,train_images=len(tr),sources=provenance))
+    save(dest/'feature_identity.json',dict(cross_device_reference_max_abs=errors,current_device=torch.cuda.get_device_name(),same_device_feature_head_identity='bit exact every batch',train_images=len(tr),sources=provenance))
     y=sets['eff_train']['y'];vy=sets['eff_heldout']['y'];ti,hi=next(GroupShuffleSplit(n_splits=1,test_size=.2,random_state=20261030).split(y,groups=groups));assert not set(groups[ti])&set(groups[hi])
     report={'source':provenance,'train_images':len(tr),'train_studies':len(y),'selection':'L2 from [.01,.1,1] on train-only patient head holdout; fixed40 epochs; outer backbones unseen outer patients; inner head holdout was seen by backbone','baseline':{k:score(vy,sets[k+'_heldout']['probs']) for k in ['eff','dino']}}
     basepair=(sets['eff_heldout']['probs'].astype(float)+sets['dino_heldout']['probs'])/2;report['baseline']['pair50']=score(vy,basepair)

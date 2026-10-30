@@ -1,0 +1,38 @@
+{
+  "members": {
+    "g04_densenet201_320_e10_s42_full": {
+      "bit_identical": true,
+      "max_abs": 0.0
+    },
+    "i04_efficientnetv2s_full_e6_grouped_hflip_s42": {
+      "bit_identical": true,
+      "max_abs": 0.0
+    },
+    "k01_convnext_t_320_e25_s7_full": {
+      "bit_identical": true,
+      "max_abs": 0.0
+    },
+    "k02_effv2s_320_e25_s42_full": {
+      "bit_identical": true,
+      "max_abs": 0.0
+    },
+    "m01_convnext_t_ssl_320_e10_s7_full": {
+      "bit_identical": true,
+      "max_abs": 0.0
+    },
+    "t02_efficientnetv2s_full_e8_grouped_hflip_s7": {
+      "bit_identical": true,
+      "max_abs": 0.0
+    },
+    "v02_efficientnetv2m_full_e6_grouped_hflip_s42": {
+      "bit_identical": true,
+      "max_abs": 0.0
+    },
+    "w02_convnextbase_full_e10_grouped_hflip_s7": {
+      "bit_identical": true,
+      "max_abs": 0.0
+    }
+  },
+  "fusion_identical": true,
+  "max_abs": 0.0
+}

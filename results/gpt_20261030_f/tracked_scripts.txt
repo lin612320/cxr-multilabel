@@ -1,12 +1,16 @@
 tests/gpt_f_analyze.py
+tests/gpt_f_channels_last_runtime.py
+tests/gpt_f_closeout.py
 tests/gpt_f_common.py
 tests/gpt_f_cuda_diagnostic.py
 tests/gpt_f_deadline.py
 tests/gpt_f_export.py
 tests/gpt_f_export_node.py
+tests/gpt_f_fast_runtime.py
 tests/gpt_f_features.py
 tests/gpt_f_finalize.py
 tests/gpt_f_finish_export.py
+tests/gpt_f_finish_fast.py
 tests/gpt_f_gpu_probe.py
 tests/gpt_f_recover_pool.py
 tests/gpt_f_soup.py

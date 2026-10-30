@@ -1,0 +1,17 @@
+[
+  {
+    "file": "DEPLOY_ROUND_E_15_eff_dino.zip",
+    "bytes": 199373790,
+    "sha256": "40e9c8adb2736b9d1668bab23d0699fe3053844617dbdc391a030a9f84854e47"
+  },
+  {
+    "file": "DEPLOY_ROUND_E_16_integrate_dino.zip",
+    "bytes": 441903257,
+    "sha256": "0f8b4093d866a54c9aea54a17d215fe0b99b8231f799fddd58ccbc4e6a3f326b"
+  },
+  {
+    "file": "SUBMISSION_FOCUSED_ROUND_E_20261030.zip",
+    "bytes": 214383,
+    "sha256": "9f3a634832352bc68e00d0152570dd38ef970950406cadddbeb75de040a13581"
+  }
+]

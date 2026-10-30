@@ -1,0 +1,12 @@
+[
+  {
+    "path": "results/gpt_20261030_e/candidates/15_eff_dino/submission.csv",
+    "sha256": "60b317db823b3793002d906e07419fcf1d471ed90925d64e327fcadfb4e4495c",
+    "git_index_identical": true
+  },
+  {
+    "path": "results/gpt_20261030_e/candidates/16_integrate_dino/submission.csv",
+    "sha256": "6b0c0289ce6556a025cbc12e0139c9d39258b2c4fd6a29400b1e894d193b6d33",
+    "git_index_identical": true
+  }
+]

@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "scripts": [
+    {
+      "script": "test_gate_1124a.py",
+      "exit_code": 0,
+      "checkmarks": 24
+    },
+    {
+      "script": "test_label_caliber.py",
+      "exit_code": 0,
+      "checkmarks": 19
+    },
+    {
+      "script": "test_submit_perclass.py",
+      "exit_code": 0,
+      "checkmarks": 14
+    }
+  ],
+  "total_checkmarks": 57
+}

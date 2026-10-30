@@ -1,0 +1,79 @@
+JOB 121120
+slurm_load_jobs error: Invalid job id specified
+
+JOB 121121
+slurm_load_jobs error: Invalid job id specified
+
+JOB 121136
+slurm_load_jobs error: Invalid job id specified
+
+JOB 121137
+slurm_load_jobs error: Invalid job id specified
+
+JOB 121153
+slurm_load_jobs error: Invalid job id specified
+
+JOB 121154
+slurm_load_jobs error: Invalid job id specified
+
+JOB 121155
+slurm_load_jobs error: Invalid job id specified
+
+JOB 121156
+slurm_load_jobs error: Invalid job id specified
+
+JOB 121165
+slurm_load_jobs error: Invalid job id specified
+
+JOB 121169
+slurm_load_jobs error: Invalid job id specified
+
+JOB 121170
+slurm_load_jobs error: Invalid job id specified
+
+JOB 121172
+slurm_load_jobs error: Invalid job id specified
+
+JOB 121174
+slurm_load_jobs error: Invalid job id specified
+
+JOB 121180
+slurm_load_jobs error: Invalid job id specified
+
+JOB 121203
+slurm_load_jobs error: Invalid job id specified
+
+JOB 121206
+slurm_load_jobs error: Invalid job id specified
+
+JOB 121212
+JobId=121212 JobName=gpt-e-delivery
+   UserId=pb24010438(68135) GroupId=pb24010438(68135) MCS_label=N/A
+   Priority=1 Nice=0 Account=stu QOS=qos_stu_default
+   JobState=COMPLETED Reason=None Dependency=(null)
+   Requeue=0 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   RunTime=00:21:48 TimeLimit=00:35:00 TimeMin=N/A
+   SubmitTime=2026-10-30T10:11:01 EligibleTime=2026-10-30T10:28:04
+   AccrueTime=2026-10-30T10:28:04
+   StartTime=2026-10-30T10:28:05 EndTime=2026-10-30T10:49:53 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-10-30T10:28:05 Scheduler=Main
+   Partition=Students AllocNode:Sid=tradmin-02:3901301
+   ReqNodeList=(null) ExcNodeList=anode[21-22]
+   NodeList=anode19
+   BatchHost=anode19
+   NumNodes=1 NumCPUs=4 NumTasks=1 CPUs/Task=4 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=4,mem=16G,node=1,billing=4,gres/gpu=1
+   AllocTRES=cpu=4,node=1,billing=4,gres/gpu=1
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   MinCPUsNode=4 MinMemoryNode=16G MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=OK Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null)
+   Command=(null)
+   SubmitLine=sbatch -p Students --qos=qos_stu_default --gres=gpu:A100:1 --cpus-per-task=4 --mem=16G --time=00:35:00 --exclude=anode21,anode22 --dependency=afterok:121206 --job-name=gpt-e-delivery --output=results/gpt_20261030_e/logs/delivery-%j.log --wrap=cd /home/scc/pb24010438/projects/cxr-multilabel && OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 ~/projects/cxr-venv/bin/python tests/gpt_e_deadline.py tests/gpt_e_deliver_selected.py
+   WorkDir=/home/scc/pb24010438/projects/cxr-multilabel
+   StdErr=
+   StdIn=/dev/null
+   StdOut=/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261030_e/logs/delivery-121212.log
+   TresPerNode=gres/gpu:A100:1
+   TresPerTask=cpu=4
+

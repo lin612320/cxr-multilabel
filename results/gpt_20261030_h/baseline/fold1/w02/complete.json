@@ -1,0 +1,19 @@
+{
+  "member": "w02_convnextbase_full_e10_grouped_hflip_s7",
+  "short": "w02",
+  "fold": 1,
+  "arm": "baseline",
+  "path": "tests/gpt_h_configs/w02_f1_baseline.json",
+  "config_sha256": "c777f116e32af9c7f106bb86118c404938933b8893eb38e92f13b8eb6319d9a6",
+  "production_epoch": 6,
+  "schedule_epochs": 10,
+  "checkpoint": "results/gpt_20261030_h/baseline/fold1/w02/epoch_06.pth",
+  "checkpoint_sha256": "f85901674fd87a7f87b822107b3231a8cdba59c21ae91b136e91f68427821597",
+  "prediction_sha256": "19fa627902d7addfb0fb3a4fe0c6fbd7d1a5a517fba08d59c3fbc633fdbc6608",
+  "minutes": 8.363755643367767,
+  "initial_state_sha256": "ef300b125ffb0ec76428a43b7757d1a5a04fa75e4c11c5bf4188b6c5c1ed29a8",
+  "order_sha256": "f92f666924401098a89070a0071515a8f5210a6e1d1fc8d80d220c6933973f6b",
+  "train_images": 20392,
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "job": "122023"
+}

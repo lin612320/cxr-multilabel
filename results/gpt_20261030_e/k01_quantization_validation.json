@@ -1,0 +1,18 @@
+{
+  "macro_delta": -5.4665631327455164e-05,
+  "per_class_delta": [
+    -0.0014970059880240472,
+    0.000263036759387103,
+    0.0007888122359485106,
+    -0.00031605562578995716,
+    5.2594670406747035e-05,
+    0.0003023675795680303,
+    -0.00046289813129185564,
+    0.0003405056871693679,
+    -0.0002632592782843002,
+    0.00024524577763584965
+  ],
+  "max_abs_probability_delta": 0.08056640625,
+  "comparison": "Identical FP16 autocast batch1 and valid images, only k01 stored weights differ",
+  "gate": "abs macro delta < .001 and each class abs delta < .003; numerical fidelity gate, not online prediction"
+}

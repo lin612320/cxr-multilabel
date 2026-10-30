@@ -1,0 +1,18 @@
+{
+  "mode": "last4",
+  "stage": "oof",
+  "fold": 1,
+  "seed": 20261031,
+  "epochs": 5,
+  "source_sha256": "1a2917547d641f2c69bd80bba1df5b3909c865e5e7d7bcdb4ac76371f8825fa9",
+  "body_lr": 5e-06,
+  "head_lr": 5e-05,
+  "weight_decay": 0.01,
+  "batch_images": 32,
+  "augmentation": "same hflip/brightness/contrast as initial DINO",
+  "loss": "same weighted image BCE",
+  "checkpoint_selection": "fixed final epoch",
+  "train_images": 20392,
+  "train_studies": 12434,
+  "precision": "BF16 autocast FP32 loss/sigmoid"
+}

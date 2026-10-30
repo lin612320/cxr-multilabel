@@ -1,0 +1,61 @@
+{
+  "selected_variant": "dino",
+  "rule": "Use SAM only if all three paired fold deltas over initial DINO are positive AND 500-patient-bootstrap macro CI lower bound >0. Otherwise retain initial five-epoch DINO. Official valid is reported, not a selection gate.",
+  "comparison": {
+    "fold_deltas": [
+      -0.00157993169884596,
+      -0.0031360147575344444,
+      -0.005159196813346312
+    ],
+    "mean_fold_delta": -0.003291714423242239,
+    "macro_ci95": [
+      -0.004304162342038867,
+      -0.002452230335192741
+    ],
+    "per_class_ci95": [
+      [
+        -0.006575621938982358,
+        0.004582613220526681
+      ],
+      [
+        -0.012153789724432066,
+        -0.0026293177388349953
+      ],
+      [
+        -0.004654457759024646,
+        0.0013225524508743314
+      ],
+      [
+        -0.009717716779449584,
+        -0.0033181765565566193
+      ],
+      [
+        -0.00358753686533806,
+        -0.0006753427731516517
+      ],
+      [
+        -0.008224486592732127,
+        -0.0039508413206356145
+      ],
+      [
+        -0.00404667758748898,
+        -0.0007576613780543284
+      ],
+      [
+        -0.004442899012343304,
+        -0.0009901686923967595
+      ],
+      [
+        -0.0016212465765939764,
+        7.065534253715674e-05
+      ],
+      [
+        -0.0031116144759454796,
+        -0.0010550698768775116
+      ]
+    ]
+  },
+  "selected_at": "2026-10-30T10:28:05.235275+08:00",
+  "job": "121212",
+  "caveat": "Exploratory architecture/recipe selection; no old seven-member OOF and no online score. IDs15/16 are two integration forms, not independent evidence of online improvement."
+}

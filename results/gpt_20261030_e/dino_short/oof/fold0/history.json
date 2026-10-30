@@ -1,0 +1,26 @@
+[
+  {
+    "epoch": 1,
+    "loss": 0.9239124776151195,
+    "seconds": 21.292361736297607,
+    "steps": 636,
+    "train_images": 20022,
+    "trainable_parameters": 15370
+  },
+  {
+    "epoch": 2,
+    "loss": 0.8120888507272315,
+    "seconds": 35.98018193244934,
+    "steps": 1271,
+    "train_images": 20022,
+    "trainable_parameters": 28374538
+  },
+  {
+    "epoch": 3,
+    "loss": 0.7475584441282618,
+    "seconds": 35.79759502410889,
+    "steps": 1906,
+    "train_images": 20022,
+    "trainable_parameters": 28374538
+  }
+]

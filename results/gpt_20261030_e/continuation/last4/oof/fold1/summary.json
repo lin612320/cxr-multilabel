@@ -1,0 +1,41 @@
+{
+  "config": {
+    "mode": "last4",
+    "stage": "oof",
+    "fold": 1,
+    "seed": 20261031,
+    "epochs": 5,
+    "source_sha256": "1a2917547d641f2c69bd80bba1df5b3909c865e5e7d7bcdb4ac76371f8825fa9",
+    "body_lr": 5e-06,
+    "head_lr": 5e-05,
+    "weight_decay": 0.01,
+    "batch_images": 32,
+    "augmentation": "same hflip/brightness/contrast as initial DINO",
+    "loss": "same weighted image BCE",
+    "checkpoint_selection": "fixed final epoch",
+    "train_images": 20392,
+    "train_studies": 12434,
+    "precision": "BF16 autocast FP32 loss/sigmoid"
+  },
+  "job": "121153",
+  "macro": 0.7871909838601371,
+  "per_class": [
+    0.6545321673850037,
+    0.8421205305034907,
+    0.7856096145359658,
+    0.6951800345731252,
+    0.8548652606203413,
+    0.7807759867741269,
+    0.7779905905298752,
+    0.7220673439348848,
+    0.8937476583706911,
+    0.8650206513738673
+  ],
+  "steps": 3234,
+  "order_sha256": "57b7fadc3a876fd3fd350f539c77533cabbd0d360c8ed18b8e2dfe305ae5a6ef",
+  "block0_gradient": null,
+  "block0_change": 0.0,
+  "block8_change": 0.2738574147224426,
+  "minutes": 3.273647586504618,
+  "checkpoint_sha256": "c07603a2dba441675a2e9f2046a69363dc857d7835bcd3b7eceb697a96cb4fe0"
+}

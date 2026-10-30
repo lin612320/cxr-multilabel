@@ -1,0 +1,116 @@
+SIGLIP_STEP oof 0 1 0 626 1.0000771284103394 2.3
+SIGLIP_STEP oof 0 1 200 626 1.012770175933838 8.0
+SIGLIP_STEP oof 0 1 400 626 0.8995532989501953 13.6
+SIGLIP_STEP oof 0 1 600 626 0.9877551794052124 19.2
+SIGLIP_EPOCH oof 0 {'epoch': 1, 'loss': 0.910812238383593, 'seconds': 20.42168426513672, 'steps': 636, 'train_images': 20022, 'trainable_parameters': 7690}
+SIGLIP_PROBE oof 0 {'macro': 0.6869318011180248, 'per_class': [0.6440647288489917, 0.6990863648786265, 0.6678503228490968, 0.589649861333077, 0.7480339916272298, 0.6845695797258298, 0.6828800264393161, 0.644034706414016, 0.7295031972192418, 0.7796452318448218]}
+SIGLIP_STEP oof 0 2 0 626 0.8808828592300415 0.2
+SIGLIP_STEP oof 0 2 200 626 0.8477857708930969 9.8
+SIGLIP_STEP oof 0 2 400 626 0.7537094354629517 19.3
+SIGLIP_STEP oof 0 2 600 626 0.8752232789993286 28.8
+SIGLIP_EPOCH oof 0 {'epoch': 2, 'loss': 0.846660501609637, 'seconds': 30.47686219215393, 'steps': 1271, 'train_images': 20022, 'trainable_parameters': 35447818}
+SIGLIP_STEP oof 0 3 0 626 0.5985942482948303 0.2
+SIGLIP_STEP oof 0 3 200 626 0.7071769833564758 10.2
+SIGLIP_STEP oof 0 3 400 626 0.8660656213760376 19.9
+SIGLIP_STEP oof 0 3 600 626 0.7715295553207397 29.8
+SIGLIP_EPOCH oof 0 {'epoch': 3, 'loss': 0.8028395491322194, 'seconds': 31.566261529922485, 'steps': 1906, 'train_images': 20022, 'trainable_parameters': 35447818}
+SIGLIP_STEP oof 0 4 0 626 0.6139341592788696 0.2
+SIGLIP_STEP oof 0 4 200 626 0.7280503511428833 9.6
+SIGLIP_STEP oof 0 4 400 626 0.8853433728218079 19.6
+SIGLIP_STEP oof 0 4 600 626 0.5749794244766235 29.5
+SIGLIP_EPOCH oof 0 {'epoch': 4, 'loss': 0.7597601630215375, 'seconds': 31.26983404159546, 'steps': 2542, 'train_images': 20022, 'trainable_parameters': 35447818}
+SIGLIP_STEP oof 0 5 0 626 0.7614783644676208 0.2
+SIGLIP_STEP oof 0 5 200 626 0.7907920479774475 10.0
+SIGLIP_STEP oof 0 5 400 626 0.6908132433891296 19.2
+SIGLIP_STEP oof 0 5 600 626 0.768022358417511 28.6
+SIGLIP_EPOCH oof 0 {'epoch': 5, 'loss': 0.7073661173289677, 'seconds': 30.44476342201233, 'steps': 3178, 'train_images': 20022, 'trainable_parameters': 35447818}
+/home/scc/pb24010438/projects/cxr-multilabel/tests/gpt_e_siglip.py:68: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  pred=predict(model,va); delta=float((model.encoder.blocks[8].attn.qkv.weight-initial).norm()); assert delta>0 and torch.equal(model.encoder.patch_embed.proj.weight,frozen); np.savez_compressed(dest/'predictions.npz',study_ids=np.asarray(va.study_list),y=vy,probs=pred); torch.save(dict(model={k:v.detach().cpu() for k,v in model.state_dict().items()},config=config,train_images=len(tr)),dest/'final.pth'); report=dict(config=config,job=os.getenv('SLURM_JOB_ID'),**score(vy,pred),train_images=len(tr),train_studies=len(y),steps=steps,order_sha256=order.hexdigest(),minutes=(time.time()-start)/60,trained_block_gradient=firstgrad,trained_block_change=delta,frozen_patch_identical=True,checkpoint_sha256=sha(dest/'final.pth')); (dest/'summary.json').write_text(json.dumps(report,indent=2)); print('SIGLIP_DONE',stage,f,json.dumps(report),flush=True); del model,opt,loader; gc.collect(); torch.cuda.empty_cache()
+SIGLIP_DONE oof 0 {"config": {"stage": "oof", "fold": 0, "epochs": 5, "seed": 20261030, "model": "vit_base_patch16_siglip_256, resized learned positions to320", "timm": "1.0.22", "source_sha256": "13ab9d238865f89b14005c5e92a099add04cbfab331a64245acab813509cb2b0", "source": "https://huggingface.co/timm/vit_base_patch16_siglip_256.v2_webli/resolve/main/model.safetensors", "pretraining": "WebLI general web image-text pretraining; Apache-2.0; image encoder only", "input": "official crop_black gray320 cache -> RGB with mean/std .5; position embeddings interpolated256to320", "pool": "original pretrained attention pooling; no prefix tokens", "adaptation": "epoch1 head only; epochs2-5 last4blocks+norm+attention_pool+head", "batch_images": 32, "body_lr": 2e-05, "head_lr": 0.0002, "probe_lr": 0.001, "weight_decay": 0.01, "loss": "image BCE pos_weight min(10,negative/positive study prior)", "augmentation": "hflip .5; brightness +/- .03; contrast .95..1.05; no random crop", "train_images": 20022, "train_studies": 12219, "validation": "fixed final epoch; no checkpoint selection", "precision": "BF16 autocast; FP32 sigmoid and loss"}, "job": "121165", "macro": 0.7571494640380603, "per_class": [0.6936447060993605, 0.7737127423854961, 0.7436976933689, 0.660526262871041, 0.8467444029850746, 0.7146362433862434, 0.7476964819627652, 0.7066827621562008, 0.8300644505584893, 0.8540888946070312], "train_images": 20022, "train_studies": 12219, "steps": 3178, "order_sha256": "f96294f3fc8ea3d696999b24871b3df3d62458d3e20e7cc1a11453e49382e3b0", "minutes": 2.6865498503049214, "trained_block_gradient": 0.841973066329956, "trained_block_change": 1.1713566780090332, "frozen_patch_identical": true, "checkpoint_sha256": "72d2bea448eada897b434a1b1211e5f1373485793b6c833f56521d738efdd856"}
+SIGLIP_STEP full 0 1 0 949 1.0180704593658447 0.2
+SIGLIP_STEP full 0 1 200 949 0.9343048334121704 5.7
+SIGLIP_STEP full 0 1 400 949 0.8684647679328918 11.3
+SIGLIP_STEP full 0 1 600 949 0.9988558888435364 16.8
+SIGLIP_STEP full 0 1 800 949 1.2286444902420044 22.4
+SIGLIP_EPOCH full 0 {'epoch': 1, 'loss': 0.9030994413548349, 'seconds': 26.96086096763611, 'steps': 962, 'train_images': 30344, 'trainable_parameters': 7690}
+SIGLIP_PROBE full 0 {'macro': 0.6665835192492606, 'per_class': [0.6410928143712575, 0.6780430065101598, 0.6423872934381517, 0.5526046701866587, 0.7527641421224872, 0.6591654654803917, 0.6373134792823912, 0.6255886401506918, 0.7248812122768717, 0.7519944686735454]}
+SIGLIP_STEP full 0 2 0 949 0.9381120800971985 0.2
+SIGLIP_STEP full 0 2 200 949 0.777280867099762 9.7
+SIGLIP_STEP full 0 2 400 949 0.7159920334815979 19.3
+SIGLIP_STEP full 0 2 600 949 0.6248764395713806 28.8
+SIGLIP_STEP full 0 2 800 949 0.813157856464386 38.5
+SIGLIP_EPOCH full 0 {'epoch': 2, 'loss': 0.8377754833406129, 'seconds': 46.57424306869507, 'steps': 1925, 'train_images': 30344, 'trainable_parameters': 35447818}
+SIGLIP_STEP full 0 3 0 949 0.7803522348403931 0.2
+SIGLIP_STEP full 0 3 200 949 0.6218034029006958 9.9
+SIGLIP_STEP full 0 3 400 949 0.6642463803291321 19.2
+SIGLIP_STEP full 0 3 600 949 0.8835092782974243 28.4
+SIGLIP_STEP full 0 3 800 949 0.7699668407440186 38.3
+SIGLIP_EPOCH full 0 {'epoch': 3, 'loss': 0.7899130107583227, 'seconds': 46.44597315788269, 'steps': 2887, 'train_images': 30344, 'trainable_parameters': 35447818}
+SIGLIP_STEP full 0 4 0 949 0.9059200286865234 0.2
+SIGLIP_STEP full 0 4 200 949 0.7150325179100037 9.9
+SIGLIP_STEP full 0 4 400 949 0.7453851103782654 19.2
+SIGLIP_STEP full 0 4 600 949 0.6906365752220154 28.3
+SIGLIP_STEP full 0 4 800 949 0.7767235040664673 37.5
+SIGLIP_EPOCH full 0 {'epoch': 4, 'loss': 0.7480193650400316, 'seconds': 45.460347414016724, 'steps': 3849, 'train_images': 30344, 'trainable_parameters': 35447818}
+SIGLIP_STEP full 0 5 0 949 0.4920230507850647 0.2
+SIGLIP_STEP full 0 5 200 949 0.7311333417892456 9.9
+SIGLIP_STEP full 0 5 400 949 0.7755752205848694 19.2
+SIGLIP_STEP full 0 5 600 949 0.42747068405151367 28.9
+SIGLIP_STEP full 0 5 800 949 0.5249817967414856 38.5
+SIGLIP_EPOCH full 0 {'epoch': 5, 'loss': 0.6965838552821091, 'seconds': 46.21345400810242, 'steps': 4812, 'train_images': 30344, 'trainable_parameters': 35447818}
+SIGLIP_DONE full 0 {"config": {"stage": "full", "fold": 0, "epochs": 5, "seed": 20261030, "model": "vit_base_patch16_siglip_256, resized learned positions to320", "timm": "1.0.22", "source_sha256": "13ab9d238865f89b14005c5e92a099add04cbfab331a64245acab813509cb2b0", "source": "https://huggingface.co/timm/vit_base_patch16_siglip_256.v2_webli/resolve/main/model.safetensors", "pretraining": "WebLI general web image-text pretraining; Apache-2.0; image encoder only", "input": "official crop_black gray320 cache -> RGB with mean/std .5; position embeddings interpolated256to320", "pool": "original pretrained attention pooling; no prefix tokens", "adaptation": "epoch1 head only; epochs2-5 last4blocks+norm+attention_pool+head", "batch_images": 32, "body_lr": 2e-05, "head_lr": 0.0002, "probe_lr": 0.001, "weight_decay": 0.01, "loss": "image BCE pos_weight min(10,negative/positive study prior)", "augmentation": "hflip .5; brightness +/- .03; contrast .95..1.05; no random crop", "train_images": 30344, "train_studies": 18513, "validation": "fixed final epoch; no checkpoint selection", "precision": "BF16 autocast; FP32 sigmoid and loss"}, "job": "121165", "macro": 0.7547829352886307, "per_class": [0.6814371257485029, 0.7834549878345498, 0.7510562062142361, 0.7008905332044322, 0.8628973819541843, 0.6730536640323408, 0.7215375997759417, 0.6927081069332753, 0.824162064980095, 0.8566316822087485], "train_images": 30344, "train_studies": 18513, "steps": 4812, "order_sha256": "70748421a632ea83dbe24b72fe99d06650cb5559e4fc3ab853e5dbfb691552a9", "minutes": 3.5783655047416687, "trained_block_gradient": 0.8522235751152039, "trained_block_change": 1.3964744806289673, "frozen_patch_identical": true, "checkpoint_sha256": "46f84af000c647c8731cb831b3db08c24d55829c9d204163925cfe5754e98bcd"}
+SIGLIP_STEP oof 1 1 0 638 0.9679218530654907 0.2
+SIGLIP_STEP oof 1 1 200 638 0.8749749064445496 5.6
+SIGLIP_STEP oof 1 1 400 638 0.7589263916015625 10.8
+SIGLIP_STEP oof 1 1 600 638 0.7807931303977966 16.2
+SIGLIP_EPOCH oof 1 {'epoch': 1, 'loss': 0.9084193752574773, 'seconds': 17.608164310455322, 'steps': 647, 'train_images': 20392, 'trainable_parameters': 7690}
+SIGLIP_PROBE oof 1 {'macro': 0.6763914049412769, 'per_class': [0.6298168032752851, 0.6744105548713243, 0.699576030334427, 0.5373113313601834, 0.7490905604598765, 0.6970760921011405, 0.6673621083386989, 0.6257688914624989, 0.7112391562883923, 0.7722625209209435]}
+SIGLIP_STEP oof 1 2 0 638 0.722892701625824 0.2
+SIGLIP_STEP oof 1 2 200 638 0.7152385115623474 9.5
+SIGLIP_STEP oof 1 2 400 638 0.6654133200645447 18.8
+SIGLIP_STEP oof 1 2 600 638 0.6684720516204834 28.2
+SIGLIP_EPOCH oof 1 {'epoch': 2, 'loss': 0.8368768196846639, 'seconds': 30.607515335083008, 'steps': 1294, 'train_images': 20392, 'trainable_parameters': 35447818}
+SIGLIP_STEP oof 1 3 0 638 0.854960560798645 0.2
+SIGLIP_STEP oof 1 3 200 638 0.6513176560401917 9.3
+SIGLIP_STEP oof 1 3 400 638 0.7261199355125427 19.1
+SIGLIP_STEP oof 1 3 600 638 0.7629871368408203 28.8
+SIGLIP_EPOCH oof 1 {'epoch': 3, 'loss': 0.7873406573068985, 'seconds': 31.153721570968628, 'steps': 1940, 'train_images': 20392, 'trainable_parameters': 35447818}
+SIGLIP_STEP oof 1 4 0 638 0.5982829928398132 0.2
+SIGLIP_STEP oof 1 4 200 638 0.6304333806037903 10.1
+SIGLIP_STEP oof 1 4 400 638 0.7030747532844543 20.0
+SIGLIP_STEP oof 1 4 600 638 0.7068511247634888 29.6
+SIGLIP_EPOCH oof 1 {'epoch': 4, 'loss': 0.7464419981182175, 'seconds': 31.840553998947144, 'steps': 2586, 'train_images': 20392, 'trainable_parameters': 35447818}
+SIGLIP_STEP oof 1 5 0 638 0.6473012566566467 0.2
+SIGLIP_STEP oof 1 5 200 638 0.4533923268318176 10.2
+SIGLIP_STEP oof 1 5 400 638 0.6015679240226746 20.0
+SIGLIP_STEP oof 1 5 600 638 0.6000520586967468 29.9
+SIGLIP_EPOCH oof 1 {'epoch': 5, 'loss': 0.6905683266600648, 'seconds': 32.03622508049011, 'steps': 3233, 'train_images': 20392, 'trainable_parameters': 35447818}
+SIGLIP_DONE oof 1 {"config": {"stage": "oof", "fold": 1, "epochs": 5, "seed": 20261030, "model": "vit_base_patch16_siglip_256, resized learned positions to320", "timm": "1.0.22", "source_sha256": "13ab9d238865f89b14005c5e92a099add04cbfab331a64245acab813509cb2b0", "source": "https://huggingface.co/timm/vit_base_patch16_siglip_256.v2_webli/resolve/main/model.safetensors", "pretraining": "WebLI general web image-text pretraining; Apache-2.0; image encoder only", "input": "official crop_black gray320 cache -> RGB with mean/std .5; position embeddings interpolated256to320", "pool": "original pretrained attention pooling; no prefix tokens", "adaptation": "epoch1 head only; epochs2-5 last4blocks+norm+attention_pool+head", "batch_images": 32, "body_lr": 2e-05, "head_lr": 0.0002, "probe_lr": 0.001, "weight_decay": 0.01, "loss": "image BCE pos_weight min(10,negative/positive study prior)", "augmentation": "hflip .5; brightness +/- .03; contrast .95..1.05; no random crop", "train_images": 20392, "train_studies": 12434, "validation": "fixed final epoch; no checkpoint selection", "precision": "BF16 autocast; FP32 sigmoid and loss"}, "job": "121165", "macro": 0.7495107091211347, "per_class": [0.6606525656676383, 0.7637809355914116, 0.7506991212417736, 0.6482460957800884, 0.8366209966004432, 0.7285747855128692, 0.7333668019122532, 0.6948692363268998, 0.828069235100016, 0.8502273174779539], "train_images": 20392, "train_studies": 12434, "steps": 3233, "order_sha256": "fb8bd30b59c28bb2aa1bcc4f1ab25b7b1b5e1e02372b1f5415956973212a6806", "minutes": 2.660671822230021, "trained_block_gradient": 0.7151373624801636, "trained_block_change": 1.1465920209884644, "frozen_patch_identical": true, "checkpoint_sha256": "2433cd54f455752e36e62de2a902563edb41eeb21119b08279d45b335891a4c1"}
+SIGLIP_STEP oof 2 1 0 634 0.9837074875831604 0.2
+SIGLIP_STEP oof 2 1 200 634 0.7726352214813232 5.8
+SIGLIP_STEP oof 2 1 400 634 0.912662923336029 11.3
+SIGLIP_STEP oof 2 1 600 634 1.3923672437667847 16.9
+SIGLIP_EPOCH oof 2 {'epoch': 1, 'loss': 0.9110344550876974, 'seconds': 18.169974327087402, 'steps': 642, 'train_images': 20274, 'trainable_parameters': 7690}
+SIGLIP_PROBE oof 2 {'macro': 0.6825918336238457, 'per_class': [0.6424514047747655, 0.6585148278262708, 0.6681395190408066, 0.5787703082295779, 0.7604418535436362, 0.6926833429194863, 0.6800445277334201, 0.6393587539215995, 0.7273540593522569, 0.778159738896637]}
+SIGLIP_STEP oof 2 2 0 634 0.9525311589241028 0.2
+SIGLIP_STEP oof 2 2 200 634 1.0584510564804077 9.6
+SIGLIP_STEP oof 2 2 400 634 1.0256359577178955 19.6
+SIGLIP_STEP oof 2 2 600 634 0.7882727980613708 29.7
+SIGLIP_EPOCH oof 2 {'epoch': 2, 'loss': 0.8412725626034026, 'seconds': 32.07439184188843, 'steps': 1286, 'train_images': 20274, 'trainable_parameters': 35447818}
+SIGLIP_STEP oof 2 3 0 634 0.8026052713394165 0.2
+SIGLIP_STEP oof 2 3 200 634 0.685108482837677 9.2
+SIGLIP_STEP oof 2 3 400 634 0.6818427443504333 18.2
+SIGLIP_STEP oof 2 3 600 634 0.6288726925849915 28.0
+SIGLIP_EPOCH oof 2 {'epoch': 3, 'loss': 0.7930038671007794, 'seconds': 30.1590359210968, 'steps': 1929, 'train_images': 20274, 'trainable_parameters': 35447818}
+SIGLIP_STEP oof 2 4 0 634 0.7284581065177917 0.2
+SIGLIP_STEP oof 2 4 200 634 0.8041151165962219 9.6
+SIGLIP_STEP oof 2 4 400 634 0.980293333530426 18.7
+SIGLIP_STEP oof 2 4 600 634 0.7848890423774719 28.4
+SIGLIP_EPOCH oof 2 {'epoch': 4, 'loss': 0.7513829451170027, 'seconds': 30.706150770187378, 'steps': 2573, 'train_images': 20274, 'trainable_parameters': 35447818}
+SIGLIP_STEP oof 2 5 0 634 0.794849693775177 0.2
+SIGLIP_STEP oof 2 5 200 634 0.8808194994926453 9.5
+SIGLIP_STEP oof 2 5 400 634 0.48607560992240906 19.2
+SIGLIP_STEP oof 2 5 600 634 0.8314357995986938 28.7
+SIGLIP_EPOCH oof 2 {'epoch': 5, 'loss': 0.6963876501143536, 'seconds': 30.856390714645386, 'steps': 3215, 'train_images': 20274, 'trainable_parameters': 35447818}
+SIGLIP_DONE oof 2 {"config": {"stage": "oof", "fold": 2, "epochs": 5, "seed": 20261030, "model": "vit_base_patch16_siglip_256, resized learned positions to320", "timm": "1.0.22", "source_sha256": "13ab9d238865f89b14005c5e92a099add04cbfab331a64245acab813509cb2b0", "source": "https://huggingface.co/timm/vit_base_patch16_siglip_256.v2_webli/resolve/main/model.safetensors", "pretraining": "WebLI general web image-text pretraining; Apache-2.0; image encoder only", "input": "official crop_black gray320 cache -> RGB with mean/std .5; position embeddings interpolated256to320", "pool": "original pretrained attention pooling; no prefix tokens", "adaptation": "epoch1 head only; epochs2-5 last4blocks+norm+attention_pool+head", "batch_images": 32, "body_lr": 2e-05, "head_lr": 0.0002, "probe_lr": 0.001, "weight_decay": 0.01, "loss": "image BCE pos_weight min(10,negative/positive study prior)", "augmentation": "hflip .5; brightness +/- .03; contrast .95..1.05; no random crop", "train_images": 20274, "train_studies": 12373, "validation": "fixed final epoch; no checkpoint selection", "precision": "BF16 autocast; FP32 sigmoid and loss"}, "job": "121165", "macro": 0.7514668408324603, "per_class": [0.6416038353450143, 0.7494606287724394, 0.7404749642346209, 0.6759801409555624, 0.8445858138103195, 0.7327171668700646, 0.7532566517056583, 0.7040679502520552, 0.8238934580725903, 0.8486277983062789], "train_images": 20274, "train_studies": 12373, "steps": 3215, "order_sha256": "7b079121c5f304fc1035e0d501818ab4cc91897dcc3e00bda63bcdb9558b061d", "minutes": 2.637594250837962, "trained_block_gradient": 0.8175205588340759, "trained_block_change": 1.1698349714279175, "frozen_patch_identical": true, "checkpoint_sha256": "3bd53bf156761a6e84bea73a8a700853ff8af7c47d67e0b7e3b1fb79993e5e72"}

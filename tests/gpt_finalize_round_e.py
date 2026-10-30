@@ -23,6 +23,19 @@ if '--pack' in sys.argv:
         z.writestr('MANIFEST_SHA256.json',json.dumps(manifest,ensure_ascii=False,indent=2))
     print('HANDOVER_PACKED',dest,dest.stat().st_size,sha(dest),len(ps)); raise SystemExit(0)
 
+if '--queue' in sys.argv:
+    assert json.load(open(O/'regression_final.json'))['passed']; variant=json.load(open(O/'selected_recipe.json'))['selected_variant']; items=[]; paths=[]
+    for cid,form in [(16,'integrate_'+variant),(15,'eff_'+variant)]:
+        label=str(cid)+'_'+form; S=O/'candidates'/label; r=json.load(open(S/'manifest.json')); assert r['status'].startswith('PASS') and 'latency' in r and r['sha256']==sha(S/'submission.csv'); assert r['raw_reproduction']['max_abs']<=1.01e-6
+        items.append(dict(candidate_id=cid,label=label,file=label+'/submission.csv',sha256=sha(S/'submission.csv'),bytes=(S/'submission.csv').stat().st_size,online_status='untested',valid_macro=r['valid_batch1']['macro'],deployment_bytes=r['total_deployment_bytes'],A100_mean_ms=r['latency']['mean_ms'],actual_T4_measured=False,raw_reproduction=r['raw_reproduction'])); paths.append((S/'submission.csv',label+'/submission.csv'))
+    readme='本轮只保留两份新候选，未代为提交。已知线上最高仍77.71，用户确认昨晚后无新结果。\n16号优先作一次线上探索；15号是结构变化更大的备用对照，建议等第一份回分后再决定第二次名额。\n两份均有原图复现与实际文件大小记录；T4未实测，A100计时不代表T4达标。尤其16号保留更多成员，延迟风险更高。\n双模型三折提升是相对单Eff，不是相对77.71七成员。官方valid两份均未超过原七成员，不承诺78或82。\n每天2次名额；不要因本地排序把文件误标为线上高分。不要用Excel重存CSV；原样上传CRLF文件。\n旧队列仍保留，7/8/9的HOLD状态不解除，11/12/14不是本轮可交付文件。\n完整推理包为DEPLOY_ROUND_E_<候选目录名>.zip；详细证据为HANDOVER_CODEX_20261030_ROUND_E.zip。\n\n'+json.dumps(items,ensure_ascii=False,indent=2)
+    readme += '\n关键限制：16号A100平均129.68ms，已经超过100ms目标，不可标记延迟合规；其线上探索优先级不等于决赛部署通过。T4未实测。\n'
+    dest=O/'SUBMISSION_FOCUSED_ROUND_E_20261030.zip'
+    with zipfile.ZipFile(dest,'w',zipfile.ZIP_DEFLATED) as z:
+        for p,name in paths: z.write(p,name)
+        z.writestr('README_先读我.txt',readme); z.writestr('manifest.json',json.dumps(items,ensure_ascii=False,indent=2)); z.write(O/'DECISIONS_CN.txt','详细实验决策.txt')
+    print('FOCUSED_QUEUE_PACKED',dest,dest.stat().st_size,sha(dest)); raise SystemExit(0)
+
 if '--bundle' in sys.argv:
     label=sys.argv[sys.argv.index('--bundle')+1]; D=O/'deployment'/label; S=O/'candidates'/label; report=json.load(open(S/'manifest.json')); assert report['status'].startswith('PASS') and 'latency' in report; assert report['raw_reproduction']['max_abs']<=1.01e-6
     for f in report['files']: assert sha(D/f['path'])==f['sha256']

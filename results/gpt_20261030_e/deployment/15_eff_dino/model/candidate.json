@@ -1,0 +1,71 @@
+{
+  "candidate_id": 15,
+  "form": "eff_dino",
+  "batch_size": 1,
+  "fusion": "probability",
+  "norm": {
+    "mean": 0.492905,
+    "std": 0.293502
+  },
+  "members": [
+    {
+      "id": "eff",
+      "file": "eff.pth",
+      "kind": "standard",
+      "sha256": "f88470b5f511cf7e6b09d422c3e9796a6b5d488c6ef0c801f8930d4eb480f881",
+      "source": "/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261029_b/deployment/model/i05_efficientnetv2s_full_e6_grouped_hflip_s7.pth",
+      "full_training_images": 30344
+    },
+    {
+      "id": "dino",
+      "file": "dino.pth",
+      "kind": "dino",
+      "sha256": "2aa32685057bea921c1f78c778a2414053899e9dfdf5c25b2bb83f7aef3010dc",
+      "source": "/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261030_e/production/initial/full/fold0/model.pth",
+      "full_training_images": 30344
+    }
+  ],
+  "weights": [
+    [
+      0.5,
+      0.5
+    ],
+    [
+      0.5,
+      0.5
+    ],
+    [
+      0.5,
+      0.5
+    ],
+    [
+      0.5,
+      0.5
+    ],
+    [
+      0.5,
+      0.5
+    ],
+    [
+      0.5,
+      0.5
+    ],
+    [
+      0.5,
+      0.5
+    ],
+    [
+      0.5,
+      0.5
+    ],
+    [
+      0.5,
+      0.5
+    ],
+    [
+      0.5,
+      0.5
+    ]
+  ],
+  "precision": "FP16 autocast. Legacy CNN sigmoid FP16; DINO/SigLIP sigmoid FP32. Fixed batch1 in both predict.py and cost.py."
+}

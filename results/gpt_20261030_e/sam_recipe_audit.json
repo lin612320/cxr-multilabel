@@ -1,0 +1,38 @@
+[
+  {
+    "stage": "oof",
+    "fold": 0,
+    "only_optimizer_variant_diff": true,
+    "identical_sample_order": true,
+    "updates": 3178,
+    "base_source_sha256": "b54ad2eb67284002089c4fdcbba14886ad8dcd78eb3d8ee59c440acd808b9c76",
+    "compute": "Same five epochs and optimizer updates; SAM adds second forward/backward in epochs2-5. Not an equal-compute comparison."
+  },
+  {
+    "stage": "oof",
+    "fold": 1,
+    "only_optimizer_variant_diff": true,
+    "identical_sample_order": true,
+    "updates": 3233,
+    "base_source_sha256": "b54ad2eb67284002089c4fdcbba14886ad8dcd78eb3d8ee59c440acd808b9c76",
+    "compute": "Same five epochs and optimizer updates; SAM adds second forward/backward in epochs2-5. Not an equal-compute comparison."
+  },
+  {
+    "stage": "oof",
+    "fold": 2,
+    "only_optimizer_variant_diff": true,
+    "identical_sample_order": true,
+    "updates": 3215,
+    "base_source_sha256": "b54ad2eb67284002089c4fdcbba14886ad8dcd78eb3d8ee59c440acd808b9c76",
+    "compute": "Same five epochs and optimizer updates; SAM adds second forward/backward in epochs2-5. Not an equal-compute comparison."
+  },
+  {
+    "stage": "full",
+    "fold": 0,
+    "only_optimizer_variant_diff": true,
+    "identical_sample_order": true,
+    "updates": 4812,
+    "base_source_sha256": "b54ad2eb67284002089c4fdcbba14886ad8dcd78eb3d8ee59c440acd808b9c76",
+    "compute": "Same five epochs and optimizer updates; SAM adds second forward/backward in epochs2-5. Not an equal-compute comparison."
+  }
+]

@@ -1,0 +1,7 @@
+Collecting timm==1.0.22
+  Downloading timm-1.0.22-py3-none-any.whl.metadata (63 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 63.1/63.1 kB 591.2 kB/s eta 0:00:00
+Downloading timm-1.0.22-py3-none-any.whl (2.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.5/2.5 MB 8.5 MB/s eta 0:00:00
+Installing collected packages: timm
+Successfully installed timm-1.0.22

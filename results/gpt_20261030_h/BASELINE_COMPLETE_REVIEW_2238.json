@@ -1,0 +1,19 @@
+{
+  "at": "2026-10-30T14:37:38.995494+00:00",
+  "state": "full_baseline_complete_weighted_running",
+  "running_job": 122047,
+  "complete_baseline_members": 21,
+  "completed_baseline_folds": [
+    0,
+    1,
+    2
+  ],
+  "baseline_mean_fold_macro": 0.8047248188719781,
+  "historical16_delta": -6.393079889921438e-07,
+  "historical16_ci95": [
+    -0.0007335392692202637,
+    0.0006607620037028261
+  ],
+  "historical16_decision": "HOLD; no full-fusion improvement; unquantized exploratory comparison",
+  "patient_weighted_decision": "PENDING complete three-fold results"
+}

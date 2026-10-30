@@ -5,5 +5,6 @@
   "tests/gpt_e_predict_raw.py": "388c9646f446b377abefdf1492583d9d5458350298f2e62e986df7a76e12622a",
   "tests/gpt_e_cost.py": "5a65d03119768483504f384643e67c7045c2feed27095648ca4956eef58c6dff",
   "submit/code/model.py": "9adfddabeed7a28b8c15b37f372a175b016b0dd3866c9962f53e0c02279a9b6c",
-  "submit/code/utils.py": "3d376f2e05760d8f79dc2e654ae82dcf2e41acd949adcb02fba18b66e218ae82"
+  "submit/code/utils.py": "3d376f2e05760d8f79dc2e654ae82dcf2e41acd949adcb02fba18b66e218ae82",
+  "tests/gpt_f_finish_export.py": "11e567ebc8fb2cd4c184b17d35f3e9ca8966a71f7cda649b2ff91a3200be68a0"
 }

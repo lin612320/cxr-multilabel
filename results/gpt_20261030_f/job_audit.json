@@ -15,8 +15,11 @@
   "cuda_probe_failed": 121577,
   "anode01_cuda_probe_passed": 121584,
   "anode21_probe_no_log": 121586,
-  "final_audit": 121703,
+  "final_audit": 121799,
   "export17_cancelled_wait_1901": 121648,
   "dependent_audit_cancelled": 121660,
-  "export17_node02_cuda804": 121694
+  "export17_node02_cuda804": 121694,
+  "export17_interrupted_raw_no_progress": 121697,
+  "dependent_audit_cancelled_raw": 121703,
+  "finish_raw_timing": 121795
 }

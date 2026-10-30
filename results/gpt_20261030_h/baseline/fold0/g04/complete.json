@@ -1,0 +1,19 @@
+{
+  "member": "g04_densenet201_320_e10_s42_full",
+  "short": "g04",
+  "fold": 0,
+  "arm": "baseline",
+  "path": "tests/gpt_h_configs/g04_f0_baseline.json",
+  "config_sha256": "32c1b9c40bb84031f43f9f1c265d36691c646104306031f6b00f878641ec7e3c",
+  "production_epoch": 4,
+  "schedule_epochs": 10,
+  "checkpoint": "results/gpt_20261030_h/baseline/fold0/g04/epoch_04.pth",
+  "checkpoint_sha256": "87f2222c5e146da0a7800b88d0af24998d346f41a3f41fa8cea29ee8a05f1580",
+  "prediction_sha256": "5b1ed7cd1ca575cb0648dfcdd98c91db3038dd655ffefe475c5c4b6402710143",
+  "minutes": 5.5939635594685875,
+  "initial_state_sha256": "884a01b632d3a3b68ef4e9067df15df902c2693a6daa913b16bc8c22e95facb1",
+  "order_sha256": "a9ae9fbbe6e7e6fecf1177357ae392c625181316f6a9d9db208363a6f5225d57",
+  "train_images": 20022,
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "job": "122022"
+}

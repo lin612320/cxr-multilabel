@@ -69,7 +69,9 @@ def main():
         return (sums/counts[:,None]).astype(np.float32).astype(float)
     for split in ['valid','test']:
         ds=CXRDataset(cache,split,load_label_map(data/'cxr_first'/(split+'.csv')),None,False,0.,1.);assert len(ds)==(1422 if split=='valid' else 2218)
-        if split=='valid':assert np.array_equal(ds.study_list,z['study_ids'])
+        if split=='valid':
+            assert np.array_equal(ds.study_list,z['study_ids'])
+            assert np.array_equal(study_labels_from(ds),y),'Official valid label alignment failed'
         per={m['id']:run(ds,m,M) for m in members};preds[split]=impl.fuse([per[rid] for rid in ids],cfg);labels[split]=np.asarray(ds.study_list)
         if split=='valid':
             # All baseline members are independently recomputed on the same GPU/batch1.

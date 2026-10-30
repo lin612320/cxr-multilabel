@@ -1,0 +1,28 @@
+{
+  "job": "121136",
+  "device": "NVIDIA A100-SXM4-80GB",
+  "strict_load": true,
+  "reference_logit_max_fp32": 0.0,
+  "reference_logit_max_fp16": 0.0,
+  "compact_probability_delta": 0.0,
+  "checkpoint_bytes": 173039684,
+  "sha256": "b2a11997e2a7a3562b5dee52624c5e42072e52aca40dbc5d738bdfdff3b84800",
+  "production_precision": "FP16 autocast with FP32 sigmoid; Linear/Conv FP16, other parameters FP32",
+  "valid_macro": 0.7888730824887709,
+  "valid_per_class": [
+    0.6440369261477046,
+    0.8353061090287368,
+    0.7655756992352533,
+    0.7525377407600209,
+    0.8703249181860683,
+    0.7588970624782544,
+    0.7844995254321679,
+    0.6985039484170108,
+    0.9130505971490946,
+    0.8659982980533987
+  ],
+  "bf16_training_prediction_max_delta": 0.027746349573135376,
+  "batch1_A100_median_ms": 4.98444028198719,
+  "batch1_A100_p95_ms": 5.0169394351542,
+  "T4_measured": false
+}

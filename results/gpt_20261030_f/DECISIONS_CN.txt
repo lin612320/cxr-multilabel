@@ -27,3 +27,7 @@ DINO+Eff冻结特征头：线性Eff、线性DINO、联合线性、联合MLP128�
 SUBMISSION_FOCUSED_ROUND_F_20261030.zip只含17号CSV和证据；DEPLOY_ROUND_F_17_pool20_c1.zip含独立code/model/licenses和相同CSV；HANDOVER_CODEX_20261030_ROUND_F.zip含源码、记录、验证预测和审计。提交由有权限的队长完成，本轮没有对外发消息。
 共享Git分支results/gpt-20261029-a；所有可执行脚本放tests/并git ls-files确认。用户l2_paths.env改动保留，原submit/code/utils.py逐类表不覆盖。最终交付包使用自己的candidate.json，避免静默调用旧表。
 运行异常保留：A100最初队列预计15:57而撤销；一个5090探测CUDA804失败，anode01独立探测通过后固定节点，并非修改库修好；恢复表两个审计作业因精度严格断言退出，随后明确复现float32原报告、记录float64差异修复。没有把失败作业删掉或计为完成。
+
+调度补记：121648在anode01的预计开始时间从15:01移至19:01，取消该等待及其依赖121660。anode02新作业121694实际CUDA804，未触碰候选目录。121697在anode06驱动580.159.03完成CUDA实际运算探测后运行最终验证；没有修改系统驱动或库。
+
+t02/v02补充核查：两份checkpoint均valid_official=true，未指定训练子集；当前src.dataset.build_datasets对应全部train路径。此配置佐证与用户历史交接一致，仍不伪称缺失的原始训练日志已经找到。17号通过w02存储量化释放体积，得以保留k01同时加入c1专家k02；此前5号为体积删k01造成的其他类损失不再是必要代价。

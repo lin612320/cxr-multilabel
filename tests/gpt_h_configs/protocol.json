@@ -1,0 +1,493 @@
+{
+  "members": [
+    {
+      "member": "g04_densenet201_320_e10_s42_full",
+      "short": "g04",
+      "fold": 0,
+      "arm": "baseline",
+      "path": "tests/gpt_h_configs/g04_f0_baseline.json",
+      "config_sha256": "32c1b9c40bb84031f43f9f1c265d36691c646104306031f6b00f878641ec7e3c",
+      "production_epoch": 4,
+      "schedule_epochs": 10
+    },
+    {
+      "member": "g04_densenet201_320_e10_s42_full",
+      "short": "g04",
+      "fold": 0,
+      "arm": "patient05",
+      "path": "tests/gpt_h_configs/g04_f0_patient05.json",
+      "config_sha256": "a132b9c0e6c17817558868d27472564585c7d483319a480f4de567c1d1b76f3a",
+      "production_epoch": 4,
+      "schedule_epochs": 10
+    },
+    {
+      "member": "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+      "short": "i05",
+      "fold": 0,
+      "arm": "baseline",
+      "path": "tests/gpt_h_configs/i05_f0_baseline.json",
+      "config_sha256": "8634cfb05c9376e09143ebd31acd2db016b4fdb2883435190d1af21ed2ee440e",
+      "production_epoch": 6,
+      "schedule_epochs": 6
+    },
+    {
+      "member": "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+      "short": "i05",
+      "fold": 0,
+      "arm": "patient05",
+      "path": "tests/gpt_h_configs/i05_f0_patient05.json",
+      "config_sha256": "c993e6974cc7b7c5f2ba8f14f59cbaee42aef6dd8b816730487fa2262735f49b",
+      "production_epoch": 6,
+      "schedule_epochs": 6
+    },
+    {
+      "member": "k01_convnext_t_320_e25_s7_full",
+      "short": "k01",
+      "fold": 0,
+      "arm": "baseline",
+      "path": "tests/gpt_h_configs/k01_f0_baseline.json",
+      "config_sha256": "1705541448fe25ddbd7a7e99171066a78557e9538da7db9d28442509f3fde706",
+      "production_epoch": 7,
+      "schedule_epochs": 25
+    },
+    {
+      "member": "k01_convnext_t_320_e25_s7_full",
+      "short": "k01",
+      "fold": 0,
+      "arm": "patient05",
+      "path": "tests/gpt_h_configs/k01_f0_patient05.json",
+      "config_sha256": "953e4fbf1997158675ad7eac94d367e23d3c9ff56226d9fd38db169bbee408e1",
+      "production_epoch": 7,
+      "schedule_epochs": 25
+    },
+    {
+      "member": "k04_convnext_s_320_e25_s42_full",
+      "short": "k04",
+      "fold": 0,
+      "arm": "baseline",
+      "path": "tests/gpt_h_configs/k04_f0_baseline.json",
+      "config_sha256": "7a42bb43de0dd6b42f51f93ff6bcd813f0194a476b20f7f1dce545c60aea8862",
+      "production_epoch": 7,
+      "schedule_epochs": 25
+    },
+    {
+      "member": "k04_convnext_s_320_e25_s42_full",
+      "short": "k04",
+      "fold": 0,
+      "arm": "patient05",
+      "path": "tests/gpt_h_configs/k04_f0_patient05.json",
+      "config_sha256": "819fa0498f9fa1dc5e0402c383e65cac1137cf23dd49072f8f74db22ffb7f549",
+      "production_epoch": 7,
+      "schedule_epochs": 25
+    },
+    {
+      "member": "m02_convnext_t_ssl_320_e10_s42_full",
+      "short": "m02",
+      "fold": 0,
+      "arm": "baseline",
+      "path": "tests/gpt_h_configs/m02_f0_baseline.json",
+      "config_sha256": "0e467e08ef1cfee892031b7e3659002cc51fa0a800e63ffce9d85ee35221c913",
+      "production_epoch": 5,
+      "schedule_epochs": 10
+    },
+    {
+      "member": "m02_convnext_t_ssl_320_e10_s42_full",
+      "short": "m02",
+      "fold": 0,
+      "arm": "patient05",
+      "path": "tests/gpt_h_configs/m02_f0_patient05.json",
+      "config_sha256": "39799c5532c590bca10036488dc6dbac932ffbd688edd540519df0ac8ac1ec36",
+      "production_epoch": 5,
+      "schedule_epochs": 10
+    },
+    {
+      "member": "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "short": "t02",
+      "fold": 0,
+      "arm": "baseline",
+      "path": "tests/gpt_h_configs/t02_f0_baseline.json",
+      "config_sha256": "1b092a949e5eb3066491d3e141e6f03eed94e5bd93655400ca7aded4a24bc573",
+      "production_epoch": 6,
+      "schedule_epochs": 8
+    },
+    {
+      "member": "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "short": "t02",
+      "fold": 0,
+      "arm": "patient05",
+      "path": "tests/gpt_h_configs/t02_f0_patient05.json",
+      "config_sha256": "9de0b81e6d3b91b2525946d06d2bbbe5f7b868ef20e31177d4f76d704e34a839",
+      "production_epoch": 6,
+      "schedule_epochs": 8
+    },
+    {
+      "member": "w02_convnextbase_full_e10_grouped_hflip_s7",
+      "short": "w02",
+      "fold": 0,
+      "arm": "baseline",
+      "path": "tests/gpt_h_configs/w02_f0_baseline.json",
+      "config_sha256": "ca59caa1ae8534b8247b6a9517b995f098b37688ed95cc7cf1ce8f3fa5858d37",
+      "production_epoch": 6,
+      "schedule_epochs": 10
+    },
+    {
+      "member": "w02_convnextbase_full_e10_grouped_hflip_s7",
+      "short": "w02",
+      "fold": 0,
+      "arm": "patient05",
+      "path": "tests/gpt_h_configs/w02_f0_patient05.json",
+      "config_sha256": "59dea1aa1102b54cc3bb2340485b69a3cdb6ef847929dc9926135a27389a3a1e",
+      "production_epoch": 6,
+      "schedule_epochs": 10
+    },
+    {
+      "member": "g04_densenet201_320_e10_s42_full",
+      "short": "g04",
+      "fold": 1,
+      "arm": "baseline",
+      "path": "tests/gpt_h_configs/g04_f1_baseline.json",
+      "config_sha256": "dc95a545ca29eb24702b70120255eaa8e940876ecf7967224d1ec6226693245c",
+      "production_epoch": 4,
+      "schedule_epochs": 10
+    },
+    {
+      "member": "g04_densenet201_320_e10_s42_full",
+      "short": "g04",
+      "fold": 1,
+      "arm": "patient05",
+      "path": "tests/gpt_h_configs/g04_f1_patient05.json",
+      "config_sha256": "be1b14fc5a1e7edc5a41631096d7014606c16ff36d62f4c8394b86411c79fd4f",
+      "production_epoch": 4,
+      "schedule_epochs": 10
+    },
+    {
+      "member": "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+      "short": "i05",
+      "fold": 1,
+      "arm": "baseline",
+      "path": "tests/gpt_h_configs/i05_f1_baseline.json",
+      "config_sha256": "4f5faa390f2f1914e875128f7beb482dc3c3695124dc8d1d4e6cd3255f5a2010",
+      "production_epoch": 6,
+      "schedule_epochs": 6
+    },
+    {
+      "member": "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+      "short": "i05",
+      "fold": 1,
+      "arm": "patient05",
+      "path": "tests/gpt_h_configs/i05_f1_patient05.json",
+      "config_sha256": "bc03dbf6a62668ad73f727b52195f214485e4305f17ad46da89519e643886e50",
+      "production_epoch": 6,
+      "schedule_epochs": 6
+    },
+    {
+      "member": "k01_convnext_t_320_e25_s7_full",
+      "short": "k01",
+      "fold": 1,
+      "arm": "baseline",
+      "path": "tests/gpt_h_configs/k01_f1_baseline.json",
+      "config_sha256": "c2c825928cf0ddd94b30941d48c873a111eefed6c593eec52b218589e9d77cff",
+      "production_epoch": 7,
+      "schedule_epochs": 25
+    },
+    {
+      "member": "k01_convnext_t_320_e25_s7_full",
+      "short": "k01",
+      "fold": 1,
+      "arm": "patient05",
+      "path": "tests/gpt_h_configs/k01_f1_patient05.json",
+      "config_sha256": "1b249729b971a2bee244917272cd169fbe79bf71b3d83364421ed6d5d5548c28",
+      "production_epoch": 7,
+      "schedule_epochs": 25
+    },
+    {
+      "member": "k04_convnext_s_320_e25_s42_full",
+      "short": "k04",
+      "fold": 1,
+      "arm": "baseline",
+      "path": "tests/gpt_h_configs/k04_f1_baseline.json",
+      "config_sha256": "138dfa3e30c91501864a3126435fb8f2cf076401dfcef17d04bb0bfd795ce7b0",
+      "production_epoch": 7,
+      "schedule_epochs": 25
+    },
+    {
+      "member": "k04_convnext_s_320_e25_s42_full",
+      "short": "k04",
+      "fold": 1,
+      "arm": "patient05",
+      "path": "tests/gpt_h_configs/k04_f1_patient05.json",
+      "config_sha256": "80bc5c15e3fff310819eac8dd1082dcd02f4e6c2f0d3894c4d21f262fefa4e90",
+      "production_epoch": 7,
+      "schedule_epochs": 25
+    },
+    {
+      "member": "m02_convnext_t_ssl_320_e10_s42_full",
+      "short": "m02",
+      "fold": 1,
+      "arm": "baseline",
+      "path": "tests/gpt_h_configs/m02_f1_baseline.json",
+      "config_sha256": "72706eff765ae3b1e78e7a78eea7b40f751a34a48cd49613a65159a42a0242ac",
+      "production_epoch": 5,
+      "schedule_epochs": 10
+    },
+    {
+      "member": "m02_convnext_t_ssl_320_e10_s42_full",
+      "short": "m02",
+      "fold": 1,
+      "arm": "patient05",
+      "path": "tests/gpt_h_configs/m02_f1_patient05.json",
+      "config_sha256": "24ed8fe100fdfe417f26366c5e33bbec75e84dfe3f336f320fe629562d07e050",
+      "production_epoch": 5,
+      "schedule_epochs": 10
+    },
+    {
+      "member": "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "short": "t02",
+      "fold": 1,
+      "arm": "baseline",
+      "path": "tests/gpt_h_configs/t02_f1_baseline.json",
+      "config_sha256": "1b6849c2b16ceeb7e249487d045feb6811dfed65335d3f9c1f1e5327bb216a2e",
+      "production_epoch": 6,
+      "schedule_epochs": 8
+    },
+    {
+      "member": "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "short": "t02",
+      "fold": 1,
+      "arm": "patient05",
+      "path": "tests/gpt_h_configs/t02_f1_patient05.json",
+      "config_sha256": "14c44621f805421eadd3d524b464d18bc31cef9f0c83adadc0c7c889bd4d098e",
+      "production_epoch": 6,
+      "schedule_epochs": 8
+    },
+    {
+      "member": "w02_convnextbase_full_e10_grouped_hflip_s7",
+      "short": "w02",
+      "fold": 1,
+      "arm": "baseline",
+      "path": "tests/gpt_h_configs/w02_f1_baseline.json",
+      "config_sha256": "c777f116e32af9c7f106bb86118c404938933b8893eb38e92f13b8eb6319d9a6",
+      "production_epoch": 6,
+      "schedule_epochs": 10
+    },
+    {
+      "member": "w02_convnextbase_full_e10_grouped_hflip_s7",
+      "short": "w02",
+      "fold": 1,
+      "arm": "patient05",
+      "path": "tests/gpt_h_configs/w02_f1_patient05.json",
+      "config_sha256": "410a6b8616f1f8f55638dc72bbcd1c803665876cc105f056c0fafa3489e76189",
+      "production_epoch": 6,
+      "schedule_epochs": 10
+    },
+    {
+      "member": "g04_densenet201_320_e10_s42_full",
+      "short": "g04",
+      "fold": 2,
+      "arm": "baseline",
+      "path": "tests/gpt_h_configs/g04_f2_baseline.json",
+      "config_sha256": "38d631aaae2e8a3c6ac9da71421d0cf5654870def92b4b40e2fcce05b257ab9f",
+      "production_epoch": 4,
+      "schedule_epochs": 10
+    },
+    {
+      "member": "g04_densenet201_320_e10_s42_full",
+      "short": "g04",
+      "fold": 2,
+      "arm": "patient05",
+      "path": "tests/gpt_h_configs/g04_f2_patient05.json",
+      "config_sha256": "438d973e0a246a38774c2d70ded4430026c21ee59550922202d3e54b65bdc03f",
+      "production_epoch": 4,
+      "schedule_epochs": 10
+    },
+    {
+      "member": "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+      "short": "i05",
+      "fold": 2,
+      "arm": "baseline",
+      "path": "tests/gpt_h_configs/i05_f2_baseline.json",
+      "config_sha256": "029e9f04062499493fd087cac9952f5ab2cacb26ff930759f36a32aa7255d2e8",
+      "production_epoch": 6,
+      "schedule_epochs": 6
+    },
+    {
+      "member": "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+      "short": "i05",
+      "fold": 2,
+      "arm": "patient05",
+      "path": "tests/gpt_h_configs/i05_f2_patient05.json",
+      "config_sha256": "d1acc2a355ef02e1fb6671d31752f7df4c3ff0a6b545339c5d52c82d73604c7d",
+      "production_epoch": 6,
+      "schedule_epochs": 6
+    },
+    {
+      "member": "k01_convnext_t_320_e25_s7_full",
+      "short": "k01",
+      "fold": 2,
+      "arm": "baseline",
+      "path": "tests/gpt_h_configs/k01_f2_baseline.json",
+      "config_sha256": "6276a98d96a8b996929297f0aa1808d76e48a72cfc019c9d7cf6a87803c7e836",
+      "production_epoch": 7,
+      "schedule_epochs": 25
+    },
+    {
+      "member": "k01_convnext_t_320_e25_s7_full",
+      "short": "k01",
+      "fold": 2,
+      "arm": "patient05",
+      "path": "tests/gpt_h_configs/k01_f2_patient05.json",
+      "config_sha256": "4a62df2b576695abe59bb507b43b4135f81317cb13f62435df850f11b3bdb5f2",
+      "production_epoch": 7,
+      "schedule_epochs": 25
+    },
+    {
+      "member": "k04_convnext_s_320_e25_s42_full",
+      "short": "k04",
+      "fold": 2,
+      "arm": "baseline",
+      "path": "tests/gpt_h_configs/k04_f2_baseline.json",
+      "config_sha256": "0e342e03e91c4241a34bf26902e2ec77d4ca4c6f867da80f85c9600abc16b7fa",
+      "production_epoch": 7,
+      "schedule_epochs": 25
+    },
+    {
+      "member": "k04_convnext_s_320_e25_s42_full",
+      "short": "k04",
+      "fold": 2,
+      "arm": "patient05",
+      "path": "tests/gpt_h_configs/k04_f2_patient05.json",
+      "config_sha256": "71ba4afdd04887ec8eb0a82a7f629b31a7a9bb0de2c44365011f8e146608af17",
+      "production_epoch": 7,
+      "schedule_epochs": 25
+    },
+    {
+      "member": "m02_convnext_t_ssl_320_e10_s42_full",
+      "short": "m02",
+      "fold": 2,
+      "arm": "baseline",
+      "path": "tests/gpt_h_configs/m02_f2_baseline.json",
+      "config_sha256": "008c756a2828aa48aae65f2a714a696dff63a353ed83caccd97c44733d1c086b",
+      "production_epoch": 5,
+      "schedule_epochs": 10
+    },
+    {
+      "member": "m02_convnext_t_ssl_320_e10_s42_full",
+      "short": "m02",
+      "fold": 2,
+      "arm": "patient05",
+      "path": "tests/gpt_h_configs/m02_f2_patient05.json",
+      "config_sha256": "eee86110b6192034b9e389bb633ab678f447e49416d466e9ade8b6dd3511a7eb",
+      "production_epoch": 5,
+      "schedule_epochs": 10
+    },
+    {
+      "member": "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "short": "t02",
+      "fold": 2,
+      "arm": "baseline",
+      "path": "tests/gpt_h_configs/t02_f2_baseline.json",
+      "config_sha256": "ba0b19dbf03f41deabb5444406c26ae15cb9f32c0de738c24bbb957089701254",
+      "production_epoch": 6,
+      "schedule_epochs": 8
+    },
+    {
+      "member": "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "short": "t02",
+      "fold": 2,
+      "arm": "patient05",
+      "path": "tests/gpt_h_configs/t02_f2_patient05.json",
+      "config_sha256": "5ded02a153a361c2ecef06762d0592cf7ef6234831d5cb5a7af847503695c8d1",
+      "production_epoch": 6,
+      "schedule_epochs": 8
+    },
+    {
+      "member": "w02_convnextbase_full_e10_grouped_hflip_s7",
+      "short": "w02",
+      "fold": 2,
+      "arm": "baseline",
+      "path": "tests/gpt_h_configs/w02_f2_baseline.json",
+      "config_sha256": "7a40cb6a68e60141c6c116d0ad7254f696a21d6dc14310c3df32358c3bfe5e51",
+      "production_epoch": 6,
+      "schedule_epochs": 10
+    },
+    {
+      "member": "w02_convnextbase_full_e10_grouped_hflip_s7",
+      "short": "w02",
+      "fold": 2,
+      "arm": "patient05",
+      "path": "tests/gpt_h_configs/w02_f2_patient05.json",
+      "config_sha256": "a2ab148adf6bbc77e2ff770c2ba5a577ae5bef2f0d0f153d73f7c40254b27c89",
+      "production_epoch": 6,
+      "schedule_epochs": 10
+    }
+  ],
+  "table": {
+    "c1": [
+      "k01_convnext_t_320_e25_s7_full",
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c2": [
+      "g04_densenet201_320_e10_s42_full",
+      "i05_efficientnetv2s_full_e6_grouped_hflip_s7"
+    ],
+    "c3": [
+      "g04_densenet201_320_e10_s42_full",
+      "k01_convnext_t_320_e25_s7_full",
+      "k04_convnext_s_320_e25_s42_full"
+    ],
+    "c4": [
+      "k04_convnext_s_320_e25_s42_full",
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c5": [
+      "g04_densenet201_320_e10_s42_full",
+      "k01_convnext_t_320_e25_s7_full",
+      "m02_convnext_t_ssl_320_e10_s42_full",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c6": [
+      "k04_convnext_s_320_e25_s42_full",
+      "m02_convnext_t_ssl_320_e10_s42_full",
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c7": [
+      "g04_densenet201_320_e10_s42_full",
+      "m02_convnext_t_ssl_320_e10_s42_full",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c8": [
+      "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+      "k04_convnext_s_320_e25_s42_full",
+      "m02_convnext_t_ssl_320_e10_s42_full",
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7"
+    ],
+    "c9": [
+      "g04_densenet201_320_e10_s42_full",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c10": [
+      "g04_densenet201_320_e10_s42_full",
+      "k01_convnext_t_320_e25_s7_full",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ]
+  },
+  "selection": "historical production epoch fixed before outer evaluation",
+  "baseline": "all seven members retrained within each patient fold; original schedule denominator retained",
+  "weighting": "patient train-study count^(-0.5), normalized over train images, from first supervised update",
+  "ssl": "100-epoch fold-local SSL for m02, shared initializer between paired supervised arms",
+  "weighted_priority": [
+    "w02",
+    "i05",
+    "k04",
+    "t02",
+    "g04",
+    "k01",
+    "m02"
+  ],
+  "candidate_policy": "Complete all seven baseline members on all three folds first. Each completed weighted member replaces only itself in original full fusion. Also evaluate cumulative fixed priority replacements; no class-specific outer tuning.",
+  "submission": "HOLD until full-fusion evidence, official-valid robustness, resource budget and provenance reviewed; OOF is exploratory after repeated reuse",
+  "compute_deadline": "2026-10-30T23:20:00+08:00"
+}

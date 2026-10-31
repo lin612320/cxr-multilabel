@@ -1,5 +1,5 @@
 """Frozen peers, paired t02 continuation, full fixed seven-member OOF evaluation."""
-import gc,json,os,sys,time,subprocess,traceback
+import gc,json,os,sys,time,subprocess,traceback,shutil
 from pathlib import Path
 import numpy as np
 import torch
@@ -45,8 +45,14 @@ def main():
     for f in range(3):
         guard();base_rec=json.load(open(H/f'baseline/fold{f}/t02/complete.json'));base_cfg=json.load(open(R/base_rec['path']));assert sha(R/base_rec['checkpoint'])==base_rec['checkpoint_sha256']
         tr_ids=split['folds'][f]['train_studies'];va_ids=split['folds'][f]['val_studies'];assert not {gm[s] for s in tr_ids}&{gm[s] for s in va_ids}
-        peer_sum=None;sources=[]
-        for n in peers:
+        peer_sum=None;sources=[];recovery=O/'failures/job124218/partial_output';reuse=f==0 and recovery.exists()
+        if reuse:
+            recovery_record=json.load(open(O/'failures/job124218/recovery.json'));pr=json.load(open(recovery/'peers_fold0.json'));a=recovery/'peers_fold0.npz'
+            assert sha(a)==pr['sha256']==recovery_record['peer_prediction_sha256'];assert pr['patient_overlap']==0 and pr['train_images']==20022 and pr['train_only']
+            rd=np.load(a);ids=rd['study_ids'];assert set(ids)==set(tr_ids);np.testing.assert_array_equal(rd['k'],k);peer_sum=rd['peer_sum'];sources=pr['sources'];assert sorted(x['member'] for x in sources)==peers
+            for item in sources:assert item['checkpoint_sha256']==json.load(open(H/f'baseline/fold0/{item["member"].split("_")[0]}/complete.json'))['checkpoint_sha256']
+            ds=CXRDataset(cache,'train',labels,tr_ids,False,base_cfg['norm_mean'],base_cfg['norm_std']);np.testing.assert_array_equal(ids,np.asarray(ds.study_list));print('N3_REUSE_VERIFIED_PEERS',sha(a),flush=True)
+        for n in ([] if reuse else peers):
             guard();rec=json.load(open(H/f'baseline/fold{f}/{n.split("_")[0]}/complete.json'));cfg=json.load(open(R/rec['path']));assert sha(R/rec['checkpoint'])==rec['checkpoint_sha256'];assert json.load(open(H/f'baseline/fold{f}/{n.split("_")[0]}/h_protocol.json'))['patient_overlap']==0
             ds=CXRDataset(cache,'train',labels,tr_ids,False,cfg['norm_mean'],cfg['norm_std']);assert len(ds)==[20022,20392,20274][f]
             ck=torch.load(R/rec['checkpoint'],map_location='cpu',weights_only=False);net=build_model(cfg['model'],10,False,size=320);_load_ckpt(net,ck['model']);net.cuda().eval();del ck
@@ -56,7 +62,10 @@ def main():
             for c in range(10):
                 if active[c] and n in table[f'c{c+1}']:peer_sum[:,c]+=p[:,c]
             sources.append(dict(member=n,checkpoint_sha256=rec['checkpoint_sha256'],fold=f,patient_overlap=0));del net;gc.collect();torch.cuda.empty_cache();print('N3_PEER_DONE',f,n[:3],flush=True)
-        pp=E/f'peers_fold{f}.npz';np.savez_compressed(pp,study_ids=ids,peer_sum=peer_sum.astype(np.float32),k=k);save(E/f'peers_fold{f}.json',dict(sources=sources,sha256=sha(pp),train_images=len(ds),train_studies=len(ids),patient_overlap=0,train_only=True))
+        pp=E/f'peers_fold{f}.npz'
+        if reuse:shutil.copy2(recovery/'peers_fold0.npz',pp)
+        else:np.savez_compressed(pp,study_ids=ids,peer_sum=peer_sum.astype(np.float32),k=k)
+        save(E/f'peers_fold{f}.json',dict(sources=sources,sha256=sha(pp),train_images=len(ds),train_studies=len(ids),patient_overlap=0,train_only=True,reused_verified_failed_job_peer_cache=reuse))
         for arm,beta in [('control',0.),('aware',.5)]:
             guard();out=E/arm/f'fold{f}'/'t02';out.mkdir(parents=True);cfg=dict(base_cfg,pretrained=False,init_from=base_rec['checkpoint'],lr=1e-5,epochs=1,h_stop_epoch=1,warmup_epochs=0,n_beta=beta,n_peers=str(pp.relative_to(R)),n_peers_sha256=sha(pp),n_init_sha256=base_rec['checkpoint_sha256'])
             cp=out/'config.json';save(cp,cfg)

@@ -25,11 +25,14 @@ def study_objective(logits,labels,sidx,pos_weight,peer_sum,k,beta):
     combined=k*bce(mixture)
     return torch.where(active,(1-beta)*individual+beta*combined,individual).mean()
 
+def assert_recipe(cfg):
+    assert cfg['n_beta'] in (0.,.5) and cfg['epochs']==cfg['h_stop_epoch']==1
+    assert float(cfg['lr'])==1e-5 and cfg['warmup_epochs']==0 and cfg['h_patient_power']==0
+    assert cfg['grouped_batch'] and cfg['model']=='efficientnet_v2_s'
+
 def setup(tr,va,cfg,out,device):
     weights=H.setup(tr,va,cfg,out,device)
-    assert cfg['n_beta'] in (0.,.5) and cfg['epochs']==cfg['h_stop_epoch']==1
-    assert cfg['lr']==1e-5 and cfg['warmup_epochs']==0 and cfg['h_patient_power']==0
-    assert cfg['grouped_batch'] and cfg['model']=='efficientnet_v2_s'
+    assert_recipe(cfg)
     p=R/cfg['n_peers'];assert sha(p)==cfg['n_peers_sha256'];d=np.load(p)
     np.testing.assert_array_equal(np.asarray(tr.study_list),d['study_ids'])
     assert cfg['n_init_sha256']==sha(R/cfg['init_from'])

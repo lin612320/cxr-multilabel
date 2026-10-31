@@ -1,0 +1,41 @@
+==============================================================================
+RUN N3_t02_f0_control    device=cuda    seed=7
+==============================================================================
+  env: python=3.12.3 torch=2.10.0+cu128 torchvision=0.25.0+cu128 numpy=2.5.4
+       cuda=12.8 gpu=NVIDIA GeForce RTX 5090
+  config sha256 = 20a4793c52f05a87669a19f49297bf222b6e2e45c1b4c1274d2d9eadc786f470
+  split  sha256 = 232805ca902431ded3756410f351fef03cbba78a0455da857a675df2fb824084
+  cfg.agg = mean
+  cfg.amp = True
+  cfg.batch_size = 32
+  cfg.cache_dir = ${CXR_CACHE_320}
+  cfg.data_dir = ${CXR_DATA}
+  cfg.epochs = 1
+  cfg.fold = 0
+  cfg.grouped_batch = True
+  cfg.h_patient_power = 0.0
+  cfg.h_stop_epoch = 1
+  cfg.head_lr_mult = 10.0
+  cfg.hflip = 0.5
+  cfg.init_from = results/gpt_20261030_h/baseline/fold0/t02/epoch_06.pth
+  cfg.loss = bce
+  cfg.lr = 1e-05
+  cfg.model = efficientnet_v2_s
+  cfg.n_beta = 0.0
+  cfg.n_init_sha256 = 12e65c6364502b2dd4454a27b4d27ca120e2895cf8efd502ad7228b6738c9b4b
+  cfg.n_peers = results/gpt_20261031_n/ensemble_aware/peers_fold0.npz
+  cfg.n_peers_sha256 = 6c23905880fec7b510a5bcdd007b77746db7a0465f581da93549012bdf99b693
+  cfg.norm_mean = 0.4925987767386652
+  cfg.norm_std = 0.29365948591699464
+  cfg.pos_weight = auto
+  cfg.pretrained = False
+  cfg.save_all_epochs = True
+  cfg.seed = 7
+  cfg.size = 320
+  cfg.valid_official = False
+  cfg.warmup_epochs = 0
+  cfg.weight_decay = 0.0001
+  cfg.workers = 3
+⚠️  归一化被覆盖：mean=0.4925987767386652 std=0.29365948591699464（不覆盖则用缓存统计值）
+训练增广: hflip=0.5
+        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1

@@ -1,0 +1,7 @@
+{
+  "reason": "JSON scientific float lr loaded by YAML as string; assertion before model/optimizer construction. Check numeric value with float, add YAML roundtrip test; no update occurred.",
+  "peer_prediction_sha256": "6c23905880fec7b510a5bcdd007b77746db7a0465f581da93549012bdf99b693",
+  "source_git": "60d31cb6d9412e5f8b5e6eea98f8ae2ccc54541f",
+  "reuse_only": "five frozen fold0 peer train predictions",
+  "no_model_updates": true
+}

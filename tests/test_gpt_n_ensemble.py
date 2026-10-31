@@ -1,6 +1,6 @@
 import unittest
 import torch
-from gpt_n_ensemble_train import study_objective,adapted_source
+from gpt_n_ensemble_train import study_objective,adapted_source,assert_recipe
 
 class ObjectiveTests(unittest.TestCase):
     def setUp(self):torch.manual_seed(13);torch.set_num_threads(4)
@@ -22,4 +22,8 @@ class ObjectiveTests(unittest.TestCase):
     def test_finite_extremes_and_adapter(self):
         z=torch.linspace(-80,80,40).reshape(4,10).requires_grad_();y=torch.randint(2,(4,10)).float()
         a=study_objective(z,y,torch.arange(4),torch.ones(10),torch.rand(4,10)*2,torch.full((10,),3.),.5);a.backward();self.assertTrue(torch.isfinite(a));self.assertTrue(torch.isfinite(z.grad).all());self.assertIn('n_loss(logits',adapted_source())
+    def test_json_yaml_numeric_roundtrip(self):
+        import json,yaml
+        cfg=dict(n_beta=.5,epochs=1,h_stop_epoch=1,lr=1e-5,warmup_epochs=0,h_patient_power=0,grouped_batch=True,model='efficientnet_v2_s')
+        assert_recipe(yaml.safe_load(json.dumps(cfg)))
 if __name__=='__main__':unittest.main()

@@ -86,7 +86,7 @@ def validate():
         guard();chunks.append(impl.infer_shared([net],gray[i:i+1],c3)[0])
     wp=aggregate(np.concatenate(chunks),si,len(vid)).astype(float);del net;gc.collect();torch.cuda.empty_cache();original=dict(per);original[w]=wp
     base=fuse(original,table).astype(float);unquant=fuse(original,qt).astype(float)
-    sys.path.insert(0,str(R/'tests'));from gpt_l_validate_production import evaluate
+    from gpt_m_valid_metrics import evaluate
     reports={}
     for tag,cfg in configs.items():
         cur=per if tag=='seven_global_int8' else original;p=impl.fuse([cur[n['id']] for n in cfg['members']],cfg);v=evaluate(vy,base,p,vg);v.update(tag=tag,device=torch.cuda.get_device_name(),model_bytes=json.load(open(roots[tag]/'size.json')),oof=qr if tag=='seven_global_int8' else m3['candidates']['three_families'],m3_summary_sha256=sha(O/'global/summary.json'),actual_T4='unmeasured',csv_created=False)

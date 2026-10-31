@@ -1,0 +1,22 @@
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.007s
+
+OK
+QUANT_OOF_FOLD_COMPLETE 0
+QUANT_OOF_FOLD_COMPLETE 1
+QUANT_OOF_FOLD_COMPLETE 2
+QUANT_FULL_FUSION_PASS 0.004264312301802575 2.939141031998993e-06
+Traceback (most recent call last):
+  File "/home/scc/pb24010438/projects/cxr-multilabel/tests/gpt_m_deploy.py", line 113, in <module>
+    release() if a.release else validate()
+                                ^^^^^^^^^^
+  File "/home/scc/pb24010438/projects/cxr-venv/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/scc/pb24010438/projects/cxr-multilabel/tests/gpt_m_deploy.py", line 89, in validate
+    sys.path.insert(0,str(R/'tests'));from gpt_l_validate_production import evaluate
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/scc/pb24010438/projects/cxr-multilabel/tests/gpt_l_validate_production.py", line 25, in <module>
+    from predict import build_study_table
+ImportError: cannot import name 'build_study_table' from 'predict' (/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261031_m/deploy/seven_global_int8/code/predict.py)

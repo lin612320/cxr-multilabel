@@ -1,0 +1,9 @@
+{
+  "time": "2026-10-31T11:19:01.139239",
+  "queue": "122814 RUNNING 14:58 4 gres/gpu:1 anode04\n",
+  "completed": [
+    "llrd/fold0/w02/complete.json"
+  ],
+  "failures": [],
+  "decision": "PENDING_FULL_FUSION"
+}

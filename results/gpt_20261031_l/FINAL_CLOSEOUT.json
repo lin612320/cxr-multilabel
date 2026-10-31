@@ -1,0 +1,10 @@
+{
+  "time": "2026-10-31T16:54:26.252131",
+  "queue_empty": true,
+  "decision": "HOLD_ALL_ROUND_L_RECIPES",
+  "new_csv": null,
+  "package_sha256": "d0baaf5c3e01b54873976a13332298bb159c9051586fc0adc8e8d48d7e3a184f",
+  "package_verified_local": true,
+  "source_and_results_commit": "77858ce217f33e23d81ee7d459c0243ca462e9a6",
+  "note": "All pre-registered comparisons complete; no candidate passed. No more training is scheduled. Stop heartbeat after final handover."
+}

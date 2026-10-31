@@ -1,0 +1,70 @@
+[
+  {
+    "name": "submit_k01toc02.csv",
+    "sha256": "91f84ac7a65e05f7848de16df2f25b2ad36f5c5c39b2f6e71222f09d8e7fccef",
+    "rows": 14140,
+    "studies": 1414,
+    "changed_rows": 5654,
+    "unchanged_classes_exact": true,
+    "changed_classes": [
+      1,
+      3,
+      5,
+      10
+    ],
+    "bytes": 538781,
+    "eol": "CRLF"
+  },
+  {
+    "name": "cand_B_g04_to_i04.csv",
+    "sha256": "32110b628ec08e63c1dfcd1c04ad85e6705000df8bfdc93a20287451166f3d11",
+    "rows": 14140,
+    "studies": 1414,
+    "changed_rows": 8481,
+    "unchanged_classes_exact": true,
+    "changed_classes": [
+      2,
+      3,
+      5,
+      7,
+      9,
+      10
+    ],
+    "bytes": 538781,
+    "eol": "CRLF"
+  },
+  {
+    "name": "cand_C_g04_to_c02.csv",
+    "sha256": "4886659281a03be3da1bdc5bba544335814f34fe72ae4825cf8b115d05ae5c83",
+    "rows": 14140,
+    "studies": 1414,
+    "changed_rows": 8475,
+    "unchanged_classes_exact": true,
+    "changed_classes": [
+      2,
+      3,
+      5,
+      7,
+      9,
+      10
+    ],
+    "bytes": 538781,
+    "eol": "CRLF"
+  },
+  {
+    "name": "cand_D_k04_to_v02.csv",
+    "sha256": "df5cae63e5df44c5b8fecf9bc29a32e2c731be35c8fa3563b88b849ffa4fa154",
+    "rows": 14140,
+    "studies": 1414,
+    "changed_rows": 5653,
+    "unchanged_classes_exact": true,
+    "changed_classes": [
+      3,
+      4,
+      6,
+      8
+    ],
+    "bytes": 538781,
+    "eol": "CRLF"
+  }
+]

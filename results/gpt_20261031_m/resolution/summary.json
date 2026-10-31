@@ -1,0 +1,1220 @@
+{
+  "baseline": {
+    "pooled_macro": 0.8035647675409022,
+    "pooled_per_class": [
+      0.6708660572480621,
+      0.8387401982121792,
+      0.7932414271682217,
+      0.7172999634785453,
+      0.8758925519771762,
+      0.8009462732391363,
+      0.8062760939353952,
+      0.7453835966809927,
+      0.9066062017632119,
+      0.8803953117061003
+    ],
+    "folds": [
+      {
+        "fold": 0,
+        "macro": 0.8053206185895927,
+        "per_class": [
+          0.6755702779144122,
+          0.846296315801436,
+          0.7964359044852124,
+          0.7321470384037676,
+          0.8800169503094285,
+          0.7970871663059163,
+          0.8025620464502783,
+          0.737727475179067,
+          0.9021313906921324,
+          0.8832316203542753
+        ],
+        "studies": 6294,
+        "patients": 3685
+      },
+      {
+        "fold": 1,
+        "macro": 0.8042609271524039,
+        "per_class": [
+          0.6599417025835222,
+          0.84585016599796,
+          0.8114345296341066,
+          0.7068221105823986,
+          0.8711438700982803,
+          0.8016014872440987,
+          0.8068075312753427,
+          0.7487683836739933,
+          0.9112027445845353,
+          0.8790367458498005
+        ],
+        "studies": 6079,
+        "patients": 3685
+      },
+      {
+        "fold": 2,
+        "macro": 0.8045929108739378,
+        "per_class": [
+          0.6786454819944392,
+          0.82627134221295,
+          0.7929264936303564,
+          0.7143781553674461,
+          0.8769480744153173,
+          0.8059291666686521,
+          0.810058581133109,
+          0.7521173388017772,
+          0.9086162867106978,
+          0.8800381878046326
+        ],
+        "studies": 6140,
+        "patients": 3685
+      }
+    ],
+    "mean_fold_macro": 0.8047248188719781,
+    "mean_fold_per_class": [
+      0.6713858208307911,
+      0.8394726080041153,
+      0.800265642583225,
+      0.7177824347845374,
+      0.8760362982743422,
+      0.8015392734062224,
+      0.80647605295291,
+      0.7462043992182791,
+      0.9073168073291219,
+      0.8807688513362361
+    ],
+    "equal_patient_pooled_macro": 0.8218887975579957,
+    "equal_patient_per_class": [
+      0.6774092076077893,
+      0.8507741769240995,
+      0.8169765010586925,
+      0.7365429004235353,
+      0.9020252249872102,
+      0.8254646189473938,
+      0.8311731634925827,
+      0.763527934341379,
+      0.925645941633202,
+      0.8893483061640723
+    ]
+  },
+  "candidates": {
+    "baseline_recomputed320": {
+      "pooled_macro": 0.8035647675409022,
+      "pooled_per_class": [
+        0.6708660572480621,
+        0.8387401982121792,
+        0.7932414271682217,
+        0.7172999634785453,
+        0.8758925519771762,
+        0.8009462732391363,
+        0.8062760939353952,
+        0.7453835966809927,
+        0.9066062017632119,
+        0.8803953117061003
+      ],
+      "folds": [
+        {
+          "fold": 0,
+          "macro": 0.8053206185895927,
+          "per_class": [
+            0.6755702779144122,
+            0.846296315801436,
+            0.7964359044852124,
+            0.7321470384037676,
+            0.8800169503094285,
+            0.7970871663059163,
+            0.8025620464502783,
+            0.737727475179067,
+            0.9021313906921324,
+            0.8832316203542753
+          ],
+          "studies": 6294,
+          "patients": 3685
+        },
+        {
+          "fold": 1,
+          "macro": 0.8042609271524039,
+          "per_class": [
+            0.6599417025835222,
+            0.84585016599796,
+            0.8114345296341066,
+            0.7068221105823986,
+            0.8711438700982803,
+            0.8016014872440987,
+            0.8068075312753427,
+            0.7487683836739933,
+            0.9112027445845353,
+            0.8790367458498005
+          ],
+          "studies": 6079,
+          "patients": 3685
+        },
+        {
+          "fold": 2,
+          "macro": 0.8045929108739378,
+          "per_class": [
+            0.6786454819944392,
+            0.82627134221295,
+            0.7929264936303564,
+            0.7143781553674461,
+            0.8769480744153173,
+            0.8059291666686521,
+            0.810058581133109,
+            0.7521173388017772,
+            0.9086162867106978,
+            0.8800381878046326
+          ],
+          "studies": 6140,
+          "patients": 3685
+        }
+      ],
+      "mean_fold_macro": 0.8047248188719781,
+      "mean_fold_per_class": [
+        0.6713858208307911,
+        0.8394726080041153,
+        0.800265642583225,
+        0.7177824347845374,
+        0.8760362982743422,
+        0.8015392734062224,
+        0.80647605295291,
+        0.7462043992182791,
+        0.9073168073291219,
+        0.8807688513362361
+      ],
+      "equal_patient_pooled_macro": 0.8218887975579957,
+      "equal_patient_per_class": [
+        0.6774092076077893,
+        0.8507741769240995,
+        0.8169765010586925,
+        0.7365429004235353,
+        0.9020252249872102,
+        0.8254646189473938,
+        0.8311731634925827,
+        0.763527934341379,
+        0.925645941633202,
+        0.8893483061640723
+      ],
+      "mean_fold_delta": 0.0,
+      "fold_deltas": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "equal_patient_pooled_delta": 0.0,
+      "bootstrap": {
+        "replicates": 500,
+        "unit": "patient within each fixed fold; paired",
+        "mean_fold_macro_ci95": [
+          0.0,
+          0.0
+        ],
+        "per_class_ci95": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "caveat": "Exploratory: folds reused in earlier rounds, no correction for repeated research or recipe comparisons"
+      },
+      "mean_fold_per_class_delta": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "resolution384": {
+      "pooled_macro": 0.8015904177460499,
+      "pooled_per_class": [
+        0.6667412219871638,
+        0.839693061312036,
+        0.786204040120634,
+        0.7139202201139424,
+        0.8767623285791503,
+        0.7983992283623128,
+        0.8062848179038358,
+        0.7450173945988995,
+        0.9036557423616878,
+        0.8792261221208378
+      ],
+      "folds": [
+        {
+          "fold": 0,
+          "macro": 0.8033658932829967,
+          "per_class": [
+            0.6663401530988686,
+            0.8416502530915081,
+            0.7951442604192209,
+            0.7269987924372421,
+            0.8806369448489262,
+            0.7964992935305435,
+            0.8039193482826616,
+            0.7393584131073468,
+            0.9001979405392482,
+            0.882913533474401
+          ],
+          "studies": 6294,
+          "patients": 3685
+        },
+        {
+          "fold": 1,
+          "macro": 0.8020080124105426,
+          "per_class": [
+            0.6492280990225633,
+            0.8527534271937662,
+            0.8057042537270478,
+            0.7021143788079275,
+            0.8714980832706121,
+            0.8002444853308801,
+            0.8060179343110176,
+            0.7467024060657808,
+            0.9089626520777202,
+            0.876854404298111
+          ],
+          "studies": 6079,
+          "patients": 3685
+        },
+        {
+          "fold": 2,
+          "macro": 0.8042311851186351,
+          "per_class": [
+            0.6847630829788312,
+            0.826483586801431,
+            0.7876165951359084,
+            0.7142405528773155,
+            0.8781282675056563,
+            0.8044964855272915,
+            0.8098582450918074,
+            0.7515595335348099,
+            0.9061107074097104,
+            0.8790547943235899
+          ],
+          "studies": 6140,
+          "patients": 3685
+        }
+      ],
+      "mean_fold_macro": 0.8032016969373915,
+      "mean_fold_per_class": [
+        0.6667771117000877,
+        0.8402957556955685,
+        0.7961550364273924,
+        0.7144512413741616,
+        0.876754431875065,
+        0.800413421462905,
+        0.8065985092284955,
+        0.7458734509026459,
+        0.9050904333422262,
+        0.8796075773653674
+      ],
+      "equal_patient_pooled_macro": 0.8197822908375819,
+      "equal_patient_per_class": [
+        0.6711676685113641,
+        0.8488788440085601,
+        0.8103000608005105,
+        0.7337378478130451,
+        0.9027364805506516,
+        0.8238117137982331,
+        0.8310138248284049,
+        0.7642559124517254,
+        0.9236214794025883,
+        0.8882990762107367
+      ],
+      "mean_fold_delta": -0.001523121934586591,
+      "fold_deltas": [
+        -0.001954725306596017,
+        -0.0022529147418612894,
+        -0.0003617257553026887
+      ],
+      "equal_patient_pooled_delta": -0.002106506720413792,
+      "bootstrap": {
+        "replicates": 500,
+        "unit": "patient within each fixed fold; paired",
+        "mean_fold_macro_ci95": [
+          -0.002453457734486558,
+          -0.0006031199234982428
+        ],
+        "per_class_ci95": [
+          [
+            -0.010874940192152644,
+            0.0014338945784294478
+          ],
+          [
+            -0.0029313388168364708,
+            0.004539674670064154
+          ],
+          [
+            -0.007401645992666799,
+            -0.0010159080087967056
+          ],
+          [
+            -0.006497288432908225,
+            -0.0004641258699861618
+          ],
+          [
+            -0.0003010026138012896,
+            0.0018303162957259418
+          ],
+          [
+            -0.0025954883144532793,
+            0.00029914189142753455
+          ],
+          [
+            -0.0009684473505934858,
+            0.0011484738642439474
+          ],
+          [
+            -0.0018259216547371318,
+            0.0011983677989208812
+          ],
+          [
+            -0.003080143593732351,
+            -0.0014018336247264332
+          ],
+          [
+            -0.0019340698666533579,
+            -0.00038897517044700233
+          ]
+        ],
+        "caveat": "Exploratory: folds reused in earlier rounds, no correction for repeated research or recipe comparisons"
+      },
+      "mean_fold_per_class_delta": [
+        -0.004608709130703437,
+        0.0008231476914531966,
+        -0.004110606155832586,
+        -0.003331193410375799,
+        0.0007181336007228145,
+        -0.0011258519433174907,
+        0.00012245627558549188,
+        -0.00033094831563318383,
+        -0.0022263739868957355,
+        -0.001161273970868626
+      ]
+    },
+    "equal320_384": {
+      "pooled_macro": 0.8035858991440236,
+      "pooled_per_class": [
+        0.670032858857163,
+        0.8411919541752619,
+        0.7911285254450219,
+        0.7170279895599858,
+        0.876882893462166,
+        0.8006509527223228,
+        0.8068051372132093,
+        0.7458766548390152,
+        0.9059097188322455,
+        0.8803523063338439
+      ],
+      "folds": [
+        {
+          "fold": 0,
+          "macro": 0.8054592491068296,
+          "per_class": [
+            0.6724072337678308,
+            0.8467023820148978,
+            0.7975556595805811,
+            0.731200551872881,
+            0.880912813978886,
+            0.7976925505050505,
+            0.8037412665052078,
+            0.7391714025517162,
+            0.901730314673508,
+            0.8834783156177374
+          ],
+          "studies": 6294,
+          "patients": 3685
+        },
+        {
+          "fold": 1,
+          "macro": 0.8041166852061641,
+          "per_class": [
+            0.655618807975618,
+            0.8510089249059039,
+            0.8102293549377386,
+            0.7058886730628176,
+            0.8719746093277041,
+            0.8016079035257884,
+            0.8069386789940739,
+            0.7485309030857394,
+            0.9107413515342745,
+            0.8786276447119825
+          ],
+          "studies": 6079,
+          "patients": 3685
+        },
+        {
+          "fold": 2,
+          "macro": 0.8052197670795973,
+          "per_class": [
+            0.6827310736460255,
+            0.8276364281791884,
+            0.7911508958375909,
+            0.715480161516854,
+            0.8779323151424596,
+            0.8061748168028187,
+            0.8104168604621117,
+            0.7524295954761921,
+            0.9081676528178633,
+            0.8800778709148683
+          ],
+          "studies": 6140,
+          "patients": 3685
+        }
+      ],
+      "mean_fold_macro": 0.8049319004641969,
+      "mean_fold_per_class": [
+        0.6702523717964914,
+        0.8417825783666633,
+        0.7996453034519702,
+        0.7175231288175175,
+        0.8769399128163499,
+        0.801825090277886,
+        0.8070322686537978,
+        0.7467106337045492,
+        0.9068797730085486,
+        0.880727943748196
+      ],
+      "equal_patient_pooled_macro": 0.8218441707928138,
+      "equal_patient_per_class": [
+        0.6756939400745341,
+        0.8519848289940009,
+        0.8150726651928587,
+        0.7365409271814543,
+        0.9028370363321344,
+        0.8255389475283895,
+        0.8315667893518461,
+        0.7645347517221504,
+        0.9252756768726751,
+        0.8893961446780939
+      ],
+      "mean_fold_delta": 0.00020708159221882738,
+      "fold_deltas": [
+        0.00013863051723694841,
+        -0.00014424194623985365,
+        0.0006268562056594984
+      ],
+      "equal_patient_pooled_delta": -4.462676518190989e-05,
+      "bootstrap": {
+        "replicates": 500,
+        "unit": "patient within each fixed fold; paired",
+        "mean_fold_macro_ci95": [
+          -0.00022626978687941503,
+          0.0006408303126714794
+        ],
+        "per_class_ci95": [
+          [
+            -0.004226592913029581,
+            0.0017662206071164823
+          ],
+          [
+            0.0006586884342719554,
+            0.004007427621243527
+          ],
+          [
+            -0.0021434126756023648,
+            0.0008393040988230907
+          ],
+          [
+            -0.0019159845385329278,
+            0.0011578592480057453
+          ],
+          [
+            0.000377515722666194,
+            0.0014721936060635645
+          ],
+          [
+            -0.0004267361876021318,
+            0.0009935655311549784
+          ],
+          [
+            2.269208792327615e-05,
+            0.001057919667801349
+          ],
+          [
+            -0.00024958990626251874,
+            0.0012250341206430462
+          ],
+          [
+            -0.0008247688479144597,
+            -4.623269944261476e-05
+          ],
+          [
+            -0.0004223929348221513,
+            0.00032551577111313566
+          ]
+        ],
+        "caveat": "Exploratory: folds reused in earlier rounds, no correction for repeated research or recipe comparisons"
+      },
+      "mean_fold_per_class_delta": [
+        -0.0011334490342996828,
+        0.002309970362547986,
+        -0.0006203391312548101,
+        -0.00025930596701995157,
+        0.0009036145420077135,
+        0.00028581687166351344,
+        0.0005562157008878188,
+        0.0005062344862700741,
+        -0.00043703432057329294,
+        -4.090758804009553e-05
+      ]
+    }
+  },
+  "review_ready": [],
+  "sources": [
+    {
+      "member": "g04_densenet201_320_e10_s42_full",
+      "fold": 0,
+      "checkpoint_sha256": "87f2222c5e146da0a7800b88d0af24998d346f41a3f41fa8cea29ee8a05f1580",
+      "source_record": {
+        "member": "g04_densenet201_320_e10_s42_full",
+        "short": "g04",
+        "fold": 0,
+        "arm": "baseline",
+        "path": "tests/gpt_h_configs/g04_f0_baseline.json",
+        "config_sha256": "32c1b9c40bb84031f43f9f1c265d36691c646104306031f6b00f878641ec7e3c",
+        "production_epoch": 4,
+        "schedule_epochs": 10,
+        "checkpoint": "results/gpt_20261030_h/baseline/fold0/g04/epoch_04.pth",
+        "checkpoint_sha256": "87f2222c5e146da0a7800b88d0af24998d346f41a3f41fa8cea29ee8a05f1580",
+        "prediction_sha256": "5b1ed7cd1ca575cb0648dfcdd98c91db3038dd655ffefe475c5c4b6402710143",
+        "minutes": 5.5939635594685875,
+        "initial_state_sha256": "884a01b632d3a3b68ef4e9067df15df902c2693a6daa913b16bc8c22e95facb1",
+        "order_sha256": "a9ae9fbbe6e7e6fecf1177357ae392c625181316f6a9d9db208363a6f5225d57",
+        "train_images": 20022,
+        "gpu": "NVIDIA GeForce RTX 5090",
+        "job": "122022"
+      },
+      "patient_overlap": 0,
+      "prediction_320_sha256": "991f0cb54d70c9a77e9ced0e37bfcd979cb5978f2713616d6fe66647dfb1b2eb",
+      "max_abs_320_vs_h": 0.0,
+      "prediction_384_sha256": "8071c014c35ceb9d3c3d9309fdaded59c6b637c29f3e36d7ced964ba7f72e3ae",
+      "seconds": 30.835891008377075
+    },
+    {
+      "member": "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+      "fold": 0,
+      "checkpoint_sha256": "44ee5c2a24d34d85e1a155b6bdc9d802213c6e9680d4d464c3eed43328a835d7",
+      "source_record": {
+        "member": "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+        "short": "i05",
+        "fold": 0,
+        "arm": "baseline",
+        "path": "tests/gpt_h_configs/i05_f0_baseline.json",
+        "config_sha256": "8634cfb05c9376e09143ebd31acd2db016b4fdb2883435190d1af21ed2ee440e",
+        "production_epoch": 6,
+        "schedule_epochs": 6,
+        "checkpoint": "results/gpt_20261030_h/baseline/fold0/i05/epoch_06.pth",
+        "checkpoint_sha256": "44ee5c2a24d34d85e1a155b6bdc9d802213c6e9680d4d464c3eed43328a835d7",
+        "prediction_sha256": "82408ab1e4cc7b695f0df939b07d57af5e73746124c5418322614ada601d2f58",
+        "minutes": 7.523195958137512,
+        "initial_state_sha256": "cc19888e48b4a8fcf246da8dc478979f54453438b99a593b230c24092839a6c3",
+        "order_sha256": "2dfed8615d29bc342d57e097b80c3f88e29742a70dddfc64a17829490c53893d",
+        "train_images": 20022,
+        "gpu": "NVIDIA GeForce RTX 5090",
+        "job": "122022"
+      },
+      "patient_overlap": 0,
+      "prediction_320_sha256": "3a20b4bd8aeeba8123e74bc37f67acb64df1e0c9d953c83e2c003e4ac68fc935",
+      "max_abs_320_vs_h": 0.0,
+      "prediction_384_sha256": "db4832ccc3e146f8c502090f20169296b3d100ea00936874a54b1efbe1438f7a",
+      "seconds": 27.18042492866516
+    },
+    {
+      "member": "k01_convnext_t_320_e25_s7_full",
+      "fold": 0,
+      "checkpoint_sha256": "b043e7df6c09d4d8618365a63835ccc67c3523eb9ba2aa2909b58f4310952e72",
+      "source_record": {
+        "member": "k01_convnext_t_320_e25_s7_full",
+        "short": "k01",
+        "fold": 0,
+        "arm": "baseline",
+        "path": "tests/gpt_h_configs/k01_f0_baseline.json",
+        "config_sha256": "1705541448fe25ddbd7a7e99171066a78557e9538da7db9d28442509f3fde706",
+        "production_epoch": 7,
+        "schedule_epochs": 25,
+        "checkpoint": "results/gpt_20261030_h/baseline/fold0/k01/epoch_07.pth",
+        "checkpoint_sha256": "b043e7df6c09d4d8618365a63835ccc67c3523eb9ba2aa2909b58f4310952e72",
+        "prediction_sha256": "d9c253bc714d8764fbb939b32d5ff8e852230d8fa9684857f6a7398498b4336f",
+        "minutes": 4.654939413070679,
+        "initial_state_sha256": "bea82a3526d9fa43d849151c05ce4834e360b3324b42aebad7d70d3b0a41bc59",
+        "order_sha256": "6be35662a7f9f65bbccb3045333180077e37ada4e2d434c59294260a2a7fffc2",
+        "train_images": 20022,
+        "gpu": "NVIDIA GeForce RTX 5090",
+        "job": "122022"
+      },
+      "patient_overlap": 0,
+      "prediction_320_sha256": "762cc7bec01e0d9400fd106c6b3a42c619cc1bc3aa42bf9564806e4881d0cf9b",
+      "max_abs_320_vs_h": 0.0,
+      "prediction_384_sha256": "eea1dfa1b2e33254d5312a014b2f6678b264322557dfae8d47ce4ac3d3fd050f",
+      "seconds": 30.79964256286621
+    },
+    {
+      "member": "k04_convnext_s_320_e25_s42_full",
+      "fold": 0,
+      "checkpoint_sha256": "deb4b974718faed8132f77d7e9a55b6b827bb3b285ac0be950b2ccc3450d58c0",
+      "source_record": {
+        "member": "k04_convnext_s_320_e25_s42_full",
+        "short": "k04",
+        "fold": 0,
+        "arm": "baseline",
+        "path": "tests/gpt_h_configs/k04_f0_baseline.json",
+        "config_sha256": "7a42bb43de0dd6b42f51f93ff6bcd813f0194a476b20f7f1dce545c60aea8862",
+        "production_epoch": 7,
+        "schedule_epochs": 25,
+        "checkpoint": "results/gpt_20261030_h/baseline/fold0/k04/epoch_07.pth",
+        "checkpoint_sha256": "deb4b974718faed8132f77d7e9a55b6b827bb3b285ac0be950b2ccc3450d58c0",
+        "prediction_sha256": "4e9df12d98e514a4fbb2697cbd35b828ac9d27bf12149a397c5cc79bea6d1478",
+        "minutes": 6.678751937548319,
+        "initial_state_sha256": "62ea705b8913f429f7820f017dbb33f03888cbf79d7c9f7c9532a5f546e12954",
+        "order_sha256": "ce21d1ea454d8a417e499af572f44fcce5fb430eed8593621336dc72bc9c04e4",
+        "train_images": 20022,
+        "gpu": "NVIDIA GeForce RTX 5090",
+        "job": "122022"
+      },
+      "patient_overlap": 0,
+      "prediction_320_sha256": "578ac5cd6b9bc7eb525cf29119205fb6bdfd7c4783132d36145e0b03599d1873",
+      "max_abs_320_vs_h": 0.0,
+      "prediction_384_sha256": "1fced6d58e34c9e94325343d05fab0318445bd982229d251b4704be9470e3366",
+      "seconds": 14.366578578948975
+    },
+    {
+      "member": "m02_convnext_t_ssl_320_e10_s42_full",
+      "fold": 0,
+      "checkpoint_sha256": "56c051f8d8210b6e3c644d81d5be3497a1ac5bc573c8ea3519005243f776ced8",
+      "source_record": {
+        "member": "m02_convnext_t_ssl_320_e10_s42_full",
+        "short": "m02",
+        "fold": 0,
+        "arm": "baseline",
+        "path": "tests/gpt_h_configs/m02_f0_baseline.json",
+        "config_sha256": "0e467e08ef1cfee892031b7e3659002cc51fa0a800e63ffce9d85ee35221c913",
+        "production_epoch": 5,
+        "schedule_epochs": 10,
+        "checkpoint": "results/gpt_20261030_h/baseline/fold0/m02/epoch_05.pth",
+        "checkpoint_sha256": "56c051f8d8210b6e3c644d81d5be3497a1ac5bc573c8ea3519005243f776ced8",
+        "prediction_sha256": "d4cdd0060f169998223ebd3dae8921523ebd641210e15057293e113e3b94f69a",
+        "minutes": 3.5311291297276814,
+        "initial_state_sha256": "83558c7db2492f45f0e34b9aa5e5fd5ad7fa0cbec123b2cdb047dbc17639955c",
+        "order_sha256": "44ad1a600bf79a12cf7e64e9cd37489fe22f6b8ee49f1ba846399a9dc0f490f1",
+        "train_images": 20022,
+        "gpu": "NVIDIA GeForce RTX 5090",
+        "job": "122022"
+      },
+      "patient_overlap": 0,
+      "prediction_320_sha256": "4ce9e0bf90764eb794d1df281ead8bd323e606869ffe696d584667e83724ff46",
+      "max_abs_320_vs_h": 0.0,
+      "prediction_384_sha256": "78a1a1d7784dbc7fe9e335ccfd945f76b1aca344b574c398fdfa02d442895c25",
+      "seconds": 11.18674612045288
+    },
+    {
+      "member": "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "fold": 0,
+      "checkpoint_sha256": "12e65c6364502b2dd4454a27b4d27ca120e2895cf8efd502ad7228b6738c9b4b",
+      "source_record": {
+        "member": "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+        "short": "t02",
+        "fold": 0,
+        "arm": "baseline",
+        "path": "tests/gpt_h_configs/t02_f0_baseline.json",
+        "config_sha256": "1b092a949e5eb3066491d3e141e6f03eed94e5bd93655400ca7aded4a24bc573",
+        "production_epoch": 6,
+        "schedule_epochs": 8,
+        "checkpoint": "results/gpt_20261030_h/baseline/fold0/t02/epoch_06.pth",
+        "checkpoint_sha256": "12e65c6364502b2dd4454a27b4d27ca120e2895cf8efd502ad7228b6738c9b4b",
+        "prediction_sha256": "9a9c0bdbcd2619986cd9806abd90062b7178613b042ee9db9dfaa47884fb1de4",
+        "minutes": 7.4228266398111975,
+        "initial_state_sha256": "cc19888e48b4a8fcf246da8dc478979f54453438b99a593b230c24092839a6c3",
+        "order_sha256": "2dfed8615d29bc342d57e097b80c3f88e29742a70dddfc64a17829490c53893d",
+        "train_images": 20022,
+        "gpu": "NVIDIA GeForce RTX 5090",
+        "job": "122022"
+      },
+      "patient_overlap": 0,
+      "prediction_320_sha256": "c4817c66ebeca4515c3600b70c9398a41eace4e35cb535720606090f09b45df0",
+      "max_abs_320_vs_h": 0.0,
+      "prediction_384_sha256": "c6077a8fde57c553e363853d176c6e1f49375dc5e8c38dfb338ed04c52f78d03",
+      "seconds": 16.64860701560974
+    },
+    {
+      "member": "w02_convnextbase_full_e10_grouped_hflip_s7",
+      "fold": 0,
+      "checkpoint_sha256": "118d5d85e925f4771517fd38978f833b558479c8ecd1954caabb84fb571d4052",
+      "source_record": {
+        "member": "w02_convnextbase_full_e10_grouped_hflip_s7",
+        "short": "w02",
+        "fold": 0,
+        "arm": "baseline",
+        "path": "tests/gpt_h_configs/w02_f0_baseline.json",
+        "config_sha256": "ca59caa1ae8534b8247b6a9517b995f098b37688ed95cc7cf1ce8f3fa5858d37",
+        "production_epoch": 6,
+        "schedule_epochs": 10,
+        "checkpoint": "results/gpt_20261030_h/baseline/fold0/w02/epoch_06.pth",
+        "checkpoint_sha256": "118d5d85e925f4771517fd38978f833b558479c8ecd1954caabb84fb571d4052",
+        "prediction_sha256": "eb84644bf803655db6334339541a8bae5b23b232083dd087779d8e4a3ffd8b10",
+        "minutes": 8.331235937277476,
+        "initial_state_sha256": "ef300b125ffb0ec76428a43b7757d1a5a04fa75e4c11c5bf4188b6c5c1ed29a8",
+        "order_sha256": "2dfed8615d29bc342d57e097b80c3f88e29742a70dddfc64a17829490c53893d",
+        "train_images": 20022,
+        "gpu": "NVIDIA GeForce RTX 5090",
+        "job": "122022"
+      },
+      "patient_overlap": 0,
+      "prediction_320_sha256": "b70c6101ef877f3b2967b7fa39042cb196667ef3b295a589608a184b672b4c99",
+      "max_abs_320_vs_h": 0.0,
+      "prediction_384_sha256": "a6e626e03171e6110e1fb01daada256d3090bc5df75137a7c35f1a5e7990274e",
+      "seconds": 37.17083501815796
+    },
+    {
+      "member": "g04_densenet201_320_e10_s42_full",
+      "fold": 1,
+      "checkpoint_sha256": "33d0db6be3560fb4af3f33f8c4fdd516695cbde3b4fb1743a00c898d195a4d6e",
+      "source_record": {
+        "member": "g04_densenet201_320_e10_s42_full",
+        "short": "g04",
+        "fold": 1,
+        "arm": "baseline",
+        "path": "tests/gpt_h_configs/g04_f1_baseline.json",
+        "config_sha256": "dc95a545ca29eb24702b70120255eaa8e940876ecf7967224d1ec6226693245c",
+        "production_epoch": 4,
+        "schedule_epochs": 10,
+        "checkpoint": "results/gpt_20261030_h/baseline/fold1/g04/epoch_04.pth",
+        "checkpoint_sha256": "33d0db6be3560fb4af3f33f8c4fdd516695cbde3b4fb1743a00c898d195a4d6e",
+        "prediction_sha256": "2f774c39d31e094477d7e479180f101248512663abb9d38406a9137b840519cc",
+        "minutes": 5.691215443611145,
+        "initial_state_sha256": "884a01b632d3a3b68ef4e9067df15df902c2693a6daa913b16bc8c22e95facb1",
+        "order_sha256": "4fd24fd6869f044e18680361880758319eb185282cfb699ec6cd8971d4f0b044",
+        "train_images": 20392,
+        "gpu": "NVIDIA GeForce RTX 5090",
+        "job": "122023"
+      },
+      "patient_overlap": 0,
+      "prediction_320_sha256": "f5522a1faa394c039078161fce4fffdd73887fbce870163fdfa61717b3ff06b8",
+      "max_abs_320_vs_h": 0.0,
+      "prediction_384_sha256": "c5bddc99205196101711075c13c0719d8aba3f31bd64d4867b32b523a53db3f0",
+      "seconds": 19.0318021774292
+    },
+    {
+      "member": "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+      "fold": 1,
+      "checkpoint_sha256": "085299376d31eadb5da9ed99addb0c503ee8c65f32bca7d2369587f9b9293d41",
+      "source_record": {
+        "member": "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+        "short": "i05",
+        "fold": 1,
+        "arm": "baseline",
+        "path": "tests/gpt_h_configs/i05_f1_baseline.json",
+        "config_sha256": "4f5faa390f2f1914e875128f7beb482dc3c3695124dc8d1d4e6cd3255f5a2010",
+        "production_epoch": 6,
+        "schedule_epochs": 6,
+        "checkpoint": "results/gpt_20261030_h/baseline/fold1/i05/epoch_06.pth",
+        "checkpoint_sha256": "085299376d31eadb5da9ed99addb0c503ee8c65f32bca7d2369587f9b9293d41",
+        "prediction_sha256": "1e3b39979dc6f0761c89c6b164f08080a090e70b91ebc00a55e3e08f68c0c128",
+        "minutes": 7.49697257677714,
+        "initial_state_sha256": "cc19888e48b4a8fcf246da8dc478979f54453438b99a593b230c24092839a6c3",
+        "order_sha256": "f92f666924401098a89070a0071515a8f5210a6e1d1fc8d80d220c6933973f6b",
+        "train_images": 20392,
+        "gpu": "NVIDIA GeForce RTX 5090",
+        "job": "122023"
+      },
+      "patient_overlap": 0,
+      "prediction_320_sha256": "28dcb3193e6ed7c0a2d51c0b7870b0e5839dedbd7b1df861c3a63f9a5a8b1dfe",
+      "max_abs_320_vs_h": 0.0,
+      "prediction_384_sha256": "ed2adc7b02f47812c2b657b278cb398ded9d054d9ec30e514d7f862bffb35512",
+      "seconds": 15.607877254486084
+    },
+    {
+      "member": "k01_convnext_t_320_e25_s7_full",
+      "fold": 1,
+      "checkpoint_sha256": "85528326766be7b3639d162769820e6825d8681f5945ea6571a9f39e38814029",
+      "source_record": {
+        "member": "k01_convnext_t_320_e25_s7_full",
+        "short": "k01",
+        "fold": 1,
+        "arm": "baseline",
+        "path": "tests/gpt_h_configs/k01_f1_baseline.json",
+        "config_sha256": "c2c825928cf0ddd94b30941d48c873a111eefed6c593eec52b218589e9d77cff",
+        "production_epoch": 7,
+        "schedule_epochs": 25,
+        "checkpoint": "results/gpt_20261030_h/baseline/fold1/k01/epoch_07.pth",
+        "checkpoint_sha256": "85528326766be7b3639d162769820e6825d8681f5945ea6571a9f39e38814029",
+        "prediction_sha256": "6bc5ad337cb2f22dd219991f894b2838930f431db64afce5934ca33a00579054",
+        "minutes": 4.665021880467733,
+        "initial_state_sha256": "bea82a3526d9fa43d849151c05ce4834e360b3324b42aebad7d70d3b0a41bc59",
+        "order_sha256": "18eab46d18b0bcbcaf537a8cac44d8b8211d367ad7a114c71e2cb2910ab1e842",
+        "train_images": 20392,
+        "gpu": "NVIDIA GeForce RTX 5090",
+        "job": "122023"
+      },
+      "patient_overlap": 0,
+      "prediction_320_sha256": "54bfe37aca0be000e0ee0a3d4dddfa6fd5767ae99db0d5a03ea138007f102304",
+      "max_abs_320_vs_h": 0.0,
+      "prediction_384_sha256": "7f78a131130ca6827f523504b191791c8b62838a0d67f6d887e19b1a1bcb8015",
+      "seconds": 10.731823921203613
+    },
+    {
+      "member": "k04_convnext_s_320_e25_s42_full",
+      "fold": 1,
+      "checkpoint_sha256": "49aed2d5fdda38a65ad79b23f2879fd378ab7ecb98c53bfa055c2c3fda931f89",
+      "source_record": {
+        "member": "k04_convnext_s_320_e25_s42_full",
+        "short": "k04",
+        "fold": 1,
+        "arm": "baseline",
+        "path": "tests/gpt_h_configs/k04_f1_baseline.json",
+        "config_sha256": "138dfa3e30c91501864a3126435fb8f2cf076401dfcef17d04bb0bfd795ce7b0",
+        "production_epoch": 7,
+        "schedule_epochs": 25,
+        "checkpoint": "results/gpt_20261030_h/baseline/fold1/k04/epoch_07.pth",
+        "checkpoint_sha256": "49aed2d5fdda38a65ad79b23f2879fd378ab7ecb98c53bfa055c2c3fda931f89",
+        "prediction_sha256": "d4667a31e5c2d6374f7809792e96eb50e554fd45ad62356580ab12f26bf5de34",
+        "minutes": 6.590280437469483,
+        "initial_state_sha256": "62ea705b8913f429f7820f017dbb33f03888cbf79d7c9f7c9532a5f546e12954",
+        "order_sha256": "4687779a722f6d80929f84233c7e808101511bcd979619cc98131f23057b89fb",
+        "train_images": 20392,
+        "gpu": "NVIDIA GeForce RTX 5090",
+        "job": "122023"
+      },
+      "patient_overlap": 0,
+      "prediction_320_sha256": "13326135bb94de7abb9fa077910339f3d91bfa7c13f2d44060580e7ac0a919e3",
+      "max_abs_320_vs_h": 0.0,
+      "prediction_384_sha256": "20483ea145810367689c69b9a227052dcecd5d937cee1c30c2acd2806068f799",
+      "seconds": 13.969979047775269
+    },
+    {
+      "member": "m02_convnext_t_ssl_320_e10_s42_full",
+      "fold": 1,
+      "checkpoint_sha256": "e998cf3648b0b132809068389c08fac52b27e32b536e674dd2ec814e4dce5aa8",
+      "source_record": {
+        "member": "m02_convnext_t_ssl_320_e10_s42_full",
+        "short": "m02",
+        "fold": 1,
+        "arm": "baseline",
+        "path": "tests/gpt_h_configs/m02_f1_baseline.json",
+        "config_sha256": "72706eff765ae3b1e78e7a78eea7b40f751a34a48cd49613a65159a42a0242ac",
+        "production_epoch": 5,
+        "schedule_epochs": 10,
+        "checkpoint": "results/gpt_20261030_h/baseline/fold1/m02/epoch_05.pth",
+        "checkpoint_sha256": "e998cf3648b0b132809068389c08fac52b27e32b536e674dd2ec814e4dce5aa8",
+        "prediction_sha256": "e2a713af9c9fcd44cf6466e1e99c52234697c6cdee869401c68b3c8f806fc7b1",
+        "minutes": 3.4166607817014056,
+        "initial_state_sha256": "1b70faa375f61c7a3d3b833f179b51a128ff55a91d19dec6428806ca94a8d1d7",
+        "order_sha256": "8e15381109dddb6a821e54f2eeb9766bf98f199e99ff32d149034253673de2d5",
+        "train_images": 20392,
+        "gpu": "NVIDIA GeForce RTX 5090",
+        "job": "122023"
+      },
+      "patient_overlap": 0,
+      "prediction_320_sha256": "dc1cc2e3ab04a353cb0b84dff219854a7e14b5d9d61fd613e5d3148eaa8a666a",
+      "max_abs_320_vs_h": 0.0,
+      "prediction_384_sha256": "ec3869a28fd46132f5adad8fc86fee81a4a8e10806a8929726b5f2bbfe8dbb0f",
+      "seconds": 10.86011552810669
+    },
+    {
+      "member": "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "fold": 1,
+      "checkpoint_sha256": "a4370fa2bd74bd2be055516028a21f48050ddad2fc4c52224b38f778d022120c",
+      "source_record": {
+        "member": "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+        "short": "t02",
+        "fold": 1,
+        "arm": "baseline",
+        "path": "tests/gpt_h_configs/t02_f1_baseline.json",
+        "config_sha256": "1b6849c2b16ceeb7e249487d045feb6811dfed65335d3f9c1f1e5327bb216a2e",
+        "production_epoch": 6,
+        "schedule_epochs": 8,
+        "checkpoint": "results/gpt_20261030_h/baseline/fold1/t02/epoch_06.pth",
+        "checkpoint_sha256": "a4370fa2bd74bd2be055516028a21f48050ddad2fc4c52224b38f778d022120c",
+        "prediction_sha256": "542178129a092b5f5ab9f2c0bfb0f6a9c4887d83ea3c078a9f3d169ce8ee10f7",
+        "minutes": 7.507477343082428,
+        "initial_state_sha256": "cc19888e48b4a8fcf246da8dc478979f54453438b99a593b230c24092839a6c3",
+        "order_sha256": "f92f666924401098a89070a0071515a8f5210a6e1d1fc8d80d220c6933973f6b",
+        "train_images": 20392,
+        "gpu": "NVIDIA GeForce RTX 5090",
+        "job": "122023"
+      },
+      "patient_overlap": 0,
+      "prediction_320_sha256": "bcc0aa8653f92dd175c774024fa0bd2995b104df2e27a6c754ecd3380966a74a",
+      "max_abs_320_vs_h": 0.0,
+      "prediction_384_sha256": "e4c755ec24077d8dc8ed29bc96efb603af41e448c4cb98a4961b80b40cd83e70",
+      "seconds": 16.011675596237183
+    },
+    {
+      "member": "w02_convnextbase_full_e10_grouped_hflip_s7",
+      "fold": 1,
+      "checkpoint_sha256": "f85901674fd87a7f87b822107b3231a8cdba59c21ae91b136e91f68427821597",
+      "source_record": {
+        "member": "w02_convnextbase_full_e10_grouped_hflip_s7",
+        "short": "w02",
+        "fold": 1,
+        "arm": "baseline",
+        "path": "tests/gpt_h_configs/w02_f1_baseline.json",
+        "config_sha256": "c777f116e32af9c7f106bb86118c404938933b8893eb38e92f13b8eb6319d9a6",
+        "production_epoch": 6,
+        "schedule_epochs": 10,
+        "checkpoint": "results/gpt_20261030_h/baseline/fold1/w02/epoch_06.pth",
+        "checkpoint_sha256": "f85901674fd87a7f87b822107b3231a8cdba59c21ae91b136e91f68427821597",
+        "prediction_sha256": "19fa627902d7addfb0fb3a4fe0c6fbd7d1a5a517fba08d59c3fbc633fdbc6608",
+        "minutes": 8.363755643367767,
+        "initial_state_sha256": "ef300b125ffb0ec76428a43b7757d1a5a04fa75e4c11c5bf4188b6c5c1ed29a8",
+        "order_sha256": "f92f666924401098a89070a0071515a8f5210a6e1d1fc8d80d220c6933973f6b",
+        "train_images": 20392,
+        "gpu": "NVIDIA GeForce RTX 5090",
+        "job": "122023"
+      },
+      "patient_overlap": 0,
+      "prediction_320_sha256": "6f337222c236c297d3461db450446b1416701bd7e65e292c87803313777e196a",
+      "max_abs_320_vs_h": 0.0,
+      "prediction_384_sha256": "265bb0e1f15b151c5987b4396706cd8c318d092d9918fece75fabd7d6a1845fd",
+      "seconds": 17.396761655807495
+    },
+    {
+      "member": "g04_densenet201_320_e10_s42_full",
+      "fold": 2,
+      "checkpoint_sha256": "e54b452a55ca200841d8af41c7914c676751be856f158f6f16ee038d6970ef36",
+      "source_record": {
+        "member": "g04_densenet201_320_e10_s42_full",
+        "short": "g04",
+        "fold": 2,
+        "arm": "baseline",
+        "path": "tests/gpt_h_configs/g04_f2_baseline.json",
+        "config_sha256": "38d631aaae2e8a3c6ac9da71421d0cf5654870def92b4b40e2fcce05b257ab9f",
+        "production_epoch": 4,
+        "schedule_epochs": 10,
+        "checkpoint": "results/gpt_20261030_h/baseline/fold2/g04/epoch_04.pth",
+        "checkpoint_sha256": "e54b452a55ca200841d8af41c7914c676751be856f158f6f16ee038d6970ef36",
+        "prediction_sha256": "edc1ea700528cd5215cc13d536dbdd9385509337fd64a6c40b6b2aeba0c73709",
+        "minutes": 5.384759386380513,
+        "initial_state_sha256": "884a01b632d3a3b68ef4e9067df15df902c2693a6daa913b16bc8c22e95facb1",
+        "order_sha256": "cceb510bb4b2d82003428a0c5b9c076d870bac1686168e868cf4aff4b38a6670",
+        "train_images": 20274,
+        "gpu": "NVIDIA GeForce RTX 5090",
+        "job": "122024"
+      },
+      "patient_overlap": 0,
+      "prediction_320_sha256": "5c64a07860d8d459cc9227bfe1ed43fcdfa68c59fc610ba3897a52cac0248398",
+      "max_abs_320_vs_h": 0.0,
+      "prediction_384_sha256": "d4ecf1f9417c7d0f66c47702d33a8477eae22fe4afeeafd977b5b613aa3d8f7e",
+      "seconds": 20.145495891571045
+    },
+    {
+      "member": "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+      "fold": 2,
+      "checkpoint_sha256": "f795eb93bb3106b0a0347e251cb2c8119bb68ffc16eab09d4e172d53b147bc00",
+      "source_record": {
+        "member": "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+        "short": "i05",
+        "fold": 2,
+        "arm": "baseline",
+        "path": "tests/gpt_h_configs/i05_f2_baseline.json",
+        "config_sha256": "029e9f04062499493fd087cac9952f5ab2cacb26ff930759f36a32aa7255d2e8",
+        "production_epoch": 6,
+        "schedule_epochs": 6,
+        "checkpoint": "results/gpt_20261030_h/baseline/fold2/i05/epoch_06.pth",
+        "checkpoint_sha256": "f795eb93bb3106b0a0347e251cb2c8119bb68ffc16eab09d4e172d53b147bc00",
+        "prediction_sha256": "8c00de4985a2ab14bddbb6d041443919251145daac19621dfae4ee69df491573",
+        "minutes": 7.5917526642481485,
+        "initial_state_sha256": "cc19888e48b4a8fcf246da8dc478979f54453438b99a593b230c24092839a6c3",
+        "order_sha256": "85addaa9d6f51ef9bc6190d49a63d976daf1d03305d5108ed23cb46db2eef93d",
+        "train_images": 20274,
+        "gpu": "NVIDIA GeForce RTX 5090",
+        "job": "122024"
+      },
+      "patient_overlap": 0,
+      "prediction_320_sha256": "3ca095005ed81fc6261c72d3659baa816429a10b6c5a5c07323a67e9b4a7f5b0",
+      "max_abs_320_vs_h": 0.0,
+      "prediction_384_sha256": "0188bd567126d1eeade6adb64848388a3a301f1a1809a4a213bb683f372521c2",
+      "seconds": 20.909396409988403
+    },
+    {
+      "member": "k01_convnext_t_320_e25_s7_full",
+      "fold": 2,
+      "checkpoint_sha256": "00663bfee760ec6cd62a2f43b2c594b27fb41978725b07c6600f801c64569883",
+      "source_record": {
+        "member": "k01_convnext_t_320_e25_s7_full",
+        "short": "k01",
+        "fold": 2,
+        "arm": "baseline",
+        "path": "tests/gpt_h_configs/k01_f2_baseline.json",
+        "config_sha256": "6276a98d96a8b996929297f0aa1808d76e48a72cfc019c9d7cf6a87803c7e836",
+        "production_epoch": 7,
+        "schedule_epochs": 25,
+        "checkpoint": "results/gpt_20261030_h/baseline/fold2/k01/epoch_07.pth",
+        "checkpoint_sha256": "00663bfee760ec6cd62a2f43b2c594b27fb41978725b07c6600f801c64569883",
+        "prediction_sha256": "76ce592f43c868bfaa3e93a38158e2415b51911ac25ee783a400cfbfd85994fb",
+        "minutes": 4.735284543037414,
+        "initial_state_sha256": "bea82a3526d9fa43d849151c05ce4834e360b3324b42aebad7d70d3b0a41bc59",
+        "order_sha256": "273e140333d39fecd6018f74e296f903072ab17d89ea68510bb5b07221ddaa84",
+        "train_images": 20274,
+        "gpu": "NVIDIA GeForce RTX 5090",
+        "job": "122024"
+      },
+      "patient_overlap": 0,
+      "prediction_320_sha256": "9e8eefebbcdb725ec85419d9fc49c592d56bdad5dedb98c574fa54f594551f2b",
+      "max_abs_320_vs_h": 0.0,
+      "prediction_384_sha256": "c13bd8737cf36d614c0c63d9d16523e8b4c29bb694bf5a2e638ae6a838a0f250",
+      "seconds": 20.45848512649536
+    },
+    {
+      "member": "k04_convnext_s_320_e25_s42_full",
+      "fold": 2,
+      "checkpoint_sha256": "8e718c00668ac214b9a7b6f012e0a202196a535f37a08824679f78ed69f1b91e",
+      "source_record": {
+        "member": "k04_convnext_s_320_e25_s42_full",
+        "short": "k04",
+        "fold": 2,
+        "arm": "baseline",
+        "path": "tests/gpt_h_configs/k04_f2_baseline.json",
+        "config_sha256": "0e342e03e91c4241a34bf26902e2ec77d4ca4c6f867da80f85c9600abc16b7fa",
+        "production_epoch": 7,
+        "schedule_epochs": 25,
+        "checkpoint": "results/gpt_20261030_h/baseline/fold2/k04/epoch_07.pth",
+        "checkpoint_sha256": "8e718c00668ac214b9a7b6f012e0a202196a535f37a08824679f78ed69f1b91e",
+        "prediction_sha256": "3dbefeb719504014d80b44b632494e869c2b246cfaed27cf52d7ddcf46d3fc58",
+        "minutes": 6.596313917636872,
+        "initial_state_sha256": "62ea705b8913f429f7820f017dbb33f03888cbf79d7c9f7c9532a5f546e12954",
+        "order_sha256": "a0e83f4d7f3045f2952bd634257cc0c451240ef6aae37d6f1eafd2ef57781aff",
+        "train_images": 20274,
+        "gpu": "NVIDIA GeForce RTX 5090",
+        "job": "122024"
+      },
+      "patient_overlap": 0,
+      "prediction_320_sha256": "3679be8488a11c1ebd26cb8ef7d0fec9e07929b7d31a32a2971f7f0e0f14fe9d",
+      "max_abs_320_vs_h": 0.0,
+      "prediction_384_sha256": "6b131fb4d3624d19a198f079849c8b3939471d092905d8f4c4f94e568ad1712e",
+      "seconds": 14.217931509017944
+    },
+    {
+      "member": "m02_convnext_t_ssl_320_e10_s42_full",
+      "fold": 2,
+      "checkpoint_sha256": "10426f30442b1d2faca2d5c39b1b81deab34f194fc16e7a041f95fdad22f2b2b",
+      "source_record": {
+        "member": "m02_convnext_t_ssl_320_e10_s42_full",
+        "short": "m02",
+        "fold": 2,
+        "arm": "baseline",
+        "path": "tests/gpt_h_configs/m02_f2_baseline.json",
+        "config_sha256": "008c756a2828aa48aae65f2a714a696dff63a353ed83caccd97c44733d1c086b",
+        "production_epoch": 5,
+        "schedule_epochs": 10,
+        "checkpoint": "results/gpt_20261030_h/baseline/fold2/m02/epoch_05.pth",
+        "checkpoint_sha256": "10426f30442b1d2faca2d5c39b1b81deab34f194fc16e7a041f95fdad22f2b2b",
+        "prediction_sha256": "7bac2fd0409e412297d02d694e5ea61d4769f6ed850444e351af86bf4388910a",
+        "minutes": 3.3892155329386395,
+        "initial_state_sha256": "21ea9168e4ba370940543e4287d9762f4ca178cea05388600ec7a24b59ab948a",
+        "order_sha256": "f253e0b2aa13a6d69dce330be5bf3442aab8657cb0125518b7a384b83a124958",
+        "train_images": 20274,
+        "gpu": "NVIDIA GeForce RTX 5090",
+        "job": "122024"
+      },
+      "patient_overlap": 0,
+      "prediction_320_sha256": "99d1450ba61d7f090911111820bffa909adc80d04082589cd1ad985c28389008",
+      "max_abs_320_vs_h": 0.0,
+      "prediction_384_sha256": "a455321ea7a4ba763f6dc88e97c9c00debfe2ed690d28eb87cfe389d7d3eecba",
+      "seconds": 10.96183705329895
+    },
+    {
+      "member": "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "fold": 2,
+      "checkpoint_sha256": "9c744747340f46c0380d24dc77667237bec308d1acb8a54663fb3ae7c19941f9",
+      "source_record": {
+        "member": "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+        "short": "t02",
+        "fold": 2,
+        "arm": "baseline",
+        "path": "tests/gpt_h_configs/t02_f2_baseline.json",
+        "config_sha256": "ba0b19dbf03f41deabb5444406c26ae15cb9f32c0de738c24bbb957089701254",
+        "production_epoch": 6,
+        "schedule_epochs": 8,
+        "checkpoint": "results/gpt_20261030_h/baseline/fold2/t02/epoch_06.pth",
+        "checkpoint_sha256": "9c744747340f46c0380d24dc77667237bec308d1acb8a54663fb3ae7c19941f9",
+        "prediction_sha256": "4d6a5e35c422229ab6b2deb43db96fdf175d36adddcd97966d91277ae44e1f0a",
+        "minutes": 7.49769329627355,
+        "initial_state_sha256": "cc19888e48b4a8fcf246da8dc478979f54453438b99a593b230c24092839a6c3",
+        "order_sha256": "85addaa9d6f51ef9bc6190d49a63d976daf1d03305d5108ed23cb46db2eef93d",
+        "train_images": 20274,
+        "gpu": "NVIDIA GeForce RTX 5090",
+        "job": "122024"
+      },
+      "patient_overlap": 0,
+      "prediction_320_sha256": "3b117791b843534f2be8c85679d7ab229b30531aab7a8dfb476b27586fb71e70",
+      "max_abs_320_vs_h": 0.0,
+      "prediction_384_sha256": "6cf87c94451c34aa38a80899c09ae81e319ddcad50f95742f316d8868f30e988",
+      "seconds": 16.46874237060547
+    },
+    {
+      "member": "w02_convnextbase_full_e10_grouped_hflip_s7",
+      "fold": 2,
+      "checkpoint_sha256": "a5e04938a9f861544e0b06934ed3e02c073725dddf7cae4763e4fe7ce539c2cf",
+      "source_record": {
+        "member": "w02_convnextbase_full_e10_grouped_hflip_s7",
+        "short": "w02",
+        "fold": 2,
+        "arm": "baseline",
+        "path": "tests/gpt_h_configs/w02_f2_baseline.json",
+        "config_sha256": "7a40cb6a68e60141c6c116d0ad7254f696a21d6dc14310c3df32358c3bfe5e51",
+        "production_epoch": 6,
+        "schedule_epochs": 10,
+        "checkpoint": "results/gpt_20261030_h/baseline/fold2/w02/epoch_06.pth",
+        "checkpoint_sha256": "a5e04938a9f861544e0b06934ed3e02c073725dddf7cae4763e4fe7ce539c2cf",
+        "prediction_sha256": "0efed2d85195fb76abe8bea76b9c4cb9fd3e157d7cddb8b405b22be7cb00fdd9",
+        "minutes": 8.370249056816101,
+        "initial_state_sha256": "ef300b125ffb0ec76428a43b7757d1a5a04fa75e4c11c5bf4188b6c5c1ed29a8",
+        "order_sha256": "85addaa9d6f51ef9bc6190d49a63d976daf1d03305d5108ed23cb46db2eef93d",
+        "train_images": 20274,
+        "gpu": "NVIDIA GeForce RTX 5090",
+        "job": "122024"
+      },
+      "patient_overlap": 0,
+      "prediction_320_sha256": "21a6db8cc88937a41efbc61e664478aa1cccce834fcd8317264657a6a4a523a5",
+      "max_abs_320_vs_h": 0.0,
+      "prediction_384_sha256": "21602b1a9c271c5c203d7d8ea014a17ca59dad18a310a42a46cc08ee30619a7e",
+      "seconds": 27.36094617843628
+    }
+  ],
+  "baseline_exact_match": true,
+  "job": "123624",
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "elapsed_seconds": 444.64867401123047,
+  "code_sha256": "9ef0e946a88dc847a8301255f6422ce09a0c1f310ced2698ba34c4f9f28044a1",
+  "caveat": "Exploratory reused OOF. No online inference. No test CSV generated."
+}

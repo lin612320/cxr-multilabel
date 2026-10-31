@@ -1,0 +1,1228 @@
+{
+  "candidates": {
+    "seven320": {
+      "pooled_macro": 0.8035647675409022,
+      "pooled_per_class": [
+        0.6708660572480621,
+        0.8387401982121792,
+        0.7932414271682217,
+        0.7172999634785453,
+        0.8758925519771762,
+        0.8009462732391363,
+        0.8062760939353952,
+        0.7453835966809927,
+        0.9066062017632119,
+        0.8803953117061003
+      ],
+      "folds": [
+        {
+          "fold": 0,
+          "macro": 0.8053206185895927,
+          "per_class": [
+            0.6755702779144122,
+            0.846296315801436,
+            0.7964359044852124,
+            0.7321470384037676,
+            0.8800169503094285,
+            0.7970871663059163,
+            0.8025620464502783,
+            0.737727475179067,
+            0.9021313906921324,
+            0.8832316203542753
+          ],
+          "studies": 6294,
+          "patients": 3685
+        },
+        {
+          "fold": 1,
+          "macro": 0.8042609271524039,
+          "per_class": [
+            0.6599417025835222,
+            0.84585016599796,
+            0.8114345296341066,
+            0.7068221105823986,
+            0.8711438700982803,
+            0.8016014872440987,
+            0.8068075312753427,
+            0.7487683836739933,
+            0.9112027445845353,
+            0.8790367458498005
+          ],
+          "studies": 6079,
+          "patients": 3685
+        },
+        {
+          "fold": 2,
+          "macro": 0.8045929108739378,
+          "per_class": [
+            0.6786454819944392,
+            0.82627134221295,
+            0.7929264936303564,
+            0.7143781553674461,
+            0.8769480744153173,
+            0.8059291666686521,
+            0.810058581133109,
+            0.7521173388017772,
+            0.9086162867106978,
+            0.8800381878046326
+          ],
+          "studies": 6140,
+          "patients": 3685
+        }
+      ],
+      "mean_fold_macro": 0.8047248188719781,
+      "mean_fold_per_class": [
+        0.6713858208307911,
+        0.8394726080041153,
+        0.800265642583225,
+        0.7177824347845374,
+        0.8760362982743422,
+        0.8015392734062224,
+        0.80647605295291,
+        0.7462043992182791,
+        0.9073168073291219,
+        0.8807688513362361
+      ],
+      "equal_patient_pooled_macro": 0.8218887975579957,
+      "equal_patient_per_class": [
+        0.6774092076077893,
+        0.8507741769240995,
+        0.8169765010586925,
+        0.7365429004235353,
+        0.9020252249872102,
+        0.8254646189473938,
+        0.8311731634925827,
+        0.763527934341379,
+        0.925645941633202,
+        0.8893483061640723
+      ],
+      "delta_vs_original_seven": 0.0,
+      "fold_deltas": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "equal_patient_delta": 0.0,
+      "bootstrap_vs_original": {
+        "replicates": 500,
+        "unit": "patient within each fixed fold; paired",
+        "mean_fold_macro_ci95": [
+          0.0,
+          0.0
+        ],
+        "per_class_ci95": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "caveat": "Exploratory: folds reused in earlier rounds, no correction for repeated research or recipe comparisons"
+      },
+      "strong_evidence_gate": false,
+      "table": {
+        "c1": [
+          "k01_convnext_t_320_e25_s7_full",
+          "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+          "w02_convnextbase_full_e10_grouped_hflip_s7"
+        ],
+        "c2": [
+          "g04_densenet201_320_e10_s42_full",
+          "i05_efficientnetv2s_full_e6_grouped_hflip_s7"
+        ],
+        "c3": [
+          "g04_densenet201_320_e10_s42_full",
+          "k01_convnext_t_320_e25_s7_full",
+          "k04_convnext_s_320_e25_s42_full"
+        ],
+        "c4": [
+          "k04_convnext_s_320_e25_s42_full",
+          "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+          "w02_convnextbase_full_e10_grouped_hflip_s7"
+        ],
+        "c5": [
+          "g04_densenet201_320_e10_s42_full",
+          "k01_convnext_t_320_e25_s7_full",
+          "m02_convnext_t_ssl_320_e10_s42_full",
+          "w02_convnextbase_full_e10_grouped_hflip_s7"
+        ],
+        "c6": [
+          "k04_convnext_s_320_e25_s42_full",
+          "m02_convnext_t_ssl_320_e10_s42_full",
+          "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+          "w02_convnextbase_full_e10_grouped_hflip_s7"
+        ],
+        "c7": [
+          "g04_densenet201_320_e10_s42_full",
+          "m02_convnext_t_ssl_320_e10_s42_full",
+          "w02_convnextbase_full_e10_grouped_hflip_s7"
+        ],
+        "c8": [
+          "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+          "k04_convnext_s_320_e25_s42_full",
+          "m02_convnext_t_ssl_320_e10_s42_full",
+          "t02_efficientnetv2s_full_e8_grouped_hflip_s7"
+        ],
+        "c9": [
+          "g04_densenet201_320_e10_s42_full",
+          "w02_convnextbase_full_e10_grouped_hflip_s7"
+        ],
+        "c10": [
+          "g04_densenet201_320_e10_s42_full",
+          "k01_convnext_t_320_e25_s7_full",
+          "w02_convnextbase_full_e10_grouped_hflip_s7"
+        ]
+      },
+      "resolution_by_member": {
+        "g04_densenet201_320_e10_s42_full": 320,
+        "i05_efficientnetv2s_full_e6_grouped_hflip_s7": 320,
+        "k01_convnext_t_320_e25_s7_full": 320,
+        "k04_convnext_s_320_e25_s42_full": 320,
+        "m02_convnext_t_ssl_320_e10_s42_full": 320,
+        "t02_efficientnetv2s_full_e8_grouped_hflip_s7": 320,
+        "w02_convnextbase_full_e10_grouped_hflip_s7": 320
+      }
+    },
+    "seven_eff384": {
+      "pooled_macro": 0.8033125629787552,
+      "pooled_per_class": [
+        0.6707685122897662,
+        0.8376623012042872,
+        0.7932414271682217,
+        0.7166862839672771,
+        0.8758925519771762,
+        0.8001406392915827,
+        0.8062760939353952,
+        0.7454563064845329,
+        0.9066062017632119,
+        0.8803953117061003
+      ],
+      "folds": [
+        {
+          "fold": 0,
+          "macro": 0.8047242426671714,
+          "per_class": [
+            0.6756167763157894,
+            0.8413630963699067,
+            0.7964359044852124,
+            0.7301163697861868,
+            0.8800169503094285,
+            0.7972291366041365,
+            0.8025620464502783,
+            0.7385391353043673,
+            0.9021313906921324,
+            0.8832316203542753
+          ],
+          "studies": 6294,
+          "patients": 3685
+        },
+        {
+          "fold": 1,
+          "macro": 0.8041158787529377,
+          "per_class": [
+            0.6557807452436119,
+            0.8517684791320957,
+            0.8114345296341066,
+            0.7052904621667544,
+            0.8711438700982803,
+            0.80114168149911,
+            0.8068075312753427,
+            0.7475519980457388,
+            0.9112027445845353,
+            0.8790367458498005
+          ],
+          "studies": 6079,
+          "patients": 3685
+        },
+        {
+          "fold": 2,
+          "macro": 0.8050081433396491,
+          "per_class": [
+            0.6826829492926965,
+            0.8239016127142262,
+            0.7929264936303564,
+            0.7167931186101831,
+            0.8769480744153173,
+            0.8054674111303257,
+            0.810058581133109,
+            0.7526487179549445,
+            0.9086162867106978,
+            0.8800381878046326
+          ],
+          "studies": 6140,
+          "patients": 3685
+        }
+      ],
+      "mean_fold_macro": 0.8046160882532526,
+      "mean_fold_per_class": [
+        0.6713601569506992,
+        0.8390110627387429,
+        0.800265642583225,
+        0.7173999835210414,
+        0.8760362982743422,
+        0.801279409744524,
+        0.80647605295291,
+        0.7462466171016836,
+        0.9073168073291219,
+        0.8807688513362361
+      ],
+      "equal_patient_pooled_macro": 0.8214040979656063,
+      "equal_patient_per_class": [
+        0.6739630295690563,
+        0.8488927058681796,
+        0.8169765010586925,
+        0.736315195227482,
+        0.9020252249872102,
+        0.8251807954501468,
+        0.8311731634925827,
+        0.7645201162054394,
+        0.925645941633202,
+        0.8893483061640723
+      ],
+      "delta_vs_original_seven": -0.00010873061872551659,
+      "fold_deltas": [
+        -0.0005963759224213439,
+        -0.00014504839946627435,
+        0.00041523246571129047
+      ],
+      "equal_patient_delta": -0.00048469959238939264,
+      "bootstrap_vs_original": {
+        "replicates": 500,
+        "unit": "patient within each fixed fold; paired",
+        "mean_fold_macro_ci95": [
+          -0.0006607169370608507,
+          0.00046311261663285877
+        ],
+        "per_class_ci95": [
+          [
+            -0.004191061278721854,
+            0.003962601620046863
+          ],
+          [
+            -0.003406481840226138,
+            0.0026946321922360758
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.0023219572736295443,
+            0.0014816849576875124
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.0009243948595932972,
+            0.00040739096274719863
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.0010840875590159005,
+            0.0012098019895493597
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "caveat": "Exploratory: folds reused in earlier rounds, no correction for repeated research or recipe comparisons"
+      },
+      "size_delta_vs_same_members": -0.00010873061872551659,
+      "bootstrap_size_effect": {
+        "replicates": 500,
+        "unit": "patient within each fixed fold; paired",
+        "mean_fold_macro_ci95": [
+          -0.0006607169370608507,
+          0.00046311261663285877
+        ],
+        "per_class_ci95": [
+          [
+            -0.004191061278721854,
+            0.003962601620046863
+          ],
+          [
+            -0.003406481840226138,
+            0.0026946321922360758
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.0023219572736295443,
+            0.0014816849576875124
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.0009243948595932972,
+            0.00040739096274719863
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.0010840875590159005,
+            0.0012098019895493597
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "caveat": "Exploratory: folds reused in earlier rounds, no correction for repeated research or recipe comparisons"
+      },
+      "strong_evidence_gate": false,
+      "table": {
+        "c1": [
+          "k01_convnext_t_320_e25_s7_full",
+          "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+          "w02_convnextbase_full_e10_grouped_hflip_s7"
+        ],
+        "c2": [
+          "g04_densenet201_320_e10_s42_full",
+          "i05_efficientnetv2s_full_e6_grouped_hflip_s7"
+        ],
+        "c3": [
+          "g04_densenet201_320_e10_s42_full",
+          "k01_convnext_t_320_e25_s7_full",
+          "k04_convnext_s_320_e25_s42_full"
+        ],
+        "c4": [
+          "k04_convnext_s_320_e25_s42_full",
+          "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+          "w02_convnextbase_full_e10_grouped_hflip_s7"
+        ],
+        "c5": [
+          "g04_densenet201_320_e10_s42_full",
+          "k01_convnext_t_320_e25_s7_full",
+          "m02_convnext_t_ssl_320_e10_s42_full",
+          "w02_convnextbase_full_e10_grouped_hflip_s7"
+        ],
+        "c6": [
+          "k04_convnext_s_320_e25_s42_full",
+          "m02_convnext_t_ssl_320_e10_s42_full",
+          "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+          "w02_convnextbase_full_e10_grouped_hflip_s7"
+        ],
+        "c7": [
+          "g04_densenet201_320_e10_s42_full",
+          "m02_convnext_t_ssl_320_e10_s42_full",
+          "w02_convnextbase_full_e10_grouped_hflip_s7"
+        ],
+        "c8": [
+          "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+          "k04_convnext_s_320_e25_s42_full",
+          "m02_convnext_t_ssl_320_e10_s42_full",
+          "t02_efficientnetv2s_full_e8_grouped_hflip_s7"
+        ],
+        "c9": [
+          "g04_densenet201_320_e10_s42_full",
+          "w02_convnextbase_full_e10_grouped_hflip_s7"
+        ],
+        "c10": [
+          "g04_densenet201_320_e10_s42_full",
+          "k01_convnext_t_320_e25_s7_full",
+          "w02_convnextbase_full_e10_grouped_hflip_s7"
+        ]
+      },
+      "resolution_by_member": {
+        "g04_densenet201_320_e10_s42_full": 320,
+        "i05_efficientnetv2s_full_e6_grouped_hflip_s7": 384,
+        "k01_convnext_t_320_e25_s7_full": 320,
+        "k04_convnext_s_320_e25_s42_full": 320,
+        "m02_convnext_t_ssl_320_e10_s42_full": 320,
+        "t02_efficientnetv2s_full_e8_grouped_hflip_s7": 384,
+        "w02_convnextbase_full_e10_grouped_hflip_s7": 320
+      }
+    },
+    "six320": {
+      "pooled_macro": 0.803436572430113,
+      "pooled_per_class": [
+        0.673619422077349,
+        0.8387401982121792,
+        0.7914299715283132,
+        0.7172999634785453,
+        0.8740726006658673,
+        0.8009462732391363,
+        0.8062760939353952,
+        0.7453835966809927,
+        0.9066062017632119,
+        0.8799914027201403
+      ],
+      "folds": [
+        {
+          "fold": 0,
+          "macro": 0.8048155961680905,
+          "per_class": [
+            0.6758492683226758,
+            0.846296315801436,
+            0.7945384384852965,
+            0.7321470384037676,
+            0.8776486849290135,
+            0.7970871663059163,
+            0.8025620464502783,
+            0.737727475179067,
+            0.9021313906921324,
+            0.8821681371113222
+          ],
+          "studies": 6294,
+          "patients": 3685
+        },
+        {
+          "fold": 1,
+          "macro": 0.8054269186665584,
+          "per_class": [
+            0.6685480455417424,
+            0.84585016599796,
+            0.8148368996910915,
+            0.7068221105823986,
+            0.8716768577597517,
+            0.8016014872440987,
+            0.8068075312753427,
+            0.7487683836739933,
+            0.9112027445845353,
+            0.8781549603146698
+          ],
+          "studies": 6079,
+          "patients": 3685
+        },
+        {
+          "fold": 2,
+          "macro": 0.8041808683106397,
+          "per_class": [
+            0.677766382815955,
+            0.82627134221295,
+            0.7883501600926495,
+            0.7143781553674461,
+            0.8775944932683085,
+            0.8059291666686521,
+            0.810058581133109,
+            0.7521173388017772,
+            0.9086162867106978,
+            0.8807267760348522
+          ],
+          "studies": 6140,
+          "patients": 3685
+        }
+      ],
+      "mean_fold_macro": 0.8048077943817629,
+      "mean_fold_per_class": [
+        0.6740545655601244,
+        0.8394726080041153,
+        0.7992418327563459,
+        0.7177824347845374,
+        0.8756400119856913,
+        0.8015392734062224,
+        0.80647605295291,
+        0.7462043992182791,
+        0.9073168073291219,
+        0.8803499578202815
+      ],
+      "equal_patient_pooled_macro": 0.8218742847484686,
+      "equal_patient_per_class": [
+        0.6801775300448744,
+        0.8507741769240995,
+        0.8160507634619338,
+        0.7365429004235353,
+        0.9005134443398575,
+        0.8254646189473938,
+        0.8311731634925827,
+        0.763527934341379,
+        0.925645941633202,
+        0.8888723738758278
+      ],
+      "delta_vs_original_seven": 8.29755097847551e-05,
+      "fold_deltas": [
+        -0.0005050224215021881,
+        0.0011659915141544186,
+        -0.0004120425632980762
+      ],
+      "equal_patient_delta": -1.4512809527134074e-05,
+      "bootstrap_vs_original": {
+        "replicates": 500,
+        "unit": "patient within each fixed fold; paired",
+        "mean_fold_macro_ci95": [
+          -0.0006099661964854917,
+          0.000758110915451741
+        ],
+        "per_class_ci95": [
+          [
+            -0.0033864973979828876,
+            0.008425133360130994
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.0042835419331626315,
+            0.0018771698085477066
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.0013384915060757185,
+            0.0005585871561422548
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.0012209359186595731,
+            0.00042213442245790347
+          ]
+        ],
+        "caveat": "Exploratory: folds reused in earlier rounds, no correction for repeated research or recipe comparisons"
+      },
+      "strong_evidence_gate": false,
+      "table": {
+        "c1": [
+          "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+          "w02_convnextbase_full_e10_grouped_hflip_s7"
+        ],
+        "c2": [
+          "g04_densenet201_320_e10_s42_full",
+          "i05_efficientnetv2s_full_e6_grouped_hflip_s7"
+        ],
+        "c3": [
+          "g04_densenet201_320_e10_s42_full",
+          "k04_convnext_s_320_e25_s42_full"
+        ],
+        "c4": [
+          "k04_convnext_s_320_e25_s42_full",
+          "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+          "w02_convnextbase_full_e10_grouped_hflip_s7"
+        ],
+        "c5": [
+          "g04_densenet201_320_e10_s42_full",
+          "m02_convnext_t_ssl_320_e10_s42_full",
+          "w02_convnextbase_full_e10_grouped_hflip_s7"
+        ],
+        "c6": [
+          "k04_convnext_s_320_e25_s42_full",
+          "m02_convnext_t_ssl_320_e10_s42_full",
+          "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+          "w02_convnextbase_full_e10_grouped_hflip_s7"
+        ],
+        "c7": [
+          "g04_densenet201_320_e10_s42_full",
+          "m02_convnext_t_ssl_320_e10_s42_full",
+          "w02_convnextbase_full_e10_grouped_hflip_s7"
+        ],
+        "c8": [
+          "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+          "k04_convnext_s_320_e25_s42_full",
+          "m02_convnext_t_ssl_320_e10_s42_full",
+          "t02_efficientnetv2s_full_e8_grouped_hflip_s7"
+        ],
+        "c9": [
+          "g04_densenet201_320_e10_s42_full",
+          "w02_convnextbase_full_e10_grouped_hflip_s7"
+        ],
+        "c10": [
+          "g04_densenet201_320_e10_s42_full",
+          "w02_convnextbase_full_e10_grouped_hflip_s7"
+        ]
+      },
+      "resolution_by_member": {
+        "g04_densenet201_320_e10_s42_full": 320,
+        "i05_efficientnetv2s_full_e6_grouped_hflip_s7": 320,
+        "k04_convnext_s_320_e25_s42_full": 320,
+        "m02_convnext_t_ssl_320_e10_s42_full": 320,
+        "t02_efficientnetv2s_full_e8_grouped_hflip_s7": 320,
+        "w02_convnextbase_full_e10_grouped_hflip_s7": 320
+      }
+    },
+    "six_eff384": {
+      "pooled_macro": 0.8031873872236537,
+      "pooled_per_class": [
+        0.6735520706759277,
+        0.8376623012042872,
+        0.7914299715283132,
+        0.7166862839672771,
+        0.8740726006658673,
+        0.8001406392915827,
+        0.8062760939353952,
+        0.7454563064845329,
+        0.9066062017632119,
+        0.8799914027201403
+      ],
+      "folds": [
+        {
+          "fold": 0,
+          "macro": 0.8041054336618032,
+          "per_class": [
+            0.6747579008853911,
+            0.8413630963699067,
+            0.7945384384852965,
+            0.7301163697861868,
+            0.8776486849290135,
+            0.7972291366041365,
+            0.8025620464502783,
+            0.7385391353043673,
+            0.9021313906921324,
+            0.8821681371113222
+          ],
+          "studies": 6294,
+          "patients": 3685
+        },
+        {
+          "fold": 1,
+          "macro": 0.8052965276659645,
+          "per_class": [
+            0.6645336621905545,
+            0.8517684791320957,
+            0.8148368996910915,
+            0.7052904621667544,
+            0.8716768577597517,
+            0.80114168149911,
+            0.8068075312753427,
+            0.7475519980457388,
+            0.9112027445845353,
+            0.8781549603146698
+          ],
+          "studies": 6079,
+          "patients": 3685
+        },
+        {
+          "fold": 2,
+          "macro": 0.8047349146437982,
+          "per_class": [
+            0.6831919887886853,
+            0.8239016127142262,
+            0.7883501600926495,
+            0.7167931186101831,
+            0.8775944932683085,
+            0.8054674111303257,
+            0.810058581133109,
+            0.7526487179549445,
+            0.9086162867106978,
+            0.8807267760348522
+          ],
+          "studies": 6140,
+          "patients": 3685
+        }
+      ],
+      "mean_fold_macro": 0.804712291990522,
+      "mean_fold_per_class": [
+        0.6741611839548769,
+        0.8390110627387429,
+        0.7992418327563459,
+        0.7173999835210414,
+        0.8756400119856913,
+        0.801279409744524,
+        0.80647605295291,
+        0.7462466171016836,
+        0.9073168073291219,
+        0.8803499578202815
+      ],
+      "equal_patient_pooled_macro": 0.8212827855129653,
+      "equal_patient_per_class": [
+        0.675663355575002,
+        0.8488927058681796,
+        0.8160507634619338,
+        0.736315195227482,
+        0.9005134443398575,
+        0.8251807954501468,
+        0.8311731634925827,
+        0.7645201162054394,
+        0.925645941633202,
+        0.8888723738758278
+      ],
+      "delta_vs_original_seven": -1.2526881456143002e-05,
+      "fold_deltas": [
+        -0.0012151849277894922,
+        0.0010356005135605528,
+        0.0001420037698603993
+      ],
+      "equal_patient_delta": -0.000606012045030413,
+      "bootstrap_vs_original": {
+        "replicates": 500,
+        "unit": "patient within each fixed fold; paired",
+        "mean_fold_macro_ci95": [
+          -0.0008830036339236215,
+          0.0008884049615784958
+        ],
+        "per_class_ci95": [
+          [
+            -0.004160168192454026,
+            0.009896696050580864
+          ],
+          [
+            -0.003406481840226138,
+            0.0026946321922360758
+          ],
+          [
+            -0.0042835419331626315,
+            0.0018771698085477066
+          ],
+          [
+            -0.0023219572736295443,
+            0.0014816849576875124
+          ],
+          [
+            -0.0013384915060757185,
+            0.0005585871561422548
+          ],
+          [
+            -0.0009243948595932972,
+            0.00040739096274719863
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.0010840875590159005,
+            0.0012098019895493597
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.0012209359186595731,
+            0.00042213442245790347
+          ]
+        ],
+        "caveat": "Exploratory: folds reused in earlier rounds, no correction for repeated research or recipe comparisons"
+      },
+      "size_delta_vs_same_members": -9.55023912408981e-05,
+      "bootstrap_size_effect": {
+        "replicates": 500,
+        "unit": "patient within each fixed fold; paired",
+        "mean_fold_macro_ci95": [
+          -0.0007679472605972976,
+          0.000561964585374495
+        ],
+        "per_class_ci95": [
+          [
+            -0.00497697219585235,
+            0.00519727824682941
+          ],
+          [
+            -0.003406481840226138,
+            0.0026946321922360758
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.0023219572736295443,
+            0.0014816849576875124
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.0009243948595932972,
+            0.00040739096274719863
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.0010840875590159005,
+            0.0012098019895493597
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "caveat": "Exploratory: folds reused in earlier rounds, no correction for repeated research or recipe comparisons"
+      },
+      "strong_evidence_gate": false,
+      "table": {
+        "c1": [
+          "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+          "w02_convnextbase_full_e10_grouped_hflip_s7"
+        ],
+        "c2": [
+          "g04_densenet201_320_e10_s42_full",
+          "i05_efficientnetv2s_full_e6_grouped_hflip_s7"
+        ],
+        "c3": [
+          "g04_densenet201_320_e10_s42_full",
+          "k04_convnext_s_320_e25_s42_full"
+        ],
+        "c4": [
+          "k04_convnext_s_320_e25_s42_full",
+          "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+          "w02_convnextbase_full_e10_grouped_hflip_s7"
+        ],
+        "c5": [
+          "g04_densenet201_320_e10_s42_full",
+          "m02_convnext_t_ssl_320_e10_s42_full",
+          "w02_convnextbase_full_e10_grouped_hflip_s7"
+        ],
+        "c6": [
+          "k04_convnext_s_320_e25_s42_full",
+          "m02_convnext_t_ssl_320_e10_s42_full",
+          "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+          "w02_convnextbase_full_e10_grouped_hflip_s7"
+        ],
+        "c7": [
+          "g04_densenet201_320_e10_s42_full",
+          "m02_convnext_t_ssl_320_e10_s42_full",
+          "w02_convnextbase_full_e10_grouped_hflip_s7"
+        ],
+        "c8": [
+          "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+          "k04_convnext_s_320_e25_s42_full",
+          "m02_convnext_t_ssl_320_e10_s42_full",
+          "t02_efficientnetv2s_full_e8_grouped_hflip_s7"
+        ],
+        "c9": [
+          "g04_densenet201_320_e10_s42_full",
+          "w02_convnextbase_full_e10_grouped_hflip_s7"
+        ],
+        "c10": [
+          "g04_densenet201_320_e10_s42_full",
+          "w02_convnextbase_full_e10_grouped_hflip_s7"
+        ]
+      },
+      "resolution_by_member": {
+        "g04_densenet201_320_e10_s42_full": 320,
+        "i05_efficientnetv2s_full_e6_grouped_hflip_s7": 384,
+        "k04_convnext_s_320_e25_s42_full": 320,
+        "m02_convnext_t_ssl_320_e10_s42_full": 320,
+        "t02_efficientnetv2s_full_e8_grouped_hflip_s7": 384,
+        "w02_convnextbase_full_e10_grouped_hflip_s7": 320
+      }
+    }
+  },
+  "sources": [
+    {
+      "member": "g04_densenet201_320_e10_s42_full",
+      "size": 320,
+      "fold": 0,
+      "sha256": "991f0cb54d70c9a77e9ced0e37bfcd979cb5978f2713616d6fe66647dfb1b2eb"
+    },
+    {
+      "member": "g04_densenet201_320_e10_s42_full",
+      "size": 320,
+      "fold": 1,
+      "sha256": "f5522a1faa394c039078161fce4fffdd73887fbce870163fdfa61717b3ff06b8"
+    },
+    {
+      "member": "g04_densenet201_320_e10_s42_full",
+      "size": 320,
+      "fold": 2,
+      "sha256": "5c64a07860d8d459cc9227bfe1ed43fcdfa68c59fc610ba3897a52cac0248398"
+    },
+    {
+      "member": "g04_densenet201_320_e10_s42_full",
+      "size": 384,
+      "fold": 0,
+      "sha256": "8071c014c35ceb9d3c3d9309fdaded59c6b637c29f3e36d7ced964ba7f72e3ae"
+    },
+    {
+      "member": "g04_densenet201_320_e10_s42_full",
+      "size": 384,
+      "fold": 1,
+      "sha256": "c5bddc99205196101711075c13c0719d8aba3f31bd64d4867b32b523a53db3f0"
+    },
+    {
+      "member": "g04_densenet201_320_e10_s42_full",
+      "size": 384,
+      "fold": 2,
+      "sha256": "d4ecf1f9417c7d0f66c47702d33a8477eae22fe4afeeafd977b5b613aa3d8f7e"
+    },
+    {
+      "member": "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+      "size": 320,
+      "fold": 0,
+      "sha256": "3a20b4bd8aeeba8123e74bc37f67acb64df1e0c9d953c83e2c003e4ac68fc935"
+    },
+    {
+      "member": "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+      "size": 320,
+      "fold": 1,
+      "sha256": "28dcb3193e6ed7c0a2d51c0b7870b0e5839dedbd7b1df861c3a63f9a5a8b1dfe"
+    },
+    {
+      "member": "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+      "size": 320,
+      "fold": 2,
+      "sha256": "3ca095005ed81fc6261c72d3659baa816429a10b6c5a5c07323a67e9b4a7f5b0"
+    },
+    {
+      "member": "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+      "size": 384,
+      "fold": 0,
+      "sha256": "db4832ccc3e146f8c502090f20169296b3d100ea00936874a54b1efbe1438f7a"
+    },
+    {
+      "member": "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+      "size": 384,
+      "fold": 1,
+      "sha256": "ed2adc7b02f47812c2b657b278cb398ded9d054d9ec30e514d7f862bffb35512"
+    },
+    {
+      "member": "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+      "size": 384,
+      "fold": 2,
+      "sha256": "0188bd567126d1eeade6adb64848388a3a301f1a1809a4a213bb683f372521c2"
+    },
+    {
+      "member": "k01_convnext_t_320_e25_s7_full",
+      "size": 320,
+      "fold": 0,
+      "sha256": "762cc7bec01e0d9400fd106c6b3a42c619cc1bc3aa42bf9564806e4881d0cf9b"
+    },
+    {
+      "member": "k01_convnext_t_320_e25_s7_full",
+      "size": 320,
+      "fold": 1,
+      "sha256": "54bfe37aca0be000e0ee0a3d4dddfa6fd5767ae99db0d5a03ea138007f102304"
+    },
+    {
+      "member": "k01_convnext_t_320_e25_s7_full",
+      "size": 320,
+      "fold": 2,
+      "sha256": "9e8eefebbcdb725ec85419d9fc49c592d56bdad5dedb98c574fa54f594551f2b"
+    },
+    {
+      "member": "k01_convnext_t_320_e25_s7_full",
+      "size": 384,
+      "fold": 0,
+      "sha256": "eea1dfa1b2e33254d5312a014b2f6678b264322557dfae8d47ce4ac3d3fd050f"
+    },
+    {
+      "member": "k01_convnext_t_320_e25_s7_full",
+      "size": 384,
+      "fold": 1,
+      "sha256": "7f78a131130ca6827f523504b191791c8b62838a0d67f6d887e19b1a1bcb8015"
+    },
+    {
+      "member": "k01_convnext_t_320_e25_s7_full",
+      "size": 384,
+      "fold": 2,
+      "sha256": "c13bd8737cf36d614c0c63d9d16523e8b4c29bb694bf5a2e638ae6a838a0f250"
+    },
+    {
+      "member": "k04_convnext_s_320_e25_s42_full",
+      "size": 320,
+      "fold": 0,
+      "sha256": "578ac5cd6b9bc7eb525cf29119205fb6bdfd7c4783132d36145e0b03599d1873"
+    },
+    {
+      "member": "k04_convnext_s_320_e25_s42_full",
+      "size": 320,
+      "fold": 1,
+      "sha256": "13326135bb94de7abb9fa077910339f3d91bfa7c13f2d44060580e7ac0a919e3"
+    },
+    {
+      "member": "k04_convnext_s_320_e25_s42_full",
+      "size": 320,
+      "fold": 2,
+      "sha256": "3679be8488a11c1ebd26cb8ef7d0fec9e07929b7d31a32a2971f7f0e0f14fe9d"
+    },
+    {
+      "member": "k04_convnext_s_320_e25_s42_full",
+      "size": 384,
+      "fold": 0,
+      "sha256": "1fced6d58e34c9e94325343d05fab0318445bd982229d251b4704be9470e3366"
+    },
+    {
+      "member": "k04_convnext_s_320_e25_s42_full",
+      "size": 384,
+      "fold": 1,
+      "sha256": "20483ea145810367689c69b9a227052dcecd5d937cee1c30c2acd2806068f799"
+    },
+    {
+      "member": "k04_convnext_s_320_e25_s42_full",
+      "size": 384,
+      "fold": 2,
+      "sha256": "6b131fb4d3624d19a198f079849c8b3939471d092905d8f4c4f94e568ad1712e"
+    },
+    {
+      "member": "m02_convnext_t_ssl_320_e10_s42_full",
+      "size": 320,
+      "fold": 0,
+      "sha256": "4ce9e0bf90764eb794d1df281ead8bd323e606869ffe696d584667e83724ff46"
+    },
+    {
+      "member": "m02_convnext_t_ssl_320_e10_s42_full",
+      "size": 320,
+      "fold": 1,
+      "sha256": "dc1cc2e3ab04a353cb0b84dff219854a7e14b5d9d61fd613e5d3148eaa8a666a"
+    },
+    {
+      "member": "m02_convnext_t_ssl_320_e10_s42_full",
+      "size": 320,
+      "fold": 2,
+      "sha256": "99d1450ba61d7f090911111820bffa909adc80d04082589cd1ad985c28389008"
+    },
+    {
+      "member": "m02_convnext_t_ssl_320_e10_s42_full",
+      "size": 384,
+      "fold": 0,
+      "sha256": "78a1a1d7784dbc7fe9e335ccfd945f76b1aca344b574c398fdfa02d442895c25"
+    },
+    {
+      "member": "m02_convnext_t_ssl_320_e10_s42_full",
+      "size": 384,
+      "fold": 1,
+      "sha256": "ec3869a28fd46132f5adad8fc86fee81a4a8e10806a8929726b5f2bbfe8dbb0f"
+    },
+    {
+      "member": "m02_convnext_t_ssl_320_e10_s42_full",
+      "size": 384,
+      "fold": 2,
+      "sha256": "a455321ea7a4ba763f6dc88e97c9c00debfe2ed690d28eb87cfe389d7d3eecba"
+    },
+    {
+      "member": "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "size": 320,
+      "fold": 0,
+      "sha256": "c4817c66ebeca4515c3600b70c9398a41eace4e35cb535720606090f09b45df0"
+    },
+    {
+      "member": "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "size": 320,
+      "fold": 1,
+      "sha256": "bcc0aa8653f92dd175c774024fa0bd2995b104df2e27a6c754ecd3380966a74a"
+    },
+    {
+      "member": "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "size": 320,
+      "fold": 2,
+      "sha256": "3b117791b843534f2be8c85679d7ab229b30531aab7a8dfb476b27586fb71e70"
+    },
+    {
+      "member": "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "size": 384,
+      "fold": 0,
+      "sha256": "c6077a8fde57c553e363853d176c6e1f49375dc5e8c38dfb338ed04c52f78d03"
+    },
+    {
+      "member": "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "size": 384,
+      "fold": 1,
+      "sha256": "e4c755ec24077d8dc8ed29bc96efb603af41e448c4cb98a4961b80b40cd83e70"
+    },
+    {
+      "member": "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "size": 384,
+      "fold": 2,
+      "sha256": "6cf87c94451c34aa38a80899c09ae81e319ddcad50f95742f316d8868f30e988"
+    },
+    {
+      "member": "w02_convnextbase_full_e10_grouped_hflip_s7",
+      "size": 320,
+      "fold": 0,
+      "sha256": "b70c6101ef877f3b2967b7fa39042cb196667ef3b295a589608a184b672b4c99"
+    },
+    {
+      "member": "w02_convnextbase_full_e10_grouped_hflip_s7",
+      "size": 320,
+      "fold": 1,
+      "sha256": "6f337222c236c297d3461db450446b1416701bd7e65e292c87803313777e196a"
+    },
+    {
+      "member": "w02_convnextbase_full_e10_grouped_hflip_s7",
+      "size": 320,
+      "fold": 2,
+      "sha256": "21a6db8cc88937a41efbc61e664478aa1cccce834fcd8317264657a6a4a523a5"
+    },
+    {
+      "member": "w02_convnextbase_full_e10_grouped_hflip_s7",
+      "size": 384,
+      "fold": 0,
+      "sha256": "a6e626e03171e6110e1fb01daada256d3090bc5df75137a7c35f1a5e7990274e"
+    },
+    {
+      "member": "w02_convnextbase_full_e10_grouped_hflip_s7",
+      "size": 384,
+      "fold": 1,
+      "sha256": "265bb0e1f15b151c5987b4396706cd8c318d092d9918fece75fabd7d6a1845fd"
+    },
+    {
+      "member": "w02_convnextbase_full_e10_grouped_hflip_s7",
+      "size": 384,
+      "fold": 2,
+      "sha256": "21602b1a9c271c5c203d7d8ea014a17ca59dad18a310a42a46cc08ee30619a7e"
+    }
+  ],
+  "job": "123694",
+  "code_sha256": "7cf356ab6fe064e6f3af28be63eed97f25638743c7e07b2ce1df862cafa4d7bc",
+  "source_summary_sha256": "2f73e6c179367aba658552e8e98d425b7f8e0d990e48e18c5df79b38375ba5b5",
+  "caveat": "Exploratory; this fixed factorial was registered after the all384 result. No online prediction."
+}

@@ -1,0 +1,1 @@
+Diagnostic only, fixed before results: infer the21 H fold-trained checkpoints on official valid and compare original per-class/global/half fusion on that same859-study cohort. No model fitting, no test access, no additional candidate selection. Helps distinguish cohort disagreement from changing trained model sources; not causal proof.

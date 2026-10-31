@@ -1,0 +1,1 @@
+N2 fixed inference diagnostic: H21 fold weights with shared mean=.492905 std=.293502 batch32, full7 source FP32 weights batch32 then batch1, all autocastFP16/cache320, compare exact saved raw compact runtime. No fitting, no training, no candidate. Count actual grouped sampler batches. Guard 2026-11-01 00:35 CST.

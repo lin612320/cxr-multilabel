@@ -1,0 +1,18 @@
+{
+  "job": "124177",
+  "command": [
+    "sbatch",
+    "--parsable",
+    "--partition=Students",
+    "--qos=qos_stu_default",
+    "--nodelist=anode04",
+    "--cpus-per-task=4",
+    "--mem=16G",
+    "--time=00:20:00",
+    "--job-name=gpt_n_cached_fix",
+    "--output=results/gpt_20261031_n/cached_fix2_%j.log",
+    "--wrap",
+    "export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4; /home/scc/pb24010438/projects/cxr-venv/bin/python -u tests/gpt_n_cached_audit.py"
+  ],
+  "at": "2026-10-31T21:16:51.997813+08:00"
+}

@@ -15,8 +15,15 @@ def sha(p):
 def save(p,v):p.write_text(json.dumps(v,indent=2,allow_nan=False),encoding='utf-8')
 def fuse(ms,table):
     return np.stack([np.mean([ms[n][:,c] for n in table[f'c{c+1}']],axis=0,dtype=np.float64) for c in range(10)],axis=1).astype(np.float32)
-def summaries(y,ms,table):
+def summaries(y,ms,table,delivery=False):
     alltable={c:sorted(ms) for c in table};b=fuse(ms,table);g=fuse(ms,alltable);hh=.5*b.astype(float)+.5*g.astype(float)
+    if delivery:
+        predictions=[]
+        for tag in ['seven_global_int8','half_global_int8']:
+            cfg=json.load(open(M/'deploy'/tag/'model/candidate.json'))
+            pp=np.stack([ms[m['id']] for m in cfg['members']],axis=2).astype(float)
+            predictions.append((pp*np.asarray(cfg['weights'],dtype=float)[None]).sum(2))
+        g,hh=predictions
     auc={n:roc_auc_score(y,p,average=None) for n,p in [('original_table',b),('global',g),('half',hh)]}
     return dict(auc={n:dict(macro=float(a.mean()),per_class=a.tolist()) for n,a in auc.items()},
                 global_delta=float(np.mean(auc['global']-auc['original_table'])),half_delta=float(np.mean(auc['half']-auc['original_table'])),
@@ -52,11 +59,13 @@ def main():
     stages['heldout_oof_mean']=dict(global_delta=float(np.mean([s['global_delta'] for s in oof_reports])),half_delta=float(np.mean([s['half_delta'] for s in oof_reports])),folds=oof_reports)
     stages['fold_models_official_valid_mean']={k:float(np.mean([stages[f'fold{f}_official_valid'][k] for f in range(3)])) for k in ['global_delta','half_delta']}
     p=M/'deploy/raw_valid_resume_predictions.npz';d=np.load(p);sources.append(dict(path=str(p.relative_to(R)),sha256=sha(p)));ids=d['study_ids'];y=d['y'];full={n:d['original_'+n] for n in names};quant={n:d['quant_'+n] for n in names}
-    for k,ms in [('full_runtime_no_int8',full),('full_runtime_w02_int8',quant)]:stages[k]=summaries(y,ms,table);member_rows(k,-1,y,ms)
+    for k,ms in [('full_runtime_no_int8',full),('full_runtime_w02_int8',quant)]:stages[k]=summaries(y,ms,table,delivery=True);member_rows(k,-1,y,ms)
+    stages['full_runtime_float32_fusion_reference']=summaries(y,full,table)
     fixed_base=stages['full_runtime_no_int8']['auc']['original_table']['macro']
     qstage=stages['full_runtime_w02_int8'];qstage['fixed_unquant_baseline_comparison']={k: qstage['auc'][k]['macro']-fixed_base for k in ['original_table','global','half']}
     expected=json.load(open(M/'deploy/seven_global_int8/validation.json'));assert abs(stages['full_runtime_no_int8']['auc']['original_table']['macro']-expected['baseline_macro'])<1e-7
-    assert abs(stages['full_runtime_w02_int8']['auc']['global']['macro']-expected['candidate_macro'])<1e-7
+    assert abs(stages['full_runtime_w02_int8']['auc']['global']['macro']-expected['candidate_macro'])<1e-12
+    expected20=json.load(open(M/'deploy/half_global_int8/validation.json'));assert abs(qstage['auc']['half']['macro']-expected20['candidate_macro'])<1e-12
     swaps=[];correlations=[];mixed=[]
     for f,(fids,fy,fm) in enumerate(fold_valid):
         idx={s:i for i,s in enumerate(fids)};order=np.array([idx[s] for s in ids]);np.testing.assert_array_equal(fy[order],y);fm={n:p[order] for n,p in fm.items()}

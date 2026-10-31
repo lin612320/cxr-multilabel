@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/scc/pb24010438/projects/cxr-multilabel/tests/gpt_n_cached_audit.py", line 91, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/home/scc/pb24010438/projects/cxr-multilabel/tests/gpt_n_cached_audit.py", line 59, in main
+    assert abs(stages['full_runtime_w02_int8']['auc']['global']['macro']-expected['candidate_macro'])<1e-7
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

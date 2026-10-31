@@ -1,0 +1,1 @@
+Consistency assertion failed before training metadata audit: canonical float32 mean fusion differs from deployed float64 weighted sum. Repair exactly uses deployed candidate weights for full-runtime references; preserve arithmetic reference separately. No new training or candidate.

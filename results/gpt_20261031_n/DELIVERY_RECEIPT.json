@@ -1,0 +1,9 @@
+{
+  "file": "ROUND_N_HANDOFF_20261101.zip",
+  "bytes": 185797,
+  "sha256": "34274e19547bf607aa3cc43e41f4d315cc049a86c0f747ebb47526353d3ca081",
+  "result_commit": "fbd92ef9fc603b04ab758ad470c33e262b946728",
+  "manifest_sha256": "26686129f1ccb5f5ff99f3b3dcf99c05cbffec1f2c46527c43e7b4f7d096f69b",
+  "file_count": 111,
+  "decision": "HOLD"
+}

@@ -1,0 +1,1 @@
+Actual batch counts reconstructed from fixed samplers, not recorded successful nonzero optimizer updates. AMP skipped steps and zero-LR endpoint calls are not individually audited. Equal epochs still differ in training exposures/scheduled step counts, but no causal claim about generalization follows.

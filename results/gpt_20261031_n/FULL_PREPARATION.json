@@ -1,0 +1,7 @@
+{
+  "only_prepared": true,
+  "not_executed": true,
+  "requires": "ensemble_aware/PRODUCTION_REVIEW.json SHA-bound to complete positive OOF and explicit review",
+  "outputs": "full30344 matched control+aware, same-job 7-member official valid, no CSV",
+  "production_job_id": null
+}

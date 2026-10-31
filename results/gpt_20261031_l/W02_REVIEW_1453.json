@@ -1,0 +1,15 @@
+{
+  "result": "HOLD_w02_alone",
+  "mean_fold_delta": 2.690903478519413e-05,
+  "fold_deltas": [
+    -0.00032972616085047424,
+    0.00011451049338673247,
+    0.00029594277181921314
+  ],
+  "ci95": [
+    -0.0002347653266283062,
+    0.00031988548526142626
+  ],
+  "evidence_sha256": "41287b9b0e7cf1ebc5a003cae1fb5873035621d350a7d15611b0d7a7a15a409e",
+  "reason": "Near zero; mixed fold signs and CI spans zero. k04 and cumulative evaluation pending."
+}

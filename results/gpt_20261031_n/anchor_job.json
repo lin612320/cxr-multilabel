@@ -1,0 +1,20 @@
+{
+  "job": "124389",
+  "command": [
+    "sbatch",
+    "--parsable",
+    "--partition=Students",
+    "--qos=qos_stu_default",
+    "--nodelist=anode09",
+    "--gres=gpu:1",
+    "--cpus-per-task=4",
+    "--mem=16G",
+    "--time=01:30:00",
+    "--job-name=gptN5_anchor",
+    "--output=results/gpt_20261031_n/anchor_%j.log",
+    "--wrap",
+    "export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4; /home/scc/pb24010438/projects/cxr-venv/bin/python -u tests/gpt_n5_run.py"
+  ],
+  "source_commit": "a822924439ba0ca94a7a62d5b59dcbf98481e004",
+  "at": 1793458809.0199602
+}

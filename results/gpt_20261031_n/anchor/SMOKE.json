@@ -1,0 +1,12 @@
+{
+  "job": "124389",
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "batch_size": 32,
+  "size": 320,
+  "peak_allocated_bytes": 7140711936,
+  "rng_unchanged": true,
+  "finite_gradient": true,
+  "head_excluded": true,
+  "post_step_penalty": 0.002194496337324381,
+  "seconds": 13.146455764770508
+}

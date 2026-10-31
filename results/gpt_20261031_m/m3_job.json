@@ -1,0 +1,18 @@
+{
+  "job": "123844",
+  "command": [
+    "sbatch",
+    "--parsable",
+    "--partition=Students",
+    "--qos=qos_stu_default",
+    "--nodelist=anode04",
+    "--cpus-per-task=4",
+    "--mem=16G",
+    "--time=00:15:00",
+    "--job-name=gpt_m3_global",
+    "--output=results/gpt_20261031_m/m3_%j.log",
+    "--wrap",
+    "export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4; /home/scc/pb24010438/projects/cxr-venv/bin/python -u tests/gpt_m3_global.py"
+  ],
+  "at": "2026-10-31T18:23:04.560624"
+}

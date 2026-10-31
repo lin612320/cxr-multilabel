@@ -1,0 +1,22 @@
+{
+  "job": "123384",
+  "command": [
+    "sbatch",
+    "--parsable",
+    "--partition=Students",
+    "--qos=qos_stu_default",
+    "--nodelist=anode04",
+    "--gres=gpu:1",
+    "--cpus-per-task=4",
+    "--mem=16G",
+    "--time=01:10:00",
+    "--dependency=afterok:123186",
+    "--job-name=gpt_l3_bce1",
+    "--output=results/gpt_20261031_l/l3_run_%j.log",
+    "--wrap",
+    "export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4; /home/scc/pb24010438/projects/cxr-venv/bin/python -u tests/gpt_l3_run.py"
+  ],
+  "at": "2026-10-31T16:17:08.792144",
+  "source_commit": "0970ba59b93b74e1db46c878c93a2348c978e130",
+  "conditional": "only after L2 FINISHED, no production-worthy candidate, and 25-minute production reserve fits before17:20"
+}

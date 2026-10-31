@@ -1,0 +1,19 @@
+{
+  "job": "123168",
+  "command": [
+    "sbatch",
+    "--parsable",
+    "--partition=Students",
+    "--qos=qos_stu_default",
+    "--nodelist=anode04",
+    "--gres=gpu:1",
+    "--cpus-per-task=4",
+    "--mem=16G",
+    "--time=02:00:00",
+    "--job-name=gpt_l_style",
+    "--output=results/gpt_20261031_l/run_%j.log",
+    "--wrap",
+    "export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4; /home/scc/pb24010438/projects/cxr-venv/bin/python -u tests/gpt_l_run.py"
+  ],
+  "at": "2026-10-31T14:23:34.333081"
+}

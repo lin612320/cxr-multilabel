@@ -1,0 +1,45 @@
+==============================================================================
+RUN L_w02_0    device=cuda    seed=7
+==============================================================================
+  env: python=3.12.3 torch=2.10.0+cu128 torchvision=0.25.0+cu128 numpy=2.5.4
+       cuda=12.8 gpu=NVIDIA GeForce RTX 5090
+  config sha256 = 3b837658fd930bc313f2ce19a127b04a3883cd4c67fd5358db8d93b718610e0e
+  split  sha256 = 232805ca902431ded3756410f351fef03cbba78a0455da857a675df2fb824084
+  cfg.agg = mean
+  cfg.amp = True
+  cfg.batch_size = 32
+  cfg.cache_dir = ${CXR_CACHE_320}
+  cfg.data_dir = ${CXR_DATA}
+  cfg.epochs = 10
+  cfg.fold = 0
+  cfg.grouped_batch = True
+  cfg.h_patient_power = 0.0
+  cfg.h_stop_epoch = 6
+  cfg.head_lr_mult = 10.0
+  cfg.hflip = 0.5
+  cfg.l_mixstyle = {'p': 0.5, 'alpha': 0.1, 'eps': '1e-06', 'feature_indices': [1, 3]}
+  cfg.loss = bce
+  cfg.lr = 0.0001
+  cfg.model = convnext_base
+  cfg.norm_mean = 0.4925987767386652
+  cfg.norm_std = 0.29365948591699464
+  cfg.pos_weight = auto
+  cfg.pretrained = True
+  cfg.save_all_epochs = True
+  cfg.seed = 7
+  cfg.size = 320
+  cfg.valid_official = False
+  cfg.warmup_epochs = 1
+  cfg.weight_decay = 0.0001
+  cfg.workers = 3
+⚠️  归一化被覆盖：mean=0.4925987767386652 std=0.29365948591699464（不覆盖则用缓存统计值）
+训练增广: hflip=0.5
+        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+Traceback (most recent call last):
+  File "/home/scc/pb24010438/projects/cxr-multilabel/src/train.py[round_L_adapter]", line 1969, in <module>
+  File "/home/scc/pb24010438/projects/cxr-multilabel/src/train.py[round_L_adapter]", line 1144, in main
+  File "/home/scc/pb24010438/projects/cxr-multilabel/tests/gpt_l_train.py", line 67, in setup
+    assert cfg['l_mixstyle'] == SPEC
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+[INTERNAL] train.py 异常: AssertionError: 

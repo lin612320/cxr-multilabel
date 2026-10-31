@@ -28,7 +28,7 @@
   "l_mixstyle": {
     "p": 0.5,
     "alpha": 0.1,
-    "eps": 1e-06,
+    "eps": 0.000001,
     "feature_indices": [
       1,
       3

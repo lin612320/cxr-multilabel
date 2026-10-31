@@ -1,4 +1,7 @@
 import copy
+import json
+from pathlib import Path
+import yaml
 import random
 import unittest
 import numpy as np
@@ -7,6 +10,14 @@ from gpt_l_train import StyleHook, SPEC, adapted_source
 
 
 class TestStyleMix(unittest.TestCase):
+    def test_actual_config_loader(self):
+        paths = list((Path(__file__).parent / 'gpt_l_configs').glob('*.json'))
+        self.assertEqual(len(paths), 6)
+        for path in paths:
+            text = path.read_text()
+            self.assertEqual(yaml.safe_load(text), json.loads(text))
+            self.assertEqual(yaml.safe_load(text)['l_mixstyle'], SPEC)
+
     def test_eval_identity_and_no_rng_consumption(self):
         module = torch.nn.Identity().eval()
         hook = StyleHook(7, p=1)

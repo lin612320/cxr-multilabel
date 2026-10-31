@@ -1,0 +1,13 @@
+{
+  "at": "2026-10-31T14:24:02.615288",
+  "deadline_cst": "2026-10-31 18:00",
+  "compute_guard_cst": "17:20",
+  "cleanup_cst": "17:40",
+  "regression_job": 123160,
+  "training_job": 123168,
+  "source_commit": "6d2bfaf28f8c17e3e670880e889f8868f2e09f61",
+  "status": "RUNNING_OR_QUEUED_NOT_COMPLETE",
+  "queue": "       JOBID           NAME      STATE       TIME CPUS TRES_PER_NODE NODELIST(REASON)\n",
+  "protocol": "ROUND_L_PROTOCOL_CN.txt",
+  "work": "w02 then k04 three-fold shallow MixStyle; review complete seven-member fusion only"
+}

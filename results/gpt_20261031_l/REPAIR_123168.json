@@ -1,0 +1,7 @@
+{
+  "cause": "PyYAML parses JSON 1e-06 as string; strict SPEC assertion stopped before model construction",
+  "fix": "canonical decimal epsilon0.000001; add actual YAML/JSON loader equality test",
+  "no_model_updates": true,
+  "preserved": "/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261031_l/failures/job123168/fold0_w02",
+  "at": "2026-10-31T14:26:13.267885"
+}

@@ -1,0 +1,12 @@
+Round K｜2026-10-31｜用户授权截止13:30北京时间；计算guard13:10，13:20清理残留作业，13:30前交接。
+目标仍是寻找能超过77.71、值得有限线上名额的完整融合候选；不把论文或本地分换算为线上承诺。
+本轮新假设：现优化器仅分骨干和分类头，骨干各层同学习率；短周期微调可能让浅层预训练表示改变过大。测试固定逐层学习率衰减（LLRD），保留末级骨干和头学习率，仅降低更浅层学习率。不是冻结头warmup，也不是继续训练旧权重；从与H完全相同的ImageNet初始化开始，全参数从第一步训练。
+来源：ConvNeXt官方optim_factory.py按[3,3,27,3]块分组；https://github.com/facebookresearch/ConvNeXt/blob/main/optim_factory.py 。胸片文献Delving into Masked Autoencoders for Multi-Label Thorax Disease Classification，https://arxiv.org/abs/2210.12843 ，报告逐层LR是微调因素，但它使用不同架构/数据/预训练，不构成我们收益保证。仅借用优化思想，不用医学预训练权重。
+预注册配方：torchvision ConvNeXt-small/base的stem分组0；stage0=1，stage1=2，stage2每3个block一组3..11，stage3=12；对应下采样分组0/2/3/12。第l骨干组LR=原骨干LR*0.8^(12-l)，头LR保持原head_lr_mult=10。weight_decay、bias/norm处理、AdamW、warmup/cosine日程、BCE pos_weight、采样/增强/数据顺序、初始化、固定终点均不变。这里末级骨干缩放1、头10倍是保持本项目控制条件的改编，不宣称完全复现官方配方。不扫0.8参数。
+先w02完整三折（原日程10轮，固定第6轮），再k04完整三折（原日程25轮，固定第7轮）。复用H原21个七成员基线，不重训H/I/J。只替换指定成员，固定77.71原逐类成员表；w02涉及c1，k04涉及c8。完整融合分别报告w02、k04、同时替换；不拿单模/单类提升替代融合。
+主指标为18513study/11055患者的三折mean-fold macro-AUC，H基线0.8047248188719781；附每折、患者配对bootstrap500次95区间、患者均权敏感性、c1/c8。原官方valid为0.821252588854024，与OOF及线上77.71分开。三折长期复用，区间探索性且没有多重研究校正。
+审计：原57项+H4项回归通过后部署；新测试覆盖全参数唯一分组、两种真实架构的层号、衰减=1的优化更新等价、scheduler保持倍率、适配源SHA。逐折记录初始化/数据顺序/图数与H相同、患者不交叉、全参数可训练与更新、配置和预测SHA。baseline融合必须逐元素等于H。
+完整融合delta>=.003且三折均正、患者bootstrap下界>0、患者均权不降时进入生产重训审阅，不自动推荐提交。若未达到但有跨折明确一致收益，只据完整证据另行审阅，不能为了达阈值反复扫参或拿平均掩盖折间冲突。生产还须全30344图训练、同设备官方valid完整融合、原图到CSV、真实模型字节与延迟核查；时间不够HOLD。
+仅Slurm用户合计GPU1/CPU4/mem16G；避开本轮此前两次启动故障的anode21，优先已验证anode04。所有作业ID落盘，禁止重复提交、覆盖半成品。仅tests/代码入库并push，保护src/train.py、submit/code/utils.py、ops/perclass_w02.json、l2_paths.env。比赛由队长提交，不给别人发消息。
+官网复核：2026-10-31读取https://www.ncccu.org.cn/index/Paper/case1.html及10月27日补充说明PDF，确认赛方训练集SSL可用、外部医学数据不可用；不从测试集拟合任何参数。本轮仅赛方训练标签和原合规初始化。
+已关闭方向保持关闭：H患者重加权、I一轮head warmup、J固定BCE/GCE混合和RMS聚合，以及已有AUC/裁剪/标签图/空间头/SAM/权重汤等失败配方。不把排行榜82分归因于未经核实的他队训练方法。

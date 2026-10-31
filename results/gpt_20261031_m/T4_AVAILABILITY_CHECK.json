@@ -1,0 +1,26 @@
+{
+  "checked_at": "2026-10-31T19:02:33.684260+08:00",
+  "nodes": [
+    "anode01 gpu:RTX5090:8 mix",
+    "anode02 gpu:RTX5090:8 idle",
+    "anode03 gpu:RTX5090:8 mix",
+    "anode04 gpu:RTX5090:8 mix",
+    "anode05 gpu:RTX5090:8 idle",
+    "anode06 gpu:RTX5090:8 mix",
+    "anode07 gpu:RTX5090:8 alloc",
+    "anode08 gpu:RTX5090:8 mix",
+    "anode09 gpu:RTX5090:8 mix",
+    "anode10 gpu:RTX5090:8 idle",
+    "anode11 gpu:RTX5090:8 idle",
+    "anode12 gpu:RTX5090:8 idle",
+    "anode16 gpu:A100:8 mix",
+    "anode17 gpu:A100:8 mix",
+    "anode18 gpu:A100:8 down*",
+    "anode19 gpu:A100:8 mix",
+    "anode20 gpu:A100:8 mix",
+    "anode21 gpu:A100:8 mix",
+    "anode22 gpu:A100:8 mix",
+    "anode23 gpu:A100:8 mix"
+  ],
+  "T4_advertised": false
+}

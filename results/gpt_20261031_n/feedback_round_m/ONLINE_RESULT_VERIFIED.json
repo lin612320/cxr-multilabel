@@ -1,0 +1,28 @@
+{
+  "source_zip": "C:\\Users\\SoHa\\Documents\\WeChat Files\\wxid_6fm5u2l9aw3r22\\FileStorage\\File\\2026-10\\反馈包_RoundM_20号77.69_18号77.47_20261031.zip",
+  "source_zip_sha256": "0f6c047424526da4b20f739fb1dccc75951fe27750ed731c93c1f77557ba1032",
+  "verified_manifest_entries": 13,
+  "csv_matches_own_delivery_bytes": true,
+  "online_scores_source": "User-supplied feedback report; platform not independently revisited in this review",
+  "previous_best": 77.71,
+  "current_best": 77.71,
+  "outcomes": [
+    {
+      "id": 20,
+      "receipt": 27576,
+      "score": 77.69,
+      "delta": -0.02,
+      "sha256": "b2b36ee89f8462d07713bfbac430a66303e13e3858c1cfabe805b45fe5cd8f4a"
+    },
+    {
+      "id": 18,
+      "receipt": 27577,
+      "score": 77.47,
+      "delta": -0.24,
+      "sha256": "829e945e5802b146cbd76440cd156967fcc964b899d7f8e8dd9d2c793586179c"
+    }
+  ],
+  "status": "SUBMITTED_NO_GAIN_DO_NOT_RESUBMIT",
+  "original_delivery_archives_preserved": true,
+  "new_training_started": false
+}

@@ -1,0 +1,18 @@
+[
+  {
+    "id": 20,
+    "file": "DEPLOY_20_half_global_int8.zip",
+    "bytes": 386747993,
+    "uncompressed_bytes": 421165011,
+    "sha256": "d7487b303c7d39a9b4a2aad8fdbd04f46fa3018db6d69a413df8fbe6287815b7",
+    "csv_sha256": "b2b36ee89f8462d07713bfbac430a66303e13e3858c1cfabe805b45fe5cd8f4a"
+  },
+  {
+    "id": 18,
+    "file": "DEPLOY_18_seven_global_int8.zip",
+    "bytes": 386747715,
+    "uncompressed_bytes": 421164914,
+    "sha256": "70611f584afa82a603ae34b898c5d6662b6e93ef734ad27fc186984c7ef2874c",
+    "csv_sha256": "829e945e5802b146cbd76440cd156967fcc964b899d7f8e8dd9d2c793586179c"
+  }
+]

@@ -1,0 +1,29 @@
+{
+  "member": "g04_densenet201_320_e10_s42_full",
+  "fold": 1,
+  "checkpoint_sha256": "33d0db6be3560fb4af3f33f8c4fdd516695cbde3b4fb1743a00c898d195a4d6e",
+  "source_record": {
+    "member": "g04_densenet201_320_e10_s42_full",
+    "short": "g04",
+    "fold": 1,
+    "arm": "baseline",
+    "path": "tests/gpt_h_configs/g04_f1_baseline.json",
+    "config_sha256": "dc95a545ca29eb24702b70120255eaa8e940876ecf7967224d1ec6226693245c",
+    "production_epoch": 4,
+    "schedule_epochs": 10,
+    "checkpoint": "results/gpt_20261030_h/baseline/fold1/g04/epoch_04.pth",
+    "checkpoint_sha256": "33d0db6be3560fb4af3f33f8c4fdd516695cbde3b4fb1743a00c898d195a4d6e",
+    "prediction_sha256": "2f774c39d31e094477d7e479180f101248512663abb9d38406a9137b840519cc",
+    "minutes": 5.691215443611145,
+    "initial_state_sha256": "884a01b632d3a3b68ef4e9067df15df902c2693a6daa913b16bc8c22e95facb1",
+    "order_sha256": "4fd24fd6869f044e18680361880758319eb185282cfb699ec6cd8971d4f0b044",
+    "train_images": 20392,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "job": "122023"
+  },
+  "patient_overlap": 0,
+  "prediction_320_sha256": "f5522a1faa394c039078161fce4fffdd73887fbce870163fdfa61717b3ff06b8",
+  "max_abs_320_vs_h": 0.0,
+  "prediction_384_sha256": "c5bddc99205196101711075c13c0719d8aba3f31bd64d4867b32b523a53db3f0",
+  "seconds": 19.0318021774292
+}

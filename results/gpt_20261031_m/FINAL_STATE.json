@@ -1,0 +1,13 @@
+{
+  "checked_at": "2026-10-31T19:13:22.287816+08:00",
+  "queue": "",
+  "own_jobs_finished": [
+    123913,
+    123921,
+    123916
+  ],
+  "source_git": "f997cda6aa8c5656151ae2c2e2df3668c7cd3a94",
+  "online_submitted": false,
+  "local_download_verified_files": 178,
+  "local_download_zip_sha256": "5245d86c40b96905ef6425a565bf42362941d7493829ed7ddbb5f4342ee4d6d1"
+}

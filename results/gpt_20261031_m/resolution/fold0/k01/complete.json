@@ -1,0 +1,29 @@
+{
+  "member": "k01_convnext_t_320_e25_s7_full",
+  "fold": 0,
+  "checkpoint_sha256": "b043e7df6c09d4d8618365a63835ccc67c3523eb9ba2aa2909b58f4310952e72",
+  "source_record": {
+    "member": "k01_convnext_t_320_e25_s7_full",
+    "short": "k01",
+    "fold": 0,
+    "arm": "baseline",
+    "path": "tests/gpt_h_configs/k01_f0_baseline.json",
+    "config_sha256": "1705541448fe25ddbd7a7e99171066a78557e9538da7db9d28442509f3fde706",
+    "production_epoch": 7,
+    "schedule_epochs": 25,
+    "checkpoint": "results/gpt_20261030_h/baseline/fold0/k01/epoch_07.pth",
+    "checkpoint_sha256": "b043e7df6c09d4d8618365a63835ccc67c3523eb9ba2aa2909b58f4310952e72",
+    "prediction_sha256": "d9c253bc714d8764fbb939b32d5ff8e852230d8fa9684857f6a7398498b4336f",
+    "minutes": 4.654939413070679,
+    "initial_state_sha256": "bea82a3526d9fa43d849151c05ce4834e360b3324b42aebad7d70d3b0a41bc59",
+    "order_sha256": "6be35662a7f9f65bbccb3045333180077e37ada4e2d434c59294260a2a7fffc2",
+    "train_images": 20022,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "job": "122022"
+  },
+  "patient_overlap": 0,
+  "prediction_320_sha256": "762cc7bec01e0d9400fd106c6b3a42c619cc1bc3aa42bf9564806e4881d0cf9b",
+  "max_abs_320_vs_h": 0.0,
+  "prediction_384_sha256": "eea1dfa1b2e33254d5312a014b2f6678b264322557dfae8d47ce4ac3d3fd050f",
+  "seconds": 30.79964256286621
+}

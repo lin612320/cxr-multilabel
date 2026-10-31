@@ -1,0 +1,13 @@
+{
+  "images": 2218,
+  "studies": 1414,
+  "rows": 14140,
+  "sha256": "b2b36ee89f8462d07713bfbac430a66303e13e3858c1cfabe805b45fe5cd8f4a",
+  "bytes": 538781,
+  "seconds": 264.33897638320923,
+  "config_sha256": "5bb8584e2257a1e1f4d1af88ab643d2840452201f0df18bf87b52240bc6d07bf",
+  "T4_measured": false,
+  "byte_identical": true,
+  "max_abs": 0.0,
+  "changed_values": 0
+}

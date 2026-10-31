@@ -1,0 +1,277 @@
+{
+  "evaluation_cohort": "Repeated official valid,859studies; not a new OOF estimate",
+  "model_context": "H patient-fold-trained backbones, original fold-local normalization,unquantized,batch32",
+  "reports": [
+    {
+      "fold_model": 0,
+      "base_macro": 0.8058912560463506,
+      "global_macro": 0.8055688281767888,
+      "half_macro": 0.8068490303606677,
+      "global_delta": -0.00032242786956182545,
+      "half_delta": 0.0009577743143171058,
+      "per_class": {
+        "perclass": [
+          0.7416167664670659,
+          0.8333497731307951,
+          0.7869137387026044,
+          0.7478433851416674,
+          0.8760635811126695,
+          0.77833142800338,
+          0.7876814638472669,
+          0.7238752445120625,
+          0.9080968280467446,
+          0.8751403514992495
+        ],
+        "global": [
+          0.7445109780439122,
+          0.8254422305517196,
+          0.7799080164714691,
+          0.7504554919312858,
+          0.8801425899953249,
+          0.7777639710389848,
+          0.7861799623457655,
+          0.7254944577265812,
+          0.908510979838192,
+          0.8772796038246524
+        ],
+        "half": [
+          0.7457584830339322,
+          0.8327086210297889,
+          0.7846676292849885,
+          0.749618874098312,
+          0.8785881252921927,
+          0.7785840913232931,
+          0.7877748214535779,
+          0.7246649279142215,
+          0.9091819699499165,
+          0.8769427602264535
+        ]
+      }
+    },
+    {
+      "fold_model": 1,
+      "base_macro": 0.7999141680935237,
+      "global_macro": 0.7997944329737622,
+      "half_macro": 0.8009910836194258,
+      "global_delta": -0.0001197351197614216,
+      "half_delta": 0.0010769155259021447,
+      "per_class": {
+        "perclass": [
+          0.7072854291417165,
+          0.8501512461366476,
+          0.7683432269105299,
+          0.7245575221238939,
+          0.8836372136512389,
+          0.7801994797620823,
+          0.7931467737167219,
+          0.7129428385133667,
+          0.9055252343649672,
+          0.8733527166140718
+        ],
+        "global": [
+          0.7098303393213573,
+          0.840797001380943,
+          0.7789186587518049,
+          0.7224287945266602,
+          0.8849462365591397,
+          0.7748148516327849,
+          0.7865417230702204,
+          0.7155256103745562,
+          0.9090214459997432,
+          0.8751196681204128
+        ],
+        "half": [
+          0.7100798403193613,
+          0.8486552245676333,
+          0.775897106797155,
+          0.7246040008923924,
+          0.8847592332865826,
+          0.7775775800652782,
+          0.7906805769500069,
+          0.71473230457147,
+          0.9081835109798382,
+          0.8747414577645404
+        ]
+      }
+    },
+    {
+      "fold_model": 2,
+      "base_macro": 0.8066940369382063,
+      "global_macro": 0.8068177872271601,
+      "half_macro": 0.8080548907056094,
+      "global_delta": 0.00012375028895366124,
+      "half_delta": 0.0013608537674032139,
+      "per_class": {
+        "perclass": [
+          0.7604790419161677,
+          0.8442000394555139,
+          0.7634098080111236,
+          0.7415594556406634,
+          0.8778693314633006,
+          0.7935326474145501,
+          0.7782406759090696,
+          0.7242085053973775,
+          0.9096153846153846,
+          0.8738254795589123
+        ],
+        "global": [
+          0.734930139720559,
+          0.8495429736305647,
+          0.7682763784159581,
+          0.7507994348181751,
+          0.8797335203366059,
+          0.7891462464999918,
+          0.7803373321508036,
+          0.7248786495689344,
+          0.9123346603313215,
+          0.8781985367986858
+        ],
+        "half": [
+          0.7499500998003992,
+          0.852239100414283,
+          0.7666185357505749,
+          0.7481780322748569,
+          0.8789504441327722,
+          0.7916977318289511,
+          0.7799950209276634,
+          0.7245707454901108,
+          0.9121067163220753,
+          0.8762424801144086
+        ]
+      }
+    }
+  ],
+  "mean_global_delta": -0.00010613756678986193,
+  "mean_half_delta": 0.001131847869207488,
+  "sources": [
+    {
+      "fold": 0,
+      "member": "g04_densenet201_320_e10_s42_full",
+      "checkpoint_sha256": "87f2222c5e146da0a7800b88d0af24998d346f41a3f41fa8cea29ee8a05f1580",
+      "config_sha256": "32c1b9c40bb84031f43f9f1c265d36691c646104306031f6b00f878641ec7e3c"
+    },
+    {
+      "fold": 0,
+      "member": "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+      "checkpoint_sha256": "44ee5c2a24d34d85e1a155b6bdc9d802213c6e9680d4d464c3eed43328a835d7",
+      "config_sha256": "8634cfb05c9376e09143ebd31acd2db016b4fdb2883435190d1af21ed2ee440e"
+    },
+    {
+      "fold": 0,
+      "member": "k01_convnext_t_320_e25_s7_full",
+      "checkpoint_sha256": "b043e7df6c09d4d8618365a63835ccc67c3523eb9ba2aa2909b58f4310952e72",
+      "config_sha256": "1705541448fe25ddbd7a7e99171066a78557e9538da7db9d28442509f3fde706"
+    },
+    {
+      "fold": 0,
+      "member": "k04_convnext_s_320_e25_s42_full",
+      "checkpoint_sha256": "deb4b974718faed8132f77d7e9a55b6b827bb3b285ac0be950b2ccc3450d58c0",
+      "config_sha256": "7a42bb43de0dd6b42f51f93ff6bcd813f0194a476b20f7f1dce545c60aea8862"
+    },
+    {
+      "fold": 0,
+      "member": "m02_convnext_t_ssl_320_e10_s42_full",
+      "checkpoint_sha256": "56c051f8d8210b6e3c644d81d5be3497a1ac5bc573c8ea3519005243f776ced8",
+      "config_sha256": "0e467e08ef1cfee892031b7e3659002cc51fa0a800e63ffce9d85ee35221c913"
+    },
+    {
+      "fold": 0,
+      "member": "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "checkpoint_sha256": "12e65c6364502b2dd4454a27b4d27ca120e2895cf8efd502ad7228b6738c9b4b",
+      "config_sha256": "1b092a949e5eb3066491d3e141e6f03eed94e5bd93655400ca7aded4a24bc573"
+    },
+    {
+      "fold": 0,
+      "member": "w02_convnextbase_full_e10_grouped_hflip_s7",
+      "checkpoint_sha256": "118d5d85e925f4771517fd38978f833b558479c8ecd1954caabb84fb571d4052",
+      "config_sha256": "ca59caa1ae8534b8247b6a9517b995f098b37688ed95cc7cf1ce8f3fa5858d37"
+    },
+    {
+      "fold": 1,
+      "member": "g04_densenet201_320_e10_s42_full",
+      "checkpoint_sha256": "33d0db6be3560fb4af3f33f8c4fdd516695cbde3b4fb1743a00c898d195a4d6e",
+      "config_sha256": "dc95a545ca29eb24702b70120255eaa8e940876ecf7967224d1ec6226693245c"
+    },
+    {
+      "fold": 1,
+      "member": "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+      "checkpoint_sha256": "085299376d31eadb5da9ed99addb0c503ee8c65f32bca7d2369587f9b9293d41",
+      "config_sha256": "4f5faa390f2f1914e875128f7beb482dc3c3695124dc8d1d4e6cd3255f5a2010"
+    },
+    {
+      "fold": 1,
+      "member": "k01_convnext_t_320_e25_s7_full",
+      "checkpoint_sha256": "85528326766be7b3639d162769820e6825d8681f5945ea6571a9f39e38814029",
+      "config_sha256": "c2c825928cf0ddd94b30941d48c873a111eefed6c593eec52b218589e9d77cff"
+    },
+    {
+      "fold": 1,
+      "member": "k04_convnext_s_320_e25_s42_full",
+      "checkpoint_sha256": "49aed2d5fdda38a65ad79b23f2879fd378ab7ecb98c53bfa055c2c3fda931f89",
+      "config_sha256": "138dfa3e30c91501864a3126435fb8f2cf076401dfcef17d04bb0bfd795ce7b0"
+    },
+    {
+      "fold": 1,
+      "member": "m02_convnext_t_ssl_320_e10_s42_full",
+      "checkpoint_sha256": "e998cf3648b0b132809068389c08fac52b27e32b536e674dd2ec814e4dce5aa8",
+      "config_sha256": "72706eff765ae3b1e78e7a78eea7b40f751a34a48cd49613a65159a42a0242ac"
+    },
+    {
+      "fold": 1,
+      "member": "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "checkpoint_sha256": "a4370fa2bd74bd2be055516028a21f48050ddad2fc4c52224b38f778d022120c",
+      "config_sha256": "1b6849c2b16ceeb7e249487d045feb6811dfed65335d3f9c1f1e5327bb216a2e"
+    },
+    {
+      "fold": 1,
+      "member": "w02_convnextbase_full_e10_grouped_hflip_s7",
+      "checkpoint_sha256": "f85901674fd87a7f87b822107b3231a8cdba59c21ae91b136e91f68427821597",
+      "config_sha256": "c777f116e32af9c7f106bb86118c404938933b8893eb38e92f13b8eb6319d9a6"
+    },
+    {
+      "fold": 2,
+      "member": "g04_densenet201_320_e10_s42_full",
+      "checkpoint_sha256": "e54b452a55ca200841d8af41c7914c676751be856f158f6f16ee038d6970ef36",
+      "config_sha256": "38d631aaae2e8a3c6ac9da71421d0cf5654870def92b4b40e2fcce05b257ab9f"
+    },
+    {
+      "fold": 2,
+      "member": "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+      "checkpoint_sha256": "f795eb93bb3106b0a0347e251cb2c8119bb68ffc16eab09d4e172d53b147bc00",
+      "config_sha256": "029e9f04062499493fd087cac9952f5ab2cacb26ff930759f36a32aa7255d2e8"
+    },
+    {
+      "fold": 2,
+      "member": "k01_convnext_t_320_e25_s7_full",
+      "checkpoint_sha256": "00663bfee760ec6cd62a2f43b2c594b27fb41978725b07c6600f801c64569883",
+      "config_sha256": "6276a98d96a8b996929297f0aa1808d76e48a72cfc019c9d7cf6a87803c7e836"
+    },
+    {
+      "fold": 2,
+      "member": "k04_convnext_s_320_e25_s42_full",
+      "checkpoint_sha256": "8e718c00668ac214b9a7b6f012e0a202196a535f37a08824679f78ed69f1b91e",
+      "config_sha256": "0e342e03e91c4241a34bf26902e2ec77d4ca4c6f867da80f85c9600abc16b7fa"
+    },
+    {
+      "fold": 2,
+      "member": "m02_convnext_t_ssl_320_e10_s42_full",
+      "checkpoint_sha256": "10426f30442b1d2faca2d5c39b1b81deab34f194fc16e7a041f95fdad22f2b2b",
+      "config_sha256": "008c756a2828aa48aae65f2a714a696dff63a353ed83caccd97c44733d1c086b"
+    },
+    {
+      "fold": 2,
+      "member": "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "checkpoint_sha256": "9c744747340f46c0380d24dc77667237bec308d1acb8a54663fb3ae7c19941f9",
+      "config_sha256": "ba0b19dbf03f41deabb5444406c26ae15cb9f32c0de738c24bbb957089701254"
+    },
+    {
+      "fold": 2,
+      "member": "w02_convnextbase_full_e10_grouped_hflip_s7",
+      "checkpoint_sha256": "a5e04938a9f861544e0b06934ed3e02c073725dddf7cae4763e4fe7ce539c2cf",
+      "config_sha256": "7a40cb6a68e60141c6c116d0ad7254f696a21d6dc14310c3df32358c3bfe5e51"
+    }
+  ],
+  "job": "123921",
+  "code_sha256": "0b209e0931db2ce313e9bc5d1459c72e14148721dffdc0f3dd1d91f2858de0fd",
+  "caveat": "Diagnostic only; same cohort with different training subsets and weights, not a causal proof. No new mixture selected."
+}

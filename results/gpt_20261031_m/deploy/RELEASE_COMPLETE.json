@@ -1,0 +1,8 @@
+{
+  "candidates": [
+    "half_global_int8",
+    "seven_global_int8"
+  ],
+  "job": "123913",
+  "review_sha256": "1bce7b7b83d1c77221294e81bd2883b087732a39ed2e278b1be2674bf67e0b0d"
+}

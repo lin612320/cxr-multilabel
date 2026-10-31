@@ -1,0 +1,13 @@
+tests/gpt_m2_family_budget.py
+tests/gpt_m3_global.py
+tests/gpt_m4_shrink.py
+tests/gpt_m_deploy.py
+tests/gpt_m_finalize.py
+tests/gpt_m_legacy_audit.py
+tests/gpt_m_resolution.py
+tests/gpt_m_transfer_audit.py
+tests/gpt_m_valid_metrics.py
+tests/gpt_m_validate_resume.py
+tests/gpt_member_auc.py
+tests/test_gpt_m_deploy.py
+tests/test_gpt_m_resolution.py

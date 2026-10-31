@@ -1,0 +1,16 @@
+{
+  "time": "2026-10-31T15:08:34.281038",
+  "queue": "             JOBID           NAME     STATE       TIME   NODELIST(REASON)\n            123186   gpt_l2_rdrop   PENDING       0:00       (Dependency)\n            123173    gpt_l_style   RUNNING      42:13            anode04\n",
+  "complete": [
+    "mixstyle/fold0/k04/complete.json",
+    "mixstyle/fold0/w02/complete.json",
+    "mixstyle/fold1/k04/complete.json",
+    "mixstyle/fold1/w02/complete.json",
+    "mixstyle/fold2/w02/complete.json"
+  ],
+  "candidates": [
+    "baseline",
+    "mixstyle_replace_w02"
+  ],
+  "ready": []
+}

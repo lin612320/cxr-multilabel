@@ -1,0 +1,14 @@
+{
+  "at": "2026-10-31T11:54:56.169255",
+  "status": "COMPLETE_HOLD",
+  "queue": "",
+  "job_122814": "COMPLETED exit0:0 per SLURM_FINAL_122814.txt",
+  "production_models": 0,
+  "candidate_csvs": 0,
+  "submission_attempts": 0,
+  "local_archive": "D:/Matchs/ncccu/gpt_delivery_20261031_k/ROUND_K_HANDOVER_20261031_FINAL.zip",
+  "local_crc_and_208_manifest_entries_verified": true,
+  "archive_sha256": "f4d137d3b860653442913012132776bd64107bb0b3ee8afc97d56ed395dd52da",
+  "source_commit": "ee37ef9ea5228851dd8e49e84e6148560b7d3eab",
+  "conclusion": "All three complete fusion comparisons negative in every fold; no candidate recommended."
+}

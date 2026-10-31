@@ -1,0 +1,10 @@
+{
+  "src/train.py": "62df035432d29ceaf32088f69525eb66abfe382d9c4651f15c105469f41aca29",
+  "tests/gpt_h_train.py": "56e891ee3b7a495105cd105d8716279abf9492754717fb5f33c4fc4344200bb3",
+  "tests/gpt_n4_train.py": "4c433293589d11e4e6c35d45cda013cf31fc9fcff6a411276086145894516ee5",
+  "tests/gpt_n4_run.py": "49eda0ad4ff4f1f106fc976e0b180e500574874d60f88b120a00385860f33e7c",
+  "tests/gpt_n4_evaluate.py": "781df8cbf2596547d654becefa014e24df19ead3042b190a0a207795f4c97dd7",
+  "tests/test_gpt_n4_protocol.py": "db9da44d0b1835216fb7062705584d7e6e0cdf1abf5e24c8fc3f155bc8fa0464",
+  "ops/perclass_w02.json": "7b8d66cb6bb9e477ae45a2d26d71f2f48e7b77d27bda5cb084789e7b1e8ff58a",
+  "tests/gpt_oof3_20261029.json": "232805ca902431ded3756410f351fef03cbba78a0455da857a675df2fb824084"
+}

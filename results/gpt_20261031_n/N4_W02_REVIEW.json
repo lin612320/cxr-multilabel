@@ -1,0 +1,83 @@
+{
+  "at_server": "2026-10-31T22:38:26.609063",
+  "decision": "HOLD",
+  "scope": "fixed spectral w02 replacement; complete threefold seven-member ensemble",
+  "production_approved": false,
+  "baseline_macro": 0.8047248188719781,
+  "candidate_macro": 0.8045035704038505,
+  "delta": -0.00022124846812765497,
+  "fold_deltas": [
+    -0.00021001308763990423,
+    -6.0547060084070736e-05,
+    -0.00039318525665898996
+  ],
+  "equal_patient_delta": -0.0002201227664597738,
+  "patient_ci95": [
+    -0.00041729922210820953,
+    -1.682022264490225e-05
+  ],
+  "per_class_delta": [
+    -0.0022062502090193226,
+    0.0,
+    0.0,
+    -3.258219373858395e-05,
+    8.398886263183414e-05,
+    -5.621432410707339e-05,
+    0.00018076303794922755,
+    0.0,
+    2.2365066550511514e-05,
+    -0.00020455492154192179
+  ],
+  "summary_sha256": "1397ede0038ed0cd34ea7106d0d4407b47acc1e715c35e468e4b3a4958e2d1c9",
+  "source_manifest_verified": true,
+  "init_order_patient_prediction_config_verified": true,
+  "checkpoint_sha_recorded_at_completion": true,
+  "training_records": [
+    {
+      "member": "w02_convnextbase_full_e10_grouped_hflip_s7",
+      "short": "w02",
+      "fold": 0,
+      "checkpoint": "results/gpt_20261031_n/spectral/models/fold0/w02/epoch_06.pth",
+      "checkpoint_sha256": "70cb6ac7d3b7a49f2d017f2583bc38172be627a9d84bfbc5f3d18f60c643ec97",
+      "prediction_sha256": "87662c38e4b06450486ce1a5723a673b025db7e5fd138d5892d1be95f582f5b7",
+      "config_sha256": "5ae445565d7296162dca3be37944ced674a5d7073d9dfed96a8679a06e9873c3",
+      "initial_state_sha256": "ef300b125ffb0ec76428a43b7757d1a5a04fa75e4c11c5bf4188b6c5c1ed29a8",
+      "order_sha256": "2dfed8615d29bc342d57e097b80c3f88e29742a70dddfc64a17829490c53893d",
+      "train_images": 20022,
+      "minutes": 8.353967316945393,
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "job": "124279"
+    },
+    {
+      "member": "w02_convnextbase_full_e10_grouped_hflip_s7",
+      "short": "w02",
+      "fold": 1,
+      "checkpoint": "results/gpt_20261031_n/spectral/models/fold1/w02/epoch_06.pth",
+      "checkpoint_sha256": "e8b9bcefc9147529f03107421227c38998f816bc2d521b0cef49cfb03a97ab73",
+      "prediction_sha256": "c78ed35dd47f94882c6ea34742575b34ebf63c24d7b6e3b71ace67ddb3613646",
+      "config_sha256": "b1f1111142151e7e38410764d7fd12ea0476658d93bc993bbcd3bfae60866015",
+      "initial_state_sha256": "ef300b125ffb0ec76428a43b7757d1a5a04fa75e4c11c5bf4188b6c5c1ed29a8",
+      "order_sha256": "f92f666924401098a89070a0071515a8f5210a6e1d1fc8d80d220c6933973f6b",
+      "train_images": 20392,
+      "minutes": 8.392807149887085,
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "job": "124279"
+    },
+    {
+      "member": "w02_convnextbase_full_e10_grouped_hflip_s7",
+      "short": "w02",
+      "fold": 2,
+      "checkpoint": "results/gpt_20261031_n/spectral/models/fold2/w02/epoch_06.pth",
+      "checkpoint_sha256": "fcc024e595875bbb34b70f777e661dcd7df32caafd5a4698c65abb00c2319e73",
+      "prediction_sha256": "24f3f6c1e9acbb52029321fade5913e0aa9a5ab20d33ef1b53bfc341b0323f67",
+      "config_sha256": "4604f2dd479045856aed7f4efb7a4307e7e3322ee84963b3b8003fe2b856a817",
+      "initial_state_sha256": "ef300b125ffb0ec76428a43b7757d1a5a04fa75e4c11c5bf4188b6c5c1ed29a8",
+      "order_sha256": "85addaa9d6f51ef9bc6190d49a63d976daf1d03305d5108ed23cb46db2eef93d",
+      "train_images": 20274,
+      "minutes": 8.389928154150645,
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "job": "124279"
+    }
+  ],
+  "next_action": "Continue already registered k04 and joint full ensemble evaluation in job124279; do not repeat w02 or train production."
+}

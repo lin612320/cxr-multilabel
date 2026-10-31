@@ -1,0 +1,11 @@
+{
+  "recipe": {
+    "q": 0.7,
+    "alpha": 0.5
+  },
+  "label_edits": false,
+  "all_epochs_full_network": true,
+  "gradient_multiplier": "0.5+0.5*exp(-0.7*binary_CE)",
+  "no_outer_fitting": true,
+  "deadline": "2026-10-31T11:35:00+08:00"
+}

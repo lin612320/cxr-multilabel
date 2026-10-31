@@ -1,0 +1,11 @@
+{
+  "at": "2026-10-31T23:43:35.999777",
+  "prepared_only": true,
+  "executed": false,
+  "approval_exists": false,
+  "local_pure_policy_tests": 4,
+  "production_root": "lookahead_full_production",
+  "review_required": "lookahead/PRODUCTION_REVIEW.json",
+  "recipe": "k04_lookahead_k5_alpha0.5_epoch7",
+  "does_not_change_current_oof_source": true
+}

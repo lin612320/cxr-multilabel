@@ -1,0 +1,10 @@
+Round N5 预注册，2026-10-31 22:55 CST；只在N4完整结束且全部HOLD、时间足够时运行。
+研究依据见N5_L2SP_RESEARCH_CN.txt。原论文 https://proceedings.mlr.press/v80/li18a.html 只支持以预训练参数为正则中心的假设，未证明本胸片任务会受益。检索入库历史未发现直接已运行L2-SP；原train.py无此机制，已有LLRD/冻结/权重汤与该训练目标不同。
+固定唯一机制：原BCE(pos_weight=auto) + 0.01/2*SUM((继承参数-原ImageNet初始化参数)^2)。按参数求和，不取均值。原AdamW weight_decay不变；这是保留原训练条件的增量实验，不声称严格复现论文的SGD训练。没有谱解耦或其它新正则。系数0.01固定，不做扫描。
+只测k04 ConvNeXt-small，原H每折初始化/seed42/归一化/增强/采样顺序/25轮LR日程/固定epoch7终点不变，原21个H基线不重训。所有参数可训练，classifier最后的十类Linear权重和bias排除锚定，继承LayerNorm等仍纳入；不保存额外锚点到部署模型。不读取test、不引入医学外部权重。
+锚点在原模型初始化完成后克隆，不消耗随机数；锚点自身无梯度且整个训练不得变化。每折训练前比对H初始完整state SHA，训练后再次核对初始化/顺序/图数；检查患者零交集、固定checkpoint/heldout/config/source SHA。第0步正则必须严格0，第50步和终点应为有限正数，作为执行核验，不作为收益。
+先6项单测：初始penalty及梯度0、解析梯度和head排除、lambda0损失/梯度等价、reference独立无梯度、唯一source注入、配置JSON/YAML数值往返。再真实结构batch32/320px的GPU前向/反向/优化器更新smoke，记录有限梯度和内存；smoke独立进程，不改变真实训练随机数序列。
+只比较完整三折固定七成员原表融合。H基线逐元素相等；报告mean-fold macro、各折差值、10类、患者配对bootstrap500、等患者敏感性。预设生产审阅门槛>=0.001、3折全正、患者95CI下界>0、等患者非负。重复使用OOF属于探索，不换算线上分数、不承诺78。
+必须N4_FINAL_REVIEW为HOLD且绑定完整N4 summary/FINISHED同一SHA后才启动；若N4有优先生产候选，不执行N5。进入每组三折前检查预计时间并留35分钟生产/验证空间。所有重计算Slurm单作业GPU1CPU4mem16G，计算guard11月1日00:35，00:45停本轮自有存活作业，01:00交接。
+若门槛通过，人工审阅再对应全30344图原初始化训练、同设备原完整融合与候选官方valid/患者敏感性、真实部署字节/原图复现/延迟核验。不得拿正OOF压过负生产证据。未通过HOLD，不扫参数、不重跑失败；比赛由队长提交。
+代码tests/gpt_n5_train/run/evaluate/smoke.py与test_gpt_n5_protocol.py；配置tests/gpt_n5_configs。源码入库push后才登记唯一作业，实际状态以receipt/日志/完成JSON为准，不能把准备或排队当完成。

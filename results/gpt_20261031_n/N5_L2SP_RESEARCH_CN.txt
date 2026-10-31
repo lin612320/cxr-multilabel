@@ -1,0 +1,10 @@
+2026-10-31 22:45 CST，备选机制研究记录（尚未实现/登记作业/运行，不是提分结果）
+主来源：Li, Grandvalet, Davoine, ICML2018, Explicit Inductive Bias for Transfer Learning with Convolutional Networks。
+论文：https://proceedings.mlr.press/v80/li18a.html；PDF https://proceedings.mlr.press/v80/li18a/li18a.pdf 。已读公式2/3及4.2训练细节。
+方法要点：用预训练权重作为参数L2惩罚中心；分类新层另行处理。论文是自然图像、ResNet、SGD，并通过交叉验证选择正则强度；不能宣称其最优系数适用于胸片ConvNeXt/AdamW。
+本项目候选假设：短程全网微调仍可能改变可迁移特征；显式锚定可能改善融合互补性。N1/N2没有证明遗忘是收益反转的原因，这只是新假设。
+历史检索：107当前已入库.py/.yaml/.yml/.json/.md/.txt（单文件<1MB）搜索L2-SP/L2_SP/L2SP、starting point regular、pretrain-anchor，仅匹配Round N4协议中的“尚未实施”。没有找到直接已运行配方。不能排除没有按这些词命名的旧实现；正式运行前还需检查训练代码和关闭方向清单。
+若N4全部不足且剩余时间充足，拟只测k04三折：原H同初始state、顺序、patient split、25轮LR日程、固定7轮终点；原BCE+0.01/2*sum((backbone_weight-original_ImageNet_weight)^2)。原AdamW weight_decay保留，新10类linear head不锚定；不把新头随机初始值当迁移知识，不加spectral penalty，不改变原表，不扫lambda。sum不是mean，正则尺度须写进测试和实际loss审计。系数0.01为预先固定探索值，不声称论文推荐此值。
+预期机制与失败LLRD/冻结区别：保持所有参数及原学习率可更新，以非零中心惩罚约束位移；不是改学习率或冻结。与权重汤区别：在每步训练目标中加入约束，不在终点混合权重。与N4区别：惩罚参数位移而非输出logit大小。
+实施前：确认真实head命名；单测初始penalty/gradient均0、解析梯度、head无梯度干预、lambda0等价、RNG未改变、source SHA；真实batch32内存和有限梯度smoke。仅完整三折固定七成员融合与H比较。门槛延续>=.001、三折均正、患者95CI下界>0、等患者非负。达标才全30344及原图官方valid完整融合验证，不将OOF换算线上，不保证78。
+任何启动必须等124279完成、无优先生产证据，审阅时间足够并留生产/部署验证余量。该文件不是作业receipt；不得据此假称已开跑。

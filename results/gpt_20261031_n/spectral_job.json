@@ -1,0 +1,20 @@
+{
+  "job": "124279",
+  "command": [
+    "sbatch",
+    "--parsable",
+    "--partition=Students",
+    "--qos=qos_stu_default",
+    "--nodelist=anode09",
+    "--gres=gpu:1",
+    "--cpus-per-task=4",
+    "--mem=16G",
+    "--time=02:15:00",
+    "--job-name=gptN4_spectral",
+    "--output=results/gpt_20261031_n/spectral_%j.log",
+    "--wrap",
+    "export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4; /home/scc/pb24010438/projects/cxr-venv/bin/python -u tests/gpt_n4_run.py"
+  ],
+  "source_commit": "e51ce30f920482938a2e7f4ddb6c6b37683753dc",
+  "at": 1793455893.0456083
+}

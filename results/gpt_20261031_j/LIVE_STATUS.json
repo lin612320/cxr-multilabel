@@ -1,0 +1,15 @@
+{
+  "at": "2026-10-31T09:45:59.669002",
+  "job": 122721,
+  "previous_failed_job": 122719,
+  "regression_job": 122715,
+  "new_four_tests": "PASS",
+  "stage": "w02 fold0 training; no complete fusion evidence",
+  "submission": "HOLD",
+  "protected_sha256": {
+    "src/train.py": "62df035432d29ceaf32088f69525eb66abfe382d9c4651f15c105469f41aca29",
+    "ops/perclass_w02.json": "7b8d66cb6bb9e477ae45a2d26d71f2f48e7b77d27bda5cb084789e7b1e8ff58a",
+    "submit/code/utils.py": "3d376f2e05760d8f79dc2e654ae82dcf2e41acd949adcb02fba18b66e218ae82",
+    "experiments/batch_20261019_a/l2_paths.env": "673fdff64ae2f4ae62033a5b7d027d450fb079964e2928171e5a9b85e3282a15"
+  }
+}

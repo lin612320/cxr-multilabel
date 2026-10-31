@@ -1,0 +1,6 @@
+{
+  "stage": "git commit before job submission",
+  "cause": "No configured git author identity",
+  "training_submitted": false,
+  "fix": "Use command-scoped Codex identity; do not change global config"
+}

@@ -1,0 +1,21 @@
+{
+  "job": "122719",
+  "command": [
+    "sbatch",
+    "--parsable",
+    "--partition=Students",
+    "--qos=qos_stu_default",
+    "--gres=gpu:1",
+    "--cpus-per-task=4",
+    "--mem=16G",
+    "--time=01:50:00",
+    "--job-name=gpt_j_robust",
+    "--output=results/gpt_20261031_j/run_%j.log",
+    "--wrap",
+    "export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4; /home/scc/pb24010438/projects/cxr-venv/bin/python -u tests/gpt_j_run.py"
+  ],
+  "submitted": "2026-10-31T09:42:42.943858",
+  "commit": "bdea297fd2c63f697094ee55fd29b146967a1c4e",
+  "compute_deadline": "2026-10-31T11:35:00+08:00",
+  "user_deadline": "2026-10-31T12:00:00+08:00"
+}

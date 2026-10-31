@@ -1,0 +1,22 @@
+{
+  "job": "122721",
+  "replaces_failed_job": 122719,
+  "reason": "A100 anode21 failed before application start (signal53, 0s, no log); anode07 occupied; use idle RTX5090 anode04 matching baseline GPU family",
+  "command": [
+    "sbatch",
+    "--parsable",
+    "--partition=Students",
+    "--qos=qos_stu_default",
+    "--nodelist=anode04",
+    "--gres=gpu:1",
+    "--cpus-per-task=4",
+    "--mem=16G",
+    "--time=01:45:00",
+    "--job-name=gpt_j_robust",
+    "--output=results/gpt_20261031_j/run_%j.log",
+    "--wrap",
+    "export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4; /home/scc/pb24010438/projects/cxr-venv/bin/python -u tests/gpt_j_run.py"
+  ],
+  "at": "2026-10-31T09:44:37.096572",
+  "git_commit": "bdea297fd2c63f697094ee55fd29b146967a1c4e"
+}

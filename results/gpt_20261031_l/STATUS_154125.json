@@ -1,0 +1,9 @@
+{
+  "time": "2026-10-31T15:41:25",
+  "queue": "             JOBID     STATE       TIME  NODES NODELIST(REASON)\n            123186   RUNNING      28:11      1 anode04",
+  "complete": [
+    "paired_bce/fold0/k04/complete.json",
+    "paired_bce/fold1/k04/complete.json"
+  ],
+  "flags": []
+}

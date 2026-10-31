@@ -1,0 +1,77 @@
+==============================================================================
+RUN L_w02_2    device=cuda    seed=7
+==============================================================================
+  env: python=3.12.3 torch=2.10.0+cu128 torchvision=0.25.0+cu128 numpy=2.5.4
+       cuda=12.8 gpu=NVIDIA GeForce RTX 5090
+  config sha256 = 6326523d57bc304480bde6e927aa43dff0bcbbd78178578cd7881a5e16036dc9
+  split  sha256 = 232805ca902431ded3756410f351fef03cbba78a0455da857a675df2fb824084
+  cfg.agg = mean
+  cfg.amp = True
+  cfg.batch_size = 32
+  cfg.cache_dir = ${CXR_CACHE_320}
+  cfg.data_dir = ${CXR_DATA}
+  cfg.epochs = 10
+  cfg.fold = 2
+  cfg.grouped_batch = True
+  cfg.h_patient_power = 0.0
+  cfg.h_stop_epoch = 6
+  cfg.head_lr_mult = 10.0
+  cfg.hflip = 0.5
+  cfg.l_mixstyle = {'p': 0.5, 'alpha': 0.1, 'eps': 1e-06, 'feature_indices': [1, 3]}
+  cfg.loss = bce
+  cfg.lr = 0.0001
+  cfg.model = convnext_base
+  cfg.norm_mean = 0.49273252783394633
+  cfg.norm_std = 0.2935895230280916
+  cfg.pos_weight = auto
+  cfg.pretrained = True
+  cfg.save_all_epochs = True
+  cfg.seed = 7
+  cfg.size = 320
+  cfg.valid_official = False
+  cfg.warmup_epochs = 1
+  cfg.weight_decay = 0.0001
+  cfg.workers = 3
+⚠️  归一化被覆盖：mean=0.49273252783394633 std=0.2935895230280916（不覆盖则用缓存统计值）
+训练增广: hflip=0.5
+        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+H_DATA_PROTOCOL {'fold': 2, 'patient_overlap': 0, 'train_images': 20274, 'train_studies': 12373, 'train_patients': 7370, 'schedule_epochs': 10, 'fixed_stop_epoch': 6, 'patient_power': 0.0, 'weight_min': 1.0, 'weight_max': 1.0, 'image_weight_mean': 1.0, 'weight_sha256': '311bbb14081e55408ea6bc6d1ebdbc2badebe2987f8b2b0757b15015691c4968', 'train_source_sha256': '62df035432d29ceaf32088f69525eb66abfe382d9c4651f15c105469f41aca29', 'job': '123173', 'policy': 'n_train_studies(patient)^(-power), normalized over training images; fixed endpoint; no outer selection'}
+  train study 12,373 / 图 20,274；valid study 6,140 / 图 10,070
+  cache index sha256 = dd16b879846918d31c70aa227c70912725c82046c658022cacacc239392fba8e
+train 20,274 图 / 12,373 study
+valid 10,070 图 / 6,140 study
+
+⚠️  grouped_batch：同一个 study 的所有图落在同一个 batch 里
+    batch 数=634（图数不固定，是预期的）
+
+⚠️  pretrained=true：使用 ImageNet 预训练权重。
+    官方 FAQ 已确认允许：『可以用外部开源的预训练模型权重，不限制』。
+model convnext_base: 87.58M 参数，fp32 约 334 MB （上限 500 MB）
+pos_weight(auto): c1=20.0 c2=20.0 c3=20.0 c4=11.9 c5=8.7 c6=4.5 c7=4.3 c8=3.5 c9=3.6 c10=1.4
+[epoch 1/10] train_loss=1.0024 val_macro_auc=0.7527 val_macro_f1=0.3755 lr=1.00e-04 time=133s
+         └─ 新的最佳，已保存 best.pth（macro_auc=0.7527）
+        └─ 已存 epoch_01.pth  sha256=979129a78c6a079d…
+[epoch 2/10] train_loss=0.9196 val_macro_auc=0.7740 val_macro_f1=0.3978 lr=9.68e-05 time=63s
+         └─ 新的最佳，已保存 best.pth（macro_auc=0.7740）
+        └─ 已存 epoch_02.pth  sha256=2b7e1a0ec2cd2c5a…
+[epoch 3/10] train_loss=0.8728 val_macro_auc=0.7852 val_macro_f1=0.4018 lr=8.78e-05 time=74s
+         └─ 新的最佳，已保存 best.pth（macro_auc=0.7852）
+        └─ 已存 epoch_03.pth  sha256=c812bcb4ad27a463…
+[epoch 4/10] train_loss=0.8368 val_macro_auc=0.7963 val_macro_f1=0.4210 lr=7.41e-05 time=74s
+         └─ 新的最佳，已保存 best.pth（macro_auc=0.7963）
+        └─ 已存 epoch_04.pth  sha256=69a000a309e2a450…
+[epoch 5/10] train_loss=0.7952 val_macro_auc=0.8008 val_macro_f1=0.4206 lr=5.74e-05 time=72s
+         └─ 新的最佳，已保存 best.pth（macro_auc=0.8008）
+        └─ 已存 epoch_05.pth  sha256=55de9f221507c089…
+[epoch 6/10] train_loss=0.7461 val_macro_auc=0.8016 val_macro_f1=0.4219 lr=3.98e-05 time=73s
+         └─ 新的最佳，已保存 best.pth（macro_auc=0.8016）
+        └─ 已存 epoch_06.pth  sha256=450a5ae12030e937…
+
+最佳 epoch=6  macro_auc=0.8016
+per-class AUC: c1=0.6884 c2=0.8273 c3=0.7816 c4=0.7010 c5=0.8751 c6=0.7958 c7=0.8056 c8=0.7516 c9=0.9089 c10=0.8812
+        └─ 已存 val_pred.npz（10,070 图 / 6,140 study）
+
+备查材料已落盘：provenance.json（环境/种子/权重sha256/6 个 epoch checkpoint 指纹）
+
+完成，用时 8.5 分钟
+-> /home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261031_l/mixstyle/fold2/w02/metrics.json

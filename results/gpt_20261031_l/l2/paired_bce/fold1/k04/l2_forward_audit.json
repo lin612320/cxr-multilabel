@@ -1,0 +1,5 @@
+{
+  "paired_steps": 4459,
+  "first_pair_max_abs": 0.7724609375,
+  "peak_cuda_allocated_bytes": 13460637184
+}

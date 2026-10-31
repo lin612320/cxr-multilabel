@@ -1,0 +1,50 @@
+[
+  {
+    "member": "k04_convnext_s_320_e25_s42_full",
+    "short": "k04",
+    "fold": 0,
+    "arm": "mixstyle",
+    "config_sha256": "2d9462e453b1367d715627370cbbe80b89c204edae19d897ad9318788712b837",
+    "checkpoint": "results/gpt_20261031_l/mixstyle/fold0/k04/epoch_07.pth",
+    "checkpoint_sha256": "1a85d940bfe8fa493b131dea6f8b5220b7a4d76590d22fbb76c8ac7bd47db52c",
+    "prediction_sha256": "d19b03c4b1ebfbc9c3f65c08a58aa7e5a622c43e7cb07e1ff20e5f2abb911847",
+    "initial_state_sha256": "62ea705b8913f429f7820f017dbb33f03888cbf79d7c9f7c9532a5f546e12954",
+    "order_sha256": "ce21d1ea454d8a417e499af572f44fcce5fb430eed8593621336dc72bc9c04e4",
+    "train_images": 20022,
+    "minutes": 6.8066036661465965,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "job": "123173"
+  },
+  {
+    "member": "k04_convnext_s_320_e25_s42_full",
+    "short": "k04",
+    "fold": 1,
+    "arm": "mixstyle",
+    "config_sha256": "583155aecbfab2998329db6b4e2d217c079ec82b49c479694a67bec3f02160ea",
+    "checkpoint": "results/gpt_20261031_l/mixstyle/fold1/k04/epoch_07.pth",
+    "checkpoint_sha256": "d104e5b1e56bdddc118abc6e088f74371f7efe53b80372cc219d8fc19cbb1689",
+    "prediction_sha256": "f8e45098e5fe8718f20e0fe96a3217d11c4323e89b9ec14d2a9bed915cd481fc",
+    "initial_state_sha256": "62ea705b8913f429f7820f017dbb33f03888cbf79d7c9f7c9532a5f546e12954",
+    "order_sha256": "4687779a722f6d80929f84233c7e808101511bcd979619cc98131f23057b89fb",
+    "train_images": 20392,
+    "minutes": 6.8652190327644345,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "job": "123173"
+  },
+  {
+    "member": "k04_convnext_s_320_e25_s42_full",
+    "short": "k04",
+    "fold": 2,
+    "arm": "mixstyle",
+    "config_sha256": "9bfc86cf59693bf03aa7989a61252543b131e069465f6f472b59e1f4afb5d2ca",
+    "checkpoint": "results/gpt_20261031_l/mixstyle/fold2/k04/epoch_07.pth",
+    "checkpoint_sha256": "eab13cd2716d8ff0ef1a70668abc252fa93839b954e97f33f22d7f0e3fec0df3",
+    "prediction_sha256": "3c86d460a3addfe0de380d8bc5e262ae938dcdb86f30a0862e15e99e19aae962",
+    "initial_state_sha256": "62ea705b8913f429f7820f017dbb33f03888cbf79d7c9f7c9532a5f546e12954",
+    "order_sha256": "a0e83f4d7f3045f2952bd634257cc0c451240ef6aae37d6f1eafd2ef57781aff",
+    "train_images": 20274,
+    "minutes": 7.1757775465647375,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "job": "123173"
+  }
+]

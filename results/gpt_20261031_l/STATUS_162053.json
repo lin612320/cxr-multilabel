@@ -1,0 +1,7 @@
+{
+  "time": "2026-10-31T16:20:53",
+  "queue": "             JOBID     STATE       TIME NODELIST(REASON)\n            123384   RUNNING       3:20 anode04",
+  "complete": [],
+  "flags": [],
+  "summary_exists": false
+}

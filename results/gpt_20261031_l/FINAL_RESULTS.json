@@ -1,0 +1,122 @@
+{
+  "baseline_mean_fold_auc": 0.8047248188719781,
+  "official_valid_w02_historical": 0.821252588854024,
+  "online_best": 77.71,
+  "new_online_score": null,
+  "candidates": [
+    {
+      "family": "MixStyle",
+      "candidate": "mixstyle_replace_w02",
+      "mean_fold_auc": 0.8047517279067633,
+      "delta": 2.690903478519413e-05,
+      "fold_deltas": [
+        -0.00032972616085047424,
+        0.00011451049338673247,
+        0.00029594277181921314
+      ],
+      "patient_ci95": [
+        -0.0002347653266283062,
+        0.00031988548526142626
+      ],
+      "equal_patient_delta": 1.7835357031259491e-06,
+      "decision": "HOLD",
+      "summary_path": "evaluation/summary.json",
+      "summary_sha256": "7c695d56dc29c49cb0523d181b5507aaa8f938264c4a3e710f63b8e4c88a41fc"
+    },
+    {
+      "family": "MixStyle",
+      "candidate": "mixstyle_replace_k04",
+      "mean_fold_auc": 0.8047562116868351,
+      "delta": 3.1392814856978646e-05,
+      "fold_deltas": [
+        4.5733821565030475e-05,
+        -0.00013287591975641444,
+        0.0001813205427623199
+      ],
+      "patient_ci95": [
+        -0.000286748412231961,
+        0.00034756230366550435
+      ],
+      "equal_patient_delta": -4.4386599795886994e-05,
+      "decision": "HOLD",
+      "summary_path": "evaluation/summary.json",
+      "summary_sha256": "7c695d56dc29c49cb0523d181b5507aaa8f938264c4a3e710f63b8e4c88a41fc"
+    },
+    {
+      "family": "MixStyle",
+      "candidate": "mixstyle_cumulative_w02_k04",
+      "mean_fold_auc": 0.8047892135078275,
+      "delta": 6.439463584939631e-05,
+      "fold_deltas": [
+        -0.0002693299790281767,
+        2.049593390562876e-07,
+        0.00046230892723742034
+      ],
+      "patient_ci95": [
+        -0.0003655676321877151,
+        0.00044007129620170986
+      ],
+      "equal_patient_delta": -5.3364610584694105e-05,
+      "decision": "HOLD",
+      "summary_path": "evaluation/summary.json",
+      "summary_sha256": "7c695d56dc29c49cb0523d181b5507aaa8f938264c4a3e710f63b8e4c88a41fc"
+    },
+    {
+      "family": "L2",
+      "candidate": "paired_bce",
+      "mean_fold_auc": 0.8045150340475052,
+      "delta": -0.0002097848244728695,
+      "fold_deltas": [
+        -0.0006350818014752013,
+        0.0003718415408231479,
+        -0.00036611421276677714
+      ],
+      "patient_ci95": [
+        -0.0005931517726394533,
+        0.00019242817491260393
+      ],
+      "equal_patient_delta": -0.0004435972124131604,
+      "decision": "HOLD",
+      "summary_path": "l2/evaluation/summary.json",
+      "summary_sha256": "2c445bfe600d4b9dcf9d39d74053f6e3c7c95d9477521f2a1d4bf1e58f422554"
+    },
+    {
+      "family": "L2",
+      "candidate": "rdrop",
+      "mean_fold_auc": 0.804593745963664,
+      "delta": -0.00013107290831415597,
+      "fold_deltas": [
+        -0.000400219079108588,
+        0.00014779163573042098,
+        -0.0001407912815644119
+      ],
+      "patient_ci95": [
+        -0.0004883719284380274,
+        0.00021246025604895272
+      ],
+      "equal_patient_delta": -7.900197221888394e-05,
+      "decision": "HOLD",
+      "summary_path": "l2/evaluation/summary.json",
+      "summary_sha256": "2c445bfe600d4b9dcf9d39d74053f6e3c7c95d9477521f2a1d4bf1e58f422554"
+    },
+    {
+      "family": "L3",
+      "candidate": "unweighted_w02",
+      "mean_fold_auc": 0.8035155121330746,
+      "delta": -0.001209306738903515,
+      "fold_deltas": [
+        -0.0020513063025944245,
+        -0.0012980441387627772,
+        -0.0002785697753533434
+      ],
+      "patient_ci95": [
+        -0.0017859454238164398,
+        -0.0005701592871067385
+      ],
+      "equal_patient_delta": -0.0011537579711567991,
+      "decision": "HOLD",
+      "summary_path": "l3/evaluation/summary.json",
+      "summary_sha256": "5243c304c1b57618b41261277fa4c6c2eb6527a1e83d47054ddeb57371277d64"
+    }
+  ]
+}

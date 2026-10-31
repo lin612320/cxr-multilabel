@@ -1,0 +1,8 @@
+{
+  "all_parameters_trainable": true,
+  "model_updated": true,
+  "hooks_removed_before_export": true,
+  "added_parameters_zero": true,
+  "training_mix_executed": true,
+  "evaluation_bypassed": true
+}

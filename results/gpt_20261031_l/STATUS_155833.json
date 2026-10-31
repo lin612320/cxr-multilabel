@@ -1,0 +1,33 @@
+{
+  "time": "2026-10-31T15:58:33",
+  "queue": "             JOBID     STATE       TIME NODELIST(REASON)\n            123186   RUNNING      45:19 anode04",
+  "complete": [
+    "rdrop/fold0/k04/complete.json",
+    "paired_bce/fold0/k04/complete.json",
+    "paired_bce/fold2/k04/complete.json",
+    "paired_bce/fold1/k04/complete.json"
+  ],
+  "flags": [],
+  "candidates": {
+    "baseline": {
+      "mean_fold_macro": 0.8047248188719781,
+      "mean_fold_delta": 0.0,
+      "fold_deltas": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "equal_patient_pooled_delta": 0.0
+    },
+    "paired_bce": {
+      "mean_fold_macro": 0.8045150340475052,
+      "mean_fold_delta": -0.0002097848244728695,
+      "fold_deltas": [
+        -0.0006350818014752013,
+        0.0003718415408231479,
+        -0.00036611421276677714
+      ],
+      "equal_patient_pooled_delta": -0.0004435972124131604
+    }
+  }
+}

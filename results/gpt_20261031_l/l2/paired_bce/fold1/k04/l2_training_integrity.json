@@ -1,0 +1,6 @@
+{
+  "all_parameters_trainable": true,
+  "model_updated": true,
+  "stochastic_pair_executed": true,
+  "unchanged_deploy_architecture": true
+}

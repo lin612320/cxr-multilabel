@@ -1,0 +1,16 @@
+{
+  "member": "w02_convnextbase_full_e10_grouped_hflip_s7",
+  "short": "w02",
+  "fold": 1,
+  "arm": "mixstyle",
+  "config_sha256": "d1bf5fdd9b05d67c5ef786eec88618c933f931a941627621d9d873a274d107af",
+  "checkpoint": "results/gpt_20261031_l/mixstyle/fold1/w02/epoch_06.pth",
+  "checkpoint_sha256": "fe0d14d556b1d582f801344de988fbb19a11565b77a926b2ef7cc10dc77a8d18",
+  "prediction_sha256": "971534dae7ec987337845c6b2de88aaca5d8aa9ceee464cc1f69ae33d8fc46fb",
+  "initial_state_sha256": "ef300b125ffb0ec76428a43b7757d1a5a04fa75e4c11c5bf4188b6c5c1ed29a8",
+  "order_sha256": "f92f666924401098a89070a0071515a8f5210a6e1d1fc8d80d220c6933973f6b",
+  "train_images": 20392,
+  "minutes": 8.449192293485005,
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "job": "123173"
+}

@@ -1,0 +1,8 @@
+{
+  "time": "2026-10-31T15:35:29.656026",
+  "queue": "             JOBID           NAME     STATE       TIME   NODELIST(REASON)\n            123186   gpt_l2_rdrop   RUNNING      22:15            anode04\n",
+  "complete": [
+    "paired_bce/fold0/k04/complete.json"
+  ],
+  "summary_present": false
+}

@@ -1,0 +1,10 @@
+{
+  "at": "2026-10-31T14:47:53.287708",
+  "queue": "123186 PENDING 0:00 4 gres/gpu:1 (Dependency)\n123173 RUNNING 21:32 4 gres/gpu:1 anode04\n",
+  "complete": [
+    "mixstyle/fold0/w02/complete.json",
+    "mixstyle/fold1/w02/complete.json"
+  ],
+  "has_full_fusion": false,
+  "production_jobs_submitted": false
+}

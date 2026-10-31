@@ -1,0 +1,6 @@
+{
+  "action": "change pending requested node from draining anode04 to idle anode09",
+  "returncode": 0,
+  "stdout": "",
+  "stderr": ""
+}

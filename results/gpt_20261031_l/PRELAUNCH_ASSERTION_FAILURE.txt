@@ -1,0 +1,1 @@
+First launch attempt stopped at regression accounting assertion before extraction/commit/sbatch: sacct default returned no rows. Uploaded ZIP SHA and CRC independently verified identical. Inspect explicit date range and scontrol before continuing.

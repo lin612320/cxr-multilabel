@@ -1,0 +1,17 @@
+{
+  "job": "123160",
+  "command": [
+    "sbatch",
+    "--parsable",
+    "--partition=Students",
+    "--qos=qos_stu_default",
+    "--nodelist=anode04",
+    "--cpus-per-task=4",
+    "--mem=16G",
+    "--time=00:05:00",
+    "--job-name=gpt_l_regress",
+    "--output=results/gpt_20261031_l/regression_%j.log",
+    "--wrap",
+    "export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4; for t in test_gate_1124a test_label_caliber test_submit_perclass test_gpt_h_protocol; do /home/scc/pb24010438/projects/cxr-venv/bin/python tests/$t.py || exit 1; done"
+  ]
+}

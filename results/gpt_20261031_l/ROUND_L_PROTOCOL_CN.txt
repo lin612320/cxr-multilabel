@@ -1,0 +1,16 @@
+Round L — 2026-10-31，最终截止18:00（北京时间）
+
+目标：寻找有完整融合证据、值得占用有限线上机会的候选。隐藏测试涨分不能保证，不能把本地AUC差乘100当线上预测。最新用户授权允许自主实验、push和交接；比赛由队长提交。
+
+新假设：拍摄设备、曝光及对比度的差异可能令模型利用风格捷径。使用训练样本的浅层特征统计混合，测试风格泛化能否改善患者隔离完整融合。本假设不是已证实的数据偏移诊断。此前像素Mixup、AUC、裁剪、标签图、空间头、SAM、患者权重、head warmup、BCE/GCE、RMS聚合、LLRD等关闭方向不重复。
+依据：Zhou et al., Domain Generalization with MixStyle, ICLR2021，https://arxiv.org/abs/2104.02008；作者代码 https://github.com/KaiyangZhou/mixstyle-release 。不下载额外训练数据或医疗预训练权重。
+
+预先固定：MixStyle概率0.5，Beta(alpha=0.1,alpha=0.1)，epsilon=1e-6；ConvNeXt features[1]与features[3]两个浅层stage输出；只在train模式启用，随机样本风格混合，标签和内容空间位置保持。各层独立NumPy Generator，不改变原Python/NumPy全局/Torch随机序列，特征均值/标准差detach，FP32统计再转回输入dtype。推理严格恒等，模型结构/参数/原预测代码不变。
+顺序：w02三折，再k04三折；分别及同时替换后比较完整固定七成员逐类融合。w02终点6轮、原总日程10轮；k04终点7轮、原总日程25轮，其他配置与H各折逐字段相同。禁止根据某折结果中途调参或挑epoch。
+复用H完整21基线；每折同初始化SHA、数据顺序SHA、训练图数、患者隔离，完整融合基线逐元素重建一致。基线mean-fold macro=.8047248188719781。原官方valid=.821252588854024，线上77.71；旧w01不作基线。q01/q02不使用。
+
+审阅：完整三折/full7融合的mean-fold macro、各折差值、逐类差、患者bootstrap500、等患者权重敏感性同时报告。预设生产复核门槛：mean-fold增益>=.001、三折均正、bootstrap95%CI下界>0、等患者指标不退化；>=.003单独标为强本地信号。多轮复用OOF有选择偏差，不把bootstrap当独立确认或线上保证。不满足则不自动生成候选；不能只据c8或单模变好推荐。
+若通过且时间足够：使用对应原初始化/日程，全30344图重训，重新核实同设备官方valid完整七成员融合、患者敏感性、推理一致性、总模型字节<=500MB以及延迟。原表保护，通过审阅才单独导出下一候选；禁止将OOF权重直接交付。
+
+资源与时限：Slurm用户合计GPU1/CPU4/mem16G；登录节点只作轻量文件/git操作。14点后先回归57项及H4项，再修改交付代码；新增MixStyle关键不变量测试。预计OOF约1小时，预留全量训练/验证/交接。计算guard17:20；17:40核查并停止本轮活跃作业；18:00前交接，超时只收尾。不因排队算完成，不覆盖半成品，失败留证后诊断。
+仓库/home/scc/pb24010438/projects/cxr-multilabel，分支results/gpt-20261029-a；源码tests/gpt_l_*，结果results/gpt_20261031_l。不改src/train.py、原77.71表、submit/code/utils.py和用户l2_paths.env。git ls-files确认入库并push，记录源SHA/日志/结果/作业/提交件SHA。禁止重复提交已有作业。

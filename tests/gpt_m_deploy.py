@@ -96,7 +96,7 @@ def validate():
 
 @torch.no_grad()
 def release():
-    D=O/'deploy';review=json.load(open(O/'RELEASE_REVIEW.json'));assert review['validation_sha256']==sha(D/'VALIDATION_COMPLETE.json');assert review['candidates']==['seven_global_int8','three_families'];guard()
+    D=O/'deploy';review=json.load(open(O/'RELEASE_REVIEW.json'));assert review['validation_sha256']==sha(D/'VALIDATION_COMPLETE.json');assert review['candidates']==['half_global_int8','seven_global_int8'];assert review['shrink_sha256']==sha(O/'shrink/summary.json');guard()
     for tag in review['candidates']:
         root=D/tag;assert not (root/'submission.csv').exists();impl=runtime(root);torch.set_num_threads(1);cfg=json.load(open(root/'model/candidate.json'));ids,groups,gray,si=raw_set(impl,'test');assert len(ids)==1414 and len(gray)==2218
         per=infer_all(impl,root,cfg,gray,si,len(ids));p=impl.fuse([per[n['id']] for n in cfg['members']],cfg)
@@ -111,3 +111,5 @@ if __name__=='__main__':
     assert os.environ.get('SLURM_JOB_ID') and torch.cuda.is_available()
     ap=argparse.ArgumentParser();ap.add_argument('--release',action='store_true');a=ap.parse_args()
     release() if a.release else validate()
+
+

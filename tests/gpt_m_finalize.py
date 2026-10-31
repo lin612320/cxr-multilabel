@@ -18,8 +18,8 @@ def main():
     for n,h in protected.items():assert sha(R/n)==h,n
     save(logs/'protected_files.json',protected)
     tracked=run(['git','ls-files','--','tests/gpt_m*.py','tests/test_gpt_m*.py']);assert 'tests/gpt_m_deploy.py' in tracked and 'tests/gpt_m_finalize.py' in tracked;(logs/'tracked_scripts.txt').write_text(tracked)
-    reports={};deliveries=[];lines=['2026-10-31 Round M 最终交接：线上最好仍77.71，未代为提交。','提交排序：第一18号，第二19号。两份是本轮完整患者隔离验证支持的探索候选，不保证线上78。建议先取得18号实际回分再安排19号；没有新回分时默认排序不变。','18号=原七成员全类等权，仅w02矩阵逐输出通道int8存储；加载时还原浮点，不做激活量化或测试集校准。19号=g04/i05/w02三架构全类等权，紧凑FP16存储。两者原图预处理、study均值不变；不修改77.71原逐类表。','关键机制：移除反复在859-study官方valid上选出的逐类成员表。此结果提示选表泛化问题，但不是对失败原因的证明。','完整三折为H已训练21骨干的严格患者隔离预测；原320再现逐元素相同，患者交集0；所有模型与概率来源SHA保留。OOF被多轮研究复用，bootstrap未修正方向选择，不是线上成功概率。','']
-    for tag in ('seven_global_int8','three_families'):
+    reports={};deliveries=[];lines=['2026-10-31 Round M 最终交接：线上最好仍77.71，未代为提交。','提交排序：第一20号，第二18号。两份是本轮完整患者隔离验证支持的探索候选，不保证线上78。建议先取得20号实际回分再安排18号；没有新回分时默认排序不变。','18号=原七成员全类等权，仅w02矩阵逐输出通道int8存储；加载时还原浮点，不做激活量化或测试集校准。20号=原逐类融合与七成员全类等权各50%，同样只w02用int8存储。19号三架构方案保留为HOLD研究对照，不产CSV。两者原图预处理、study均值不变；不修改77.71原逐类表。','关键机制：移除反复在859-study官方valid上选出的逐类成员表。此结果提示选表泛化问题，但不是对失败原因的证明。','完整三折为H已训练21骨干的严格患者隔离预测；原320再现逐元素相同，患者交集0；所有模型与概率来源SHA保留。OOF被多轮研究复用，bootstrap未修正方向选择，不是线上成功概率。','']
+    for tag in ('half_global_int8','seven_global_int8'):
         root=D/tag;v=json.load(open(root/'manifest.json'));cfg=json.load(open(root/'model/candidate.json'));number=cfg['candidate_id'];p=root/'submission.csv';rows=list(csv.DictReader(p.open(newline='')));assert len(rows)==14140 and len({r['Study_id'] for r in rows})==1414;assert len({(r['Study_id'],r['Predict_class']) for r in rows})==14140;assert all(0<=float(r['Probability'])<=1 for r in rows);assert all([r['Predict_class'] for r in rows[i:i+10]]==[str(x) for x in range(1,11)] for i in range(0,len(rows),10));assert p.read_bytes().count(b'\r\n')==14141
         assert sha(p)==v['sha256']==v['raw_reproduction']['sha256'] and v['raw_reproduction']['byte_identical'];assert v['latency']['batch_size']==1 and v['latency']['samples']==100 and v['latency']['rounds']==3 and v['latency']['warmup_images']==5
         for f in v['files']:assert sha(root/f['path'])==f['sha256']
@@ -39,11 +39,13 @@ def main():
         evidence += list((D/tag/'code').glob('*.*'))+[D/tag/'model/candidate.json']
     evidence=sorted(set(p for p in evidence if p.is_file()))
     manifest=dict(created=datetime.now().astimezone().isoformat(),git_commit=run(['git','rev-parse','HEAD']).strip(),files=[dict(path=str(p.relative_to(R)),bytes=p.stat().st_size,sha256=sha(p)) for p in evidence])
-    dest=O/'HANDOVER_ROUND_M_CANDIDATES_18_19.zip';assert not dest.exists()
+    dest=O/'HANDOVER_ROUND_M_CANDIDATES_18_20.zip';assert not dest.exists()
     with zipfile.ZipFile(dest,'x',zipfile.ZIP_DEFLATED,compresslevel=3) as z:
         for p in evidence:z.write(p,str(p.relative_to(R)))
         z.writestr('MANIFEST_SHA256.json',json.dumps(manifest,ensure_ascii=False,indent=2))
     save(O/'handover_delivery.json',dict(file=dest.name,bytes=dest.stat().st_size,sha256=sha(dest),entries=len(evidence)+1));print('FINAL_PACK_READY',dest,sha(dest),flush=True)
 if __name__=='__main__':main()
+
+
 
 

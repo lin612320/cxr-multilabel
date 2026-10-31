@@ -1,0 +1,16 @@
+{
+  "at": "2026-10-31T18:48:06.958678",
+  "reviewer": "Codex under user-authorized two exploratory candidates",
+  "validation_sha256": "e4d843327256b011ae0f2b143ef2c16a655dfebce402266a9b3d62fb4146e13b",
+  "shrink_sha256": "17aae2323589aecde962dc640682412670671503e9c8054f2c5932c435016454",
+  "candidates": [
+    "half_global_int8",
+    "seven_global_int8"
+  ],
+  "priority": [
+    20,
+    18
+  ],
+  "decision": "Generate two exploratory CSVs, not claim online improvement",
+  "rationale": "20 retains most patient-isolated gain with smaller official-valid loss;18 tests full global alternative. Both OOF all-fold gains robust, both official-valid losses must be disclosed. No T4 certification.19 HOLD; no CSV for19. No test-driven parameter fitting."
+}

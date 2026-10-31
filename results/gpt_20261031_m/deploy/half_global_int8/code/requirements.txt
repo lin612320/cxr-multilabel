@@ -1,0 +1,30 @@
+# 依赖清单（code/ 目录）
+# ---------------------------------------------------------------------------
+# 环境基准：Python 3.12 · PyTorch 2.10.0 · torchvision 0.25.0（官方镜像版本）
+#
+# 原则：
+#   1. 推理侧只用 torch + torchvision + numpy + Pillow —— 官方容器内必须能直接加载，
+#      不引入 timm / albumentations / onnxruntime 等额外模型或加速库。
+#   2. 训练侧额外需要 pandas / scikit-learn / PyYAML。
+#   3. 版本给宽松下界，不锁死小版本，避免官方镜像里版本号差一位就装不上。
+
+# ---- 推理必需 ----
+torch==2.10.0
+torchvision==0.25.0
+numpy>=1.26,<3
+Pillow>=10.0
+
+# ---- 训练与评测 ----
+pandas>=2.0
+scikit-learn>=1.3
+PyYAML>=6.0            # train.py 用 yaml.safe_load 读配置；缺它会在 import 阶段直接失败
+
+# ---- 可选（只影响日志画图，不影响训练与推理） ----
+# tqdm>=4.66
+# matplotlib>=3.8
+
+# ---- 安装示例 ----
+# CPU： pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+# CUDA 12.8：
+#   pip install torch==2.10.0 torchvision==0.25.0 \
+#       --index-url https://download.pytorch.org/whl/cu128

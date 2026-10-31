@@ -1,0 +1,208 @@
+{
+  "decision": "HOLD",
+  "production_approved": false,
+  "summary_sha256": "62ba47f8756aa7b7d6992ee557dea928ebff23e86a25b69102f1e94e28ceead0",
+  "reason": "Both arms below H in all folds; aware not better than matched control. No production or CSV.",
+  "checks": [
+    {
+      "fold": 0,
+      "checkpoint_prediction_config_verified": true,
+      "patient_overlap": 0,
+      "paired_initial_order_exact": true
+    },
+    {
+      "fold": 1,
+      "checkpoint_prediction_config_verified": true,
+      "patient_overlap": 0,
+      "paired_initial_order_exact": true
+    },
+    {
+      "fold": 2,
+      "checkpoint_prediction_config_verified": true,
+      "patient_overlap": 0,
+      "paired_initial_order_exact": true
+    }
+  ],
+  "reports": {
+    "control": {
+      "delta": -0.0003605092957836842,
+      "fold_deltas": [
+        -0.0006954711414685066,
+        -0.00019526721069351716,
+        -0.00019078953518936181
+      ],
+      "equal_patient_delta": -0.00041030322078461356,
+      "bootstrap": {
+        "replicates": 500,
+        "unit": "patient within each fixed fold; paired",
+        "mean_fold_macro_ci95": [
+          -0.0006349441365861731,
+          -0.00013827326392627394
+        ],
+        "per_class_ci95": [
+          [
+            -0.005381280328504899,
+            -0.0009578973529697451
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.0014928551937265732,
+            0.00033003054881349886
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.00030358570915042793,
+            0.00021939397529237468
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.0002469213452356428,
+            0.0003321849382511775
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "caveat": "Exploratory: folds reused in earlier rounds, no correction for repeated research or recipe comparisons"
+      }
+    },
+    "aware": {
+      "delta": -0.00036724292148149207,
+      "fold_deltas": [
+        -0.0007946129194473794,
+        -0.00018685983943900197,
+        -0.00012025600555820581
+      ],
+      "equal_patient_delta": -0.0003921727935358721,
+      "bootstrap": {
+        "replicates": 500,
+        "unit": "patient within each fixed fold; paired",
+        "mean_fold_macro_ci95": [
+          -0.0006518680107726339,
+          -0.00013152171660965855
+        ],
+        "per_class_ci95": [
+          [
+            -0.005780087303568162,
+            -0.0010328817129931736
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.0016861963385057643,
+            0.0002856442140822432
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.00018014312998236026,
+            0.00041968171275758297
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.00012794388359346022,
+            0.0005608940219332041
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "caveat": "Exploratory: folds reused in earlier rounds, no correction for repeated research or recipe comparisons"
+      }
+    },
+    "aware_vs_control": {
+      "delta": -6.733625697807888e-06,
+      "fold_deltas": [
+        -9.91417779788728e-05,
+        8.407371254515184e-06,
+        7.0533529631156e-05
+      ],
+      "equal_patient_delta": 1.8130427248741476e-05,
+      "bootstrap": {
+        "replicates": 500,
+        "unit": "patient within each fixed fold; paired",
+        "mean_fold_macro_ci95": [
+          -4.805728304781643e-05,
+          3.2210203344803505e-05
+        ],
+        "per_class_ci95": [
+          [
+            -0.000535994565608977,
+            7.977855982791743e-06
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.00039692253625111157,
+            6.169752642320706e-05
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            4.5307792336068967e-05,
+            0.0002540486762392499
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            7.240450919560326e-05,
+            0.00029462512182358287
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "caveat": "Exploratory: folds reused in earlier rounds, no correction for repeated research or recipe comparisons"
+      }
+    }
+  }
+}

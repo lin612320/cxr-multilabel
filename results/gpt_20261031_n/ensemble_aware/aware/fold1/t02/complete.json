@@ -1,0 +1,14 @@
+{
+  "arm": "aware",
+  "fold": 1,
+  "member": "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+  "checkpoint": "results/gpt_20261031_n/ensemble_aware/aware/fold1/t02/epoch_01.pth",
+  "checkpoint_sha256": "a2068617d5c120f7af69edf064f6d44f74d72347f087f4c8deaa5666d24f7e4d",
+  "prediction_sha256": "527578c71c98c3c5ce533c2f8202d46eb543720eb3029cc6efe39dc54df6f9db",
+  "config_sha256": "e1f5b481cffb3fe8cca03f167208da1418cf5dd93c7e3697ede60dc99ffe837a",
+  "initial_state_sha256": "e4783db70f08d83f68a990f4b311cf1e07334d212e0c04ec66f64b3417a19bff",
+  "order_sha256": "275d6d3b8f989dd008a841b3a2abf30e5ce1bde079fc0438ab4516842fdddcb6",
+  "train_images": 20392,
+  "minutes": 1.7995616952578226,
+  "job": "124227"
+}

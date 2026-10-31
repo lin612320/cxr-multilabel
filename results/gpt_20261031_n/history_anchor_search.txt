@@ -1,0 +1,6 @@
+Binary file results/gpt_20261029_c/oof/graph_crossfit.npz matches
+Binary file results/gpt_20261029_c/shallow/mean_head.npz matches
+Binary file results/gpt_20261029_d/detail/oof/fold2/low/predictions.npz matches
+Binary file results/gpt_20261029_d/detail_global_only/oof/fold1/low/predictions.npz matches
+tests/gpt_h_ssl.py:18:Original=ssl.TwoViewCXR
+tests/gpt_h_ssl.py:28:ssl.TwoViewCXR=FoldTwoView

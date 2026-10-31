@@ -1,0 +1,9 @@
+{
+  "beta": 0.0,
+  "peer_sha": "b7453e12fe903538673ccc6c13aa409e3a2407ae93381e569969bc63f3986382",
+  "checkpoint_sha": "a4370fa2bd74bd2be055516028a21f48050ddad2fc4c52224b38f778d022120c",
+  "train_images": 20392,
+  "patient_overlap": 0,
+  "only_peer_train_predictions": true,
+  "weights_frozen_except_t02": true
+}

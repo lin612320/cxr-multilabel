@@ -1,0 +1,117 @@
+experiments/batch_20261025_a/configs/c01_convnext_s_320_e10_s42_mixup.yaml:1:# C1 · ConvNeXt-Small @320 + MixUp(0.2)
+experiments/batch_20261025_a/configs/c01_convnext_s_320_e10_s42_mixup.yaml:5:# 变量：只有 MixUp。与 B1 完全同配置，只加 mixup_alpha=0.2 / p=0.5。
+experiments/batch_20261025_a/configs/c01_convnext_s_320_e10_s42_mixup.yaml:6:# 需求：src/train.py 已支持 mixup / cutmix / mix_prob 三个键（本批新增）。
+experiments/batch_20261025_a/configs/c01_convnext_s_320_e10_s42_mixup.yaml:15:mixup: 0.2
+experiments/batch_20261025_a/configs/c02_convnext_s_320_e10_s42_cutmix.yaml:1:# C2 · ConvNeXt-Small @320 + CutMix(1.0)
+experiments/batch_20261025_a/configs/c02_convnext_s_320_e10_s42_cutmix.yaml:4:# 目的：CutMix 与 MixUp 二选一，决定主增强用哪个。
+experiments/batch_20261025_a/configs/c02_convnext_s_320_e10_s42_cutmix.yaml:5:# 变量：只有增强方式。与 B1 同配置，cutmix_alpha=1.0 / p=0.5。
+experiments/batch_20261025_a/configs/c02_convnext_s_320_e10_s42_cutmix.yaml:6:# 注意：CutMix 在胸片上可能把两张片拼一起，语义不如 MixUp 自然，需要实测。
+experiments/batch_20261025_a/configs/c02_convnext_s_320_e10_s42_cutmix.yaml:15:cutmix: 1.0
+experiments/batch_20261025_a/configs/c03_convnext_b_320_e10_s42_mixup.yaml:1:# C3 · ConvNeXt-Base @320 + MixUp(0.2)
+experiments/batch_20261025_a/configs/c03_convnext_b_320_e10_s42_mixup.yaml:5:# 变量：只有 MixUp。与 B4 同配置，只加 mixup_alpha=0.2。
+experiments/batch_20261025_a/configs/c03_convnext_b_320_e10_s42_mixup.yaml:14:mixup: 0.2
+experiments/batch_20261025_a/configs/d01_convnext_t_320_e10_s42_mixup.yaml:1:# D1 · ConvNeXt-Tiny @320 + MixUp(0.2)（小模型上的增强基线）
+experiments/batch_20261025_a/configs/d01_convnext_t_320_e10_s42_mixup.yaml:5:# 变量：只有 MixUp。对照 old01_convnext_t_320_e10_lr1e4 同 seed42（0.796802）。
+experiments/batch_20261025_a/configs/d01_convnext_t_320_e10_s42_mixup.yaml:15:mixup: 0.2
+experiments/batch_20261025_a/configs/d02_swin_t_320_e14_s42_mixup.yaml:1:# D2 · Swin-Tiny @320 + MixUp(0.2)（第二条增强基线）
+experiments/batch_20261025_a/configs/d02_swin_t_320_e14_s42_mixup.yaml:5:# 变量：只有 MixUp。对照 01_rs_swin_t_320_e14_seed42（0.793085）。
+experiments/batch_20261025_a/configs/d02_swin_t_320_e14_s42_mixup.yaml:16:mixup: 0.2
+experiments/batch_20261025_a/submit.sh:13:# ⚠️ 前置：服务器上的 src/train.py 必须是支持 mixup/cutmix 的新版。
+experiments/batch_20261025_a/submit.sh:14:#    本脚本会检查；如果是旧版会直接退出，避免 mixup 静默失效白跑。
+experiments/batch_20261025_a/submit.sh:73:# ---- 前置检查 2：mixup/cutmix 需要新版 train.py
+experiments/batch_20261025_a/submit.sh:74:if printf '%s\n' "$ALL_CONF" | sed -n "$((LO + 1)),$((HI + 1))p" | grep -qE '(mixup|cutmix)'; then
+experiments/batch_20261025_a/submit.sh:78:[FAIL] 本次要跑的配置里有 mixup/cutmix，但服务器上的 src/train.py 不支持。
+experiments/batch_20261025_a/submit.sh:79:       旧版 train.py 会把 mixup 键当作不存在的配置而静默忽略 ——
+experiments/batch_20261025_a/submit.sh:91:  echo "✅ src/train.py 支持 mixup/cutmix"
+"experiments/batch_20261025_a/\344\275\234\344\270\232\345\215\225.md":16:| 3 | **加 MixUp/CutMix 能不能让大模型不跑偏？** | C 组 3 个 + D 组 2 个（对照 B 组和 Tiny 基线） |
+"experiments/batch_20261025_a/\344\275\234\344\270\232\345\215\225.md":26:`src/train.py` 这次新增了 MixUp / CutMix 支持（`mix_batch` 函数）。**旧版会把配置里的 `mixup:` 键当作不存在的字段静默忽略**，跑出来的结果等于没加增强的重复实验，白烧 3 小时卡。
+"experiments/batch_20261025_a/\344\275\234\344\270\232\345\215\225.md":137:| c01 | convnext_small+MixUp | 50.2M | 192 MB | 19 min |
+"experiments/batch_20261025_a/\344\275\234\344\270\232\345\215\225.md":138:| c02 | convnext_small+CutMix | 50.2M | 192 MB | 19 min |
+"experiments/batch_20261025_a/\344\275\234\344\270\232\345\215\225.md":139:| c03 | convnext_base+MixUp | 88.6M | 338 MB | 33 min |
+"experiments/batch_20261025_a/\344\275\234\344\270\232\345\215\225.md":140:| d01 | convnext_tiny+MixUp | 28.6M | 109 MB | 9 min |
+"experiments/batch_20261025_a/\344\275\234\344\270\232\345\215\225.md":141:| d02 | swin_t+MixUp | 28.3M | 108 MB | 16 min |
+"experiments/batch_20261026_a/\344\275\234\344\270\232\345\215\225.md":164:批次 E 第 2 批（c01–c05，MixUp/CutMix）**还没跑**。
+"experiments/batch_20261028_a/\344\275\234\344\270\232\345\215\225.md":35:| **MixUp** | **≈ 0** |
+"experiments/batch_20261028_a/\344\275\234\344\270\232\345\215\225.md":37:**所以我取消了原定的 MixUp 批次（预期收益为 0，省 96 分钟），改跑这批。**
+experiments/batch_20261031_a/configs/e01_mil_mean_cnx_t_s16.yaml:5:#   UnboundLocalError: cannot access local variable 'mixup_alpha'
+experiments/batch_20261031_a/configs/e01_mil_mean_cnx_t_s16.yaml:6:# MIL 的互斥检查写在 mixup_alpha 赋值之前。已修（改为从 cfg 直接取）。
+experiments/batch_20261031_a/submit.sh:52:if grep -q "if mil_on and (mixup_alpha > 0" "$REPO/src/train.py" 2>/dev/null; then
+experiments/batch_20261031_a/submit.sh:55:[FAIL] src/train.py 里还有 `if mil_on and (mixup_alpha > 0 ...)` ——
+experiments/batch_20261031_a/submit.sh:56:       这是批次30 让 c01/c02 秒退的原始写法：mixup_alpha 在那行之后才赋值，
+experiments/batch_20261031_a/submit.sh:57:       会抛 UnboundLocalError: cannot access local variable 'mixup_alpha'。
+experiments/batch_20261031_a/submit.sh:60:         if mil_on and (float(cfg.get("mixup", 0.0) or 0.0) > 0 ...
+experiments/batch_20261031_a/submit.sh:64:       不应出现裸的 mixup_alpha / cutmix_alpha
+experiments/batch_20261031_a/submit.sh:68:  echo "✅ MIL 的变量顺序 bug 已修（不再裸引用 mixup_alpha）"
+experiments/batch_20261106_a/submit.sh:123:         # SupCon 与 mixup 互锁：混过之后标签是插值，正对定义不成立，必须拦住
+experiments/batch_20261106_a/submit.sh:124:         ("supcon+mixup 互锁", "supcon_weight: 0.5\nmixup: 0.4", True),
+experiments/batch_20261107_a/submit.sh:137:         ("supcon+mixup 互锁", "supcon_weight: 0.5\nmixup: 0.4", True),
+experiments/batch_20261108_a/submit.sh:135:         ("supcon+mixup 互锁", "supcon_weight: 0.5\nmixup: 0.4", True),
+experiments/batch_20261109_a/configs/x01_convnextbase_mixup02_e6_s42.yaml:1:# X01 · mixup 0.2 @ e6（对照 v01 = 0.80540）
+experiments/batch_20261109_a/configs/x01_convnextbase_mixup02_e6_s42.yaml:3:# 为什么试 mixup：这是我们**唯一没单独跑过的经典增强**。
+experiments/batch_20261109_a/configs/x01_convnextbase_mixup02_e6_s42.yaml:5:# 机制：多标签下 mixup 等价于软标签正则，主要降方差。而我们这个区间**方差偏大** ——
+experiments/batch_20261109_a/configs/x01_convnextbase_mixup02_e6_s42.yaml:9:# 唯一变量 = mixup_alpha 0 → 0.2。其余与 v01 逐位相同（convnext_base / e6 / grouped / hflip / s42）。
+experiments/batch_20261109_a/configs/x01_convnextbase_mixup02_e6_s42.yaml:11:# ⚠️ train.py 有互锁：mixup 不能和 supcon 同时开（本文件没有 supcon，没问题）。
+experiments/batch_20261109_a/configs/x01_convnextbase_mixup02_e6_s42.yaml:43:mixup: 0.2
+experiments/batch_20261109_a/configs/x02_convnextbase_mixup02_e10_s42.yaml:1:# X02 · mixup 0.2 @ e10（对照 w01 = 0.80469，e10 无 mixup）
+experiments/batch_20261109_a/configs/x02_convnextbase_mixup02_e10_s42.yaml:3:# 为什么同一个 mixup 要再来一个 e10 点：mixup 会**减慢收敛**（软标签降低了有效梯度），
+experiments/batch_20261109_a/configs/x02_convnextbase_mixup02_e10_s42.yaml:4:# 6 轮可能根本吃不满。而 e10 无 mixup 的 w01 = 0.80469，正好是干净对照。
+experiments/batch_20261109_a/configs/x02_convnextbase_mixup02_e10_s42.yaml:7:#   x01（e6）− v01（e6, 0.80540）= mixup 在短训练下的净效应
+experiments/batch_20261109_a/configs/x02_convnextbase_mixup02_e10_s42.yaml:8:#   x02（e10）− w01（e10, 0.80469）= mixup 在长训练下的净效应
+experiments/batch_20261109_a/configs/x02_convnextbase_mixup02_e10_s42.yaml:9:# 如果只有 e10 涨，说明「mixup 需要更长跑道」，下一批统一 e10+mixup。
+experiments/batch_20261109_a/configs/x02_convnextbase_mixup02_e10_s42.yaml:40:mixup: 0.2
+experiments/batch_20261109_a/ensemble_members.txt:14:x01_convnextbase_mixup02_e6_s42
+experiments/batch_20261109_a/ensemble_members.txt:15:x02_convnextbase_mixup02_e10_s42
+experiments/batch_20261109_a/submit.sh:2:# submit.sh — 批次 batch_20261109_a：体位条件化选成员 + mixup（**一个作业、5 个任务**）
+experiments/batch_20261109_a/submit.sh:7:#   0 x01  mixup 0.2 @ e6     （对照 v01 = 0.80540）
+experiments/batch_20261109_a/submit.sh:8:#   1 x02  mixup 0.2 @ e10    （对照 w01 = 0.80469）
+experiments/batch_20261109_a/submit.sh:33:echo " 提交 $BATCH_ID · 体位条件化选成员 + mixup"
+experiments/batch_20261109_a/submit.sh:39:echo "   ② 表示：mixup —— 我们唯一没单独跑过的经典增强（其余增强全是否掉的）"
+experiments/batch_20261109_a/submit.sh:75:  "mixup|src/train.py" \
+experiments/batch_20261109_a/submit.sh:127:         ("supcon+mixup 互锁", "supcon_weight: 0.5\nmixup: 0.4", True),
+experiments/batch_20261109_a/submit.sh:128:         ("mixup 合法（本批要用）", "mixup: 0.2", False)]
+experiments/batch_20261109_a/submit.sh:152:    raise SystemExit("[FAIL] 合规硬闸或 mixup 用例没按预期工作")
+experiments/batch_20261109_a/submit.sh:153:print("  ✅ 该拦的拦住，mixup 真的能跑", flush=True)
+experiments/batch_20261109_a/submit.sh:254:  MX=$(awk -F': *' '/^mixup:/{print $2; exit}' "$f")
+experiments/batch_20261109_a/submit.sh:255:  [ "$MX" = "0.2" ] || { echo "  [FAIL] $base: mixup=$MX，本批必须 0.2" >&2; FAIL=1; }
+experiments/batch_20261109_a/submit.sh:264:echo "  ✅ config 全部合法：mixup 0.2，x01 @e6 / x02 @e10，均为 convnext_base"
+experiments/batch_20261109_a/submit.sh:274:  echo "  候选成员 $CNT_MEM 个（应为 15 = 上批 13 + 2 个 mixup）"
+experiments/batch_20261109_a/submit.sh:333:    /^(model|epochs|seed|mixup|grouped_batch|hflip):/ { v[$1]=$2 }
+experiments/batch_20261109_a/submit.sh:335:      printf "       %s e%s seed%s mixup=%s grouped=%s hflip=%s\n",
+experiments/batch_20261109_a/submit.sh:336:        v["model"], v["epochs"], v["seed"], v["mixup"],
+experiments/batch_20261109_a/submit.sh:363:echo "   任务 0-1  2 个 mixup 训练（约 40 分钟）"
+experiments/batch_20261109_a/submit.sh:375:grep -h "混合增强"   \$LOGDIR/cxrV*.log   # 2 个都应有 mixup_alpha=0.2
+experiments/batch_20261109_a/submit.sh:401:  1) mixup：x01 vs v01 = 0.80540；x02 vs w01 = 0.80469
+experiments/batch_20261109_a/submit.sh:402:     · 两个都涨 → mixup 是真增强，下一批直接进配方
+experiments/batch_20261109_a/submit.sh:403:     · 只有 e10 涨 → mixup 需要更长跑道
+experiments/batch_20261110_e/members13.txt:12:x01_convnextbase_mixup02_e6_s42
+experiments/batch_20261110_e/members13.txt:13:x02_convnextbase_mixup02_e10_s42
+experiments/batch_20261119_a/run_one_shot.sh:145:          -e 'x01_convnextbase_mixup02_e6_s42' \
+experiments/batch_20261119_a/run_one_shot.sh:146:          -e 'x02_convnextbase_mixup02_e10_s42' \
+experiments/batch_20261121_b/configs/p01_convnextbase_320_e24_long_s42.yaml:8:#       mixup        负，且 e10 比 e6 更差
+experiments/batch_20261121_b/run_long.sh:8:#       mixup                   负，且 e10 比 e6 更差
+experiments/batch_20261122_a/configs/q01_densenet201_320_e10_s7.yaml:17:#     w01 → x01   convnext + mixup0.2      没涨
+experiments/batch_20261122_a/configs/q02_convnextsmall_320_e25_s7.yaml:13:# 唯一那次换训练配方（w01→x01 mixup02）没涨。所以 k04 这个 seed 42 成员
+experiments/batch_20261122_a/run_seed7.sh:8:#     w01 → x01   convnext + mixup0.2      没涨
+"experiments/batch_20261122_a/\344\275\234\344\270\232\345\215\225.md":17:| `w01 → x01` | convnext + **mixup0.2** | 没涨 |
+experiments/batch_20261123_a/DONT_RUN.md:42:唯一一次换配方（`w01→x01` mixup02）没涨。
+results/gpt_20261029_a/archive_auc_summary.json:50:      "run": "results/batch_20261109_a/x02_convnextbase_mixup02_e10_s42",
+results/gpt_20261029_a/archive_auc_summary.json:72:      "run": "results/batch_20261109_a/x01_convnextbase_mixup02_e6_s42",
+results/gpt_20261029_a/archive_member_class_auc.csv:57:results/batch_20261109_a/x01_convnextbase_mixup02_e6_s42,0.8030699357997406,0.7401946107784432,0.8250476754126389,0.7728621851435906,0.7394121365360303,0.879932211313698,0.779739715360273,0.7947844217274269,0.7115119901470693,0.908135353794786,0.8790790577834509,False,True
+results/gpt_20261029_a/archive_member_class_auc.csv:58:results/batch_20261109_a/x02_convnextbase_mixup02_e10_s42,0.8003658017199873,0.7433632734530938,0.82466956007102,0.7784239798919728,0.7420986093552464,0.8706989247311828,0.7699479762082277,0.7824689974949043,0.7098529305223502,0.905743546937203,0.8763902185346713,False,True
+results/gpt_20261029_a/logs/archive-120185.log:2:c1 [('results/batch_20261024_b/k02_effv2s_320_e25_s42_full', 0.7669660678642715, False), ('results/batch_20261105_a/i08_resnet50_full_e6_grouped_hflip_s7', 0.7612275449101796, False), ('results/batch_20261109_a/x02_convnextbase_mixup02_e10_s42', 0.7433632734530938, False), ('results/batch_20261109_a/x01_convnextbase_mixup02_e6_s42', 0.7401946107784432, False), ('results/batch_20261108_a/w01_convnextbase_full_e10_grouped_hflip_s42', 0.7327095808383234, False), ('results/batch_20261022_b/i04_convnext_t_distill5_320_e10_s42_full', 0.7312624750499002, False), ('results/batch_20261021_b/g03_densenet121_320_e10_s7_full', 0.7304640718562875, False), ('results/batch_20261023_a/j04_convnext_t_distill6_a095_320_e10_s7_full', 0.7300648702594811, False), ('results/batch_20261027_b/o03_resnet50_biovil_320_e10_s42_full', 0.7275698602794411, False), ('results/batch_20261024_b/k04_convnext_s_320_e25_s42_full', 0.7273952095808383, False)]
+results/gpt_20261029_a/member_auc_summary.json:19:    "x01_convnextbase_mixup02_e6_s42",
+results/gpt_20261029_a/member_auc_summary.json:20:    "x02_convnextbase_mixup02_e10_s42"
+results/gpt_20261029_a/member_auc_summary.json:114:          "member": "x01_convnextbase_mixup02_e6_s42",
+results/gpt_20261029_a/member_auc_summary.json:129:          "member": "x02_convnextbase_mixup02_e10_s42",
+results/gpt_20261029_a/member_auc_summary.json:161:          "member": "x02_convnextbase_mixup02_e10_s42",
+results/gpt_20261029_a/member_auc_summary.json:166:          "member": "x01_convnextbase_mixup02_e6_s42",
+results/gpt_20261029_a/member_class_auc.csv:18:x01_convnextbase_mixup02_e6_s42,0.8030656263247856,0.7401447105788422,0.8250476754126389,0.7728621851435906,0.7394400237971295,0.879932211313698,0.7797355733386351,0.794772752026638,0.7114938781424327,0.9081481957108001,0.8790790577834509
+results/gpt_20261029_a/member_class_auc.csv:19:x02_convnextbase_mixup02_e10_s42,0.8003669704199018,0.7433632734530939,0.82466956007102,0.7784239798919728,0.7421079051089462,0.8706989247311829,0.7699562602515035,0.7824651075946413,0.7098420633195681,0.905743546937203,0.8763990828398869
+results/gpt_20261031_l/ROUND_L_PROTOCOL_CN.txt:5:新假设：拍摄设备、曝光及对比度的差异可能令模型利用风格捷径。使用训练样本的浅层特征统计混合，测试风格泛化能否改善患者隔离完整融合。本假设不是已证实的数据偏移诊断。此前像素Mixup、AUC、裁剪、标签图、空间头、SAM、患者权重、head warmup、BCE/GCE、RMS聚合、LLRD等关闭方向不重复。
+results/gpt_20261031_n/history_pixel_duplicate_search.txt:1:results/gpt_20261031_l/ROUND_L_PROTOCOL_CN.txt:5:新假设：拍摄设备、曝光及对比度的差异可能令模型利用风格捷径。使用训练样本的浅层特征统计混合，测试风格泛化能否改善患者隔离完整融合。本假设不是已证实的数据偏移诊断。此前像素Mixup、AUC、裁剪、标签图、空间头、SAM、患者权重、head warmup、BCE/GCE、RMS聚合、LLRD等关闭方向不重复。
+tests/gpt_h_train.py:40:    for key in ('mixup_alpha', 'cutmix_alpha', 'study_equal', 'mil', 'supcon_weight',
+tests/gpt_j_train.py:21:        # Labels are hard binary; mixup/cutmix are prohibited by setup.
+tests/gpt_j_train.py:30:    for key in ('mixup','cutmix','i_probe_epochs'):
+tests/gpt_k_train.py:58:    for key in ('mixup','cutmix','i_probe_epochs','j_robust'):
+tests/gpt_l_production_train.py:17:    for key in ('mil','study_equal','supcon_weight','view_consistency','ema_decay','swa_epochs','distill_alpha','merge_official_valid','resample','mixup','cutmix'):
+tests/gpt_n_full_train.py:19:    for k in ('mil','study_equal','supcon_weight','view_consistency','ema_decay','swa_last_n','distill_from','merge_official_valid','resample','mixup','cutmix'):assert not cfg.get(k),k

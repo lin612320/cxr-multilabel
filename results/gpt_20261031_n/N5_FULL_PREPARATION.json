@@ -1,0 +1,12 @@
+{
+  "at_server": "2026-10-31T23:18:50.697283",
+  "local_policy_tests": 4,
+  "local_policy_tests_passed": true,
+  "static_compilation_passed": true,
+  "production_executed": false,
+  "production_approval_created": false,
+  "production_job_submitted": false,
+  "config": "tests/gpt_n5_configs/k04_full.json",
+  "config_sha256": "050c7ce7444de4e84d082b139dffcc15567532b3aaa60296be21a5a71efe9ecf",
+  "requires_raw_deployment_validation": true
+}

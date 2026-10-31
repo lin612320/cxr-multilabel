@@ -1,0 +1,10 @@
+{
+  "source_commit": "4bea0a825260cdd7971415daedf9b8ab786866bd",
+  "branch": "results/gpt-20261029-a",
+  "archive": "ROUND_J_HANDOVER_20261031_FINAL.zip",
+  "bytes": 22189667,
+  "sha256": "1780ff0843cdf86a0f4eb07654cfe2f5f89753748b743459963f71d8984676a8",
+  "entries": 201,
+  "manifest_files": 200,
+  "status": "COMPLETE_HOLD"
+}

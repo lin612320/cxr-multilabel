@@ -1,0 +1,3 @@
+slurm_load_jobs error: Invalid job id specified
+
+Using preserved completion snapshot: SLURM_FINAL_122751.txt

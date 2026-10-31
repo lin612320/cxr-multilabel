@@ -1,0 +1,5 @@
+{
+  "at": "2026-10-31T10:47:06.297696",
+  "error": "scontrol 122721 no longer retained after job completion; initial prepare aborted without final review or archive",
+  "resolution": "Preserve prior SLURM_FINAL completion snapshots; use live state when available and explicit retention fallback evidence otherwise"
+}

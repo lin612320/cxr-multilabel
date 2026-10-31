@@ -1,0 +1,159 @@
+{
+  "run_id": "J_i05_2",
+  "git_commit": "94b277e61f3bc28801cdda8ce41dcd439ab65cb5",
+  "seed": 7,
+  "env": {
+    "python": "3.12.3",
+    "platform": "Linux-6.8.0-53-generic-x86_64-with-glibc2.39",
+    "torch": "2.10.0+cu128",
+    "torchvision": "0.25.0+cu128",
+    "numpy": "2.5.4",
+    "pandas": "3.0.6",
+    "pyyaml": null,
+    "scikit-learn": null,
+    "PIL": "13.0.0",
+    "cuda_runtime": "12.8",
+    "gpu_name": "NVIDIA GeForce RTX 5090",
+    "gpu_count": 1
+  },
+  "config": {
+    "path": "/home/scc/pb24010438/projects/cxr-multilabel/tests/gpt_j_configs/i05_f2.json",
+    "sha256": "c214ab20c6a20d2571c30fcea5130ab5df8e3fe38a67a0c5e54153a928724f88"
+  },
+  "data_split": {
+    "path": "/home/scc/pb24010438/projects/cxr-multilabel/tests/gpt_oof3_20261029.json",
+    "sha256": "232805ca902431ded3756410f351fef03cbba78a0455da857a675df2fb824084",
+    "bytes": 833387,
+    "mtime": "2026-10-29T12:27:21Z"
+  },
+  "config_snapshot": {
+    "data_dir": "${CXR_DATA}",
+    "cache_dir": "${CXR_CACHE_320}",
+    "model": "efficientnet_v2_s",
+    "pretrained": true,
+    "size": 320,
+    "epochs": 6,
+    "batch_size": 32,
+    "lr": 0.0001,
+    "head_lr_mult": 10.0,
+    "weight_decay": 0.0001,
+    "loss": "bce",
+    "pos_weight": "auto",
+    "warmup_epochs": 1,
+    "amp": true,
+    "seed": 7,
+    "fold": 2,
+    "valid_official": false,
+    "agg": "mean",
+    "workers": 3,
+    "grouped_batch": true,
+    "hflip": 0.5,
+    "norm_mean": 0.49273252783394633,
+    "norm_std": 0.2935895230280916,
+    "save_all_epochs": true,
+    "h_stop_epoch": 6,
+    "h_patient_power": 0.0,
+    "j_robust": {
+      "q": 0.7,
+      "alpha": 0.5
+    }
+  },
+  "started_at": "2026-10-31T02:26:02.367636Z",
+  "epoch_checkpoints": [
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261031_j/robust/fold2/i05/epoch_01.pth",
+      "sha256": "a1f5e15ea09267328a27b9b1d0c811e5069b6eab08360877068274807f303740",
+      "bytes": 81629047,
+      "mtime": "2026-10-31T02:27:52Z",
+      "epoch": 1,
+      "val_macro_auc": 0.7557575295775311,
+      "val_macro_f1": 0.3682728661074449,
+      "train_loss": 0.8860012245940259,
+      "lr": 9.999754462587395e-05
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261031_j/robust/fold2/i05/epoch_02.pth",
+      "sha256": "1147da51069f4ca55cfc4f910276d62a3c56f99b24a9a8a785c35d8124282341",
+      "bytes": 81629047,
+      "mtime": "2026-10-31T02:28:53Z",
+      "epoch": 2,
+      "val_macro_auc": 0.7790209892445045,
+      "val_macro_f1": 0.4014246889559149,
+      "train_loss": 0.7893945800225575,
+      "lr": 8.986042436954539e-05
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261031_j/robust/fold2/i05/epoch_03.pth",
+      "sha256": "eb97869226775dceb338209230439dad7926bbf9f4263e1920290f5f4f828571",
+      "bytes": 81629047,
+      "mtime": "2026-10-31T02:30:00Z",
+      "epoch": 3,
+      "val_macro_auc": 0.7918053369797923,
+      "val_macro_f1": 0.4170835590173397,
+      "train_loss": 0.7369835957674582,
+      "lr": 6.407798311651271e-05
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261031_j/robust/fold2/i05/epoch_04.pth",
+      "sha256": "62de35010dd1b3e415da2f2e2ac00483166effb3c837c17fbee0d9b0551a6c77",
+      "bytes": 81629047,
+      "mtime": "2026-10-31T02:31:07Z",
+      "epoch": 4,
+      "val_macro_auc": 0.7996221539881851,
+      "val_macro_f1": 0.4224573310951734,
+      "train_loss": 0.6811598188071911,
+      "lr": 3.276971449796224e-05
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261031_j/robust/fold2/i05/epoch_05.pth",
+      "sha256": "fe044026e0578c12cc6dd588540268a73b395be502e16997986f70411f9a0347",
+      "bytes": 81629047,
+      "mtime": "2026-10-31T02:32:14Z",
+      "epoch": 5,
+      "val_macro_auc": 0.8005270069169722,
+      "val_macro_f1": 0.43240722449092966,
+      "train_loss": 0.6150245011908257,
+      "lr": 8.224600967385037e-06
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261031_j/robust/fold2/i05/epoch_06.pth",
+      "sha256": "4dc07850647a2bd325d28a0bf71036be6857c8e04d4fd5c889283ace06a8ddb2",
+      "bytes": 81629047,
+      "mtime": "2026-10-31T02:33:21Z",
+      "epoch": 6,
+      "val_macro_auc": 0.8000392813633408,
+      "val_macro_f1": 0.43437066398076657,
+      "train_loss": 0.5738271267689038,
+      "lr": 0.0
+    }
+  ],
+  "cache": {
+    "dir": "/home/scc/pb24010438/projects/cxr-cache/v1_320",
+    "size": 320,
+    "n": 33984,
+    "index": {
+      "path": "/home/scc/pb24010438/projects/cxr-cache/v1_320/index.json",
+      "sha256": "dd16b879846918d31c70aa227c70912725c82046c658022cacacc239392fba8e",
+      "bytes": 5489863,
+      "mtime": "2026-10-17T09:05:59Z"
+    },
+    "meta": {
+      "path": "/home/scc/pb24010438/projects/cxr-cache/v1_320/meta.json",
+      "sha256": "e97fe6196421ce142746a41d625be4a12df7ede4ba59cf929c4a7c7c6210f3fb",
+      "bytes": 482,
+      "mtime": "2026-10-17T09:05:59Z"
+    },
+    "note": "images.npy 未逐字节哈希（3~5GB）；其内容映射由 index.json 决定"
+  },
+  "finished_at": "2026-10-31T02:33:28.640501Z",
+  "minutes": 7.44,
+  "best": {
+    "path": "/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261031_j/robust/fold2/i05/best.pth",
+    "sha256": "706ece9beb481883732c0a860d1058ea532d19fa5adc761c18209d6ca11c566f",
+    "bytes": 81584359,
+    "mtime": "2026-10-31T02:32:14Z"
+  },
+  "n_epoch_checkpoints": 6,
+  "medical_pretrained_used": false,
+  "test_peek_used": false
+}

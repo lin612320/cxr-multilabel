@@ -1,0 +1,18 @@
+{
+  "job": "122750",
+  "command": [
+    "sbatch",
+    "--parsable",
+    "--partition=Students",
+    "--qos=qos_stu_default",
+    "--cpus-per-task=4",
+    "--mem=16G",
+    "--time=00:15:00",
+    "--job-name=gpt_j_pooling",
+    "--output=results/gpt_20261031_j/pooling_%j.log",
+    "--wrap",
+    "export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4; /home/scc/pb24010438/projects/cxr-venv/bin/python -u tests/gpt_j_pooling.py"
+  ],
+  "at": "2026-10-31T10:38:29.890652",
+  "git_commit": "1eae57cb99a78bf549dd7286c2d52de05c2b5d85"
+}

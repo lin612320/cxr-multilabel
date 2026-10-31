@@ -1,0 +1,276 @@
+{
+  "review_time": "2026-10-31T15:50:20",
+  "decision": "HOLD_NO_PRODUCTION_NO_SUBMISSION",
+  "family": "l2",
+  "arm": "paired_bce",
+  "source_commit": "4df7fc32be66bfa67dfb3022481f955bdc74d96c",
+  "evidence_summary_sha256": "b2e43e8eb9e0766e0ca42034b2797f07a4292599601cd8d05ea977351298e8ac",
+  "baseline_exact_match": true,
+  "baseline_mean_fold": 0.8047248188719781,
+  "candidate": {
+    "pooled_macro": 0.8032293756416612,
+    "pooled_per_class": [
+      0.6708660572480621,
+      0.8387401982121792,
+      0.7919322104882092,
+      0.7151498423574819,
+      0.8758925519771762,
+      0.8013705666289752,
+      0.8062760939353952,
+      0.7450647220998204,
+      0.9066062017632119,
+      0.8803953117061003
+    ],
+    "folds": [
+      {
+        "fold": 0,
+        "macro": 0.8046855367881175,
+        "per_class": [
+          0.6755702779144122,
+          0.846296315801436,
+          0.7941163940963321,
+          0.7264222775049429,
+          0.8800169503094285,
+          0.7983985690235691,
+          0.8025620464502783,
+          0.7381095257343682,
+          0.9021313906921324,
+          0.8832316203542753
+        ],
+        "studies": 6294,
+        "patients": 3685
+      },
+      {
+        "fold": 1,
+        "macro": 0.8046327686932271,
+        "per_class": [
+          0.6599417025835222,
+          0.84585016599796,
+          0.8127464312438842,
+          0.7081941623757413,
+          0.8711438700982803,
+          0.8033327167036645,
+          0.8068075312753427,
+          0.7480716162195398,
+          0.9112027445845353,
+          0.8790367458498005
+        ],
+        "studies": 6079,
+        "patients": 3685
+      },
+      {
+        "fold": 2,
+        "macro": 0.804226796661171,
+        "per_class": [
+          0.6786454819944392,
+          0.82627134221295,
+          0.7917441242591456,
+          0.7111763273104567,
+          0.8769480744153173,
+          0.8064288855966105,
+          0.810058581133109,
+          0.7523406751743518,
+          0.9086162867106978,
+          0.8800381878046326
+        ],
+        "studies": 6140,
+        "patients": 3685
+      }
+    ],
+    "mean_fold_macro": 0.8045150340475052,
+    "mean_fold_per_class": [
+      0.6713858208307911,
+      0.8394726080041153,
+      0.799535649866454,
+      0.7152642557303803,
+      0.8760362982743422,
+      0.802720057107948,
+      0.80647605295291,
+      0.7461739390427532,
+      0.9073168073291219,
+      0.8807688513362361
+    ],
+    "equal_patient_pooled_macro": 0.8214452003455825,
+    "equal_patient_per_class": [
+      0.6774092076077893,
+      0.8507741769240995,
+      0.8152801553659479,
+      0.7337373288238352,
+      0.9020252249872102,
+      0.8255707962780334,
+      0.8311731634925827,
+      0.7634877021790538,
+      0.925645941633202,
+      0.8893483061640723
+    ],
+    "mean_fold_delta": -0.0002097848244728695,
+    "fold_deltas": [
+      -0.0006350818014752013,
+      0.0003718415408231479,
+      -0.00036611421276677714
+    ],
+    "equal_patient_pooled_delta": -0.0004435972124131604,
+    "mean_fold_per_class_delta": [
+      0.0,
+      0.0,
+      -0.0007299927167709885,
+      -0.002518179054157077,
+      0.0,
+      0.0011807837017255851,
+      0.0,
+      -3.046017552588154e-05,
+      0.0,
+      0.0
+    ],
+    "bootstrap": {
+      "replicates": 500,
+      "unit": "patient within each fixed fold; paired",
+      "mean_fold_macro_ci95": [
+        -0.0005931517726394533,
+        0.00019242817491260393
+      ],
+      "per_class_ci95": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -0.003146493004987875,
+          0.0016924499746102566
+        ],
+        [
+          -0.00497940494799131,
+          -5.485938372382237e-05
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.00042743616374358955,
+          0.0020122553369502
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -0.0009093066392752915,
+          0.0008833527238729347
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "caveat": "Exploratory: folds reused in earlier rounds, no correction for repeated research or recipe comparisons"
+    },
+    "submission_status": "HOLD until full30344 training and official-valid/deploy review"
+  },
+  "audits": [
+    {
+      "fold": 0,
+      "checks": {
+        "initial_state_sha256": true,
+        "order_sha256": true,
+        "train_images": true,
+        "heldout_sha": true,
+        "patient_isolation": true,
+        "all_parameters_trainable": true,
+        "model_updated": true,
+        "stochastic_pair_executed": true,
+        "unchanged_deploy_architecture": true
+      },
+      "complete": {
+        "member": "k04_convnext_s_320_e25_s42_full",
+        "short": "k04",
+        "fold": 0,
+        "arm": "paired_bce",
+        "alpha": 0.0,
+        "config_sha256": "f42e9e9cf5a57b2822adc1b70e1a327596db634d4e00adbe6380d018e9eefddb",
+        "checkpoint": "results/gpt_20261031_l/l2/paired_bce/fold0/k04/epoch_07.pth",
+        "checkpoint_sha256": "62b055e17f2e7df5b4260c069adfe19bf115ecce39fbe3c988808f661d3f29b5",
+        "prediction_sha256": "50515b6581d0f219a276bb8be968d6b6e8a110145070e891614a74f1b33017a1",
+        "initial_state_sha256": "62ea705b8913f429f7820f017dbb33f03888cbf79d7c9f7c9532a5f546e12954",
+        "order_sha256": "ce21d1ea454d8a417e499af572f44fcce5fb430eed8593621336dc72bc9c04e4",
+        "train_images": 20022,
+        "minutes": 11.16091650724411,
+        "gpu": "NVIDIA GeForce RTX 5090",
+        "job": "123186"
+      }
+    },
+    {
+      "fold": 1,
+      "checks": {
+        "initial_state_sha256": true,
+        "order_sha256": true,
+        "train_images": true,
+        "heldout_sha": true,
+        "patient_isolation": true,
+        "all_parameters_trainable": true,
+        "model_updated": true,
+        "stochastic_pair_executed": true,
+        "unchanged_deploy_architecture": true
+      },
+      "complete": {
+        "member": "k04_convnext_s_320_e25_s42_full",
+        "short": "k04",
+        "fold": 1,
+        "arm": "paired_bce",
+        "alpha": 0.0,
+        "config_sha256": "d4c70d614b18452c08cd8254bb75920090276eb49e1d375367ef855478a4c71e",
+        "checkpoint": "results/gpt_20261031_l/l2/paired_bce/fold1/k04/epoch_07.pth",
+        "checkpoint_sha256": "dfb2b515b26861def30963649b6aa6af580631eb9292e5b2299567920b744123",
+        "prediction_sha256": "3667ccaf7b177b4ed1ab4f5122c3331595a2d273f6de528dadbf1805d9171f1f",
+        "initial_state_sha256": "62ea705b8913f429f7820f017dbb33f03888cbf79d7c9f7c9532a5f546e12954",
+        "order_sha256": "4687779a722f6d80929f84233c7e808101511bcd979619cc98131f23057b89fb",
+        "train_images": 20392,
+        "minutes": 10.79673570394516,
+        "gpu": "NVIDIA GeForce RTX 5090",
+        "job": "123186"
+      }
+    },
+    {
+      "fold": 2,
+      "checks": {
+        "initial_state_sha256": true,
+        "order_sha256": true,
+        "train_images": true,
+        "heldout_sha": true,
+        "patient_isolation": true,
+        "all_parameters_trainable": true,
+        "model_updated": true,
+        "stochastic_pair_executed": true,
+        "unchanged_deploy_architecture": true
+      },
+      "complete": {
+        "member": "k04_convnext_s_320_e25_s42_full",
+        "short": "k04",
+        "fold": 2,
+        "arm": "paired_bce",
+        "alpha": 0.0,
+        "config_sha256": "7ce1391c2a2ca0f25ec4fac677bdfb0e1fb6ed93e26d22cc2b1a88c66f86bf9f",
+        "checkpoint": "results/gpt_20261031_l/l2/paired_bce/fold2/k04/epoch_07.pth",
+        "checkpoint_sha256": "460bc490b5038e89581c6eded9bd4c8216a3845eed9f0d1561ac498d80a529bc",
+        "prediction_sha256": "aa424e5469c6bf88f2a6d9e83780bf1e4aa264826c6cba54dc175d93188db34c",
+        "initial_state_sha256": "62ea705b8913f429f7820f017dbb33f03888cbf79d7c9f7c9532a5f546e12954",
+        "order_sha256": "a0e83f4d7f3045f2952bd634257cc0c451240ef6aae37d6f1eafd2ef57781aff",
+        "train_images": 20274,
+        "minutes": 10.077494851748149,
+        "gpu": "NVIDIA GeForce RTX 5090",
+        "job": "123186"
+      }
+    }
+  ],
+  "reason": "Negative full three-fold seven-member fusion mean; two negative folds; patient CI crosses zero and equal-patient delta negative. R-Drop arm remains pending, no inference about it.",
+  "online_gain_claim": null,
+  "recording_note": "First review-writing command had a Python syntax error before execution; corrected without changing any training or result file."
+}

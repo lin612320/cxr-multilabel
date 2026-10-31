@@ -1,0 +1,41 @@
+{
+  "time": "2026-10-31T11:48:58.778139",
+  "queue": "122814 RUNNING 44:55 4 gres/gpu:1 anode04\n",
+  "complete": [
+    "llrd/fold0/k04/complete.json",
+    "llrd/fold0/w02/complete.json",
+    "llrd/fold1/k04/complete.json",
+    "llrd/fold1/w02/complete.json",
+    "llrd/fold2/w02/complete.json"
+  ],
+  "failures": [],
+  "review_ready": false,
+  "baseline_exact_match": true,
+  "fusion_results": {
+    "baseline": {
+      "macro": 0.8047248188719781,
+      "delta": 0.0,
+      "folds": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "patient_delta": 0.0,
+      "ci": null
+    },
+    "llrd_replace_w02": {
+      "macro": 0.8038951498709889,
+      "delta": -0.0008296690009892416,
+      "folds": [
+        -1.430732515972366e-05,
+        -0.0013432275423180817,
+        -0.0011314721354902524
+      ],
+      "patient_delta": -0.0005372289539542496,
+      "ci": [
+        -0.0013709796402986585,
+        -0.0003832617749282437
+      ]
+    }
+  }
+}

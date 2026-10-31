@@ -1,0 +1,30 @@
+JobId=122814 JobName=gpt_k_llrd
+   UserId=pb24010438(68135) GroupId=pb24010438(68135) MCS_label=N/A
+   Priority=1 Nice=0 Account=stu QOS=qos_stu_default
+   JobState=COMPLETED Reason=None Dependency=(null)
+   Requeue=0 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   RunTime=00:46:12 TimeLimit=02:00:00 TimeMin=N/A
+   SubmitTime=2026-10-31T11:04:03 EligibleTime=2026-10-31T11:04:03
+   AccrueTime=2026-10-31T11:04:03
+   StartTime=2026-10-31T11:04:03 EndTime=2026-10-31T11:50:15 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-10-31T11:04:03 Scheduler=Main
+   Partition=Students AllocNode:Sid=tradmin-02:3603491
+   ReqNodeList=anode04 ExcNodeList=(null)
+   NodeList=anode04
+   BatchHost=anode04
+   NumNodes=1 NumCPUs=4 NumTasks=1 CPUs/Task=4 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=4,mem=16G,node=1,billing=4,gres/gpu=1
+   AllocTRES=cpu=4,node=1,billing=4,gres/gpu=1
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   MinCPUsNode=4 MinMemoryNode=16G MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=OK Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null)
+   Command=(null)
+   SubmitLine=sbatch --parsable --partition=Students --qos=qos_stu_default --nodelist=anode04 --gres=gpu:1 --cpus-per-task=4 --mem=16G --time=02:00:00 --job-name=gpt_k_llrd --output=results/gpt_20261031_k/run_%j.log --wrap export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4; /home/scc/pb24010438/projects/cxr-venv/bin/python -u tests/gpt_k_run.py
+   WorkDir=/home/scc/pb24010438/projects/cxr-multilabel
+   StdErr=
+   StdIn=/dev/null
+   StdOut=/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261031_k/run_122814.log
+   TresPerNode=gres/gpu:1
+   TresPerTask=cpu=4
+

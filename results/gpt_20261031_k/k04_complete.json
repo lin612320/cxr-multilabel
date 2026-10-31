@@ -1,0 +1,47 @@
+[
+  {
+    "member": "k04_convnext_s_320_e25_s42_full",
+    "short": "k04",
+    "fold": 0,
+    "arm": "llrd",
+    "config_sha256": "458b1c4efc221b1ba3d2ee2de153b802d2c248013d925d3fcff44df13f88974d",
+    "checkpoint": "results/gpt_20261031_k/llrd/fold0/k04/epoch_07.pth",
+    "checkpoint_sha256": "dbfd7e58e1fd15849b71ca3fe775c14a1fdfb28c52191f96f3a98cb668c0b648",
+    "prediction_sha256": "bf2b3a8b19ad33f10bffdb9bcdf2ec7db8f11c6f681168ee06511039b1a3326c",
+    "initial_state_sha256": "62ea705b8913f429f7820f017dbb33f03888cbf79d7c9f7c9532a5f546e12954",
+    "order_sha256": "ce21d1ea454d8a417e499af572f44fcce5fb430eed8593621336dc72bc9c04e4",
+    "train_images": 20022,
+    "minutes": 6.88306489388148,
+    "job": "122814"
+  },
+  {
+    "member": "k04_convnext_s_320_e25_s42_full",
+    "short": "k04",
+    "fold": 1,
+    "arm": "llrd",
+    "config_sha256": "15e982daec9d4f6858c32f5656b19120f2dda7b63b2ff93a608d07305348a01b",
+    "checkpoint": "results/gpt_20261031_k/llrd/fold1/k04/epoch_07.pth",
+    "checkpoint_sha256": "70e0da199d4af2373b02cd824f7101065362eda220d8569f42cf356b693686db",
+    "prediction_sha256": "e1204fc6d50c02ee90422802d612c4a0a23fe6df4aafda5cb472ad16e42f9430",
+    "initial_state_sha256": "62ea705b8913f429f7820f017dbb33f03888cbf79d7c9f7c9532a5f546e12954",
+    "order_sha256": "4687779a722f6d80929f84233c7e808101511bcd979619cc98131f23057b89fb",
+    "train_images": 20392,
+    "minutes": 6.695479575792948,
+    "job": "122814"
+  },
+  {
+    "member": "k04_convnext_s_320_e25_s42_full",
+    "short": "k04",
+    "fold": 2,
+    "arm": "llrd",
+    "config_sha256": "5b13dc2ae8172e0cc8c799358f5e7ec14be59cc1dd3d176c838ebdbacedbc552",
+    "checkpoint": "results/gpt_20261031_k/llrd/fold2/k04/epoch_07.pth",
+    "checkpoint_sha256": "d60bbd9bd0ede62e189ef37f7f010e53afd2efb50a675021d3f3901ba3d2a1ca",
+    "prediction_sha256": "c77120b06f5b5216542f5db0eaa0dc790af19b6dbaf2d9ad97469f0184e3466d",
+    "initial_state_sha256": "62ea705b8913f429f7820f017dbb33f03888cbf79d7c9f7c9532a5f546e12954",
+    "order_sha256": "a0e83f4d7f3045f2952bd634257cc0c451240ef6aae37d6f1eafd2ef57781aff",
+    "train_images": 20274,
+    "minutes": 6.832019182046254,
+    "job": "122814"
+  }
+]

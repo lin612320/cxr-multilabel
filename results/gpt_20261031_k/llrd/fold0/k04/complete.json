@@ -1,0 +1,15 @@
+{
+  "member": "k04_convnext_s_320_e25_s42_full",
+  "short": "k04",
+  "fold": 0,
+  "arm": "llrd",
+  "config_sha256": "458b1c4efc221b1ba3d2ee2de153b802d2c248013d925d3fcff44df13f88974d",
+  "checkpoint": "results/gpt_20261031_k/llrd/fold0/k04/epoch_07.pth",
+  "checkpoint_sha256": "dbfd7e58e1fd15849b71ca3fe775c14a1fdfb28c52191f96f3a98cb668c0b648",
+  "prediction_sha256": "bf2b3a8b19ad33f10bffdb9bcdf2ec7db8f11c6f681168ee06511039b1a3326c",
+  "initial_state_sha256": "62ea705b8913f429f7820f017dbb33f03888cbf79d7c9f7c9532a5f546e12954",
+  "order_sha256": "ce21d1ea454d8a417e499af572f44fcce5fb430eed8593621336dc72bc9c04e4",
+  "train_images": 20022,
+  "minutes": 6.88306489388148,
+  "job": "122814"
+}

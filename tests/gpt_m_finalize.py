@@ -31,7 +31,7 @@ def main():
             for q in paths:z.write(q,str(q.relative_to(root)))
             z.write(p,'submission.csv');z.write(root/'manifest.json','candidate_manifest.json');z.writestr('README.txt',readme);z.writestr('FILES_SHA256.json',json.dumps(v['files'],indent=2));size=sum(i.file_size for i in z.infolist());assert size<=500000000,size
         deliveries.append(dict(id=number,file=dest.name,bytes=dest.stat().st_size,uncompressed_bytes=size,sha256=sha(dest),csv_sha256=sha(p)))
-    lines.extend(['明确风险：官方10/27补充规则要求T4全链路batch1≤100ms；100–150ms暂不认定仅一次优化机会，>150ms无整改机会且成绩不认定。本次没有T4，不能写延迟达标。CSV初赛接受不代表最终核验合规。','来源：https://ncccu2026.oss-cn-zhangjiakou.aliyuncs.com/ueditor/20261027/b23d6a1f19602da2a9bd4048108175d0.pdf','官网每日两次；比赛由队长处理。未读取队长实时账号，先确认当天剩余名额；不要用Excel重存CSV。','原1-4现已补算完整valid均下降且实际紧凑文件超严格500000000bytes；不再沿用旧优先队列。17已线上77.37，不重复提交。','关闭记录：M全成员384完整三折-.00152312；320/384均值+.00020708但CI跨零；M2仅Eff384负、删除k01接近零；M3固定全局平均才出现三折一致增益。未重跑此前H/I/J/K/L失败训练。','原57项回归和M相关5项新增测试最终通过，详见final_checks。所有新增可执行脚本tests入库，保护文件SHA未变，原有env改动保留。','M3协议手写18:31时间为误估；实际上传18:22:43、随后Git9f8d9cb预注册再计算。以Git/Slurm时间为准；不覆盖历史协议。',f"打包时Git提交：{run(['git','rev-parse','HEAD']).strip()}；分支results/gpt-20261029-a；共享仓库git@github-cxr:lin612320/cxr-multilabel.git。",'没有向别人发送消息，未提交比赛。后续以真实线上分数更新候选优先级。'])
+    lines.extend(['明确风险：官方10/27补充规则要求T4全链路batch1≤100ms；100–150ms暂不认定仅一次优化机会，>150ms无整改机会且成绩不认定。本次没有T4，不能写延迟达标。CSV初赛接受不代表最终核验合规。','来源：https://ncccu2026.oss-cn-zhangjiakou.aliyuncs.com/ueditor/20261027/b23d6a1f19602da2a9bd4048108175d0.pdf','官网每日两次；比赛由队长处理。未读取队长实时账号，先确认当天剩余名额；不要用Excel重存CSV。','原1-4现已补算完整valid均下降且实际紧凑文件超严格500000000bytes；不再沿用旧优先队列。17已线上77.37，不重复提交。','关闭记录：M全成员384完整三折-.00152312；320/384均值+.00020708但CI跨零；M2仅Eff384负、删除k01接近零；M3固定全局平均才出现三折一致增益。未重跑此前H/I/J/K/L失败训练。','原57项回归和M相关新增测试最终通过，详见final_checks。所有新增可执行脚本tests入库，保护文件SHA未变，原有env改动保留。','M3协议手写18:31时间为误估；实际上传18:22:43、随后Git9f8d9cb预注册再计算。以Git/Slurm时间为准；不覆盖历史协议。',f"打包时Git提交：{run(['git','rev-parse','HEAD']).strip()}；分支results/gpt-20261029-a；共享仓库git@github-cxr:lin612320/cxr-multilabel.git。",'没有向别人发送消息，未提交比赛。后续以真实线上分数更新候选优先级。'])
     (O/'FINAL_HANDOVER_CN.txt').write_text('\n'.join(lines)+'\n',encoding='utf-8');save(O/'deployment_deliveries.json',deliveries)
     evidence=[p for p in O.rglob('*') if p.is_file() and p.suffix in ('.json','.txt','.log','.csv','.npz','.py') and not any(s in p.parts for s in ('compact_pool','timing_predictions','__pycache__','model','code','licenses')) and p.stat().st_size<15000000]
     evidence += [R/n for n in tracked.splitlines()]
@@ -45,4 +45,5 @@ def main():
         z.writestr('MANIFEST_SHA256.json',json.dumps(manifest,ensure_ascii=False,indent=2))
     save(O/'handover_delivery.json',dict(file=dest.name,bytes=dest.stat().st_size,sha256=sha(dest),entries=len(evidence)+1));print('FINAL_PACK_READY',dest,sha(dest),flush=True)
 if __name__=='__main__':main()
+
 

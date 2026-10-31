@@ -22,3 +22,5 @@ N5 status check {"at_server": "2026-10-31T23:10:12.112468", "queue": "124389 RUN
 23:21:46 server check: sole124389 RUNNING anode09, folds0/1 complete, fold2 log updated23:21:40. No failure/FINISHED/REVIEW_READY, no new full-fusion result, no full production approval/job, no duplicate submission.
 
 2026-10-31T23:36:56.706351 N5 complete124389: full7threefold delta=-.000701400497488347, all3negative, CI[-.001171356395610796,-.0002397818883184683], equalpatient=-.0007802388896201995. Metadata/source/init/order/patient/config/prediction audits pass; checkpoints recorded at completion, not fresh rehashed. N5 HOLD, no production. N6 fixed Lookahead k5alpha.5 preregistered; tests pending Slurm, no job yet.
+
+2026-10-31T23:39:18.212648 N6 sole124500 RUNNING anode09, 7 tests PASS, actual batch32/320 smoke PASS peak6951579136 bytes, real AMP overflow skip does not advance Lookahead, fold0 started. Execution only, no fusion gain. Source d2c3792; no duplicate. N5 negative complete closed, no N5 production. N6 full preparation not implemented; old N3/N5 production entrypoints cannot be reused directly.

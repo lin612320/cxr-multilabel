@@ -1,0 +1,16 @@
+{
+  "successful_optimizer_calls": 1,
+  "zero_lr_calls": 0,
+  "nonzero_lr_calls": 1,
+  "synchronizations": 1,
+  "final_partial_cycle": 1,
+  "slow_equals_model": true,
+  "job": "124500",
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "batch_size": 32,
+  "size": 320,
+  "peak_allocated_bytes": 6951579136,
+  "finite_gradient": true,
+  "overflow_skip_pass": true,
+  "seconds": 13.262728929519653
+}

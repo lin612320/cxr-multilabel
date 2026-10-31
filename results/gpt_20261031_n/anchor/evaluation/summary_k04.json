@@ -1,0 +1,773 @@
+{
+  "reports": {
+    "k04": {
+      "pooled_macro": 0.8023529643306689,
+      "pooled_per_class": [
+        0.6708660572480621,
+        0.8387401982121792,
+        0.7896630123390198,
+        0.7135230146332122,
+        0.8758925519771762,
+        0.798731219793566,
+        0.8062760939353952,
+        0.7428359816987657,
+        0.9066062017632119,
+        0.8803953117061003
+      ],
+      "folds": [
+        {
+          "fold": 0,
+          "macro": 0.8049411679265519,
+          "per_class": [
+            0.6755702779144122,
+            0.846296315801436,
+            0.7976024708420332,
+            0.7311277845432649,
+            0.8800169503094285,
+            0.7956487493987494,
+            0.8025620464502783,
+            0.7352240729595091,
+            0.9021313906921324,
+            0.8832316203542753
+          ],
+          "studies": 6294,
+          "patients": 3685
+        },
+        {
+          "fold": 1,
+          "macro": 0.803433319798754,
+          "per_class": [
+            0.6599417025835222,
+            0.84585016599796,
+            0.8066303195571672,
+            0.7053173687566576,
+            0.8711438700982803,
+            0.801160097060843,
+            0.8068075312753427,
+            0.7472426522234306,
+            0.9112027445845353,
+            0.8790367458498005
+          ],
+          "studies": 6079,
+          "patients": 3685
+        },
+        {
+          "fold": 2,
+          "macro": 0.8036957673981636,
+          "per_class": [
+            0.6786454819944392,
+            0.82627134221295,
+            0.7864879078956333,
+            0.7148026274167426,
+            0.8769480744153173,
+            0.804491561405624,
+            0.810058581133109,
+            0.7505976229924902,
+            0.9086162867106978,
+            0.8800381878046326
+          ],
+          "studies": 6140,
+          "patients": 3685
+        }
+      ],
+      "mean_fold_macro": 0.8040234183744898,
+      "mean_fold_per_class": [
+        0.6713858208307911,
+        0.8394726080041153,
+        0.7969068994316112,
+        0.7170825935722217,
+        0.8760362982743422,
+        0.8004334692884054,
+        0.80647605295291,
+        0.7443547827251432,
+        0.9073168073291219,
+        0.8807688513362361
+      ],
+      "equal_patient_pooled_macro": 0.8211085586683755,
+      "equal_patient_per_class": [
+        0.6774092076077893,
+        0.8507741769240995,
+        0.814676567224506,
+        0.734986396575573,
+        0.9020252249872102,
+        0.8235244082943832,
+        0.8311731634925827,
+        0.761522193780337,
+        0.925645941633202,
+        0.8893483061640723
+      ],
+      "delta": -0.000701400497488347,
+      "fold_deltas": [
+        -0.00037945066304079234,
+        -0.0008276073536499506,
+        -0.000897143475774187
+      ],
+      "equal_patient_delta": -0.0007802388896201995,
+      "bootstrap": {
+        "replicates": 500,
+        "unit": "patient within each fixed fold; paired",
+        "mean_fold_macro_ci95": [
+          -0.001171356395610796,
+          -0.0002397818883184683
+        ],
+        "per_class_ci95": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.00639168866800136,
+            -0.00015903069569957708
+          ],
+          [
+            -0.0036180826090138037,
+            0.00182246245898359
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.0021633182038841873,
+            -0.00016017631680649975
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.0028789422676750213,
+            -0.0009714994819771574
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "caveat": "Exploratory: folds reused in earlier rounds, no correction for repeated research or recipe comparisons"
+      },
+      "per_class_delta": [
+        0.0,
+        0.0,
+        -0.0033587431516137745,
+        -0.0006998412123156994,
+        0.0,
+        -0.001105804117817022,
+        0.0,
+        -0.0018496164931358638,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "baseline": {
+    "pooled_macro": 0.8035647675409022,
+    "pooled_per_class": [
+      0.6708660572480621,
+      0.8387401982121792,
+      0.7932414271682217,
+      0.7172999634785453,
+      0.8758925519771762,
+      0.8009462732391363,
+      0.8062760939353952,
+      0.7453835966809927,
+      0.9066062017632119,
+      0.8803953117061003
+    ],
+    "folds": [
+      {
+        "fold": 0,
+        "macro": 0.8053206185895927,
+        "per_class": [
+          0.6755702779144122,
+          0.846296315801436,
+          0.7964359044852124,
+          0.7321470384037676,
+          0.8800169503094285,
+          0.7970871663059163,
+          0.8025620464502783,
+          0.737727475179067,
+          0.9021313906921324,
+          0.8832316203542753
+        ],
+        "studies": 6294,
+        "patients": 3685
+      },
+      {
+        "fold": 1,
+        "macro": 0.8042609271524039,
+        "per_class": [
+          0.6599417025835222,
+          0.84585016599796,
+          0.8114345296341066,
+          0.7068221105823986,
+          0.8711438700982803,
+          0.8016014872440987,
+          0.8068075312753427,
+          0.7487683836739933,
+          0.9112027445845353,
+          0.8790367458498005
+        ],
+        "studies": 6079,
+        "patients": 3685
+      },
+      {
+        "fold": 2,
+        "macro": 0.8045929108739378,
+        "per_class": [
+          0.6786454819944392,
+          0.82627134221295,
+          0.7929264936303564,
+          0.7143781553674461,
+          0.8769480744153173,
+          0.8059291666686521,
+          0.810058581133109,
+          0.7521173388017772,
+          0.9086162867106978,
+          0.8800381878046326
+        ],
+        "studies": 6140,
+        "patients": 3685
+      }
+    ],
+    "mean_fold_macro": 0.8047248188719781,
+    "mean_fold_per_class": [
+      0.6713858208307911,
+      0.8394726080041153,
+      0.800265642583225,
+      0.7177824347845374,
+      0.8760362982743422,
+      0.8015392734062224,
+      0.80647605295291,
+      0.7462043992182791,
+      0.9073168073291219,
+      0.8807688513362361
+    ],
+    "equal_patient_pooled_macro": 0.8218887975579957,
+    "equal_patient_per_class": [
+      0.6774092076077893,
+      0.8507741769240995,
+      0.8169765010586925,
+      0.7365429004235353,
+      0.9020252249872102,
+      0.8254646189473938,
+      0.8311731634925827,
+      0.763527934341379,
+      0.925645941633202,
+      0.8893483061640723
+    ]
+  },
+  "full_baseline_exact": true,
+  "sources": [
+    {
+      "member": "g04_densenet201_320_e10_s42_full",
+      "short": "g04",
+      "fold": 0,
+      "arm": "baseline",
+      "path": "tests/gpt_h_configs/g04_f0_baseline.json",
+      "config_sha256": "32c1b9c40bb84031f43f9f1c265d36691c646104306031f6b00f878641ec7e3c",
+      "production_epoch": 4,
+      "schedule_epochs": 10,
+      "checkpoint": "results/gpt_20261030_h/baseline/fold0/g04/epoch_04.pth",
+      "checkpoint_sha256": "87f2222c5e146da0a7800b88d0af24998d346f41a3f41fa8cea29ee8a05f1580",
+      "prediction_sha256": "5b1ed7cd1ca575cb0648dfcdd98c91db3038dd655ffefe475c5c4b6402710143",
+      "minutes": 5.5939635594685875,
+      "initial_state_sha256": "884a01b632d3a3b68ef4e9067df15df902c2693a6daa913b16bc8c22e95facb1",
+      "order_sha256": "a9ae9fbbe6e7e6fecf1177357ae392c625181316f6a9d9db208363a6f5225d57",
+      "train_images": 20022,
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "job": "122022"
+    },
+    {
+      "member": "g04_densenet201_320_e10_s42_full",
+      "short": "g04",
+      "fold": 1,
+      "arm": "baseline",
+      "path": "tests/gpt_h_configs/g04_f1_baseline.json",
+      "config_sha256": "dc95a545ca29eb24702b70120255eaa8e940876ecf7967224d1ec6226693245c",
+      "production_epoch": 4,
+      "schedule_epochs": 10,
+      "checkpoint": "results/gpt_20261030_h/baseline/fold1/g04/epoch_04.pth",
+      "checkpoint_sha256": "33d0db6be3560fb4af3f33f8c4fdd516695cbde3b4fb1743a00c898d195a4d6e",
+      "prediction_sha256": "2f774c39d31e094477d7e479180f101248512663abb9d38406a9137b840519cc",
+      "minutes": 5.691215443611145,
+      "initial_state_sha256": "884a01b632d3a3b68ef4e9067df15df902c2693a6daa913b16bc8c22e95facb1",
+      "order_sha256": "4fd24fd6869f044e18680361880758319eb185282cfb699ec6cd8971d4f0b044",
+      "train_images": 20392,
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "job": "122023"
+    },
+    {
+      "member": "g04_densenet201_320_e10_s42_full",
+      "short": "g04",
+      "fold": 2,
+      "arm": "baseline",
+      "path": "tests/gpt_h_configs/g04_f2_baseline.json",
+      "config_sha256": "38d631aaae2e8a3c6ac9da71421d0cf5654870def92b4b40e2fcce05b257ab9f",
+      "production_epoch": 4,
+      "schedule_epochs": 10,
+      "checkpoint": "results/gpt_20261030_h/baseline/fold2/g04/epoch_04.pth",
+      "checkpoint_sha256": "e54b452a55ca200841d8af41c7914c676751be856f158f6f16ee038d6970ef36",
+      "prediction_sha256": "edc1ea700528cd5215cc13d536dbdd9385509337fd64a6c40b6b2aeba0c73709",
+      "minutes": 5.384759386380513,
+      "initial_state_sha256": "884a01b632d3a3b68ef4e9067df15df902c2693a6daa913b16bc8c22e95facb1",
+      "order_sha256": "cceb510bb4b2d82003428a0c5b9c076d870bac1686168e868cf4aff4b38a6670",
+      "train_images": 20274,
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "job": "122024"
+    },
+    {
+      "member": "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+      "short": "i05",
+      "fold": 0,
+      "arm": "baseline",
+      "path": "tests/gpt_h_configs/i05_f0_baseline.json",
+      "config_sha256": "8634cfb05c9376e09143ebd31acd2db016b4fdb2883435190d1af21ed2ee440e",
+      "production_epoch": 6,
+      "schedule_epochs": 6,
+      "checkpoint": "results/gpt_20261030_h/baseline/fold0/i05/epoch_06.pth",
+      "checkpoint_sha256": "44ee5c2a24d34d85e1a155b6bdc9d802213c6e9680d4d464c3eed43328a835d7",
+      "prediction_sha256": "82408ab1e4cc7b695f0df939b07d57af5e73746124c5418322614ada601d2f58",
+      "minutes": 7.523195958137512,
+      "initial_state_sha256": "cc19888e48b4a8fcf246da8dc478979f54453438b99a593b230c24092839a6c3",
+      "order_sha256": "2dfed8615d29bc342d57e097b80c3f88e29742a70dddfc64a17829490c53893d",
+      "train_images": 20022,
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "job": "122022"
+    },
+    {
+      "member": "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+      "short": "i05",
+      "fold": 1,
+      "arm": "baseline",
+      "path": "tests/gpt_h_configs/i05_f1_baseline.json",
+      "config_sha256": "4f5faa390f2f1914e875128f7beb482dc3c3695124dc8d1d4e6cd3255f5a2010",
+      "production_epoch": 6,
+      "schedule_epochs": 6,
+      "checkpoint": "results/gpt_20261030_h/baseline/fold1/i05/epoch_06.pth",
+      "checkpoint_sha256": "085299376d31eadb5da9ed99addb0c503ee8c65f32bca7d2369587f9b9293d41",
+      "prediction_sha256": "1e3b39979dc6f0761c89c6b164f08080a090e70b91ebc00a55e3e08f68c0c128",
+      "minutes": 7.49697257677714,
+      "initial_state_sha256": "cc19888e48b4a8fcf246da8dc478979f54453438b99a593b230c24092839a6c3",
+      "order_sha256": "f92f666924401098a89070a0071515a8f5210a6e1d1fc8d80d220c6933973f6b",
+      "train_images": 20392,
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "job": "122023"
+    },
+    {
+      "member": "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+      "short": "i05",
+      "fold": 2,
+      "arm": "baseline",
+      "path": "tests/gpt_h_configs/i05_f2_baseline.json",
+      "config_sha256": "029e9f04062499493fd087cac9952f5ab2cacb26ff930759f36a32aa7255d2e8",
+      "production_epoch": 6,
+      "schedule_epochs": 6,
+      "checkpoint": "results/gpt_20261030_h/baseline/fold2/i05/epoch_06.pth",
+      "checkpoint_sha256": "f795eb93bb3106b0a0347e251cb2c8119bb68ffc16eab09d4e172d53b147bc00",
+      "prediction_sha256": "8c00de4985a2ab14bddbb6d041443919251145daac19621dfae4ee69df491573",
+      "minutes": 7.5917526642481485,
+      "initial_state_sha256": "cc19888e48b4a8fcf246da8dc478979f54453438b99a593b230c24092839a6c3",
+      "order_sha256": "85addaa9d6f51ef9bc6190d49a63d976daf1d03305d5108ed23cb46db2eef93d",
+      "train_images": 20274,
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "job": "122024"
+    },
+    {
+      "member": "k01_convnext_t_320_e25_s7_full",
+      "short": "k01",
+      "fold": 0,
+      "arm": "baseline",
+      "path": "tests/gpt_h_configs/k01_f0_baseline.json",
+      "config_sha256": "1705541448fe25ddbd7a7e99171066a78557e9538da7db9d28442509f3fde706",
+      "production_epoch": 7,
+      "schedule_epochs": 25,
+      "checkpoint": "results/gpt_20261030_h/baseline/fold0/k01/epoch_07.pth",
+      "checkpoint_sha256": "b043e7df6c09d4d8618365a63835ccc67c3523eb9ba2aa2909b58f4310952e72",
+      "prediction_sha256": "d9c253bc714d8764fbb939b32d5ff8e852230d8fa9684857f6a7398498b4336f",
+      "minutes": 4.654939413070679,
+      "initial_state_sha256": "bea82a3526d9fa43d849151c05ce4834e360b3324b42aebad7d70d3b0a41bc59",
+      "order_sha256": "6be35662a7f9f65bbccb3045333180077e37ada4e2d434c59294260a2a7fffc2",
+      "train_images": 20022,
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "job": "122022"
+    },
+    {
+      "member": "k01_convnext_t_320_e25_s7_full",
+      "short": "k01",
+      "fold": 1,
+      "arm": "baseline",
+      "path": "tests/gpt_h_configs/k01_f1_baseline.json",
+      "config_sha256": "c2c825928cf0ddd94b30941d48c873a111eefed6c593eec52b218589e9d77cff",
+      "production_epoch": 7,
+      "schedule_epochs": 25,
+      "checkpoint": "results/gpt_20261030_h/baseline/fold1/k01/epoch_07.pth",
+      "checkpoint_sha256": "85528326766be7b3639d162769820e6825d8681f5945ea6571a9f39e38814029",
+      "prediction_sha256": "6bc5ad337cb2f22dd219991f894b2838930f431db64afce5934ca33a00579054",
+      "minutes": 4.665021880467733,
+      "initial_state_sha256": "bea82a3526d9fa43d849151c05ce4834e360b3324b42aebad7d70d3b0a41bc59",
+      "order_sha256": "18eab46d18b0bcbcaf537a8cac44d8b8211d367ad7a114c71e2cb2910ab1e842",
+      "train_images": 20392,
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "job": "122023"
+    },
+    {
+      "member": "k01_convnext_t_320_e25_s7_full",
+      "short": "k01",
+      "fold": 2,
+      "arm": "baseline",
+      "path": "tests/gpt_h_configs/k01_f2_baseline.json",
+      "config_sha256": "6276a98d96a8b996929297f0aa1808d76e48a72cfc019c9d7cf6a87803c7e836",
+      "production_epoch": 7,
+      "schedule_epochs": 25,
+      "checkpoint": "results/gpt_20261030_h/baseline/fold2/k01/epoch_07.pth",
+      "checkpoint_sha256": "00663bfee760ec6cd62a2f43b2c594b27fb41978725b07c6600f801c64569883",
+      "prediction_sha256": "76ce592f43c868bfaa3e93a38158e2415b51911ac25ee783a400cfbfd85994fb",
+      "minutes": 4.735284543037414,
+      "initial_state_sha256": "bea82a3526d9fa43d849151c05ce4834e360b3324b42aebad7d70d3b0a41bc59",
+      "order_sha256": "273e140333d39fecd6018f74e296f903072ab17d89ea68510bb5b07221ddaa84",
+      "train_images": 20274,
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "job": "122024"
+    },
+    {
+      "member": "k04_convnext_s_320_e25_s42_full",
+      "short": "k04",
+      "fold": 0,
+      "arm": "baseline",
+      "path": "tests/gpt_h_configs/k04_f0_baseline.json",
+      "config_sha256": "7a42bb43de0dd6b42f51f93ff6bcd813f0194a476b20f7f1dce545c60aea8862",
+      "production_epoch": 7,
+      "schedule_epochs": 25,
+      "checkpoint": "results/gpt_20261030_h/baseline/fold0/k04/epoch_07.pth",
+      "checkpoint_sha256": "deb4b974718faed8132f77d7e9a55b6b827bb3b285ac0be950b2ccc3450d58c0",
+      "prediction_sha256": "4e9df12d98e514a4fbb2697cbd35b828ac9d27bf12149a397c5cc79bea6d1478",
+      "minutes": 6.678751937548319,
+      "initial_state_sha256": "62ea705b8913f429f7820f017dbb33f03888cbf79d7c9f7c9532a5f546e12954",
+      "order_sha256": "ce21d1ea454d8a417e499af572f44fcce5fb430eed8593621336dc72bc9c04e4",
+      "train_images": 20022,
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "job": "122022"
+    },
+    {
+      "member": "k04_convnext_s_320_e25_s42_full",
+      "short": "k04",
+      "fold": 1,
+      "arm": "baseline",
+      "path": "tests/gpt_h_configs/k04_f1_baseline.json",
+      "config_sha256": "138dfa3e30c91501864a3126435fb8f2cf076401dfcef17d04bb0bfd795ce7b0",
+      "production_epoch": 7,
+      "schedule_epochs": 25,
+      "checkpoint": "results/gpt_20261030_h/baseline/fold1/k04/epoch_07.pth",
+      "checkpoint_sha256": "49aed2d5fdda38a65ad79b23f2879fd378ab7ecb98c53bfa055c2c3fda931f89",
+      "prediction_sha256": "d4667a31e5c2d6374f7809792e96eb50e554fd45ad62356580ab12f26bf5de34",
+      "minutes": 6.590280437469483,
+      "initial_state_sha256": "62ea705b8913f429f7820f017dbb33f03888cbf79d7c9f7c9532a5f546e12954",
+      "order_sha256": "4687779a722f6d80929f84233c7e808101511bcd979619cc98131f23057b89fb",
+      "train_images": 20392,
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "job": "122023"
+    },
+    {
+      "member": "k04_convnext_s_320_e25_s42_full",
+      "short": "k04",
+      "fold": 2,
+      "arm": "baseline",
+      "path": "tests/gpt_h_configs/k04_f2_baseline.json",
+      "config_sha256": "0e342e03e91c4241a34bf26902e2ec77d4ca4c6f867da80f85c9600abc16b7fa",
+      "production_epoch": 7,
+      "schedule_epochs": 25,
+      "checkpoint": "results/gpt_20261030_h/baseline/fold2/k04/epoch_07.pth",
+      "checkpoint_sha256": "8e718c00668ac214b9a7b6f012e0a202196a535f37a08824679f78ed69f1b91e",
+      "prediction_sha256": "3dbefeb719504014d80b44b632494e869c2b246cfaed27cf52d7ddcf46d3fc58",
+      "minutes": 6.596313917636872,
+      "initial_state_sha256": "62ea705b8913f429f7820f017dbb33f03888cbf79d7c9f7c9532a5f546e12954",
+      "order_sha256": "a0e83f4d7f3045f2952bd634257cc0c451240ef6aae37d6f1eafd2ef57781aff",
+      "train_images": 20274,
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "job": "122024"
+    },
+    {
+      "member": "m02_convnext_t_ssl_320_e10_s42_full",
+      "short": "m02",
+      "fold": 0,
+      "arm": "baseline",
+      "path": "tests/gpt_h_configs/m02_f0_baseline.json",
+      "config_sha256": "0e467e08ef1cfee892031b7e3659002cc51fa0a800e63ffce9d85ee35221c913",
+      "production_epoch": 5,
+      "schedule_epochs": 10,
+      "checkpoint": "results/gpt_20261030_h/baseline/fold0/m02/epoch_05.pth",
+      "checkpoint_sha256": "56c051f8d8210b6e3c644d81d5be3497a1ac5bc573c8ea3519005243f776ced8",
+      "prediction_sha256": "d4cdd0060f169998223ebd3dae8921523ebd641210e15057293e113e3b94f69a",
+      "minutes": 3.5311291297276814,
+      "initial_state_sha256": "83558c7db2492f45f0e34b9aa5e5fd5ad7fa0cbec123b2cdb047dbc17639955c",
+      "order_sha256": "44ad1a600bf79a12cf7e64e9cd37489fe22f6b8ee49f1ba846399a9dc0f490f1",
+      "train_images": 20022,
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "job": "122022"
+    },
+    {
+      "member": "m02_convnext_t_ssl_320_e10_s42_full",
+      "short": "m02",
+      "fold": 1,
+      "arm": "baseline",
+      "path": "tests/gpt_h_configs/m02_f1_baseline.json",
+      "config_sha256": "72706eff765ae3b1e78e7a78eea7b40f751a34a48cd49613a65159a42a0242ac",
+      "production_epoch": 5,
+      "schedule_epochs": 10,
+      "checkpoint": "results/gpt_20261030_h/baseline/fold1/m02/epoch_05.pth",
+      "checkpoint_sha256": "e998cf3648b0b132809068389c08fac52b27e32b536e674dd2ec814e4dce5aa8",
+      "prediction_sha256": "e2a713af9c9fcd44cf6466e1e99c52234697c6cdee869401c68b3c8f806fc7b1",
+      "minutes": 3.4166607817014056,
+      "initial_state_sha256": "1b70faa375f61c7a3d3b833f179b51a128ff55a91d19dec6428806ca94a8d1d7",
+      "order_sha256": "8e15381109dddb6a821e54f2eeb9766bf98f199e99ff32d149034253673de2d5",
+      "train_images": 20392,
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "job": "122023"
+    },
+    {
+      "member": "m02_convnext_t_ssl_320_e10_s42_full",
+      "short": "m02",
+      "fold": 2,
+      "arm": "baseline",
+      "path": "tests/gpt_h_configs/m02_f2_baseline.json",
+      "config_sha256": "008c756a2828aa48aae65f2a714a696dff63a353ed83caccd97c44733d1c086b",
+      "production_epoch": 5,
+      "schedule_epochs": 10,
+      "checkpoint": "results/gpt_20261030_h/baseline/fold2/m02/epoch_05.pth",
+      "checkpoint_sha256": "10426f30442b1d2faca2d5c39b1b81deab34f194fc16e7a041f95fdad22f2b2b",
+      "prediction_sha256": "7bac2fd0409e412297d02d694e5ea61d4769f6ed850444e351af86bf4388910a",
+      "minutes": 3.3892155329386395,
+      "initial_state_sha256": "21ea9168e4ba370940543e4287d9762f4ca178cea05388600ec7a24b59ab948a",
+      "order_sha256": "f253e0b2aa13a6d69dce330be5bf3442aab8657cb0125518b7a384b83a124958",
+      "train_images": 20274,
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "job": "122024"
+    },
+    {
+      "member": "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "short": "t02",
+      "fold": 0,
+      "arm": "baseline",
+      "path": "tests/gpt_h_configs/t02_f0_baseline.json",
+      "config_sha256": "1b092a949e5eb3066491d3e141e6f03eed94e5bd93655400ca7aded4a24bc573",
+      "production_epoch": 6,
+      "schedule_epochs": 8,
+      "checkpoint": "results/gpt_20261030_h/baseline/fold0/t02/epoch_06.pth",
+      "checkpoint_sha256": "12e65c6364502b2dd4454a27b4d27ca120e2895cf8efd502ad7228b6738c9b4b",
+      "prediction_sha256": "9a9c0bdbcd2619986cd9806abd90062b7178613b042ee9db9dfaa47884fb1de4",
+      "minutes": 7.4228266398111975,
+      "initial_state_sha256": "cc19888e48b4a8fcf246da8dc478979f54453438b99a593b230c24092839a6c3",
+      "order_sha256": "2dfed8615d29bc342d57e097b80c3f88e29742a70dddfc64a17829490c53893d",
+      "train_images": 20022,
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "job": "122022"
+    },
+    {
+      "member": "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "short": "t02",
+      "fold": 1,
+      "arm": "baseline",
+      "path": "tests/gpt_h_configs/t02_f1_baseline.json",
+      "config_sha256": "1b6849c2b16ceeb7e249487d045feb6811dfed65335d3f9c1f1e5327bb216a2e",
+      "production_epoch": 6,
+      "schedule_epochs": 8,
+      "checkpoint": "results/gpt_20261030_h/baseline/fold1/t02/epoch_06.pth",
+      "checkpoint_sha256": "a4370fa2bd74bd2be055516028a21f48050ddad2fc4c52224b38f778d022120c",
+      "prediction_sha256": "542178129a092b5f5ab9f2c0bfb0f6a9c4887d83ea3c078a9f3d169ce8ee10f7",
+      "minutes": 7.507477343082428,
+      "initial_state_sha256": "cc19888e48b4a8fcf246da8dc478979f54453438b99a593b230c24092839a6c3",
+      "order_sha256": "f92f666924401098a89070a0071515a8f5210a6e1d1fc8d80d220c6933973f6b",
+      "train_images": 20392,
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "job": "122023"
+    },
+    {
+      "member": "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "short": "t02",
+      "fold": 2,
+      "arm": "baseline",
+      "path": "tests/gpt_h_configs/t02_f2_baseline.json",
+      "config_sha256": "ba0b19dbf03f41deabb5444406c26ae15cb9f32c0de738c24bbb957089701254",
+      "production_epoch": 6,
+      "schedule_epochs": 8,
+      "checkpoint": "results/gpt_20261030_h/baseline/fold2/t02/epoch_06.pth",
+      "checkpoint_sha256": "9c744747340f46c0380d24dc77667237bec308d1acb8a54663fb3ae7c19941f9",
+      "prediction_sha256": "4d6a5e35c422229ab6b2deb43db96fdf175d36adddcd97966d91277ae44e1f0a",
+      "minutes": 7.49769329627355,
+      "initial_state_sha256": "cc19888e48b4a8fcf246da8dc478979f54453438b99a593b230c24092839a6c3",
+      "order_sha256": "85addaa9d6f51ef9bc6190d49a63d976daf1d03305d5108ed23cb46db2eef93d",
+      "train_images": 20274,
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "job": "122024"
+    },
+    {
+      "member": "w02_convnextbase_full_e10_grouped_hflip_s7",
+      "short": "w02",
+      "fold": 0,
+      "arm": "baseline",
+      "path": "tests/gpt_h_configs/w02_f0_baseline.json",
+      "config_sha256": "ca59caa1ae8534b8247b6a9517b995f098b37688ed95cc7cf1ce8f3fa5858d37",
+      "production_epoch": 6,
+      "schedule_epochs": 10,
+      "checkpoint": "results/gpt_20261030_h/baseline/fold0/w02/epoch_06.pth",
+      "checkpoint_sha256": "118d5d85e925f4771517fd38978f833b558479c8ecd1954caabb84fb571d4052",
+      "prediction_sha256": "eb84644bf803655db6334339541a8bae5b23b232083dd087779d8e4a3ffd8b10",
+      "minutes": 8.331235937277476,
+      "initial_state_sha256": "ef300b125ffb0ec76428a43b7757d1a5a04fa75e4c11c5bf4188b6c5c1ed29a8",
+      "order_sha256": "2dfed8615d29bc342d57e097b80c3f88e29742a70dddfc64a17829490c53893d",
+      "train_images": 20022,
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "job": "122022"
+    },
+    {
+      "member": "w02_convnextbase_full_e10_grouped_hflip_s7",
+      "short": "w02",
+      "fold": 1,
+      "arm": "baseline",
+      "path": "tests/gpt_h_configs/w02_f1_baseline.json",
+      "config_sha256": "c777f116e32af9c7f106bb86118c404938933b8893eb38e92f13b8eb6319d9a6",
+      "production_epoch": 6,
+      "schedule_epochs": 10,
+      "checkpoint": "results/gpt_20261030_h/baseline/fold1/w02/epoch_06.pth",
+      "checkpoint_sha256": "f85901674fd87a7f87b822107b3231a8cdba59c21ae91b136e91f68427821597",
+      "prediction_sha256": "19fa627902d7addfb0fb3a4fe0c6fbd7d1a5a517fba08d59c3fbc633fdbc6608",
+      "minutes": 8.363755643367767,
+      "initial_state_sha256": "ef300b125ffb0ec76428a43b7757d1a5a04fa75e4c11c5bf4188b6c5c1ed29a8",
+      "order_sha256": "f92f666924401098a89070a0071515a8f5210a6e1d1fc8d80d220c6933973f6b",
+      "train_images": 20392,
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "job": "122023"
+    },
+    {
+      "member": "w02_convnextbase_full_e10_grouped_hflip_s7",
+      "short": "w02",
+      "fold": 2,
+      "arm": "baseline",
+      "path": "tests/gpt_h_configs/w02_f2_baseline.json",
+      "config_sha256": "7a40cb6a68e60141c6c116d0ad7254f696a21d6dc14310c3df32358c3bfe5e51",
+      "production_epoch": 6,
+      "schedule_epochs": 10,
+      "checkpoint": "results/gpt_20261030_h/baseline/fold2/w02/epoch_06.pth",
+      "checkpoint_sha256": "a5e04938a9f861544e0b06934ed3e02c073725dddf7cae4763e4fe7ce539c2cf",
+      "prediction_sha256": "0efed2d85195fb76abe8bea76b9c4cb9fd3e157d7cddb8b405b22be7cb00fdd9",
+      "minutes": 8.370249056816101,
+      "initial_state_sha256": "ef300b125ffb0ec76428a43b7757d1a5a04fa75e4c11c5bf4188b6c5c1ed29a8",
+      "order_sha256": "85addaa9d6f51ef9bc6190d49a63d976daf1d03305d5108ed23cb46db2eef93d",
+      "train_images": 20274,
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "job": "122024"
+    },
+    {
+      "member": "k04_convnext_s_320_e25_s42_full",
+      "short": "k04",
+      "fold": 0,
+      "checkpoint": "results/gpt_20261031_n/anchor/models/fold0/k04/epoch_07.pth",
+      "checkpoint_sha256": "7e1e6d7239895f2d801a0de78c40034938042c85837215f295858ea724570b0d",
+      "prediction_sha256": "c034507706033e158325949a59b3e6064864f60c1ada8432ffe23ab80f7679dd",
+      "config_sha256": "42ccb36c47f58d64615c45ae947cb8c1fb196c7261347dc7112ef1ada6c72d68",
+      "initial_state_sha256": "62ea705b8913f429f7820f017dbb33f03888cbf79d7c9f7c9532a5f546e12954",
+      "order_sha256": "ce21d1ea454d8a417e499af572f44fcce5fb430eed8593621336dc72bc9c04e4",
+      "train_images": 20022,
+      "minutes": 8.745207528273264,
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "job": "124389"
+    },
+    {
+      "member": "k04_convnext_s_320_e25_s42_full",
+      "short": "k04",
+      "fold": 1,
+      "checkpoint": "results/gpt_20261031_n/anchor/models/fold1/k04/epoch_07.pth",
+      "checkpoint_sha256": "da527f63f4175b4a2ad08dcf1c62b586057966234676b2f6e978071876433c72",
+      "prediction_sha256": "a93e9892dd205f8f64ecf459a72dc630a21997031a6cb6ee678673aa6b1478ea",
+      "config_sha256": "1e7069eb57c10b4e5e93fe17aba51d67fe03c97138d67bc756d2cc2a80c26577",
+      "initial_state_sha256": "62ea705b8913f429f7820f017dbb33f03888cbf79d7c9f7c9532a5f546e12954",
+      "order_sha256": "4687779a722f6d80929f84233c7e808101511bcd979619cc98131f23057b89fb",
+      "train_images": 20392,
+      "minutes": 8.45197418530782,
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "job": "124389"
+    },
+    {
+      "member": "k04_convnext_s_320_e25_s42_full",
+      "short": "k04",
+      "fold": 2,
+      "checkpoint": "results/gpt_20261031_n/anchor/models/fold2/k04/epoch_07.pth",
+      "checkpoint_sha256": "9ae827389ffee7bc47702aa3cb6276487806368c0d33215bd150f1a01f7931de",
+      "prediction_sha256": "fadf9e3b6579ca1ffb1d4fc7232fc2220b6c59599f066bf82c64ba9a76150aad",
+      "config_sha256": "dce513562c662b17c62b5188649d2ecd53c50e3f24839fe73cd903f9ab5e97fe",
+      "initial_state_sha256": "62ea705b8913f429f7820f017dbb33f03888cbf79d7c9f7c9532a5f546e12954",
+      "order_sha256": "a0e83f4d7f3045f2952bd634257cc0c451240ef6aae37d6f1eafd2ef57781aff",
+      "train_images": 20274,
+      "minutes": 8.623212357362112,
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "job": "124389"
+    }
+  ],
+  "completed_members": [
+    "k04"
+  ],
+  "review_ready": [],
+  "table": {
+    "c1": [
+      "k01_convnext_t_320_e25_s7_full",
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c2": [
+      "g04_densenet201_320_e10_s42_full",
+      "i05_efficientnetv2s_full_e6_grouped_hflip_s7"
+    ],
+    "c3": [
+      "g04_densenet201_320_e10_s42_full",
+      "k01_convnext_t_320_e25_s7_full",
+      "k04_convnext_s_320_e25_s42_full"
+    ],
+    "c4": [
+      "k04_convnext_s_320_e25_s42_full",
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c5": [
+      "g04_densenet201_320_e10_s42_full",
+      "k01_convnext_t_320_e25_s7_full",
+      "m02_convnext_t_ssl_320_e10_s42_full",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c6": [
+      "k04_convnext_s_320_e25_s42_full",
+      "m02_convnext_t_ssl_320_e10_s42_full",
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c7": [
+      "g04_densenet201_320_e10_s42_full",
+      "m02_convnext_t_ssl_320_e10_s42_full",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c8": [
+      "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+      "k04_convnext_s_320_e25_s42_full",
+      "m02_convnext_t_ssl_320_e10_s42_full",
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7"
+    ],
+    "c9": [
+      "g04_densenet201_320_e10_s42_full",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c10": [
+      "g04_densenet201_320_e10_s42_full",
+      "k01_convnext_t_320_e25_s7_full",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ]
+  },
+  "policy": "Exploratory OOF, original fixed table, requires full30344 production and same-job official-valid before recommendation."
+}

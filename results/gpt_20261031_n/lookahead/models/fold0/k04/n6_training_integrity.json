@@ -1,0 +1,10 @@
+{
+  "successful_optimizer_calls": 4371,
+  "zero_lr_calls": 0,
+  "nonzero_lr_calls": 4371,
+  "synchronizations": 875,
+  "final_partial_cycle": 1,
+  "slow_equals_model": true,
+  "attempted_batches": 4375,
+  "amp_skipped_calls": 4
+}

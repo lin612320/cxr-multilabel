@@ -1,0 +1,11 @@
+{
+  "initial_state_sha256": "62ea705b8913f429f7820f017dbb33f03888cbf79d7c9f7c9532a5f546e12954",
+  "initialization_exact_H": true,
+  "rng_unchanged": true,
+  "k": 5,
+  "alpha": 0.5,
+  "all_parameters_including_head": true,
+  "adamw_state_retained": true,
+  "inherited_loss_and_schedule": true,
+  "final_partial_cycle_policy": "synchronize once at fixed final epoch"
+}

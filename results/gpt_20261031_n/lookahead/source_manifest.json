@@ -1,0 +1,11 @@
+{
+  "src/train.py": "62df035432d29ceaf32088f69525eb66abfe382d9c4651f15c105469f41aca29",
+  "tests/gpt_h_train.py": "56e891ee3b7a495105cd105d8716279abf9492754717fb5f33c4fc4344200bb3",
+  "tests/gpt_n6_train.py": "d17012bbdd841bd8d466bcfe8967c62ceb2c47099f37c5495661120db36ab8fb",
+  "tests/gpt_n6_run.py": "9672d30d8200b39845ef5ade31dc586798c96e6b384a6b7117256a7fe7316150",
+  "tests/gpt_n6_evaluate.py": "af96fcee795cd41f0a29a37384c93519863d8db3dd4672c2638d6cc0a0345c78",
+  "tests/test_gpt_n6_protocol.py": "de6ae79e9738756bf18b16240f1dc2c3c523c17e195b774c6d71edcd5d318382",
+  "tests/gpt_n6_smoke.py": "36f3d15ec3fc1eb94f90c516286a46cb89142164317f1e0d1b838add231a19b9",
+  "ops/perclass_w02.json": "7b8d66cb6bb9e477ae45a2d26d71f2f48e7b77d27bda5cb084789e7b1e8ff58a",
+  "tests/gpt_oof3_20261029.json": "232805ca902431ded3756410f351fef03cbba78a0455da857a675df2fb824084"
+}

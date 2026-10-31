@@ -1,0 +1,10 @@
+{
+  "at": "2026-11-01T00:02:03.980107",
+  "user_queue_empty": true,
+  "live_own_jobs": [],
+  "stopped_jobs": [],
+  "reason": "All round jobs already finished; no cancellation needed.",
+  "decision": "HOLD",
+  "new_test_csv": false,
+  "full_production_executed": false
+}

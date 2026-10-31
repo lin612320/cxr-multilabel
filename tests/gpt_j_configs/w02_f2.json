@@ -1,0 +1,32 @@
+{
+  "data_dir": "${CXR_DATA}",
+  "cache_dir": "${CXR_CACHE_320}",
+  "model": "convnext_base",
+  "pretrained": true,
+  "size": 320,
+  "epochs": 10,
+  "batch_size": 32,
+  "lr": 0.0001,
+  "head_lr_mult": 10.0,
+  "weight_decay": 0.0001,
+  "loss": "bce",
+  "pos_weight": "auto",
+  "warmup_epochs": 1,
+  "amp": true,
+  "seed": 7,
+  "fold": 2,
+  "valid_official": false,
+  "agg": "mean",
+  "workers": 3,
+  "grouped_batch": true,
+  "hflip": 0.5,
+  "norm_mean": 0.49273252783394633,
+  "norm_std": 0.2935895230280916,
+  "save_all_epochs": true,
+  "h_stop_epoch": 6,
+  "h_patient_power": 0.0,
+  "j_robust": {
+    "q": 0.7,
+    "alpha": 0.5
+  }
+}

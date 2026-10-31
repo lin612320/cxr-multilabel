@@ -1,0 +1,1 @@
+Tracked history search before N6 add: no match; returncode1. Closed posthoc soup/SWA/EMA already considered.

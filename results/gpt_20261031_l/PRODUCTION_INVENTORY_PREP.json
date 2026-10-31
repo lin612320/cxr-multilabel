@@ -1,0 +1,8 @@
+{
+  "config_candidates": [
+    "experiments/batch_20261024_b/configs/k04_convnext_s_320_e25_s42_full.yaml",
+    "experiments/batch_20261108_a/configs/w02_convnextbase_full_e10_grouped_hflip_s7.yaml",
+    "ops/perclass_w02.json"
+  ],
+  "at": "2026-10-31 14:37; preparation only, no production approval"
+}

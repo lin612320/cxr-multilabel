@@ -1,5 +1,5 @@
 {
-  "at": "2026-10-31T14:27:40.664083",
+  "at": "2026-10-31T14:43:44.548367",
   "deadline_cst": "2026-10-31 18:00",
   "compute_guard_cst": "17:20",
   "cleanup_cst": "17:40",
@@ -7,8 +7,10 @@
   "training_job": 123173,
   "source_commit": "22818e957edc906d5b8844a40322931fc94931b6",
   "status": "RUNNING_OR_QUEUED_NOT_COMPLETE",
-  "queue": "123173 RUNNING 1:19 4 gres/gpu:1 anode04\n",
+  "queue": "123186 PENDING 0:00 4 gres/gpu:1 (Dependency)\n123173 RUNNING 17:23 4 gres/gpu:1 anode04\n",
   "protocol": "ROUND_L_PROTOCOL_CN.txt",
   "work": "w02 then k04 three-fold shallow MixStyle; review complete seven-member fusion only",
-  "failed_before_training": 123168
+  "failed_before_training": 123168,
+  "dependent_job": 123186,
+  "production_scripts": "prepared but not run; requires reviewed evidence SHA and full-fusion gate"
 }

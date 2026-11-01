@@ -1,0 +1,73 @@
+==============================================================================
+RUN O5_depthoff_k04_f2    device=cuda    seed=42
+==============================================================================
+  env: python=3.12.3 torch=2.10.0+cu128 torchvision=0.25.0+cu128 numpy=2.5.4
+       cuda=12.8 gpu=NVIDIA GeForce RTX 5090
+  config sha256 = f5b4695c1fbfb0db4c5290781ccf9ff7b09ae37f160124b8494980d35755be16
+  split  sha256 = 232805ca902431ded3756410f351fef03cbba78a0455da857a675df2fb824084
+  cfg.agg = max
+  cfg.amp = True
+  cfg.batch_size = 32
+  cfg.cache_dir = ${CXR_CACHE_320}
+  cfg.data_dir = ${CXR_DATA}
+  cfg.epochs = 25
+  cfg.fold = 2
+  cfg.h_patient_power = 0.0
+  cfg.h_stop_epoch = 7
+  cfg.head_lr_mult = 10.0
+  cfg.loss = bce
+  cfg.lr = 0.0001
+  cfg.model = convnext_small
+  cfg.norm_mean = 0.49273252783394633
+  cfg.norm_std = 0.2935895230280916
+  cfg.o5_recipe = k04_stochastic_depth_off_epoch7
+  cfg.pos_weight = auto
+  cfg.pretrained = True
+  cfg.save_all_epochs = True
+  cfg.seed = 42
+  cfg.size = 320
+  cfg.valid_official = False
+  cfg.warmup_epochs = 2
+  cfg.weight_decay = 0.0001
+  cfg.workers = 3
+⚠️  归一化被覆盖：mean=0.49273252783394633 std=0.2935895230280916（不覆盖则用缓存统计值）
+H_DATA_PROTOCOL {'fold': 2, 'patient_overlap': 0, 'train_images': 20274, 'train_studies': 12373, 'train_patients': 7370, 'schedule_epochs': 25, 'fixed_stop_epoch': 7, 'patient_power': 0.0, 'weight_min': 1.0, 'weight_max': 1.0, 'image_weight_mean': 1.0, 'weight_sha256': '311bbb14081e55408ea6bc6d1ebdbc2badebe2987f8b2b0757b15015691c4968', 'train_source_sha256': '62df035432d29ceaf32088f69525eb66abfe382d9c4651f15c105469f41aca29', 'job': '125103', 'policy': 'n_train_studies(patient)^(-power), normalized over training images; fixed endpoint; no outer selection'}
+  train study 12,373 / 图 20,274；valid study 6,140 / 图 10,070
+  cache index sha256 = dd16b879846918d31c70aa227c70912725c82046c658022cacacc239392fba8e
+train 20,274 图 / 12,373 study
+valid 10,070 图 / 6,140 study
+
+⚠️  pretrained=true：使用 ImageNet 预训练权重。
+    官方 FAQ 已确认允许：『可以用外部开源的预训练模型权重，不限制』。
+model convnext_small: 49.46M 参数，fp32 约 189 MB （上限 500 MB）
+pos_weight(auto): c1=20.0 c2=20.0 c3=20.0 c4=11.9 c5=8.7 c6=4.5 c7=4.3 c8=3.5 c9=3.6 c10=1.4
+/home/scc/pb24010438/projects/cxr-multilabel/src/train.py[O5_depth_off]:1740: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+[epoch 1/25] train_loss=0.9867 val_macro_auc=0.7574 val_macro_f1=0.3472 lr=5.01e-05 time=68s
+         └─ 新的最佳，已保存 best.pth（macro_auc=0.7574）
+        └─ 已存 epoch_01.pth  sha256=22faddf4a317a432…
+[epoch 2/25] train_loss=0.8960 val_macro_auc=0.7757 val_macro_f1=0.3873 lr=1.00e-04 time=51s
+         └─ 新的最佳，已保存 best.pth（macro_auc=0.7757）
+        └─ 已存 epoch_02.pth  sha256=b69082f74e7854be…
+[epoch 3/25] train_loss=0.8415 val_macro_auc=0.7863 val_macro_f1=0.4179 lr=9.95e-05 time=51s
+         └─ 新的最佳，已保存 best.pth（macro_auc=0.7863）
+        └─ 已存 epoch_03.pth  sha256=b0ef0446d4960b86…
+[epoch 4/25] train_loss=0.7785 val_macro_auc=0.7882 val_macro_f1=0.4090 lr=9.81e-05 time=52s
+         └─ 新的最佳，已保存 best.pth（macro_auc=0.7882）
+        └─ 已存 epoch_04.pth  sha256=f35d3a454e82bdcd…
+[epoch 5/25] train_loss=0.6868 val_macro_auc=0.7900 val_macro_f1=0.4234 lr=9.59e-05 time=51s
+         └─ 新的最佳，已保存 best.pth（macro_auc=0.7900）
+        └─ 已存 epoch_05.pth  sha256=3ecfc6fd8bca1796…
+[epoch 6/25] train_loss=0.5641 val_macro_auc=0.7793 val_macro_f1=0.4134 lr=9.27e-05 time=50s
+        └─ 已存 epoch_06.pth  sha256=f207a4da237a5e9d…
+[epoch 7/25] train_loss=0.4459 val_macro_auc=0.7690 val_macro_f1=0.4141 lr=8.88e-05 time=51s
+        └─ 已存 epoch_07.pth  sha256=11bc3ac0bcc56b5e…
+O5_TRAINING_AUDIT {'attempted_batches': 4431, 'successful_optimizer_calls': 4426, 'amp_skips': 5, 'zero_lr_calls': 0, 'successful_lr_sum': [0.3676336051988011, 3.6763360519880046], 'all_depth_probabilities_zero': True, 'all_parameters_trainable': True, 'model_updated': True, 'peak_cuda_allocated_bytes': 7150651392}
+
+最佳 epoch=7  macro_auc=0.7690
+per-class AUC: c1=0.6102 c2=0.8092 c3=0.7481 c4=0.6715 c5=0.8516 c6=0.7619 c7=0.7655 c8=0.7157 c9=0.8906 c10=0.8657
+        └─ 已存 val_pred.npz（10,070 图 / 6,140 study）
+
+备查材料已落盘：provenance.json（环境/种子/权重sha256/7 个 epoch checkpoint 指纹）
+
+完成，用时 6.5 分钟
+-> /home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261101_o/depth_off/fold2/k04/metrics.json

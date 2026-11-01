@@ -1,0 +1,31 @@
+{
+  "status": "PASS",
+  "at": "2026-11-01T18:00:22.862507",
+  "pure_tests": [
+    {
+      "test": "test_gpt_q4_oof_policy.py",
+      "output": "........\n----------------------------------------------------------------------\nRan 8 tests in 0.001s\n\nOK\n"
+    },
+    {
+      "test": "test_gpt_q4_runtime_delivery_policy.py",
+      "output": ".......\n----------------------------------------------------------------------\nRan 7 tests in 0.001s\n\nOK\n"
+    }
+  ],
+  "verifier": {
+    "status": "PASS",
+    "metadata_entries": 1627,
+    "large_artifacts_rehashed": 2
+  },
+  "protected_sources_unchanged": true,
+  "gpu_or_training_executed": false,
+  "unrelated_changes_untouched": [
+    "experiments/batch_20261019_a/l2_paths.env"
+  ],
+  "git_index_metadata_entries_verified": 1627,
+  "fresh_git_tree_verifier": {
+    "status": "PASS",
+    "metadata_entries": 1627,
+    "large_artifacts_rehashed": 0
+  },
+  "eol_only_historical_repairs": 136
+}

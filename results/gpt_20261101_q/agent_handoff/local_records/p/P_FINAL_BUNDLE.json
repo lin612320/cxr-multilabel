@@ -1,0 +1,14 @@
+{
+  "created_at": "2026-11-01T15:50:34.969071+08:00",
+  "local_verified_at": "2026-11-01T15:51:19.331568",
+  "file": "P_FINAL_HANDOFF.zip",
+  "bytes": 407696,
+  "sha256": "139c72e0194b05c9cca4a47fd32a62f7ac9d64c314519c0b06a42998d5956db1",
+  "manifest_entries_verified": 290,
+  "git_head_pushed": "e94cec32dc0ba156fe9f5a3970532ec110ac19fc",
+  "final_queue_checked_at": "2026-11-01T15:46:50.293316",
+  "goal_achieved": false,
+  "all_four_hold": true,
+  "automation_stopped_and_deleted": true,
+  "chat_preserved": true
+}

@@ -1,0 +1,1 @@
+23:44:26服务器实查124500唯一RUNNING，fold0尚未complete，无失败/FINISHED/REVIEW_READY，没有完整融合结论。N6全量准备已push 7fcfd2394d0668b643025e2269201d570a89ec80：tests/gpt_n6_full_policy.py/full_train.py/full_run.py、4项纯门禁测试和独立gpt_n6_full_configs/k04_full.json。本地4项测试、静态编译与远程配置往返/原配置唯一变量断言PASS；未执行，无批准JSON/全量作业。需完整OOF过门槛后绑定SHA审阅，剩余时间须足够训练+20分钟验证。默认无test/CSV/推荐，原图部署/真实字节/延迟仍须复核。自动续查提示已更新。

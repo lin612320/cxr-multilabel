@@ -1,0 +1,165 @@
+{
+  "run_id": "P4_AGC_k04_f2",
+  "git_commit": "c9047378aea7f9b947c5b19bf8eaeaa032df6c58",
+  "seed": 42,
+  "env": {
+    "python": "3.12.3",
+    "platform": "Linux-6.8.0-53-generic-x86_64-with-glibc2.39",
+    "torch": "2.10.0+cu128",
+    "torchvision": "0.25.0+cu128",
+    "numpy": "2.5.4",
+    "pandas": "3.0.6",
+    "pyyaml": null,
+    "scikit-learn": null,
+    "PIL": "13.0.0",
+    "cuda_runtime": "12.8",
+    "gpu_name": "NVIDIA GeForce RTX 5090",
+    "gpu_count": 1
+  },
+  "config": {
+    "path": "/home/scc/pb24010438/projects/cxr-multilabel/tests/gpt_p4_configs/k04_f2.json",
+    "sha256": "a5eb38402c42669990e8316d09009bdfe096996bd9912c9b0f3affcc32fa0b70"
+  },
+  "data_split": {
+    "path": "/home/scc/pb24010438/projects/cxr-multilabel/tests/gpt_oof3_20261029.json",
+    "sha256": "232805ca902431ded3756410f351fef03cbba78a0455da857a675df2fb824084",
+    "bytes": 833387,
+    "mtime": "2026-10-29T12:27:21Z"
+  },
+  "config_snapshot": {
+    "data_dir": "${CXR_DATA}",
+    "cache_dir": "${CXR_CACHE_320}",
+    "model": "convnext_small",
+    "pretrained": true,
+    "size": 320,
+    "epochs": 25,
+    "batch_size": 32,
+    "lr": 0.0001,
+    "head_lr_mult": 10.0,
+    "weight_decay": 0.0001,
+    "loss": "bce",
+    "pos_weight": "auto",
+    "warmup_epochs": 2,
+    "amp": true,
+    "seed": 42,
+    "fold": 2,
+    "valid_official": false,
+    "agg": "max",
+    "workers": 3,
+    "norm_mean": 0.49273252783394633,
+    "norm_std": 0.2935895230280916,
+    "save_all_epochs": true,
+    "h_stop_epoch": 7,
+    "h_patient_power": 0.0,
+    "p4_recipe": "k04_backbone_agc_lambda0.01_eps0.001_epoch7"
+  },
+  "started_at": "2026-11-01T06:52:12.637815Z",
+  "epoch_checkpoints": [
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261101_p/adaptive_clipping/fold2/k04/epoch_01.pth",
+      "sha256": "c22352199523b7e0a2ac0ddaf6ca2051f4d3e3984a9dba4a7d743bfcb350ea83",
+      "bytes": 197960365,
+      "mtime": "2026-11-01T06:53:34Z",
+      "epoch": 1,
+      "val_macro_auc": 0.7477473399058675,
+      "val_macro_f1": 0.36554436803058643,
+      "train_loss": 1.008689983102006,
+      "lr": 5.007898894154819e-05
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261101_p/adaptive_clipping/fold2/k04/epoch_02.pth",
+      "sha256": "5bcc904851a2a5e4f7472246f20ce5b6931a45772e9b4c89cf1b77ab9ac7ebe8",
+      "bytes": 197960365,
+      "mtime": "2026-11-01T06:54:36Z",
+      "epoch": 2,
+      "val_macro_auc": 0.7711214353994469,
+      "val_macro_f1": 0.3838980624429148,
+      "train_loss": 0.9257866973748893,
+      "lr": 0.0001
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261101_p/adaptive_clipping/fold2/k04/epoch_03.pth",
+      "sha256": "bdc651888a85f3ab46aaa7653a7c6b9eec9002174c7464ff53cc5b4a9f367817",
+      "bytes": 197960365,
+      "mtime": "2026-11-01T06:55:38Z",
+      "epoch": 3,
+      "val_macro_auc": 0.7758553259944619,
+      "val_macro_f1": 0.40229058114358107,
+      "train_loss": 0.8878963380628287,
+      "lr": 9.953429730181653e-05
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261101_p/adaptive_clipping/fold2/k04/epoch_04.pth",
+      "sha256": "c6f9d74b3e26c34116449bf2bf86dd274d4716c5312a93907d1823ed341c00cc",
+      "bytes": 197960365,
+      "mtime": "2026-11-01T06:56:40Z",
+      "epoch": 4,
+      "val_macro_auc": 0.7879570609973154,
+      "val_macro_f1": 0.4016531372543657,
+      "train_loss": 0.8637865326980844,
+      "lr": 9.814586436738998e-05
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261101_p/adaptive_clipping/fold2/k04/epoch_05.pth",
+      "sha256": "71d205bcd8f2a841ba7419f00caf4a8e4fb036690f014d34a23595250fb658cf",
+      "bytes": 197960365,
+      "mtime": "2026-11-01T06:57:42Z",
+      "epoch": 5,
+      "val_macro_auc": 0.7915505415641502,
+      "val_macro_f1": 0.407146210464753,
+      "train_loss": 0.8349361360355576,
+      "lr": 9.586056507527266e-05
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261101_p/adaptive_clipping/fold2/k04/epoch_06.pth",
+      "sha256": "7589b9d04004c1dcdd3d996612063a5d61c966eba6bda41eaebc9ef77555e09b",
+      "bytes": 197960365,
+      "mtime": "2026-11-01T06:58:43Z",
+      "epoch": 6,
+      "val_macro_auc": 0.7882841270683631,
+      "val_macro_f1": 0.3869168215616945,
+      "train_loss": 0.8136566830284034,
+      "lr": 9.272097022732443e-05
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261101_p/adaptive_clipping/fold2/k04/epoch_07.pth",
+      "sha256": "788e7d9f118913f4e3bda8cc9ba84fe23227949a6f0bb9d95dd137949ab95d43",
+      "bytes": 197960365,
+      "mtime": "2026-11-01T06:59:45Z",
+      "epoch": 7,
+      "val_macro_auc": 0.7891148678067758,
+      "val_macro_f1": 0.40935122114699657,
+      "train_loss": 0.787832990924329,
+      "lr": 8.8785564535221e-05
+    }
+  ],
+  "cache": {
+    "dir": "/home/scc/pb24010438/projects/cxr-cache/v1_320",
+    "size": 320,
+    "n": 33984,
+    "index": {
+      "path": "/home/scc/pb24010438/projects/cxr-cache/v1_320/index.json",
+      "sha256": "dd16b879846918d31c70aa227c70912725c82046c658022cacacc239392fba8e",
+      "bytes": 5489863,
+      "mtime": "2026-10-17T09:05:59Z"
+    },
+    "meta": {
+      "path": "/home/scc/pb24010438/projects/cxr-cache/v1_320/meta.json",
+      "sha256": "e97fe6196421ce142746a41d625be4a12df7ede4ba59cf929c4a7c7c6210f3fb",
+      "bytes": 482,
+      "mtime": "2026-10-17T09:05:59Z"
+    },
+    "note": "images.npy 未逐字节哈希（3~5GB）；其内容映射由 index.json 决定"
+  },
+  "finished_at": "2026-11-01T06:59:52.229111Z",
+  "minutes": 7.66,
+  "best": {
+    "path": "/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261101_p/adaptive_clipping/fold2/k04/best.pth",
+    "sha256": "ab565f3072e4ee30a8b23726c26831ebb297b248e8c122b41449bcc6958c36f2",
+    "bytes": 197936949,
+    "mtime": "2026-11-01T06:57:42Z"
+  },
+  "n_epoch_checkpoints": 7,
+  "medical_pretrained_used": false,
+  "test_peek_used": false
+}

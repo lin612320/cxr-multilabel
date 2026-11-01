@@ -1,0 +1,74 @@
+==============================================================================
+RUN P4_AGC_k04_f1    device=cuda    seed=42
+==============================================================================
+  env: python=3.12.3 torch=2.10.0+cu128 torchvision=0.25.0+cu128 numpy=2.5.4
+       cuda=12.8 gpu=NVIDIA GeForce RTX 5090
+  config sha256 = 8b21cbb6791c42918b194a0cc5ce164fac561c6a231bd50fb1999805caac7976
+  split  sha256 = 232805ca902431ded3756410f351fef03cbba78a0455da857a675df2fb824084
+  cfg.agg = max
+  cfg.amp = True
+  cfg.batch_size = 32
+  cfg.cache_dir = ${CXR_CACHE_320}
+  cfg.data_dir = ${CXR_DATA}
+  cfg.epochs = 25
+  cfg.fold = 1
+  cfg.h_patient_power = 0.0
+  cfg.h_stop_epoch = 7
+  cfg.head_lr_mult = 10.0
+  cfg.loss = bce
+  cfg.lr = 0.0001
+  cfg.model = convnext_small
+  cfg.norm_mean = 0.4928456849494492
+  cfg.norm_std = 0.2935230744511547
+  cfg.p4_recipe = k04_backbone_agc_lambda0.01_eps0.001_epoch7
+  cfg.pos_weight = auto
+  cfg.pretrained = True
+  cfg.save_all_epochs = True
+  cfg.seed = 42
+  cfg.size = 320
+  cfg.valid_official = False
+  cfg.warmup_epochs = 2
+  cfg.weight_decay = 0.0001
+  cfg.workers = 3
+⚠️  归一化被覆盖：mean=0.4928456849494492 std=0.2935230744511547（不覆盖则用缓存统计值）
+H_DATA_PROTOCOL {'fold': 1, 'patient_overlap': 0, 'train_images': 20392, 'train_studies': 12434, 'train_patients': 7370, 'schedule_epochs': 25, 'fixed_stop_epoch': 7, 'patient_power': 0.0, 'weight_min': 1.0, 'weight_max': 1.0, 'image_weight_mean': 1.0, 'weight_sha256': 'f661423af6ae5009ffdc18f6e80b63b41c050d269627f17bcb264dd536a81c59', 'train_source_sha256': '62df035432d29ceaf32088f69525eb66abfe382d9c4651f15c105469f41aca29', 'job': '125413', 'policy': 'n_train_studies(patient)^(-power), normalized over training images; fixed endpoint; no outer selection'}
+  train study 12,434 / 图 20,392；valid study 6,079 / 图 9,952
+  cache index sha256 = dd16b879846918d31c70aa227c70912725c82046c658022cacacc239392fba8e
+train 20,392 图 / 12,434 study
+valid 9,952 图 / 6,079 study
+
+⚠️  pretrained=true：使用 ImageNet 预训练权重。
+    官方 FAQ 已确认允许：『可以用外部开源的预训练模型权重，不限制』。
+model convnext_small: 49.46M 参数，fp32 约 189 MB （上限 500 MB）
+pos_weight(auto): c1=20.0 c2=20.0 c3=20.0 c4=12.3 c5=8.2 c6=4.3 c7=4.4 c8=3.5 c9=3.6 c10=1.4
+/home/scc/pb24010438/projects/cxr-multilabel/src/train.py[P4_AGC]:1741: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+[epoch 1/25] train_loss=1.0109 val_macro_auc=0.7508 val_macro_f1=0.3690 lr=5.01e-05 time=75s
+         └─ 新的最佳，已保存 best.pth（macro_auc=0.7508）
+        └─ 已存 epoch_01.pth  sha256=beeffc5ca42e3b49…
+[epoch 2/25] train_loss=0.9247 val_macro_auc=0.7570 val_macro_f1=0.3764 lr=1.00e-04 time=63s
+         └─ 新的最佳，已保存 best.pth（macro_auc=0.7570）
+        └─ 已存 epoch_02.pth  sha256=6e64ddc720b1cd5f…
+[epoch 3/25] train_loss=0.8887 val_macro_auc=0.7795 val_macro_f1=0.3797 lr=9.95e-05 time=62s
+         └─ 新的最佳，已保存 best.pth（macro_auc=0.7795）
+        └─ 已存 epoch_03.pth  sha256=2e3da47330f3dbe9…
+[epoch 4/25] train_loss=0.8593 val_macro_auc=0.7846 val_macro_f1=0.4018 lr=9.81e-05 time=63s
+         └─ 新的最佳，已保存 best.pth（macro_auc=0.7846）
+        └─ 已存 epoch_04.pth  sha256=6215485ead95dff0…
+[epoch 5/25] train_loss=0.8323 val_macro_auc=0.7853 val_macro_f1=0.3986 lr=9.59e-05 time=64s
+         └─ 新的最佳，已保存 best.pth（macro_auc=0.7853）
+        └─ 已存 epoch_05.pth  sha256=9932029487cfb7dc…
+[epoch 6/25] train_loss=0.8049 val_macro_auc=0.7810 val_macro_f1=0.3920 lr=9.27e-05 time=63s
+        └─ 已存 epoch_06.pth  sha256=747c32cf6b560f9e…
+[epoch 7/25] train_loss=0.7824 val_macro_auc=0.7886 val_macro_f1=0.4098 lr=8.88e-05 time=62s
+         └─ 新的最佳，已保存 best.pth（macro_auc=0.7886）
+        └─ 已存 epoch_07.pth  sha256=27d98a84e91db6f6…
+P4_TRAINING_AUDIT {'recipe': 'k04_backbone_agc_lambda0.01_eps0.001_epoch7', 'enabled': True, 'clipping': 0.01, 'epsilon': 0.001, 'attempted_clipping_calls': 4459, 'weight_names': ['features.0.0.weight', 'features.1.0.block.0.weight', 'features.1.0.block.3.weight', 'features.1.0.block.5.weight', 'features.1.1.block.0.weight', 'features.1.1.block.3.weight', 'features.1.1.block.5.weight', 'features.1.2.block.0.weight', 'features.1.2.block.3.weight', 'features.1.2.block.5.weight', 'features.2.1.weight', 'features.3.0.block.0.weight', 'features.3.0.block.3.weight', 'features.3.0.block.5.weight', 'features.3.1.block.0.weight', 'features.3.1.block.3.weight', 'features.3.1.block.5.weight', 'features.3.2.block.0.weight', 'features.3.2.block.3.weight', 'features.3.2.block.5.weight', 'features.4.1.weight', 'features.5.0.block.0.weight', 'features.5.0.block.3.weight', 'features.5.0.block.5.weight', 'features.5.1.block.0.weight', 'features.5.1.block.3.weight', 'features.5.1.block.5.weight', 'features.5.2.block.0.weight', 'features.5.2.block.3.weight', 'features.5.2.block.5.weight', 'features.5.3.block.0.weight', 'features.5.3.block.3.weight', 'features.5.3.block.5.weight', 'features.5.4.block.0.weight', 'features.5.4.block.3.weight', 'features.5.4.block.5.weight', 'features.5.5.block.0.weight', 'features.5.5.block.3.weight', 'features.5.5.block.5.weight', 'features.5.6.block.0.weight', 'features.5.6.block.3.weight', 'features.5.6.block.5.weight', 'features.5.7.block.0.weight', 'features.5.7.block.3.weight', 'features.5.7.block.5.weight', 'features.5.8.block.0.weight', 'features.5.8.block.3.weight', 'features.5.8.block.5.weight', 'features.5.9.block.0.weight', 'features.5.9.block.3.weight', 'features.5.9.block.5.weight', 'features.5.10.block.0.weight', 'features.5.10.block.3.weight', 'features.5.10.block.5.weight', 'features.5.11.block.0.weight', 'features.5.11.block.3.weight', 'features.5.11.block.5.weight', 'features.5.12.block.0.weight', 'features.5.12.block.3.weight', 'features.5.12.block.5.weight', 'features.5.13.block.0.weight', 'features.5.13.block.3.weight', 'features.5.13.block.5.weight', 'features.5.14.block.0.weight', 'features.5.14.block.3.weight', 'features.5.14.block.5.weight', 'features.5.15.block.0.weight', 'features.5.15.block.3.weight', 'features.5.15.block.5.weight', 'features.5.16.block.0.weight', 'features.5.16.block.3.weight', 'features.5.16.block.5.weight', 'features.5.17.block.0.weight', 'features.5.17.block.3.weight', 'features.5.17.block.5.weight', 'features.5.18.block.0.weight', 'features.5.18.block.3.weight', 'features.5.18.block.5.weight', 'features.5.19.block.0.weight', 'features.5.19.block.3.weight', 'features.5.19.block.5.weight', 'features.5.20.block.0.weight', 'features.5.20.block.3.weight', 'features.5.20.block.5.weight', 'features.5.21.block.0.weight', 'features.5.21.block.3.weight', 'features.5.21.block.5.weight', 'features.5.22.block.0.weight', 'features.5.22.block.3.weight', 'features.5.22.block.5.weight', 'features.5.23.block.0.weight', 'features.5.23.block.3.weight', 'features.5.23.block.5.weight', 'features.5.24.block.0.weight', 'features.5.24.block.3.weight', 'features.5.24.block.5.weight', 'features.5.25.block.0.weight', 'features.5.25.block.3.weight', 'features.5.25.block.5.weight', 'features.5.26.block.0.weight', 'features.5.26.block.3.weight', 'features.5.26.block.5.weight', 'features.6.1.weight', 'features.7.0.block.0.weight', 'features.7.0.block.3.weight', 'features.7.0.block.5.weight', 'features.7.1.block.0.weight', 'features.7.1.block.3.weight', 'features.7.1.block.5.weight', 'features.7.2.block.0.weight', 'features.7.2.block.3.weight', 'features.7.2.block.5.weight'], 'weight_count': 112, 'weight_elements': 49328352, 'finite_unit_visits': 368563104, 'clipped_unit_visits': 49994092, 'first_finite': {'attempt': 1, 'before_squared_norm': 8.533136367797852, 'after_squared_norm': 1.5336806774139404, 'max_norm_cap_excess': 5.587935447692871e-09, 'clipped_units': 11750}, 'new_linear_head_excluded': True, 'biases_norms_layerscale_excluded': True, 'stage': 'after AMP unscale, before original global clip5 and AdamW', 'nonfinite_units_preserved_for_original_AMP_skip': True, 'adaptive_update_and_decoupled_weight_decay_not_bounded': True, 'counts_include_attempts_not_only_successful_optimizer_steps': True, 'attempted_batches': 4459, 'successful_optimizer_calls': 4455, 'amp_skips': 4, 'zero_lr_calls': 0, 'successful_lr_sum': [0.37008437115312204, 3.7008437115312196], 'peak_cuda_bytes': 7150473216}
+
+最佳 epoch=7  macro_auc=0.7886
+per-class AUC: c1=0.6710 c2=0.8249 c3=0.7980 c4=0.6798 c5=0.8542 c6=0.7864 c7=0.7843 c8=0.7236 c9=0.8948 c10=0.8689
+        └─ 已存 val_pred.npz（9,952 图 / 6,079 study）
+
+备查材料已落盘：provenance.json（环境/种子/权重sha256/7 个 epoch checkpoint 指纹）
+
+完成，用时 7.8 分钟
+-> /home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261101_p/adaptive_clipping/fold1/k04/metrics.json

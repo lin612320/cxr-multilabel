@@ -1,0 +1,28 @@
+Round Q 最后窗口 Lookahead 可行性复核：已做方向，不新增执行
+research_candidates，2026-11-01；只读历史与一手研究，未写训练脚本、未提交作业。
+
+明确建议：不增加 Lookahead w02。它与离线soup/SWA及SAM的机制确实不同，但这一点已经在Round N6预注册并实际验证；本次k=5,alpha=.5不是历史独立的新机制。仅从k04换到w02属于已关闭机制的架构迁移，当前没有新的数据/理论证据足以重新优先于Q1/控制的真实交付与Q3固定新方向。
+
+本地执行证据
+gpt_work_20261031_n/ROUND_N6_PROTOCOL_CN.txt、tests/gpt_n6_train.py、tests/gpt_n6_smoke.py、N6_COMPLETE_SUMMARY.json、ROUND_N_FINAL_HANDOFF_CN.txt。
+唯一N6作业124500，训练源d2c3792fc44b237900c7e979c0724cb2e54c7f8b；k04原BCE/AdamW/原25schedule固定epoch7、原初始化/数据顺序、患者三折，固定k5/alpha.5，所有参数含头，无新forward或loss。完整H基线七融合逐元素一致。
+H .8047248188719781 -> .8045949733476098，delta -0.00012984552436834385。
+三折[-0.0003164322891835436,-0.00026829111040549414,+0.00019518682648389518]；eq +0.0000403579153361866；患者bootstrap500 CI[-0.0005664127214848062,+0.00024123186859584608]。两折负、CI跨零，最终HOLD，不做全量或k/alpha/LR扫描。
+summary SHA a43abcefd0e7db1978a4b6a18af2ed00d42ec31ba02c62ac0449560d10735e63。
+真实成功optimizer调用4371/4454/4426，AMP跳步4/5/5；实际终点slow=model。7项单测和真实GPU batch32/320/GradScaler inf skip已有记录。不能把它写成只是曾讨论或预备。
+
+一手核对
+原论文：https://arxiv.org/abs/1907.08610 及 https://arxiv.org/html/1907.08610v2 。ImageNet实验固定k5/alpha.5，保留inner optimizer state；主要是SGD/ResNet，未证明本项目短程AdamW/ConvNeXt-B胸片AUROC提高。
+作者实现：https://raw.githubusercontent.com/michaelrzhang/lookahead/master/lookahead_pytorch.py 。它保留快慢参数并周期插值，默认alpha=.8，不应把默认值与论文ImageNet固定.5混淆；本次提议与N6的.5机制一致。
+
+技术细节与风险（用于审计，不是新实验授权）
+正确顺序为原autocast forward/backward -> GradScaler unscale -> 原global clip5 -> scaler.step(inner AdamW) -> scaler.update。慢计数只由真实成功optimizer step触发，AMP inf skip不得推动计数/slow/AdamW moments；最好原AdamW post-step hook真实审计，不拿批次数或scaler.step返回值推测成功。原LR日程仍按原attemptedbatch推进，不能暗改成功步schedule。
+每5个成功调用slow += .5*(fast-slow)，fast拷回slow；原AdamW一/二阶moment及decoupledWD保持。原训练master参数是FP32，slow须FP32独立clone；不是保存半精度shadow后再插值。新增一个w02完整FP32慢副本约350MB，不增加推理模型。
+固定末尾非整周期如何输出必须事先决定。N6在最终固定epoch仅同步一次不完整tail，然后该同一模型写checkpoint与预测，无每epoch额外同步。不能结果后选fast或slow端点。断点恢复需保存slow/counter/inner states；作者简单state_dict只返回inner状态，不足以直接当完整可续训封存格式。w02也是ConvNeXt无BN，避免了BN buffer与slow权重不同步问题，但不能因此声称新机制。
+
+剩余时间判断
+实际Q w02control全30344/e6训练记录10.637376336分钟；Lookahead纯算术额外开销小，若只看一次full训练在时间上可行。但完整新增协议/测试/真实smoke、full融合、正面后患者OOF、量化/原图/6dp/两CSV复现仍占窗口，而历史已有直接负融合证据。新增运行的预期价值低于确保两个已完成新权重方案和真正新的Q3独立固定变换能够完整交付。
+
+当前已完成Qfull证据对选择的实际意义
+本地Q_PHASE_1657完整summary：w02 prior-LS对原delta+.000685225072286344，但eq-.00012990253659658224且患者CI跨零；w02_control对原+.00011855304730397087、eq+.00002460312575024437且CI跨零。g04_control、Lion、joint_control、joint_candidate均负。
+因此若Q3无更强真实原图/OOF证据，两个较合理fallback是w02 LS与w02 control，分别清楚标注患者敏感性负与非常小正/CI跨零。不要为“不同机制”而优先负的g04/joint，也不要借Lookahead已知名称重复占GPU。最终仍必须由实际原图与6dp序列化审计排序，不能保证突破77.71。

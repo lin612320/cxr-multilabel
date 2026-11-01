@@ -1,0 +1,13 @@
+{
+  "server_check": "2026-10-31T23:46:50+08:00",
+  "job": "124500",
+  "state": "RUNNING",
+  "completed_folds": [
+    0
+  ],
+  "full_fusion_complete": false,
+  "fold0_successful_nonzero_calls": 4371,
+  "fold0_attempted_batches": 4375,
+  "fold0_amp_skips": 4,
+  "full_executed": false
+}

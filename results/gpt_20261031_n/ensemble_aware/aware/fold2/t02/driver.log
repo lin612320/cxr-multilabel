@@ -1,0 +1,70 @@
+==============================================================================
+RUN N3_t02_f2_aware    device=cuda    seed=7
+==============================================================================
+  env: python=3.12.3 torch=2.10.0+cu128 torchvision=0.25.0+cu128 numpy=2.5.4
+       cuda=12.8 gpu=NVIDIA GeForce RTX 5090
+  config sha256 = fa5bdd9924dbf01bd4cc930d4f85ed35342354eaa009e6968a69eb91874a9cc0
+  split  sha256 = 232805ca902431ded3756410f351fef03cbba78a0455da857a675df2fb824084
+  cfg.agg = mean
+  cfg.amp = True
+  cfg.batch_size = 32
+  cfg.cache_dir = ${CXR_CACHE_320}
+  cfg.data_dir = ${CXR_DATA}
+  cfg.epochs = 1
+  cfg.fold = 2
+  cfg.grouped_batch = True
+  cfg.h_patient_power = 0.0
+  cfg.h_stop_epoch = 1
+  cfg.head_lr_mult = 10.0
+  cfg.hflip = 0.5
+  cfg.init_from = results/gpt_20261030_h/baseline/fold2/t02/epoch_06.pth
+  cfg.loss = bce
+  cfg.lr = 1e-05
+  cfg.model = efficientnet_v2_s
+  cfg.n_beta = 0.5
+  cfg.n_init_sha256 = 9c744747340f46c0380d24dc77667237bec308d1acb8a54663fb3ae7c19941f9
+  cfg.n_peers = results/gpt_20261031_n/ensemble_aware/peers_fold2.npz
+  cfg.n_peers_sha256 = a1b4c7a143bfabb3125807faf2729dd213effbe1dc4355503e15daebd3acf6c2
+  cfg.norm_mean = 0.49273252783394633
+  cfg.norm_std = 0.2935895230280916
+  cfg.pos_weight = auto
+  cfg.pretrained = False
+  cfg.save_all_epochs = True
+  cfg.seed = 7
+  cfg.size = 320
+  cfg.valid_official = False
+  cfg.warmup_epochs = 0
+  cfg.weight_decay = 0.0001
+  cfg.workers = 3
+⚠️  归一化被覆盖：mean=0.49273252783394633 std=0.2935895230280916（不覆盖则用缓存统计值）
+训练增广: hflip=0.5
+        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+H_DATA_PROTOCOL {'fold': 2, 'patient_overlap': 0, 'train_images': 20274, 'train_studies': 12373, 'train_patients': 7370, 'schedule_epochs': 1, 'fixed_stop_epoch': 1, 'patient_power': 0.0, 'weight_min': 1.0, 'weight_max': 1.0, 'image_weight_mean': 1.0, 'weight_sha256': '311bbb14081e55408ea6bc6d1ebdbc2badebe2987f8b2b0757b15015691c4968', 'train_source_sha256': '62df035432d29ceaf32088f69525eb66abfe382d9c4651f15c105469f41aca29', 'job': '124227', 'policy': 'n_train_studies(patient)^(-power), normalized over training images; fixed endpoint; no outer selection'}
+  train study 12,373 / 图 20,274；valid study 6,140 / 图 10,070
+  cache index sha256 = dd16b879846918d31c70aa227c70912725c82046c658022cacacc239392fba8e
+train 20,274 图 / 12,373 study
+valid 10,070 图 / 6,140 study
+
+⚠️  grouped_batch：同一个 study 的所有图落在同一个 batch 里
+    batch 数=634（图数不固定，是预期的）
+
+⚠️  init_from = results/gpt_20261030_h/baseline/fold2/t02/epoch_06.pth（本地骨干权重，会覆盖上面的初始化）
+    权重文件 sha256 = 9c744747340f46c0380d24dc77667237bec308d1acb8a54663fb3ae7c19941f9
+    权重文件 字节数 = 81,628,983
+    missing(骨干) = 无
+    missing(全部) = []
+    unexpected    = 无
+model efficientnet_v2_s: 20.19M 参数，fp32 约 77 MB （上限 500 MB）
+pos_weight(auto): c1=20.0 c2=20.0 c3=20.0 c4=11.9 c5=8.7 c6=4.5 c7=4.3 c8=3.5 c9=3.6 c10=1.4
+[epoch 1/1] train_loss=0.9615 val_macro_auc=0.7905 val_macro_f1=0.4377 lr=0.00e+00 time=112s
+         └─ 新的最佳，已保存 best.pth（macro_auc=0.7905）
+        └─ 已存 epoch_01.pth  sha256=fc627f975d23a579…
+
+最佳 epoch=1  macro_auc=0.7905
+per-class AUC: c1=0.6485 c2=0.8098 c3=0.7801 c4=0.6944 c5=0.8648 c6=0.7895 c7=0.7941 c8=0.7444 c9=0.9045 c10=0.8744
+        └─ 已存 val_pred.npz（10,070 图 / 6,140 study）
+
+备查材料已落盘：provenance.json（环境/种子/权重sha256/1 个 epoch checkpoint 指纹）
+
+完成，用时 2.0 分钟
+-> /home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261031_n/ensemble_aware/aware/fold2/t02/metrics.json

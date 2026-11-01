@@ -1,0 +1,77 @@
+==============================================================================
+RUN Q_w02_control    device=cuda    seed=7
+==============================================================================
+  env: python=3.12.3 torch=2.10.0+cu128 torchvision=0.25.0+cu128 numpy=2.5.4
+       cuda=12.8 gpu=NVIDIA GeForce RTX 5090
+  config sha256 = 1b1e4a50440f37cd5815077f17939f9858416c72c2f97ae0254abdbffec08b90
+  split  sha256 = 232805ca902431ded3756410f351fef03cbba78a0455da857a675df2fb824084
+  cfg.agg = mean
+  cfg.amp = True
+  cfg.batch_size = 32
+  cfg.cache_dir = ${CXR_CACHE_320}
+  cfg.data_dir = ${CXR_DATA}
+  cfg.epochs = 10
+  cfg.fold = 0
+  cfg.grouped_batch = True
+  cfg.h_patient_power = 0.0
+  cfg.h_stop_epoch = 6
+  cfg.head_lr_mult = 10.0
+  cfg.hflip = 0.5
+  cfg.loss = bce
+  cfg.lr = 0.0001
+  cfg.model = convnext_base
+  cfg.norm_mean = 0.492905
+  cfg.norm_std = 0.293502
+  cfg.pos_weight = auto
+  cfg.pretrained = True
+  cfg.q_deadline = 2026-11-01T19:35:00+08:00
+  cfg.q_member = w02
+  cfg.q_smoothing = 0.0
+  cfg.q_variant = control
+  cfg.seed = 7
+  cfg.size = 320
+  cfg.valid_official = True
+  cfg.warmup_epochs = 1
+  cfg.weight_decay = 0.0001
+  cfg.workers = 3
+⚠️  归一化被覆盖：mean=0.492905 std=0.293502（不覆盖则用缓存统计值）
+训练增广: hflip=0.5
+        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+  train study 18,513 / 图 30,344；valid study 859 / 图 1,422
+  cache index sha256 = dd16b879846918d31c70aa227c70912725c82046c658022cacacc239392fba8e
+train 30,344 图 / 18,513 study
+valid 1,422 图 / 859 study
+
+⚠️  grouped_batch：同一个 study 的所有图落在同一个 batch 里
+    batch 数=949（图数不固定，是预期的）
+
+⚠️  pretrained=true：使用 ImageNet 预训练权重。
+    官方 FAQ 已确认允许：『可以用外部开源的预训练模型权重，不限制』。
+model convnext_base: 87.58M 参数，fp32 约 334 MB （上限 500 MB）
+pos_weight(auto): c1=20.0 c2=20.0 c3=20.0 c4=12.2 c5=8.4 c6=4.4 c7=4.4 c8=3.5 c9=3.6 c10=1.4
+[epoch 1/10] train_loss=0.9845 val_macro_auc=0.7511 val_macro_f1=0.3539 lr=1.00e-04 time=156s
+         └─ 新的最佳，已保存 best.pth（macro_auc=0.7511）
+        └─ 已存 epoch_01.pth  sha256=b6543bdb3f15bf5e…
+[epoch 2/10] train_loss=0.9018 val_macro_auc=0.7815 val_macro_f1=0.4057 lr=9.68e-05 time=105s
+         └─ 新的最佳，已保存 best.pth（macro_auc=0.7815）
+        └─ 已存 epoch_02.pth  sha256=e4d7c3fc7e9aacb1…
+[epoch 3/10] train_loss=0.8654 val_macro_auc=0.7886 val_macro_f1=0.4043 lr=8.78e-05 time=94s
+         └─ 新的最佳，已保存 best.pth（macro_auc=0.7886）
+        └─ 已存 epoch_03.pth  sha256=a38dab0b96fd3532…
+[epoch 4/10] train_loss=0.8258 val_macro_auc=0.7860 val_macro_f1=0.4172 lr=7.41e-05 time=82s
+        └─ 已存 epoch_04.pth  sha256=cb4d58253142f435…
+[epoch 5/10] train_loss=0.7845 val_macro_auc=0.7974 val_macro_f1=0.4167 lr=5.74e-05 time=90s
+         └─ 新的最佳，已保存 best.pth（macro_auc=0.7974）
+        └─ 已存 epoch_05.pth  sha256=f6e2c23737109c93…
+[epoch 6/10] train_loss=0.7332 val_macro_auc=0.8034 val_macro_f1=0.4199 lr=3.98e-05 time=94s
+         └─ 新的最佳，已保存 best.pth（macro_auc=0.8034）
+        └─ 已存 epoch_06.pth  sha256=d61e3d491413c00d…
+
+最佳 epoch=6  macro_auc=0.8034
+per-class AUC: c1=0.7120 c2=0.8073 c3=0.7699 c4=0.7672 c5=0.8840 c6=0.7898 c7=0.7929 c8=0.7200 c9=0.9115 c10=0.8796
+        └─ 已存 val_pred.npz（1,422 图 / 859 study）
+
+备查材料已落盘：provenance.json（环境/种子/权重sha256/6 个 epoch checkpoint 指纹）
+
+完成，用时 10.5 分钟
+-> /home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261101_q/full_screen/w02_control/metrics.json

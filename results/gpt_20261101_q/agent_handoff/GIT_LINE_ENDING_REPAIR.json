@@ -1,0 +1,685 @@
+{
+  "reason": "EOL-only conversion in prior Git blobs; restore exact evidence bytes without changing live source",
+  "files": [
+    {
+      "path": "results/gpt_20261031_n/N5_L2SP_RESEARCH_CN.txt",
+      "worktree": "2900e922cdf390840b8a51c76c0a05f04355eb7bb87741e0d938a21fdb131c75",
+      "git_blob": "51bbc462fc1637e90fc6ccb5857fcf4257ef457b8266ffc5734c1db167a20d99"
+    },
+    {
+      "path": "results/gpt_20261031_n/N_DIAGNOSIS_AND_ACTIVE_EXPERIMENT_CN.txt",
+      "worktree": "4625fa639a9e99ad58a9342e658561c313e3be22d2599d73969c8765995a8c68",
+      "git_blob": "53a7f8b7251f4a834854b89d3a1beb9f81cfc0a20ae807b3843b1737de513722"
+    },
+    {
+      "path": "results/gpt_20261031_n/ROUND_N3_PROTOCOL_CN.txt",
+      "worktree": "011fc4e700b0769cc0f158e0e703cef91795cc53b5e46bcf1953dcb909855b4b",
+      "git_blob": "a71fc3251fe0d88f78fc81745f808e38f9917342205d6117c72f86a4b0647419"
+    },
+    {
+      "path": "results/gpt_20261031_n/feedback_round_m/ONLINE_RESULT_VERIFIED.json",
+      "worktree": "f2afa9acc1cf3e6f1fa1fb1abc9bdcc092875138dd57928f1d2f1a9079489e57",
+      "git_blob": "eb27284507fb49c6b4d47f9b4e4b34f7ec5782e4f87e49e77d23949aab67ad9c"
+    },
+    {
+      "path": "results/gpt_20261031_n/feedback_round_m/REVIEW_CN.txt",
+      "worktree": "4900fc9886f37e06cba21d47bd7a9591c19a7631550dc6b8c1d4ccec31576c54",
+      "git_blob": "752138f6d426b543b3ffe3d097eda194d54c104aec612bbd9cf9375d2b2a804f"
+    },
+    {
+      "path": "results/gpt_20261101_o/CONTINUATION_STATE.txt",
+      "worktree": "5cf0d6b848b5d503d50c6ebe4e690847c3527c59f56dedb25db0713d0c7e2a22",
+      "git_blob": "5fb87460277fb6ec32d401eca7910f6a7a35fd06c046eec8b3228aab57020552"
+    },
+    {
+      "path": "results/gpt_20261101_o/O5_TIMING_FIX_CN.txt",
+      "worktree": "49e9602935ed3c2000bc71c218fbd917f793c2d58da42c6d7d304464b2baddff",
+      "git_blob": "9115622c3d07afd9e2fda09b09b0e3f50d8f905b188a5bf82075a1a6496c2d67"
+    },
+    {
+      "path": "results/gpt_20261101_o/ROUND_O2_PROTOCOL_CN.txt",
+      "worktree": "80a55bc988d8863637277822ea6e2808a71061d3a559b51a2718f0f5973f9d0a",
+      "git_blob": "c91326326b6e1623b4f7ae81109870f192c814710889cd72e8465acc3d31c028"
+    },
+    {
+      "path": "results/gpt_20261101_o/ROUND_O3_PROTOCOL_CN.txt",
+      "worktree": "9e520a9fa4c855f0e3dc116011f3da8f64cc1427c078c5ee363f6304057a714c",
+      "git_blob": "3efa94bf99d922ece6e1c2718587bf8c34f08d2fae459414aa31c8ad588b9de9"
+    },
+    {
+      "path": "results/gpt_20261101_p/P1_PRODUCTION_PREPARATION_CN.txt",
+      "worktree": "526c25ba1d8be412559c783f44bf25e83b12ea6eddbedc174f686b0c41478cb9",
+      "git_blob": "b5d809b1364ff4ad3a6ae55c68e82f114a79ce1560622f5d987e996ba17b9380"
+    },
+    {
+      "path": "results/gpt_20261101_p/P3_PRODUCTION_PREPARATION_CN.txt",
+      "worktree": "385ad60a8e5ca8e1e65b34727bd01ce469c0f637f56bcac3437a31964c12b52b",
+      "git_blob": "4159dfa5061e60db6d2883f6b5164b7c57eff7102f05c73d9392a0e8130919f6"
+    },
+    {
+      "path": "results/gpt_20261101_p/P4_PRODUCTION_PREPARATION_CN.txt",
+      "worktree": "e2e8e97bdf2ef7a9732b06c8c7015542cc494c6d6686b015ed14f4a2de2bd5ce",
+      "git_blob": "b36f7e04002e056bbdcbedc69eea26441c985182d09e196d7f31b542fd2b4224"
+    },
+    {
+      "path": "results/gpt_20261101_p/ROUND_P1_PROTOCOL_CN.txt",
+      "worktree": "cf8dcd97950e4f34e11891c2b75f95c6dc4bf5c10ff54138d973051b94e8bd28",
+      "git_blob": "0ccc850ebbc170418dc96f384041834fc203f9f9afcea2a65628dd8e448a8503"
+    },
+    {
+      "path": "results/gpt_20261101_p/ROUND_P4_PROTOCOL_CN.txt",
+      "worktree": "f50c0cb7d18b0c45311a28d1d1f4fe3354187cba6b147944b96bc40f765dcd0a",
+      "git_blob": "a59f03f6231c7e748cf7ba26260b2d2b4395bc61f75ea75c9179ebc225962c8a"
+    },
+    {
+      "path": "results/gpt_20261101_p/ROUND_P_PROTOCOL_CN.txt",
+      "worktree": "4578fec860fb002f384cb51c868cb68c7ed5e0c95730b0f8786bbd9d9a5cadc6",
+      "git_blob": "25b9b59418bfd809d5ef4cda72805e6f8f98cfd0ca04468ab257b0fa8450aa7a"
+    },
+    {
+      "path": "results/gpt_20261101_q/DELIVERY_PLAN_REVIEW1.json",
+      "worktree": "ab696ea3c7a24b496745027195d0fe4f5fcc721776231f8b2c6319701853cb56",
+      "git_blob": "a151b668fa09c97e6a5781adccd1ece8b351a0a9efb7005ba81d38daad627645"
+    },
+    {
+      "path": "results/gpt_20261101_q/Q4_HISTORY_RESEARCH_CN.txt",
+      "worktree": "d6272b4c4c6cc415ddc2b7030001229be3bd55e9ede45d72c1b8899c9e6d4f46",
+      "git_blob": "4b38df98742448dcebc75747ad39fc0086541ee33fdcac3c20adba77b31392b7"
+    },
+    {
+      "path": "results/gpt_20261101_q/Q_HEAD_DROPOUT_RESEARCH_CN.txt",
+      "worktree": "0b089a92268b8450c97afdc7c108add04aad5e3f5efbf6f5f6feaa8c2b2faa18",
+      "git_blob": "772c25c52b0509d90c789990cb4188f8c0fc3b7bdd3028ae633a80f74ea83b01"
+    },
+    {
+      "path": "results/gpt_20261101_q/Q_OFFICIAL_SUPPLEMENT_20261027_EXTRACT.txt",
+      "worktree": "39c170d2413cf5ef049b9b6d7f8b6c8f2ae67e04e2b27caa711cab33231630ab",
+      "git_blob": "89c07d95232ac5293931e16e3ee0a991cecc100b1205675b0739eac521ae9d8b"
+    },
+    {
+      "path": "results/gpt_20261101_q/Q_PHASE_1657_INDEPENDENT_AUDIT.json",
+      "worktree": "f53424b03470fe29185cbd340ba1a8e6a27ab5e6cdc86c8dc0f3dcdf3f0d3a70",
+      "git_blob": "bcb1025149b437a397ab0f189bafebf3246a96b88286633dba15cacd7a4f6ea3"
+    },
+    {
+      "path": "results/gpt_20261101_q/Q_PHASE_1657_INDEPENDENT_AUDIT_CN.txt",
+      "worktree": "24ea7d768981669d645d9617e6bd05877a43d791cd698890ecd188c493d43a36",
+      "git_blob": "02563e1ed11eab3f4a8ccc6e63eca490801611e474f42d40d654cc4f590e0573"
+    },
+    {
+      "path": "results/gpt_20261101_q/Q_PHASE_1703_INDEPENDENT_AUDIT.json",
+      "worktree": "0eed657c206226b30c1cfc3c94ce3b001a4b1916be2d68d0571c4648dff6a2c6",
+      "git_blob": "8c7c8039f00d5fa510fd9149dac34eee430d05b77c81b540459aa7712c55db02"
+    },
+    {
+      "path": "results/gpt_20261101_q/Q_PHASE_1703_INDEPENDENT_AUDIT_CN.txt",
+      "worktree": "2b51975ca57d4f35db1e76c073fe01e5f83cec3c7c34ca6c7097f62fbcc5d382",
+      "git_blob": "0244c3b4a185815fee924dc44189edd80c4bc79693bd4a1e43aa57c173a93e52"
+    },
+    {
+      "path": "results/gpt_20261101_q/Q_POS_WEIGHT_RECOVERY_AUDIT.json",
+      "worktree": "c5d75b3fc89ca014a8f7eac90fc187eb28d56f3926989fae6d0959f70f82d7a1",
+      "git_blob": "6ac1057a0a50cc160723f6da6621405570e59b7c636b1239db9759ae15385852"
+    },
+    {
+      "path": "results/gpt_20261101_q/Q_POS_WEIGHT_RECOVERY_AUDIT_CN.txt",
+      "worktree": "59151c5d9c378eef3a55511981a51f4863e37b56aeeb74898047818ea3deec76",
+      "git_blob": "78347779a2b013725a84cc50a7635bcf9247ff1f8b7367982bb12c9c49c0b1bd"
+    },
+    {
+      "path": "results/gpt_20261101_q/RESEARCH_CANDIDATES_CN.txt",
+      "worktree": "2c434c8131a18fbd0dbb711e0d14fae0d468c801c32206373d0a1d1b4dacc2ae",
+      "git_blob": "1f47c71d66d7a16eb83c04b5e8e0800649c37ae4b987f646060891c1bd3b1150"
+    },
+    {
+      "path": "results/gpt_20261101_q/ROUND_Q4_PROTOCOL_CN.txt",
+      "worktree": "bd89e4080421dccd28bb21771901a8c18d0ee37b5e3cf56b60b172cef425c4b3",
+      "git_blob": "152be2d9ec0c5da42cd96a6e5a75853ee885b00105bcbdfbf50a5a1e09d1a6e5"
+    },
+    {
+      "path": "tests/gpt_e_export.py",
+      "worktree": "c31fdb9a74b985313e96ecb9c078649428e2ee1c7a98425c54eacd01a09ad00e",
+      "git_blob": "df52fef0afd9159a452e29218c530026fd19ea06201e1cf23e0db94a7c664edc"
+    },
+    {
+      "path": "tests/gpt_f_channels_last_runtime.py",
+      "worktree": "4edfd0809c764c6e7a9b2cbadf5c16eb5874f5355155c07e468d6593c86fe800",
+      "git_blob": "0b32a2992b7647ab2061a75588f2798b69c90c304745c4d02d57fbd928e93894"
+    },
+    {
+      "path": "tests/gpt_handoff_20261101_verify.py",
+      "worktree": "028e082ab6688c002c6b578ba4e61e9da5758af67df437cc3e23cefdec62e579",
+      "git_blob": "96837d371a05b8c2de5b10df175c3b85d68cd69939db0e4f547e8fc1e46a2887"
+    },
+    {
+      "path": "tests/gpt_j_configs/i05_f0.json",
+      "worktree": "237d42b9cedd7c1f38223686b3556765165676ee51282588805559102de80823",
+      "git_blob": "68bf519b89894b845dd4577c57b48056ed94118de021435d558a8e75016f24b1"
+    },
+    {
+      "path": "tests/gpt_j_configs/i05_f1.json",
+      "worktree": "923ef4bffedf5298c9c18de0fa9124ebe3002e9dfc36e72e4cd7e1480684a439",
+      "git_blob": "75214b561cf0496a03a27600c0c5eeb19d46173dcf75773f4c59e60c27aca648"
+    },
+    {
+      "path": "tests/gpt_j_configs/i05_f2.json",
+      "worktree": "c214ab20c6a20d2571c30fcea5130ab5df8e3fe38a67a0c5e54153a928724f88",
+      "git_blob": "d33e66fe373338ec0865be1475bdaaac214da8ebc617f8b0c99dddd72f29feb3"
+    },
+    {
+      "path": "tests/gpt_j_configs/w02_f0.json",
+      "worktree": "2387c8a4acffa9ebb3ee35b8882e0d0bda93c54e9c36a509e544c167ea5b76ee",
+      "git_blob": "57e54869a3b2295b06fe49608ca96c5f3159bca473e4d169c96dee9934bc7271"
+    },
+    {
+      "path": "tests/gpt_j_configs/w02_f1.json",
+      "worktree": "9318464766fb86fef9497cbd18f06ec53217a2777e32c1fd9637d672426960a3",
+      "git_blob": "7e4f72702938d790f6f531501e8d4748e6f4b16a44bea870aa4049df57eae953"
+    },
+    {
+      "path": "tests/gpt_j_configs/w02_f2.json",
+      "worktree": "f30a90364138b6d36a9c8d017ceba6e921518eb6d8e3f31ef0129b835ab47bb2",
+      "git_blob": "c809b3200b5710ff3098aa39a5e5de3d8be2b30cbb869334254c1965701ae0a4"
+    },
+    {
+      "path": "tests/gpt_j_evaluate.py",
+      "worktree": "e89a4fe122dd41f8d362ebd9afc97a037193926faab0f903de156c64158cd951",
+      "git_blob": "cfba4cff84a0ada9bf728b195678f276b7e691bd38cd1e80c3d743b9efc1e64e"
+    },
+    {
+      "path": "tests/gpt_j_run.py",
+      "worktree": "bab3006bc48416f2b1a6c43858eb3c8a266657c15d7793f366af650a2e47053e",
+      "git_blob": "4adfa533e27cec713091ea9e6a42c50cac0ddd2f8c0c2b4cd075949dbccac79f"
+    },
+    {
+      "path": "tests/gpt_k_configs/k04_f0.json",
+      "worktree": "458b1c4efc221b1ba3d2ee2de153b802d2c248013d925d3fcff44df13f88974d",
+      "git_blob": "28653195e7df8130acf97993aa6037ab253405e912e2ca57a3ecda106f95645b"
+    },
+    {
+      "path": "tests/gpt_k_configs/k04_f1.json",
+      "worktree": "15e982daec9d4f6858c32f5656b19120f2dda7b63b2ff93a608d07305348a01b",
+      "git_blob": "4871a66117f12a932837d81c77b6c98883e6a29fd8f1898476233b2ebe584a3f"
+    },
+    {
+      "path": "tests/gpt_k_configs/k04_f2.json",
+      "worktree": "5b13dc2ae8172e0cc8c799358f5e7ec14be59cc1dd3d176c838ebdbacedbc552",
+      "git_blob": "851e3d25fc0d05be145e8651b530da1ba90b6545ae4f8ccb812d5b153a9f1391"
+    },
+    {
+      "path": "tests/gpt_k_configs/w02_f0.json",
+      "worktree": "cdc0fc0f1f131f31fee2a75f813cf2efaa1c0736eba7f7dfb7560928e02fc48e",
+      "git_blob": "3cd5939799af500090b7d62fb2325e19531209ae6fdb7bbf5d8781e753dad660"
+    },
+    {
+      "path": "tests/gpt_k_configs/w02_f1.json",
+      "worktree": "f2b72b91a9e5d972be68ed3b691ab9395e4dcc78f27b877a7b0c5ae4bb3ca9d7",
+      "git_blob": "24b94d69b7e027d4bf82931119b288add1e1df6bbd722aac5e0b6d794d060fa4"
+    },
+    {
+      "path": "tests/gpt_k_configs/w02_f2.json",
+      "worktree": "eb3c5e6fdc0bac85dc3bf966e7be629192c5364e101fdef88d6fa2ad7ebb1c34",
+      "git_blob": "4da6f68a21012be3faf3c75b80bacf9b01e63fb740574d2942a36c5611029279"
+    },
+    {
+      "path": "tests/gpt_k_evaluate.py",
+      "worktree": "de24b87defcb4c01487a218ba241692c69a0de20ccbdbe7433497443d859db0f",
+      "git_blob": "00efa4b429064c9bb71e95d24402d1bdeba53f4366f96231d80a3e91f063dab4"
+    },
+    {
+      "path": "tests/gpt_k_run.py",
+      "worktree": "1327f115a7cb4b380f450b0bebb3b9804335ca6032a09977d15ff78c3669cb6e",
+      "git_blob": "73bd45aea95fe558cf323d997a02a37d76908a36a7b860ae3b935134d599b576"
+    },
+    {
+      "path": "tests/gpt_l2_configs/paired_bce_f0.json",
+      "worktree": "f42e9e9cf5a57b2822adc1b70e1a327596db634d4e00adbe6380d018e9eefddb",
+      "git_blob": "ffbe09d4f3165c500d20a56e2163b25852b6c228b5d0e12c370c491230a80491"
+    },
+    {
+      "path": "tests/gpt_l2_configs/paired_bce_f1.json",
+      "worktree": "d4c70d614b18452c08cd8254bb75920090276eb49e1d375367ef855478a4c71e",
+      "git_blob": "c7b3826cea23c361c16ef519fe0ebf059376b740809466cf8c3e5452bab8de62"
+    },
+    {
+      "path": "tests/gpt_l2_configs/paired_bce_f2.json",
+      "worktree": "7ce1391c2a2ca0f25ec4fac677bdfb0e1fb6ed93e26d22cc2b1a88c66f86bf9f",
+      "git_blob": "18c43e3aeb36a52a5ebb2cc5042ac11776cd84bd6446d13c825cb12a0c2528fd"
+    },
+    {
+      "path": "tests/gpt_l2_configs/rdrop_f0.json",
+      "worktree": "8d6267947b26b60f96b5a3ccbaa462c91f58fa5820228f3f38ac30501eafd077",
+      "git_blob": "14eba20365d67e3a39ce46e4df2c859db6ec27c7ba94ac53622cbcf693b7b34e"
+    },
+    {
+      "path": "tests/gpt_l2_configs/rdrop_f1.json",
+      "worktree": "3f60ddcd9b2870facb742013449e3458055cb7bc1867254f1020668f57df0de1",
+      "git_blob": "e88a67b7cc57057055f6b8dae152b5642a68302873e227b31812e5f91b09adb2"
+    },
+    {
+      "path": "tests/gpt_l2_configs/rdrop_f2.json",
+      "worktree": "60e6b95440423a782d59535bed48c4376d2ad6ee8be363e120570afaca7c29f0",
+      "git_blob": "2f2034571ec1ae1295183c2066bd677f3c69783d8ec75e5d64f072e72625e762"
+    },
+    {
+      "path": "tests/gpt_l3_configs/unweighted_w02_f0.json",
+      "worktree": "cf68b115441528696b7dd329ccdc369c69990e4113aedaa74cddaa955616b070",
+      "git_blob": "f7522bf81ec6a341473db5deca225121fe27c1e6aee02a32fbc0e7d8b019a1b4"
+    },
+    {
+      "path": "tests/gpt_l3_configs/unweighted_w02_f1.json",
+      "worktree": "2aecf736656ee6e9c056440314f3664d65acbb03efa37efe2a5ea92b42f2e26f",
+      "git_blob": "2c31e3c44380a77c1688d9f31247b64d9d7daa57aca76b75524f09c15e844894"
+    },
+    {
+      "path": "tests/gpt_l3_configs/unweighted_w02_f2.json",
+      "worktree": "28a0fc6eb9b136d2f1308b7244d2bbd15b15bc0c8172c85daa3db60cf6ddfbd1",
+      "git_blob": "874204c7eecdb5cd827c7eca978e68ea0dfa2001adfac33c117f5632f207773c"
+    },
+    {
+      "path": "tests/gpt_l3_evaluate.py",
+      "worktree": "0fb9c41082b0447d8d1b0108487fef32b3d1ac857f36104f765ea5ec1ef2208b",
+      "git_blob": "60fcb94878b2787f88b776b7db587505ef2fad743f1a6aa2d2f6adc97e30ce50"
+    },
+    {
+      "path": "tests/gpt_l3_production_run.py",
+      "worktree": "6639ef6eca9a406e96318b3fc5236d026ac217cd06dddce54b5d979c874312c9",
+      "git_blob": "a4f4b4ad7a70cc1f00fb9635c6ab5d4b8f3e00e18e08c5e8e97b2a74ae272744"
+    },
+    {
+      "path": "tests/gpt_l3_run.py",
+      "worktree": "a7317d1fe6d4c78a6a7ebc964394316bf7e6f783679690203147d2c5634c41f5",
+      "git_blob": "599d3211200c3dfa51d4e838a02ac3c28fb23b02f1cfed4ffc10becb702af38f"
+    },
+    {
+      "path": "tests/gpt_l_evaluate.py",
+      "worktree": "16d105748c78bbe347aec24345ac3118be6416887ef357d8ec0fd85837520f88",
+      "git_blob": "49f12285c412f5d647e07aac7bafb34e03d8656b5a150e690cb78715a9f48163"
+    },
+    {
+      "path": "tests/gpt_l_run.py",
+      "worktree": "4d0e1c4106e15b2379f4b7d29ce6d0e684947391e9b92ee01b6a588c80dde6ee",
+      "git_blob": "756f5728485bb7da3badcb838b6a584a06905fb91906ef7ad47ba986f236cc11"
+    },
+    {
+      "path": "tests/gpt_m_deploy.py",
+      "worktree": "371dc6c4d7f2e1b4c5cc53479104b11c1ecac846bac2170b044bc5ee7227b179",
+      "git_blob": "9898e933d149cc61511cf7c79e831a8c628895409ce4e056e9c5109b5f1b4c4a"
+    },
+    {
+      "path": "tests/gpt_n5_evaluate.py",
+      "worktree": "3262b6218bd06c0c8019b2a43d24dd1bbb8846279900f9b0138f341aa21a65fd",
+      "git_blob": "a4f6e227f6a4ee5f7e40b37193cc288862d388d7a1aa6320290b2133b6962dc4"
+    },
+    {
+      "path": "tests/gpt_n5_run.py",
+      "worktree": "ca7b53dd37accef0a2f5e6eafc3272fc6f6ca083d354b541d80f7c22618756dd",
+      "git_blob": "ed852b9237262c18af57016379fd0b3041e5bd14c38cfa8b17e4417706f60ef3"
+    },
+    {
+      "path": "tests/gpt_n6_full_policy.py",
+      "worktree": "39b3c017b377f00f3c316933b9fcf00daedfa24f9147a6bd54bdca5278066261",
+      "git_blob": "5026214800345f260a013aa380151d28b5a779881c617cde8d8f3580c58babc1"
+    },
+    {
+      "path": "tests/gpt_n6_full_run.py",
+      "worktree": "5fb9384844158db095a3f600a67931526361f42e15c990389ed78be644015854",
+      "git_blob": "51abdd1985bcf8ed63ee25f74cf8a1c797938b0d8fc8173b2644f1690cee7ae1"
+    },
+    {
+      "path": "tests/gpt_n6_full_train.py",
+      "worktree": "ff2ddbbff21c8d8322cbfbaa92af672ff614858afb2f00d8cb49d2ea97ccd189",
+      "git_blob": "ea311b85a1de3fef690545eeea1d452f88e0312ccab6e242245b4f8d03153f6f"
+    },
+    {
+      "path": "tests/gpt_o4_configs/pcgrad_f0.json",
+      "worktree": "02cde914697520128bcf41c5689ec32a33259fbc44b3c6c18ae8bf9974812969",
+      "git_blob": "6c178d6fba153050c26cb3a5b7533f2585a890c3ebed0fdbe81afd046f240d74"
+    },
+    {
+      "path": "tests/gpt_o4_configs/pcgrad_f1.json",
+      "worktree": "f301ce5832c6e553595fd261c0dcd552c5d65c46602bad59df67a8d3c306f3aa",
+      "git_blob": "07eee8185f828c1fb0e3d69d8ae1aee98c1fdfe91d0910b50c6d937926ff1035"
+    },
+    {
+      "path": "tests/gpt_o4_configs/pcgrad_f2.json",
+      "worktree": "a3a7937c183e693d1b250a66c5ee075549b23da41c650bbcb04df81bc1299806",
+      "git_blob": "3c46cb3771931a118e5c167e31422661cfdca0b6d3ef7a3d3466730b182b9b3b"
+    },
+    {
+      "path": "tests/gpt_o4_configs/split_bce_f0.json",
+      "worktree": "d745c83ad6a5fe5ceb23c7d2348579ab1c8c061cd10309ce3c92cd892f95ff6f",
+      "git_blob": "c5a87d8fa6efdcaecea4cb8abaa172fb2aa99616abb4949c5aba9f3eb701df05"
+    },
+    {
+      "path": "tests/gpt_o4_configs/split_bce_f1.json",
+      "worktree": "2ee3d7a2fddee0c28e449ce58695e5d283bbae1ac0b9bf4c9610bdbb681276c0",
+      "git_blob": "a9f0bc881d8684fc54cde8fe41b01539f1e5d329a5d4d14ad08cb7b9115a73d7"
+    },
+    {
+      "path": "tests/gpt_o4_configs/split_bce_f2.json",
+      "worktree": "aa562c2a7f72fbcc0d2d10d8973229f36fd9df152e3e3b057069d92f9b40e89d",
+      "git_blob": "007a473f2a5e7f4a904ead5f0f9748a3f438c06a17e94258ad9d081c3826a5ba"
+    },
+    {
+      "path": "tests/gpt_o4_full_configs/pcgrad.json",
+      "worktree": "f904f90291fb2061c6cae0574fa3a02b1341b719481609e84e160fc21e47c5c4",
+      "git_blob": "186e15c696c0fa6a19153bbeb51981098e4d6275c3a56bb506e5e0128481b087"
+    },
+    {
+      "path": "tests/gpt_o4_full_configs/split_bce.json",
+      "worktree": "23b7f5bc0b1a9ed87f8ed65a56bf7e40455ce656d3c2180f0c717dd21d590fd2",
+      "git_blob": "7b903ac722df43c997aa00a4443a933a7909346775fe00f235fab68c2a69df3c"
+    },
+    {
+      "path": "tests/gpt_o4_full_run.py",
+      "worktree": "3a5f7c3da2a5ae5ea1968eb8121ac7fea287044461635c3c4399716956b34cde",
+      "git_blob": "b93161ab5093c150cdfb00a4339911ec3787f6f229717a96f31a37fa5722ff4c"
+    },
+    {
+      "path": "tests/gpt_o5_configs/k04_f0.json",
+      "worktree": "2898d34e6be042a6b7598ff01aa5efb0ae96f2158671512a42671cb7881d93d7",
+      "git_blob": "0c703c3c08661eba7ea03ef94ee7b688c6f341bb3a6977ec8413d4675f570b06"
+    },
+    {
+      "path": "tests/gpt_o5_configs/k04_f1.json",
+      "worktree": "b36f9dd2ca26056f1e6773299a08e45f6e70e76d6d8393b371becaedc7e68e6e",
+      "git_blob": "a7bbdc13507a893ceb990c7b667cdd0c645935098a27a1fd64930b5f905da357"
+    },
+    {
+      "path": "tests/gpt_o5_configs/k04_f2.json",
+      "worktree": "f5b4695c1fbfb0db4c5290781ccf9ff7b09ae37f160124b8494980d35755be16",
+      "git_blob": "85cd1a0498ec7727c269969d2753d2ad39399afafde799a8c179a843a11000f9"
+    },
+    {
+      "path": "tests/gpt_o5_full_configs/k04_full.json",
+      "worktree": "32773165dfc392eb6a90b1739a252f69910f64120095fb3a22fe64d80e88185a",
+      "git_blob": "6ce234f251c6f076952ccf36fe9df0905dc3c7de5d8daeecc18a41381ebc23b2"
+    },
+    {
+      "path": "tests/gpt_o5_smoke.py",
+      "worktree": "16dfebf17c523431738d86a5ff82c1d1d391950a67e52bb430699aa4f5484c77",
+      "git_blob": "ebfae6562c1e6988dd51c4d53a01a74cbdf7a188b2cc6c15cffbaf1f344fcc48"
+    },
+    {
+      "path": "tests/gpt_p2_configs/k04_f0.json",
+      "worktree": "c004b30bbfc92b9468271032bf9034b7e29e066b8af475a111caa86d98ae86fb",
+      "git_blob": "e0ef357a429310f301a41385b81786a8c664cc4322662a31c5b42f47c629f434"
+    },
+    {
+      "path": "tests/gpt_p2_configs/k04_f1.json",
+      "worktree": "206d7c892f3ad7136ab2575ed84928cbb89a2799aed1ee63738eec157b812355",
+      "git_blob": "5495e8a64e3146262cfc6df062aaef77012462a2eb5993c41dbc3e67a9b85770"
+    },
+    {
+      "path": "tests/gpt_p2_configs/k04_f2.json",
+      "worktree": "75e896725bc510ea75ace3c3f1e2cd2374464ca74bc3c37904c67a3cd2f515b0",
+      "git_blob": "6dfb6e71df6d581ce751ac90acd892ab82cc08a735a4698619a2cd008b4606d2"
+    },
+    {
+      "path": "tests/gpt_p3_configs/k04_f0.json",
+      "worktree": "724168e6403c0130e3c2868d478f3ecad626e6416332f8c136b3b2a7d42bf4a5",
+      "git_blob": "d13979ad70d52200e1783c7703fb59f2d7867e87e95c230856dae6a41404a59e"
+    },
+    {
+      "path": "tests/gpt_p3_configs/k04_f1.json",
+      "worktree": "95743e6b5d836486a2cc252ffd016a5a2d0aa7fb9cfb096225955bb8451a3bd0",
+      "git_blob": "ffc939c6a04a118aa9b8e52620ecb8b8e0ef4ae2e555d1770418942e209ed2c9"
+    },
+    {
+      "path": "tests/gpt_p3_configs/k04_f2.json",
+      "worktree": "73cb924de28a9c6765c10b3752dfa04adf179a19020b05b41ce27c9f5d119f68",
+      "git_blob": "e80cc20c55866cabf65ed03069daa25cbfb3770432ea175027712d6ef738c626"
+    },
+    {
+      "path": "tests/gpt_p3_evaluate.py",
+      "worktree": "47c848cb6333bf89091501b0d535b775cde4074db5fcfe7f30c2e21815cabb78",
+      "git_blob": "d8990e51ddc1600c686e159f63b9285e1cee7ff697e025fba04e4aba35d44be0"
+    },
+    {
+      "path": "tests/gpt_p3_full_configs/k04_full.json",
+      "worktree": "6dfb413d7351955e257a9e2ace3753015c35292a6f67860d9dfd537814bbca3a",
+      "git_blob": "b95c9a532ef09a1700e925fb8e1a9199b27fafaf504b8de5dd4bec91e7d83207"
+    },
+    {
+      "path": "tests/gpt_p3_full_policy.py",
+      "worktree": "41f3c3120b74f7401dda0dad6629ad932f68f86e07a8031183bc8ab5a9e73ac5",
+      "git_blob": "184a1eae4052b9045a57195996a234c2e006c933265c30de507b9c652f91c498"
+    },
+    {
+      "path": "tests/gpt_p3_full_run.py",
+      "worktree": "067d777752cb75f5718cc48c10e6c1895adffc5f13ce8f704e277902f6c22daf",
+      "git_blob": "5df5277e2e4ea2d3f5f1f924b2058ee960bcc6664c96ee1b1b252c61b12e4d92"
+    },
+    {
+      "path": "tests/gpt_p3_full_train.py",
+      "worktree": "0e3f2888d29ba1f7c18abe1ac788e72c16d2f02c302b62e76e334cf11e07b257",
+      "git_blob": "e1e135615bf950062343a3f2a6ceb82badb0c987b646a0dd9744ad97381c117c"
+    },
+    {
+      "path": "tests/gpt_p3_run.py",
+      "worktree": "05260d594114265441a09064e4896205e0438aab29412394516d9aff8d0ae8e5",
+      "git_blob": "a51c63b59f03ca0420d3cfba34d3d8f0b01b1208ac59f6e25f97367856285c97"
+    },
+    {
+      "path": "tests/gpt_p4_agc.py",
+      "worktree": "97da491cce0bb512e04e95fc9bc7f9defa4e59486e2a095ce90f0f56eaa0b1ea",
+      "git_blob": "c7b56324db021cb11e4d42f66d3fb3589558b095c3786be8ad77599bd9c24769"
+    },
+    {
+      "path": "tests/gpt_p4_configs/k04_f0.json",
+      "worktree": "db8006498fe03c64661e817216537221b8263463f522ea3a1b712aef346f1238",
+      "git_blob": "cbf3913f79d5d774d587356082f47bfd44178bb50297b023ee243ae63b6d5720"
+    },
+    {
+      "path": "tests/gpt_p4_configs/k04_f1.json",
+      "worktree": "8b21cbb6791c42918b194a0cc5ce164fac561c6a231bd50fb1999805caac7976",
+      "git_blob": "193cd3ef835fa82caad9dc7e601aa33c96235ddabfafcad86af93fc3a5159cc0"
+    },
+    {
+      "path": "tests/gpt_p4_configs/k04_f2.json",
+      "worktree": "a5eb38402c42669990e8316d09009bdfe096996bd9912c9b0f3affcc32fa0b70",
+      "git_blob": "6f2c7c375817a0f592444d29b51afec00d97759e5ea44f557a17187d82f3002f"
+    },
+    {
+      "path": "tests/gpt_p4_evaluate.py",
+      "worktree": "72422cc5873b7534fa9f5d79a8ba9032073f6b2c64215143e697d2787174212f",
+      "git_blob": "9c9765a9e2a58ec3bc8e5d62a70e85b5df8804d367ff915ab4a716691d31da1b"
+    },
+    {
+      "path": "tests/gpt_p4_full_configs/k04_full.json",
+      "worktree": "c3ce8e8c981c94496bb023eb39aae0bde2b7d62cd135f7dd0ba07a0ded7beb7c",
+      "git_blob": "25fe5f1a552d11805b55e8e965c837a716b82d69e9c0a8828e1b142c624e28b9"
+    },
+    {
+      "path": "tests/gpt_p4_full_policy.py",
+      "worktree": "beab2046f16f5c085e53b03e1035c11cd109c244b06d28607d3a807d9ec342df",
+      "git_blob": "a3715d377196b043daab7e410118a630b6c84b0f386997cfe0ceda0716513101"
+    },
+    {
+      "path": "tests/gpt_p4_full_run.py",
+      "worktree": "2f60d4cd3e0e2834eb84406aac0f7a7bd25b33de253b996e641149d7cc315cfe",
+      "git_blob": "7774ef3cb04fd5c27dc99addd533d0862333aead408cf835905f9cbc7b997312"
+    },
+    {
+      "path": "tests/gpt_p4_full_train.py",
+      "worktree": "470f49a833c5441a5d042b383ec7f847debc415e1efff3576cf11b54b8a48633",
+      "git_blob": "8e915b5111499cc09ffcf8bda2b206cd4d7146ca6e66327a24c54e664e5004ef"
+    },
+    {
+      "path": "tests/gpt_p4_policy.py",
+      "worktree": "faa141cbe0a2a3a7117fbac73b9d453ff7fc9166e08cea42957a0b3d5cd4d0b1",
+      "git_blob": "afb9f302b512075dc26e10eda8ddc6efc2e8eeffb5b9ea475f45c9eb282535c9"
+    },
+    {
+      "path": "tests/gpt_p4_run.py",
+      "worktree": "3013346590934a0996123099cb8759a9b6ec18015433fd8e3d47ea14a16899ce",
+      "git_blob": "c246d167b19ec9b8e0b38b90175391ab8e6e251492c716f2eb7a858e4d009ef8"
+    },
+    {
+      "path": "tests/gpt_p4_smoke.py",
+      "worktree": "90df95fcf356e1fd8e921ae161953916d1aba5186e00bb64c29d9d5fd6dddf39",
+      "git_blob": "1ba73ab4dce0f4665a7045534ae21702102b6a805383b447ced8342abaa8c4b1"
+    },
+    {
+      "path": "tests/gpt_p4_train.py",
+      "worktree": "e510967b6bbb6eae509c0269ed1a212817df29872741e126c6b63c373040c619",
+      "git_blob": "bb68599294f1899ce2c534317504fe41384194914b68611d34c0c9dfbb05749b"
+    },
+    {
+      "path": "tests/gpt_p_configs/identity_f0.json",
+      "worktree": "137ca43a3b11513f5ece5002e749821bb00b80c0fa7bf822a3bd7698a88a46d5",
+      "git_blob": "00796ec20e6540f88cefd1479a659e7b21c0ce9d00f4455c96806bc9076841af"
+    },
+    {
+      "path": "tests/gpt_p_configs/identity_f1.json",
+      "worktree": "f8cf158e21ed66a206b9455e89fafde2993b244e84f46f7ecfbbae0bfdb6e74a",
+      "git_blob": "695b950cd4c8db1dcfecbaa94c5bc31ae1a6772a33677ab3e0c67259045646bd"
+    },
+    {
+      "path": "tests/gpt_p_configs/identity_f2.json",
+      "worktree": "f83bf976fc908eea3d5f5eac5c158fbdefe810a2b42da0e2624cdb2ba4088fc7",
+      "git_blob": "06775d2fecda3e33581b391be77bf4096f6de24eec3e6d1528e4b44740915490"
+    },
+    {
+      "path": "tests/gpt_p_configs/manifold_f0.json",
+      "worktree": "3d50435889ef4949e77887a70408d9e37821f375014252bc7d7c71ae96625a93",
+      "git_blob": "e8996b7a27aa8e08c4376911ad1d498fb0bc11d252ed66a32df1f95e96205256"
+    },
+    {
+      "path": "tests/gpt_p_configs/manifold_f1.json",
+      "worktree": "de2389edf1ed728693abe0b2d5a36721e107eedcbd01649d6a1797cfad25ac67",
+      "git_blob": "57a1ae388ea49af738adabaf731056148318719c50aad6c32286cd327aaec39f"
+    },
+    {
+      "path": "tests/gpt_p_configs/manifold_f2.json",
+      "worktree": "423a7e5806ed773b43cf38b12f46627121467c84418d5434f739bcb724cfb0d4",
+      "git_blob": "a1ca54232f2d38342381dd448ae47b31492ffa5e9258d2b6e4ce1e83660070fb"
+    },
+    {
+      "path": "tests/gpt_p_evaluate.py",
+      "worktree": "900ab9ba6d4192e6ba2a1f6c1d5b7d85c83e57b26a616d7bf23766b488c59654",
+      "git_blob": "67fd4f833e487d466bba49b3ea8a8138d752a1f1ea7163b640e377c04ab01e8c"
+    },
+    {
+      "path": "tests/gpt_p_full_configs/identity.json",
+      "worktree": "90984a7356f0565fad635e9822439bfce077809dff3c569ae81cb39552bae155",
+      "git_blob": "8500aef892d5783c4e4c9e916bfe06a9ceb2df077caccf42f8f88d436b2e4f6f"
+    },
+    {
+      "path": "tests/gpt_p_full_configs/manifold.json",
+      "worktree": "ca4752c88bbdd6551964673f65813914cc087c32584bbb7d9de1c5eefa27c850",
+      "git_blob": "42e1f578858c83b81414c43bfbd0197d227c802161ce480c1949bfae3dbd28b6"
+    },
+    {
+      "path": "tests/gpt_p_full_run.py",
+      "worktree": "0ec2a0e2b65823635af69e75529fd77793b4f32da9e822d56503302f73570b10",
+      "git_blob": "6cdc4d287fd81f4b2b12b45b91acc3591a74bdf558f59c68f8b66a83363091d8"
+    },
+    {
+      "path": "tests/gpt_p_run.py",
+      "worktree": "2193070f09290cdd0d312c14dd19b80a97823538413c3abbb4cf72d1257b2fc1",
+      "git_blob": "918cf2664c58ee907972473a308b3ce2ddb0b094e48a2ff1b89267cd0897e60b"
+    },
+    {
+      "path": "tests/gpt_q4_configs/w02_full.json",
+      "worktree": "b2402930131bcad81ba79559ac981204734281d5c60abb9c3176f665400c2d60",
+      "git_blob": "147f29323fd4871e7d8e0e4bcc5682241848f852f6d07db5a424d54d8162d600"
+    },
+    {
+      "path": "tests/gpt_q4_oof_configs/candidate_f0.json",
+      "worktree": "3a0348832177b86bd9b48e347a1502f9740a7cdd63b6d48b22d45760194a8448",
+      "git_blob": "664c9799753dc66ada8009eec30778cfd70719fa9cfd24954f6acf226aa4ba4c"
+    },
+    {
+      "path": "tests/gpt_q4_oof_configs/candidate_f1.json",
+      "worktree": "5953fb5f3a9ba2794fef89e6681143b2c82bba00b9771cc1d0f3c55db60c13f1",
+      "git_blob": "b075ad0a5bc0bc615fc9db04d42b318d5fe11694dd0af7a79698c19f5a648bb4"
+    },
+    {
+      "path": "tests/gpt_q4_oof_configs/candidate_f2.json",
+      "worktree": "1e2b40d2b6a128d19f91acb6229a9aeb40fa9f15548e64832dd2a09a1930f35a",
+      "git_blob": "d56cb851b04dc6ae5c6671805f2d589598fe91bba8a42484a68335a16831aae7"
+    },
+    {
+      "path": "tests/gpt_q4_oof_configs/identity_f0.json",
+      "worktree": "ab5e68f10441d81e4c0545d472183e13e6fcb95231e902c85e76813f8d6b9b61",
+      "git_blob": "6bdd3b2185b1f1f191653829ef8326d57934d255f77c546fb27e273063da8d18"
+    },
+    {
+      "path": "tests/gpt_q_configs/g04_control.json",
+      "worktree": "e14a21a44adc3d8fe5c06d3083174462a2f487c0bb2f129ecf9a543d64198948",
+      "git_blob": "b03e78ede56969b3fc5ea4bbff0d17cef28406a471c07fff699fed8c96532a29"
+    },
+    {
+      "path": "tests/gpt_q_configs/g04_lion.json",
+      "worktree": "ce0e2a4d3e3eeff112fbe2a6d1b7541de10fe366e4a26920a3ce23c11c4c13a0",
+      "git_blob": "4905d93705ff5dc7cc218043763cb9aa5435133b8bced86b5a626031e7bdd81a"
+    },
+    {
+      "path": "tests/gpt_q_configs/w02_control.json",
+      "worktree": "1b1e4a50440f37cd5815077f17939f9858416c72c2f97ae0254abdbffec08b90",
+      "git_blob": "560a5b071c32cb178e777ff4630bd2e08b31ae76232f0b398b4e11be845f5e3a"
+    },
+    {
+      "path": "tests/gpt_q_configs/w02_prior_ls.json",
+      "worktree": "fd230e3d3a048b00938e4eb71bf8e20bd677c33a9b5c586364445c538385308e",
+      "git_blob": "df637aeba3a6dacc76d090ce57cd0d6a65954b351f301c128967471842a5707a"
+    },
+    {
+      "path": "tests/gpt_q_oof_configs/g04_lion_f0.json",
+      "worktree": "9a72de606587af0228e297b65400326e1a4f994daa0dd47a07932f2fd2746e54",
+      "git_blob": "5e15e2700dbf83f620065e489378ad4bac0e1ec99e24d38fea10eb0c9855732f"
+    },
+    {
+      "path": "tests/gpt_q_oof_configs/g04_lion_f1.json",
+      "worktree": "bbd98bfd30bde2bdc46f498c23d0d27a3707f657daa18be43eda4857265db24d",
+      "git_blob": "0c5c47923163f0d90f823459a381cff44cce8a88c7e133dbb2b0e308153e5cba"
+    },
+    {
+      "path": "tests/gpt_q_oof_configs/g04_lion_f2.json",
+      "worktree": "02a0d187835f7429e6fa3ca2f6f5626f236fec220cba4fdf6495c81114eb992e",
+      "git_blob": "60a8eca60167da3b22f79e4f41d44c538d08dda52302f353dd7c297e741bde99"
+    },
+    {
+      "path": "tests/gpt_q_oof_configs/w02_prior_ls_f0.json",
+      "worktree": "bb7a3a0f10ca185f15c046c530e4f7031ba9366c43d028a4895e9dc33150dc8a",
+      "git_blob": "58f19eae19856f4084d59c6a585a2f5069fb131b782c52dc0ea37616e4e9abdb"
+    },
+    {
+      "path": "tests/gpt_q_oof_configs/w02_prior_ls_f1.json",
+      "worktree": "d944cd7dea901b0e4201af2cf005a70a42838a693163d7ccb4060c86ed97b716",
+      "git_blob": "de8d9dc264c99bafd4a4bd8042ec9a57e64d4c8ba76bc4eee079fa481c55c243"
+    },
+    {
+      "path": "tests/gpt_q_oof_configs/w02_prior_ls_f2.json",
+      "worktree": "a7ce38bdee3d02cd2b50508268ed35a9cbc3e6fb5c900342c87c5882133907cc",
+      "git_blob": "f26f12c5000313b1d332ca8e017e1b9b9320783772bc0b674b1ad093c7067c5e"
+    },
+    {
+      "path": "tests/gpt_q_smoke.py",
+      "worktree": "090077e7e2b76bd974f38d47b8a7c228bea3a9ee5d726ec16a88bae2c053a61c",
+      "git_blob": "e7353251b4ca4be8a48fd27c8649b5d6f7560eaa32c1ab2f2ba1b77fa54ea3ba"
+    },
+    {
+      "path": "tests/test_gpt_l3_protocol.py",
+      "worktree": "a6e5715ed962aa0c2584d70662f5e805e76bdc95b58d960af6873e0df3dd6a3b",
+      "git_blob": "da0bc1b4b0b6896504feea16ce02b24b85f6f22ff8ba74ac70bcb910ab564d46"
+    },
+    {
+      "path": "tests/test_gpt_p3_full_policy.py",
+      "worktree": "188a8f69232e4a464e1d95d9744b9735aa3f6db2996fef96e56c42dd3ad13b9d",
+      "git_blob": "7b8bc546caf223d6d70f3167a02256bb9fe7b7d57a17c76e28b1f1011db23300"
+    },
+    {
+      "path": "tests/test_gpt_p4_full_policy.py",
+      "worktree": "0c45388ef69903d35bead9c18d14eb6ec3401bbf268f8e842130355754a8ddd0",
+      "git_blob": "4ce040a910d77df2090d13ff4474791c22e55ce02d9c7d57c636c6495270c86f"
+    },
+    {
+      "path": "tests/test_gpt_p4_protocol.py",
+      "worktree": "151a2bc3ab8dcceac60512fd40c530df722ad51ba52240ca66343ac1ba554777",
+      "git_blob": "7ea136a24759906555d4be20280a330758e4412642b34bb6c3e2c491a3562a4e"
+    }
+  ]
+}

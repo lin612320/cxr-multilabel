@@ -1,0 +1,8 @@
+O5全量复核预备代码：尚未执行，不是训练批准或提分证据。
+独立tests/gpt_o5_full_policy.py/full_train.py/full_run.py/test_gpt_o5_full_policy.py与gpt_o5_full_configs/k04_full.json；不改运行中O4或已登记O5三折源码。
+先审核O5完整三折七成员融合、初始化/顺序/患者隔离/所有SHA，满足既定门槛才写depth_off/PRODUCTION_REVIEW.json：
+approve_fixed_recipe_full30344=true；recipe=k04_stochastic_depth_off_epoch7；summary_sha256=实际OOF summary SHA；audited_complete_folds=[0,1,2]；source_init_order_patient_hash_audit_passed=true；o1_control_summary_sha256=57cf01475493a6270b1a9851eee4de4e7c6f34569b703560e2372aebd71a3e26。
+全量代码重新hash三折checkpoint、预测、配置与source manifest，核验O1已完成control的summary/source/config/checkpoint及零惩罚；仅在旧作业结束且剩余时间足够时新唯一Slurm GPU1 CPU4 mem16G调用gpt_o5_full_run.py。预留max(25,最大fold分钟*1.6*1.1+15)分钟且不越11:35。目录depth_off_full/独立新建，拒绝覆盖半成品。
+全30344从原ImageNet/seed42训练固定epoch7，原25轮LR日程，唯一改变36个StochasticDepth.p=0。复用已完成O1原生BCE为匹配对照，不用它的权重初始化，不重复训练对照。初始化和数据顺序SHA必须等O1，完整6636尝试批数并报告实际成功/AMP跳步。
+同设备重算原七成员、O1控制和新替换在官方valid1422图/859study的完整融合，原七成员逐元素重现N2，O1控制逐元素重现原已存预测，失败即停止。审阅新融合相对原delta>=.001/等患者非负/患者95CI下界>0，并相对O1控制delta>0/等患者非负/患者CI下界>0。正OOF不能覆盖负全量。
+默认不访问test、不生成CSV、recommend_submission=false。checkpoint文件/状态tensor字节不等于最终部署模型体积；即使产生DEPLOYMENT_REVIEW_READY，仍须原图再现、真实总部署文件<=500MB与延迟风险审阅，不能把5090当T4<=100ms。若时间/证据不足明确HOLD。

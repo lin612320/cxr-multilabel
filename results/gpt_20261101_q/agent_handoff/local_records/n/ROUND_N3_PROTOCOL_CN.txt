@@ -1,0 +1,11 @@
+Round N3 固定融合感知微调，2026-10-31预注册
+截止2026-11-01 01:00，计算guard00:35。先完成并审阅N1/N2。仅Slurm合计GPU1 CPU4 mem16G。
+动机：N1/N2显示反转主要与评价人群、训练所得成员排序/互补性相关，而非int8或简单输出尺度；单模目标未必改善最终固定融合。不是已证明找到病因或78方案。
+历史排除：MIL和study_equal、蒸馏、图/空间头、参数平均与BN重估都已有实验，不重跑。git tracked tests/experiments/results未找到固定原7成员在训练中反传真实融合损失的对照；检索原文保留。此次固定其余成员，直接微调原t02的网络，原77.71表不动，不学习输出融合权重。
+论文：Diversity and Generalization in Neural Network Ensembles (AISTATS2022), https://proceedings.mlr.press/v151/ortega22a.html 。反面证据：Joint Training of Deep Ensembles Fails Due to Learner Collusion, https://arxiv.org/abs/2301.11323 。多成员联合训练可能产生无法泛化的伪互补性。此次只动1个、其余冻结且保留自身损失，仍必须实测，不能声称消除风险。
+对象固定t02，原表参与c1,c4,c6,c8；每折从H对应epoch06精确全部tensor开始，不重置头，不从全量checkpoint泄漏。每折五个相关peer使用同fold H checkpoint、该fold训练集clean图预计算study均值；不看heldout/test。peer在自身训练集的输出属于in-sample，会过度自信，须在真实heldout完整融合检验，不能称teacher OOF。
+两臂同初始化/增强/数据顺序/AdamW/原head10倍/pos_weight(auto)，只n_beta=0或.5不同。都只续训固定1epoch；base lr1e-5，warmup0，1epoch cosine，保持原grouped_batch32、hflip、wd。完整初始化/顺序SHA配对断言。相对H额外更新，不能称与H同预算；新增control才是同预算对照。
+q=mean(sigmoid(logits))按study；每类当前成员数K、其他固定成员概率和S。control=L_BCE(q,y)，aware对原表含t02的类用.5*L_BCE(q,y)+.5*K*L_BCE((q+S)/K,y)，其余类仍自身BCE。K用于梯度量级匹配：peers与q一致且冻结时，ensemble项对q梯度等于自身项；单测验证。正类权重同原配置。不是AUC loss，不是让t02模仿peer的蒸馏；标签目标仍训练真值。
+固定三折后在21成员H缓存组成的原完整7成员表分别比较control vs H、aware vs H、aware vs control，必须逐元素重现H基线。报告每折、c1/c8与全部类、患者bootstrap、等患者敏感性。主候选只aware，不调beta/lr/epoch，不凭单模或单折追加。
+生产审阅门槛：aware相对H mean-fold>=.001、三折全正、患者95CI下界>0、等患者非负；aware相对control均值>0且等患者非负。多轮复用OOF只是探索门槛。达标才人工审阅JSON/SHA并以全30344对应原生产t02再运行固定微调和全量peer统计，接着同设备完整融合官方valid、患者敏感性、实际模型字节与延迟。生产若明显负，不以OOF掩盖。证据不足HOLD。
+不读取test以拟合任何统计，不修改原submit、src/train.py和他人env。代码tests入库push，完整sourceSHA/队列ID/失败记录/训练审计保存。无发布授权，不直接提交。

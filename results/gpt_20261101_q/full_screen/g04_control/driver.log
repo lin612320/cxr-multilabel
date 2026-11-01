@@ -1,0 +1,67 @@
+==============================================================================
+RUN Q_g04_control    device=cuda    seed=42
+==============================================================================
+  env: python=3.12.3 torch=2.10.0+cu128 torchvision=0.25.0+cu128 numpy=2.5.4
+       cuda=12.8 gpu=NVIDIA GeForce RTX 5090
+  config sha256 = e14a21a44adc3d8fe5c06d3083174462a2f487c0bb2f129ecf9a543d64198948
+  split  sha256 = 232805ca902431ded3756410f351fef03cbba78a0455da857a675df2fb824084
+  cfg.agg = max
+  cfg.amp = True
+  cfg.batch_size = 32
+  cfg.cache_dir = ${CXR_CACHE_320}
+  cfg.data_dir = ${CXR_DATA}
+  cfg.epochs = 10
+  cfg.fold = 0
+  cfg.h_patient_power = 0.0
+  cfg.h_stop_epoch = 4
+  cfg.head_lr_mult = 10.0
+  cfg.loss = bce
+  cfg.lr = 0.0001
+  cfg.model = densenet201
+  cfg.norm_mean = 0.492905
+  cfg.norm_std = 0.293502
+  cfg.pos_weight = auto
+  cfg.pretrained = True
+  cfg.q_deadline = 2026-11-01T19:35:00+08:00
+  cfg.q_member = g04
+  cfg.q_smoothing = 0.0
+  cfg.q_variant = control
+  cfg.seed = 42
+  cfg.size = 320
+  cfg.valid_official = True
+  cfg.warmup_epochs = 1
+  cfg.weight_decay = 0.0001
+  cfg.workers = 3
+⚠️  归一化被覆盖：mean=0.492905 std=0.293502（不覆盖则用缓存统计值）
+Q_FULL_DATA_PROTOCOL {'train_images': 30344, 'train_studies': 18513, 'valid_images': 1422, 'valid_studies': 859, 'official_valid_patient_overlap': 0, 'patient_overlap': 0, 'schedule_epochs': 10, 'fixed_stop_epoch': 4, 'source_sha256': '62df035432d29ceaf32088f69525eb66abfe382d9c4651f15c105469f41aca29', 'initialization': 'original ImageNet', 'seed': 42, 'q_member': 'g04', 'q_variant': 'control', 'q_deadline': '2026-11-01T19:35:00+08:00', 'grouped_batch': False, 'job': '125623'}
+  train study 18,513 / 图 30,344；valid study 859 / 图 1,422
+  cache index sha256 = dd16b879846918d31c70aa227c70912725c82046c658022cacacc239392fba8e
+train 30,344 图 / 18,513 study
+valid 1,422 图 / 859 study
+
+⚠️  pretrained=true：使用 ImageNet 预训练权重。
+    官方 FAQ 已确认允许：『可以用外部开源的预训练模型权重，不限制』。
+model densenet201: 18.11M 参数，fp32 约 69 MB （上限 500 MB）
+pos_weight(auto): c1=20.0 c2=20.0 c3=20.0 c4=12.2 c5=8.4 c6=4.4 c7=4.4 c8=3.5 c9=3.6 c10=1.4
+[epoch 1/10] train_loss=0.9720 val_macro_auc=0.7549 val_macro_f1=0.3721 lr=1.00e-04 time=103s
+         └─ 新的最佳，已保存 best.pth（macro_auc=0.7549）
+        └─ 已存 epoch_01.pth  sha256=25781f62da1b24b4…
+[epoch 2/10] train_loss=0.8919 val_macro_auc=0.7749 val_macro_f1=0.3947 lr=9.70e-05 time=109s
+         └─ 新的最佳，已保存 best.pth（macro_auc=0.7749）
+        └─ 已存 epoch_02.pth  sha256=d998fe242b775170…
+[epoch 3/10] train_loss=0.8459 val_macro_auc=0.7792 val_macro_f1=0.3881 lr=8.83e-05 time=110s
+         └─ 新的最佳，已保存 best.pth（macro_auc=0.7792）
+        └─ 已存 epoch_03.pth  sha256=c18b636239abf568…
+[epoch 4/10] train_loss=0.7981 val_macro_auc=0.7884 val_macro_f1=0.4006 lr=7.50e-05 time=107s
+         └─ 新的最佳，已保存 best.pth（macro_auc=0.7884）
+        └─ 已存 epoch_04.pth  sha256=54cd4361bcf8ed4f…
+Q_OPTIMIZER_AUDIT {'attempted_batches': 3792, 'successful_optimizer_calls': 3790, 'amp_skipped_calls': 2, 'amp_skips': 2, 'zero_lr_calls': 0, 'nonzero_lr_calls': 3790, 'successful_lr_sum_by_group': [0.3071414459367311, 3.071414459367317], 'peak_cuda_bytes': 7059216896, 'audit_method': 'Optimizer.register_step_post_hook; counts real GradScaler calls'}
+
+最佳 epoch=4  macro_auc=0.7884
+per-class AUC: c1=0.7153 c2=0.8550 c3=0.7673 c4=0.7117 c5=0.8683 c6=0.7563 c7=0.7841 c8=0.6613 c9=0.8967 c10=0.8676
+        └─ 已存 val_pred.npz（1,422 图 / 859 study）
+
+备查材料已落盘：provenance.json（环境/种子/权重sha256/4 个 epoch checkpoint 指纹）
+
+完成，用时 7.2 分钟
+-> /home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261101_q/full_screen/g04_control/metrics.json

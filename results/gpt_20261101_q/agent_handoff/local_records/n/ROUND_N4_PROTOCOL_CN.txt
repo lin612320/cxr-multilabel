@@ -1,0 +1,11 @@
+Round N4：固定谱解耦（Spectral Decoupling），2026-10-31 22:10预注册。
+目标：在N1/N2排除部署精度/归一化/batch为反转主要原因后，测试训练时限制极端logit是否改善跨患者泛化。并未证明捷径或梯度饥饿是本项目病因。
+N3固定融合感知续训已完整三折否定：aware-H=-0.000367242921481，三折全负，aware-control=-0.000006733625698，不生产不调参。原BN恢复、Mixup均查到失败历史，不重跑。精确像素重复仅14组同study，跨患者/跨fold/跨train-valid均0，不以此清洗标签。L2-SP作为备选文献尚未实施。
+文献：Pohjonen et al., Spectral decoupling for training transferable neural networks in medical imaging, iScience2022, https://pmc.ncbi.nlm.nih.gov/articles/PMC8816718/ 。公式1为CE+lambda/2*logit平方；论文公式1采用lambda=.01，也报告部分胸片数据组合无法阻止捷径。其二分类、不同训练设置及已调参数不构成本比赛收益保证；不复现论文测试集调参做法。
+固定本任务扩展：原10标签BCEWithLogits(pos_weight=auto) + .01/2*mean(logits.float()**2)。按batch和10类共同均值，避免类别数改变正则量级。保持原AdamW weight_decay，而论文有关闭weight_decay的设置；本轮只增加一项，不能声称严格复现论文。固定系数，不搜索gamma/类别系数/阈值。
+从H原自然图像预训练初始化开始，绝不在已过拟合终点补几轮。w02三折先：原10轮schedule、epoch6固定终点；若完整融合达生产门槛即暂停后续模型以优先复核。否则k04三折：原25轮schedule、epoch7固定终点，再比较w02、k04、both原逐类表替换。原21成员H是相同预算BCE对照，无需重训。
+每fold完整初始state SHA、全部样本顺序SHA、训练图数、患者零交集、源代码SHA和heldout预测SHA须与H核对。原seed、hflip、batch、归一化、pos_weight、grouped采样、LR、warmup、固定终点与表不变。ConvNeXt两成员均无BN，避免把BN状态变化与本机制混在一起。
+只有完整3fold固定7成员融合能判断。报告macro、各fold、c1/c8及10类、患者bootstrap500、等患者敏感性，并逐元素复现H完整融合。门槛mean-fold>=.001、三折全正、95CI下界>0、等患者非负。多轮重复OOF属于探索。系数改变预测尺度，因此不能把收益全部归因为表征学习。
+达标才人工审阅后全30344生产、同设备官方valid完整融合与患者敏感性、实际字节/原图复现/延迟，再决定候选。不能拿OOF掩盖已知生产负面证据，不保证78、不将delta乘100。未通过HOLD，不为用名额强推。
+实现tests/gpt_n4_train/run/evaluate.py，单测覆盖lambda0等价、解析梯度、均值尺度、FP16溢出避免、源SHA和唯一注入。所有重计算Slurm合计GPU1 CPU4 mem16G；只现有授权数据，不读test或外部医学权重。源src/train.py和原提交不改。
+计算guard2026-11-01 00:35，启动下一组三折前保留35分钟生产空间；00:45检查停止自有存活作业，01:00交接。失败留证不覆盖，作业只登记一次。脚本/configs入库push、git ls-files确认。

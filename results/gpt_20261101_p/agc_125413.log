@@ -1,0 +1,16 @@
+...../home/scc/pb24010438/projects/cxr-multilabel/tests/test_gpt_p4_protocol.py:22: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  cap=.01*max(float(p[i].norm()),.001);gn=float(expected[i].norm())
+..
+----------------------------------------------------------------------
+Ran 7 tests in 1.283s
+
+OK
+P4_BATCH32_SMOKE_PASS [0.07072991114109754, 0.07066199425607919]
+P4_START 0
+P4_COMPLETE 0 7.710274748007456
+P4_START 1
+P4_COMPLETE 1 7.894530065854391
+P4_START 2
+P4_COMPLETE 2 7.7715198636055
+P4_FULL_FUSION_RESULT {"delta": -0.0006855365148936698, "fold_deltas": [-0.0009149319280861157, -0.000743013845858842, -0.0003986637707358298], "equal_patient_delta": -0.0004465986375742359, "bootstrap": {"replicates": 500, "unit": "patient within each fixed fold; paired", "mean_fold_macro_ci95": [-0.0011071204624705643, -0.00025235627101500175], "per_class_ci95": [[0.0, 0.0], [0.0, 0.0], [-0.004821322138315374, 0.0007818796178557598], [-0.006830813367622035, -0.0010950345749316688], [0.0, 0.0], [-0.0011855421956858264, 0.0005962337320929569], [0.0, 0.0], [-0.0015101373797202905, 0.00019218988993921417], [0.0, 0.0], [0.0, 0.0]], "caveat": "Exploratory: folds reused in earlier rounds, no correction for repeated research or recipe comparisons"}}

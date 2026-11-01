@@ -1,0 +1,11 @@
+{
+  "recipe": "c8_vs_rest_shared_pcgrad",
+  "project": true,
+  "loss_weights": "c8 1/10; other nine each 1/10; original pos_weight=auto retained",
+  "shared_parameters": 49454688,
+  "new_linear_head_excluded": true,
+  "forwards_per_batch": 1,
+  "backwards_per_batch": 2,
+  "no_added_rng": true,
+  "unchanged_inference": true
+}

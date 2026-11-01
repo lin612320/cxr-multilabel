@@ -1,0 +1,18 @@
+{
+  "attempted": 4459,
+  "successful_optimizer_calls": 4455,
+  "amp_skips": 4,
+  "zero_lr_calls": 0,
+  "successful_lr_sum": [
+    0.3700369239035522,
+    3.700369239035522
+  ],
+  "finite_shared_batches": 4455,
+  "conflicting_batches": 1462,
+  "projected_batches": 0,
+  "mean_cosine": 0.10308203650160969,
+  "all_parameters_trainable": true,
+  "model_updated": true,
+  "head_excluded": true,
+  "peak_cuda_allocated_bytes": 7685517824
+}

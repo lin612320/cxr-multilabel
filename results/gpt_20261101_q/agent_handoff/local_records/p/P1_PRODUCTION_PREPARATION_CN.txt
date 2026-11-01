@@ -1,0 +1,7 @@
+P1全量验证准备，尚未执行，不是收益或提交推荐。
+独立tests/gpt_p_full_policy.py/full_train.py/full_run.py/test_gpt_p_full_policy.py及gpt_p_full_configs/identity.json,manifold.json。本地4项纯policy测试PASS、静态compile PASS，训练单测/GPU smoke由唯一Slurm125240独立执行。
+只有P1完整两臂六次三折固定七成员融合满足预注册gate、并审阅所有source/init/order/patient/hash证据，才写manifold/PRODUCTION_REVIEW.json：approve_fixed_recipe_full30344=true，recipe=k04_features5_manifold_alpha2_p0.5_epoch7，summary_sha256为真实summary SHA，audited_complete_runs=[identity_f0,identity_f1,identity_f2,manifold_f0,manifold_f1,manifold_f2]，source_init_order_patient_hash_audit_passed=true。
+125240结束后才能新唯一Slurm调用gpt_p_full_run.py。脚本先重hash6个checkpoint、heldout/config和原source_manifest；时间需max(40,maxfoldminutes*2*1.6*1.1+15)分钟且不越15:35。拒绝覆盖manifold_full。
+完整30344原ImageNet/25轮LR日程/fixed epoch7，两臂各7轮，保留原随机深度。每臂6636尝试，核对真实成功/AMP跳步、两臂初始/顺序及独立Mixup事件流相同，患者0。不得用OOF模型初始化全量。
+同一GPU/common norm重算原7和两个替换k04官方valid1422图859study，原7逐元素再现N2，否则失败。对原delta>=.001/患者CI下界>0/eq>=0且对匹配identity delta>0/CI下界>0/eq>=0才生成DEPLOYMENT_REVIEW_READY，默认不访问test、不产CSV、recommend false。全量负面不能用正OOF覆盖。
+还需原图部署再现、真实部署总文件500MB、T4延迟风险、CSV结构及SHA审阅；训练checkpoint字节不是部署体积，5090不是T4。旧O/N生产脚本配方不同，不直接使用。

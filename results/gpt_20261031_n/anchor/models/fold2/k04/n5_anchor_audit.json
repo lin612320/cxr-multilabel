@@ -1,0 +1,14 @@
+{
+  "initial_state_sha256": "62ea705b8913f429f7820f017dbb33f03888cbf79d7c9f7c9532a5f546e12954",
+  "anchor_sha256": "576c236fe236eea953751e6d53ec3153263463ec346b25dabe219fd16a6d396d",
+  "anchored_parameters": 49454688,
+  "anchored_tensors": 342,
+  "excluded_head_names": [
+    "classifier.2.weight",
+    "classifier.2.bias"
+  ],
+  "initialization_exact_H": true,
+  "rng_unchanged": true,
+  "formula": "original BCE + 0.01/2 * SUM((inherited_parameter - original_pretrained_parameter)^2)",
+  "original_adamw_weight_decay_retained": 0.0001
+}

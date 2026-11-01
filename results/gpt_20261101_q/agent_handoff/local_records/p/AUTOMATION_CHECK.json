@@ -1,0 +1,9 @@
+{
+  "id": "round-l-18",
+  "status": "ACTIVE",
+  "rrule": "RRULE:FREQ=MINUTELY;INTERVAL=5;UNTIL=20261101T080000Z",
+  "prompt_chars": 4610,
+  "prompt_sha256": "e7add0dcf1834750a2eec101d9a286ae11e7c460bfadf00871c3da0f2b74a6c1",
+  "source_commit": "998b07dfb4da4a4eb50bc8babeb5f3afe149c13f",
+  "full_prep_commit": "499298888127c621d8289b91b7e9b5e6394f7277"
+}

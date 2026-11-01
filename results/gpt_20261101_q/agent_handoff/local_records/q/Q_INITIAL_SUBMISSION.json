@@ -1,0 +1,8 @@
+{
+  "job": "125623",
+  "submitted_at": "2026-11-01T16:12:07.641782",
+  "state_observed": "PENDING",
+  "git_head": "3490cb4acc0ff036320ab888a7f13166dc14106a",
+  "test_status": "PENDING_REAL_SLURM",
+  "no_training_result": true
+}

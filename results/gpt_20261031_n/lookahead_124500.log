@@ -1,0 +1,13 @@
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 2.687s
+
+OK
+N6_SMOKE {'successful_optimizer_calls': 1, 'zero_lr_calls': 0, 'nonzero_lr_calls': 1, 'synchronizations': 1, 'final_partial_cycle': 1, 'slow_equals_model': True, 'job': '124500', 'gpu': 'NVIDIA GeForce RTX 5090', 'batch_size': 32, 'size': 320, 'peak_allocated_bytes': 6951579136, 'finite_gradient': True, 'overflow_skip_pass': True, 'seconds': 13.262728929519653}
+N6_START k04 0
+N6_COMPLETE k04 0 6.651818756262461
+N6_START k04 1
+N6_COMPLETE k04 1 6.505737928549449
+N6_START k04 2
+N6_COMPLETE k04 2 6.61784987449646
+N6_FULL_FUSION k04 {"delta": -0.00012984552436834385, "fold_deltas": [-0.0003164322891835436, -0.00026829111040549414, 0.00019518682648389518], "equal_patient_delta": 4.03579153361866e-05, "bootstrap": {"replicates": 500, "unit": "patient within each fixed fold; paired", "mean_fold_macro_ci95": [-0.0005664127214848062, 0.00024123186859584608], "per_class_ci95": [[0.0, 0.0], [0.0, 0.0], [-0.0034117222159218818, 0.0019190703331324582], [-0.0034542829272708408, 0.0014495645554130816], [0.0, 0.0], [-0.0007630318587020633, 0.0009552052617590964], [0.0, 0.0], [-0.0007983941948290431, 0.0010815504481967884], [0.0, 0.0], [0.0, 0.0]], "caveat": "Exploratory: folds reused in earlier rounds, no correction for repeated research or recipe comparisons"}}

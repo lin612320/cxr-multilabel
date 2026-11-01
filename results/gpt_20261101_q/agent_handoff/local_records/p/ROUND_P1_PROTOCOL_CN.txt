@@ -1,0 +1,23 @@
+Round P1：固定中层特征混合与恒等对照。预注册于2026-11-01北京时间12:50左右，在任何P训练结果出现之前。
+
+选择依据与历史排查
+已有k04全量和OOF表现不一致，且成员互补关系变化；训练子集、更新曝光与成员选择仍混杂，不能归因更多数据有害。本轮选择一个不同于已关闭优化器/损失/浅层风格改动的表示正则化机制。
+已入库git grep -I -n -i检索manifold.mix/feature.mixup/hidden.mix/特征.*混合/流形仅4条，均为旧MixStyle浅层统计混合或它的历史索引，没有直接Manifold Mixup实现。闭合的像素Mixup混合输入图；MixStyle只混合浅层特征统计；本次在更深features.5混合整个张量并同步混合标签，不据此声称必然胜出。
+文献：https://proceedings.mlr.press/v97/verma19a.html 和论文PDF（ICML2019，Manifold Mixup）。论文支持在隐空间插值以平滑边界/压缩类内表示的机制假设，报告自然图像泛化收益；不是本赛/本模型/多标签的提分证据。本实现固定一个层，不声称完整复现原论文随机选择层的方案。
+曾考虑AP/PA标签条件梯度反转，但不优先执行：官方train AP12152/PA7604，valid AP584/PA364，已知正位中的AP占比基本一致；Pereira MIDL2024论文报告宏AUC84.57到83.66，主要收益为降低体位差异。这里缺少优先用GPU验证的依据。仅元数据阅读，无此方向训练。
+
+唯一固定机制
+仅k04 ConvNeXt-small；原36层随机深度强度全部保留。每个训练batch用独立numpy default_rng(seed20261101)抽p=.5是否混合、lambda~Beta(2,2)、随机排列；两臂抽取完全相同的事件序列，global numpy/torch/CUDA RNG不被该采样修改。
+在features[5]输出(B,384,20,20)处，以lambda*z+(1-lambda)*z[perm]混合；标签使用同一lambda和perm凸组合。剩余stage和原classifier正常继续前向。原BCE(pos_weight=auto)按原训练硬标签计数计算并固定不变。BCE对标签线性，混合标签等价于同权重的两项加权BCE，单测验证。
+identity臂有同一个hook与独立事件采样，但特征/标签恒等返回；manifold臂才启用混合。只一次原始图前向、不混输入像素、不加KL/教师/头、不修改推理路径。eval恒等且不采样。无额外部署参数或算子。
+保持原ImageNet初始化seed42、patient folds/H顺序、batch32/320、增强和归一化、AdamW/weight_decay/head倍率、AMP/clip5、25轮LR日程和固定epoch7；不根据valid选epoch，不扫层/alpha/概率/种子/LR。
+
+测试和执行
+先6项单测：插值/梯度/BCE线性、identity/eval恒等、独立RNG和两臂事件一致、配置仅新增固定recipe开关且JSON-YAML数值一致、门槛拒绝部分/负面/对照失败、adapter替换唯一且编译。
+再实际batch32/320 smoke：同随机状态的identity与原模型训练前向逐元素一致；eval开关恒等；有限梯度/参数更新；真实AMP无穷跳步不推进optimizer hook；保留正常预热后两组10步计时，用较慢组。诊断同步不纳入估时。完整训练用原ImageNet/auto posweight/AMP默认，smoke随机初始化只用于执行验证。
+全部Slurm GPU1 CPU4 mem16G。先identity三折，再manifold三折，均固定7轮；任何失败留证诊断，不重复sbatch/覆盖半成品。训练开始前通过已测时间准入，预留40分钟全量/官方valid验证，不越15:35。
+逐折审计原初始化/顺序/样本数等H、患者零交集；source manifest/config/pred/checkpoint SHA；真实成功optimizer/AMP跳步；混合次数/事件摘要，两臂同折事件SHA一致。
+只六次完整后的原77.71逐类表固定7成员融合可读出：identity-H、manifold-H、manifold-identity。H21完整融合逐元素相等；报告三折、meanfold macro、逐类、等患者和患者bootstrap500。
+生产必要门槛：manifold-H>=.001、三折全正、患者95CI下界>0、等患者非负；manifold-identity>0、患者CI下界>0、等患者非负。多轮复用OOF为探索，非独立确认，不换算线上分、不保证78。
+完整证据达标才人工写SHA绑定生产审阅；另用唯一Slurm全30344从原ImageNet固定配方训练两臂，原25schedule/epoch7，复核同设备完整原7与两臂官方valid859study及患者敏感性。必须胜过原方案和匹配对照，负生产否决正OOF。全量预备尚未写/运行，不得套用O4/O5/N生产脚本。
+任何候选还须原图复现、实际总文件体积/延迟风险/CSV及SHA核验。原500MB和T4<=100ms风险不隐瞒，5090速度不是T4证明。15:35计算guard、15:45停止本轮仍活自有作业、16:00交接并暂停自动续查。队长提交，无外发消息。

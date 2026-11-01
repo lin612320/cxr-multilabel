@@ -1,0 +1,20 @@
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.076s
+
+OK
+O3_FULL_START stop_only
+O3_FULL_TRAIN_COMPLETE stop_only 5.9904137333234155
+O3_FULL_START align_lr
+O3_FULL_TRAIN_COMPLETE align_lr 5.795364403724671
+O3_VALID_MEMBER_COMPLETE g04_densenet201_320_e10_s42_full
+O3_VALID_MEMBER_COMPLETE i05_efficientnetv2s_full_e6_grouped_hflip_s7
+O3_VALID_MEMBER_COMPLETE k01_convnext_t_320_e25_s7_full
+O3_VALID_MEMBER_COMPLETE k04_convnext_s_320_e25_s42_full
+O3_VALID_MEMBER_COMPLETE m02_convnext_t_ssl_320_e10_s42_full
+O3_VALID_MEMBER_COMPLETE t02_efficientnetv2s_full_e8_grouped_hflip_s7
+O3_VALID_MEMBER_COMPLETE w02_convnextbase_full_e10_grouped_hflip_s7
+O3_VALID_MEMBER_COMPLETE stop_only
+O3_VALID_MEMBER_COMPLETE align_lr
+O3_VALID_MEMBER_COMPLETE prior_control
+O3_FULL_FUSION_RESULT {"stop_only_vs_original": {"delta": -0.0017565753850195876, "equal_patient_delta": -0.0014946961595857732}, "align_lr_vs_original": {"delta": -0.0011686724445413078, "equal_patient_delta": -0.0012524589126324593}, "prior_control_vs_original": {"delta": -0.0005531755714025532, "equal_patient_delta": 9.588777105996593e-05}, "stop_only_vs_prior_control": {"delta": -0.0012033998136170344, "equal_patient_delta": -0.0015905839306457393}, "align_lr_vs_prior_control": {"delta": -0.0006154968731387544, "equal_patient_delta": -0.0013483466836924252}, "align_lr_vs_stop_only": {"delta": 0.0005879029404782798, "equal_patient_delta": 0.00024223724695331405}}

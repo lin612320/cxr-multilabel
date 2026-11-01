@@ -1,0 +1,38 @@
+Round Q 17:03阶段独立审阅与两候选release检查
+审阅时间：2026-11-01T17:13:17.278937+08:00
+来源包：D:/Matchs/ncccu/gpt_work_20261101_q/evidence/Q_PHASE_1703；182项manifest大小/SHA全部独立复核。
+Git 60de618cd3d0442c4673b51abd0e00c1582dff6b。此包证明prepare已完成，不证明后续raw/release完成。
+
+运行时：
+SUMMARY SHA 0cd1d9ca4ca3e12d05de133c75707a1b4ccfb8dd3b0ab7187fcbca2273fe4733
+FINISHED及SOURCE_MANIFEST/NUMERICAL_AUDIT/LATENCY/benchmark SHA链一致；冻结probe源码SHA89311517eaabb26fe0a7e062f34ff1ec3d8a82dcc3d26ea46051f760d88eb4e9本地再核。
+1422原图/859study/228患者/batch1。旧7每成员参照一致；deferred和graph在图级logits/prob、study成员prob、完整fusion、raw valid CSV均位级/字节一致，改变元素0；CPU及CUDA RNG不变。
+计时样本为固定valid105，排序前5 warmup后100 measured，3轮轮换方法顺序，原图读取/处理/传输/七模型/D2H/融合/写CSV均计入；载模和capture不计入。非官方测试样本。
+original: mean 110.79161737735072 ms；median 114.39332055548827；p95 125.07116685931881；speedup 1.0。
+deferred_d2h: mean 111.23623880868155 ms；median 115.06298494835696；p95 125.87352354700367；speedup 0.9960029084397977。
+cuda_graph: mean 63.5761129235228 ms；median 67.38218758255243；p95 77.56658177822828；speedup 1.7426610763483537。
+从3×100原始时间数组独立重算均值/每图3轮均值/倍率吻合（求和次序允许1e-12ms统计容差，预测位级检查没有容差）。
+deferred没有>=5%加速；仅cuda_graph获eligible。graph较原mean延迟下降42.61649533738123%，不是准确率收益。capture8.3819秒、side-stream预热5、static(1,3,320,320)，peak allocated565237248bytes。
+这一资格只属于旧7实际权重。每份新LS/control权重仍需独立完整valid位级、test CSV字节及实际候选速度复核；不允许只抄旧7资格。设备5090，T4_compliance_proven=false。
+
+Q3 TRAIN先验变换：
+summary SHA 9624c2cf62cb52213f6007be5982d599307326c7e70b960ec8b05dce5a0b54d4
+full delta=-0.0003758201130729222; eq=-0.0015208134167170816; CI=[-0.0024110582784475356, 0.0014043183785341917]。
+OOF meanfold delta=-0.00012180639233339008; folds=[5.1499543729627284e-05, 0.00046920632699465337, -0.0008861250477244509]; eq=-0.00047028702036000514; CI=[-0.0004950113475219326, 0.00021396424213772166]。
+full与OOF均负、eq均负；固定方案关闭，不部署或扫描映射位置/系数/数据类型。
+28份单成员审计（production7 + H21）AUC before/after逐元素相同，rank标记真，H患者0。production/H每fold计数→float32 cap20权重与字节SHA本地独立重算；三fold训练正例计数和恰为production两倍，符合每图在三折训练中出现两次。
+production硬标签SHA与Q control一致；原N/Q和H完整fusion复现标记真。源manifest11项、input178项的文件本身SHA链已核对；全部大checkpoint/原图/NPZ未在本地重读，不把runner重hash记录夸成本地复算。历史实际pos_weight等价性不声称，研究失败不推翻BCE解析公式。
+
+两个实际候选release必须审：
+1. 真实完整raw validation和固定6dp报告。LS对原及匹配packed基线、控制备选对原及packed的delta/eq/患者CI全部呈现。不得把cached FP32的小正或eq正写成实际交付结果。
+2. 原图成员逐元素重现M参照，缓存→rawFP16→w02int8分别报告；两候选仅替换各自w02 epoch06，原7固定表、其余6成员不变。LS checkpoint3d2b283b…，control d61e3d49…，禁止best.pth替代固定端点。
+3. 两份不同实际CSV，1414study×10=14140数据行，Subject_id/Study_id/1..10/finite[0,1]/固定6dp/CRLF/SHA正确，standalone独立第二次test推理逐字节重现。运行时派生的同CSV不是第三个accuracy候选。
+4. 每份PREPARED当前实际code/model/license总量分别420608765/420608789bytes；还需最终ZIP实际解压总量<=500000000和最终文件SHA。候选stage尚未等于release。
+5. 如采用graph，必须固定探针选出的cuda_graph，绑定旧7probe十份metadata和父release真实SHA；新两候选的全rawvalid+独立test+实际valid100×3+5warmup重新通过，失败不可悄悄fallback冒称加速。
+6. 所有结论为探索，明确LS的等患者负、control微小效应、患者CI跨零、T4未测。不得宣称已超过77.71、已获独立OOF支持或T4达标。
+
+后续根代理17:08实际信息（超出本1703下载包，不冒称已本地hash）：
+125679已COMPLETE raw+6dp。LS actual6dp对原delta+.0007358352046419215、eq-.00006976622114044373、CI[-.0003589290292683933,.0018190283350992635]；control actual6dp delta+.0001023316640723193、eq-.000009008225039708328、CI[-.00017758926362594963,.000386829738058323]。两者actualeq均负！
+唯一release125689于17:08:42提交；尚未在本审阅获得release完成/CSV SHA，后续要下载核实。
+最后独立Q4固定头部Dropout代码/单测正在准备，不与LS组合；未经GPU真实测试，不填训练或收益。
+结构化审计SHA 0eed657c206226b30c1cfc3c94ce3b001a4b1916be2d68d0571c4648dff6a2c6。

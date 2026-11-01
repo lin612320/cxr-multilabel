@@ -1,0 +1,18 @@
+{
+  "pure_tests": [
+    {
+      "test": "test_gpt_q4_oof_policy.py",
+      "returncode": 0,
+      "output": "........\n----------------------------------------------------------------------\nRan 8 tests in 0.000s\n\nOK\n",
+      "scope": "pure policy only; no GPU"
+    },
+    {
+      "test": "test_gpt_q4_runtime_delivery_policy.py",
+      "returncode": 0,
+      "output": ".......\n----------------------------------------------------------------------\nRan 7 tests in 0.000s\n\nOK\n",
+      "scope": "pure policy only; no GPU"
+    }
+  ],
+  "python_ast_files": 23,
+  "gpu_executed_in_handoff": false
+}

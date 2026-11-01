@@ -1,0 +1,45 @@
+{
+  "schema": "round_q_same_predictions_runtime_review_v1",
+  "approve_same_predictions_runtime_variant": true,
+  "probe_source_numerical_latency_hash_audit_passed": true,
+  "parent_two_packages_and_csvs_audited": true,
+  "acknowledge_T4_not_proven": true,
+  "acknowledge_same_predictions_not_additional_accuracy_candidate": true,
+  "selected_mode": "cuda_graph",
+  "probe_root": "results/gpt_20261101_q/runtime_probe_1",
+  "probe_files_sha256": {
+    "BENCHMARK_INPUTS.json": "6718e6b5013250148561494e4b27a63375aba2695b9d50b5a8aef12b83861e5a",
+    "EFFECTIVE_CONFIG.json": "bc610d8c0cc957b6e427da7c733b4692988f0bb65b145bd46a7b7eae9ae201d8",
+    "ENVIRONMENT.json": "9ecfa91664c9e13c2776c869c63326e24407770b66cf9cfd565c634962afd504",
+    "FINISHED.json": "ec5c8043d6b71bfcba21bbdbd769b41c6998f6178daebc9471430c3165dd6dfe",
+    "GRAPH_CAPTURE.json": "2ee4b0f714484c5ab4efee3205ddd33d894b5c599b225d9a04785595efd38a16",
+    "LATENCY.json": "f0d1ca5334a09c24bbaa3d7c4b60f34b6121c7323c48dd5b0d593ab96bb95065",
+    "NUMERICAL_AUDIT.json": "c57ad90776ac3b836d5b8eb54c899eae79d18302a8ab43109e16e80fee6f6eeb",
+    "SOURCE_CONFIG.json": "2d277f00480897f5fa39a98dbe534608cbf92b70572105682dd53ffbf9b9b208",
+    "SOURCE_MANIFEST.json": "a2e9f5b47868120ff1e1a39a0d19df2bc4bf28ce3155efeb4edbe861a620bb7a",
+    "SUMMARY.json": "0cd1d9ca4ca3e12d05de133c75707a1b4ccfb8dd3b0ab7187fcbca2273fe4733"
+  },
+  "audited_parent_candidates": [
+    "q_prior_ls",
+    "q_control_backup"
+  ],
+  "parents": {
+    "q_prior_ls": {
+      "manifest_sha256": "6b6b5415369f90c25be87825bb426135af7faac1e038a5b4087f04c7c99efdc9",
+      "raw_valid_sha256": "dbf0af39c00876d03681f6651e541c90687e3a044aac883ccbf742a5128d5f8f",
+      "csv_sha256": "70148f50b9094fe9d7f99d219995028fa3d0286ff1dcdfb065703ba83e37390d",
+      "config_sha256": "35f45c8c944e7bfa61b85635149ec0b88a7c8b83e4cfbf87acbf1cbb538de0a6"
+    },
+    "q_control_backup": {
+      "manifest_sha256": "f7a3ef7378d17722b4f2cf7bf3ed8d74ca6fae15300b0d55f6575062900a253c",
+      "raw_valid_sha256": "763a9ee13908c0e969c28e2985f001b0644235c3d82e3a38a35936851f3b427d",
+      "csv_sha256": "fb74c4f086137cd40977078712a6e58c0aebb856f26b7ea4a8321c6ee88065c8",
+      "config_sha256": "cd475ab18b9a859f364575537baac39b6d93afa9758cbb90cb7bde6656f339aa"
+    }
+  },
+  "parent_release_complete": "results/gpt_20261101_q/deploy_v1/RELEASE_COMPLETE.json",
+  "parent_release_complete_sha256": "cf8ab3f1c7aebbab46b34b051bc1bc5863baeb5877c1df661103f7adf5576cdd",
+  "reviewed": "2026-11-01T17:33:03.249895",
+  "local_both_archive_sha_crc_manifest_and_csv_audit_passed": true,
+  "execution": "NOT_SUBMITTED; preserve Q4/conditional OOF priority"
+}

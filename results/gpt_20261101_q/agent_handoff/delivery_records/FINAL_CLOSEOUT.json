@@ -1,0 +1,65 @@
+{
+  "closed_at_server": "2026-11-01T17:44:44.184697+08:00",
+  "user_requested_early_finish": true,
+  "queue": "",
+  "cancellation_required": false,
+  "automation_id": "round-q-20",
+  "automation_status": "PAUSED",
+  "head_and_origin": "fd19699df2893c7af203ffd0c0e5fa42eae60256",
+  "q4": {
+    "status": "COMPLETE_HOLD_NEGATIVE",
+    "job": 125695,
+    "summary_sha256": "e7d49f5c6cabc6d838fff87bb0b3fc4607873d88811aa786804a9e69c6559f72",
+    "macro": 0.8206019786271618,
+    "delta_vs_original": -0.0006505533078577375,
+    "equal_patient_delta_vs_original": -0.0015826306748757512,
+    "ci95_vs_original": [
+      -0.0017950224959989354,
+      0.0004416118127306343
+    ],
+    "delta_vs_control": -0.0007691063551617083,
+    "equal_patient_delta_vs_control": -0.0016072338006259956,
+    "ci95_vs_control": [
+      -0.0019493721822307335,
+      0.00037591653819573517
+    ],
+    "oof_or_deployment_executed": false
+  },
+  "runtime_derivatives_executed": false,
+  "proven_online_gain": false,
+  "T4_verified": false,
+  "candidates": [
+    {
+      "candidate": "q_prior_ls",
+      "zip": "D:\\Matchs\\ncccu\\gpt_delivery_20261101_q\\original_runtime\\DEPLOY_q_prior_ls.zip",
+      "zip_sha256": "c8ebae587c6176d5ad44529270d9821ef398b2e3d766e2cd61740448836ccc9d",
+      "zip_bytes": 386750748,
+      "csv": "D:\\Matchs\\ncccu\\gpt_delivery_20261101_q\\original_runtime\\q_prior_ls\\submission.csv",
+      "csv_sha256": "70148f50b9094fe9d7f99d219995028fa3d0286ff1dcdfb065703ba83e37390d",
+      "raw_valid_actual_6decimal_delta": 0.0007358352046419215,
+      "equal_patient_delta": -6.976622114044373e-05,
+      "patient_bootstrap_ci95": [
+        -0.0003589290292683933,
+        0.0018190283350992635
+      ],
+      "RTX5090_original_runtime_mean_ms": 106.41751791040105,
+      "status": "WEAK_EXPLORATORY_READY_ARTIFACT_NOT_PROVEN_GAIN"
+    },
+    {
+      "candidate": "q_control_backup",
+      "zip": "D:\\Matchs\\ncccu\\gpt_delivery_20261101_q\\original_runtime\\DEPLOY_q_control_backup.zip",
+      "zip_sha256": "d43b08c3d631a7728d7a50336417d4346a78a9b3b02ba58e8d9798f409fa2438",
+      "zip_bytes": 386749425,
+      "csv": "D:\\Matchs\\ncccu\\gpt_delivery_20261101_q\\original_runtime\\q_control_backup\\submission.csv",
+      "csv_sha256": "fb74c4f086137cd40977078712a6e58c0aebb856f26b7ea4a8321c6ee88065c8",
+      "raw_valid_actual_6decimal_delta": 0.0001023316640723193,
+      "equal_patient_delta": -9.008225039708328e-06,
+      "patient_bootstrap_ci95": [
+        -0.00017758926362594963,
+        0.000386829738058323
+      ],
+      "RTX5090_original_runtime_mean_ms": 111.33320807789764,
+      "status": "WEAK_EXPLORATORY_READY_ARTIFACT_NOT_PROVEN_GAIN"
+    }
+  ]
+}

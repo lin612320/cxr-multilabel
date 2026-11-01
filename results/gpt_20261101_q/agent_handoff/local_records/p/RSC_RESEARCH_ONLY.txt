@@ -1,0 +1,7 @@
+Research only, 2026-11-01 14:04 CST. No recipe selected or preregistered; no implementation or job.
+Sources: https://www.ecva.net/papers/eccv_2020/papers_ECCV/papers/123470120.pdf ; author copy https://www.cs.cmu.edu/~epxing/papers/2020/Huang-ECCV20.pdf ; official https://github.com/DeLightCMU/RSC .
+Paper mechanism: mute high-gradient representations during training, retain original inference model. Paper single-label experiments use 33.3% feature and batch fractions, spatial/channel variants. Authors README warns environment fluctuations and revised curriculum. This is mechanism evidence, not CXR/ConvNeXt benefit.
+Our implementation would require an explicit multilabel confidence definition and careful ConvNeXt placement; do not directly claim reproduction. Last pooled linear head logit gradients can be constant per label, and globally averaged spatial gradients can tie. A placement before LayerNorm or alternative saliency changes the method and requires transparent preregistration, identity-gradient/RNG/state tests and actual smoke timing. No masking implementation has been chosen.
+Exact remote tracked history14:02:58 used whole-tokenRSC/self.?challeng/representation.?self and returned0 matches; broad prior rsc matches were substring false positives. Do not treat lack of a history match as effectiveness. P2 pending; if positive, prioritize full production review.
+
+2026-11-01 14:11后状态更新：此前research-only状态已被ROUND_P3_PROTOCOL_CN.txt预注册及P3实现替代。唯一正式作业125348已提交并运行；不可据旧标题误判尚未实施。

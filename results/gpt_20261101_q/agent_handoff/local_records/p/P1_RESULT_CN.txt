@@ -1,0 +1,6 @@
+P1最终审核：HOLD，不生产，不扫描alpha/p/layer/LR。
+125240完整六次训练、固定七成员三折融合完成；H及identity均0.8047248188719781，identity预测逐元素等H。Manifold 0.805018718073487，增量0.000293899201508907。
+三折增量[0.0002833590858188906,-0.00019969986167289733,0.0007980383803807278]；等患者0.0003242653633633852；患者95CI[-0.00006948428149541384,0.0006955352840939257]。低于.001、有负折、CI跨零。
+六次source24文件/config/heldoutSHA/initial/order/images/患者隔离及同折private事件SHA复核通过，原H融合逐元素相同。checkpointSHA为完成时计算，本次metadata审核未重读大文件。
+summary SHA68803fae2d6b33753fa20991acd34557f1bfbedd54ea5688de939db12dead0a3。
+远端P1_FINAL_REVIEW.json及完整汇总/审计已commit并push e4a3b2ab3d635d26d5c9c69fa62d04e23e8acf46。P1全量预备未执行，无批准/全量作业/CSV。最好线上仍77.71。13:37:44队列为空。

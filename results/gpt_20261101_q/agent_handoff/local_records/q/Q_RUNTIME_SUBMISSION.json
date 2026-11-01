@@ -1,0 +1,12 @@
+{
+  "job": "125646",
+  "submitted_at": "2026-11-01T16:33:12.968117",
+  "dependency": "afterok:125623",
+  "git_head": "dca079d90fa566e93d12aca24b1802bd66345ab4",
+  "source_sha256": "89311517eaabb26fe0a7e062f34ff1ec3d8a82dcc3d26ea46051f760d88eb4e9",
+  "last_observed": "PENDING Dependency",
+  "log": "results/gpt_20261101_q/runtime_125646.log",
+  "output": "results/gpt_20261101_q/runtime_probe_1",
+  "resource": "GPU1 CPU4 mem16G, 25min, serial",
+  "not_gain_evidence": true
+}

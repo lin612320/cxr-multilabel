@@ -1,0 +1,134 @@
+{
+  "checked_at": "2026-11-01T15:46:50.293316",
+  "phase": "final own-job inspection after15:45",
+  "queue": {
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "accounting": {
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "receipts": {
+    "manifold_job.json": {
+      "job": "125240",
+      "command": [
+        "sbatch",
+        "--parsable",
+        "--partition=Students",
+        "--qos=qos_stu_default",
+        "--nodelist=anode09",
+        "--gres=gpu:1",
+        "--cpus-per-task=4",
+        "--mem=16G",
+        "--time=02:30:00",
+        "--job-name=gptP1_manifold",
+        "--output=results/gpt_20261101_p/manifold_%j.log",
+        "--wrap",
+        "export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4; /home/scc/pb24010438/projects/cxr-venv/bin/python -u tests/gpt_p_run.py"
+      ],
+      "at": "2026-11-01T12:54:29.811154",
+      "source_commit": "c7b3975e116864e4a762af424d18b3c8113b62f4",
+      "recipe": "k04_features5_manifold_alpha2_p0.5_epoch7",
+      "status_at_registration": "SUBMITTED_NOT_COMPLETED"
+    },
+    "gc_job.json": {
+      "job": "125314",
+      "command": [
+        "sbatch",
+        "--parsable",
+        "--partition=Students",
+        "--qos=qos_stu_default",
+        "--nodelist=anode09",
+        "--gres=gpu:1",
+        "--cpus-per-task=4",
+        "--mem=16G",
+        "--time=01:45:00",
+        "--job-name=gptP2_GC",
+        "--output=results/gpt_20261101_p/gc_%j.log",
+        "--wrap",
+        "export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4; /home/scc/pb24010438/projects/cxr-venv/bin/python -u tests/gpt_p2_run.py"
+      ],
+      "at": "2026-11-01T13:46:23.113581",
+      "source_commit": "998b07dfb4da4a4eb50bc8babeb5f3afe149c13f",
+      "recipe": "k04_conv_linear_gradient_centralization_epoch7",
+      "status_at_registration": "SUBMITTED_NOT_COMPLETED"
+    },
+    "rsc_job.json": {
+      "job": "125348",
+      "submitted": "2026-11-01T14:13:22.045487",
+      "command": [
+        "sbatch",
+        "--parsable",
+        "--partition=Students",
+        "--qos=qos_stu_default",
+        "--nodelist=anode09",
+        "--gres=gpu:1",
+        "--cpus-per-task=4",
+        "--mem=16G",
+        "--time=01:20:00",
+        "--job-name=gptP3_RSC",
+        "--output=results/gpt_20261101_p/rsc_%j.log",
+        "--wrap",
+        "export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4; /home/scc/pb24010438/projects/cxr-venv/bin/python -u tests/gpt_p3_run.py"
+      ],
+      "source_commit": "2027231853f7ef81ea453f76d0bb178ca0695e01",
+      "recipe": "k04_multilabel_channel_self_challenge_third_epoch7"
+    },
+    "agc_job.json": {
+      "job": "125413",
+      "submitted_at": "2026-11-01T14:36:00.931948",
+      "command": [
+        "sbatch",
+        "--parsable",
+        "--partition=Students",
+        "--qos=qos_stu_default",
+        "--nodelist=anode09",
+        "--gres=gpu:1",
+        "--cpus-per-task=4",
+        "--mem=16G",
+        "--time=01:00:00",
+        "--job-name=gptP4_AGC",
+        "--output=results/gpt_20261101_p/agc_%j.log",
+        "--wrap",
+        "export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4; /home/scc/pb24010438/projects/cxr-venv/bin/python -u tests/gpt_p4_run.py"
+      ],
+      "git_head": "060f1d7b40bb27b0e78bde42f721091692e6201d",
+      "prior_job": "125348",
+      "prior_decision": "HOLD",
+      "estimate_plus_production_reserve_minutes": 54.820265564918515,
+      "resource_limit": "GPU1 CPU4 mem16G"
+    }
+  },
+  "complete_markers": {
+    "manifold": {
+      "status": "COMPLETE",
+      "job": "125240",
+      "summary_sha256": "68803fae2d6b33753fa20991acd34557f1bfbedd54ea5688de939db12dead0a3"
+    },
+    "gradient_centralization": {
+      "status": "COMPLETE",
+      "job": "125314",
+      "summary_sha256": "7619ed2a5b16cdd579b293961c8297bdbbf8f40e4e71c332269fb4b54f530448"
+    },
+    "self_challenge": {
+      "status": "COMPLETE",
+      "job": "125348",
+      "summary_sha256": "1482a44779ce8cc8b9176d0a69e2c76edce4fc1f752f3d8c3589fb8a4fc29c65"
+    },
+    "adaptive_clipping": {
+      "status": "COMPLETE",
+      "job": "125413",
+      "summary_sha256": "ed58dacfb98eb6aaa299165ed78c0b48652abde4790187d7b5c5dd7e56c82247"
+    }
+  },
+  "summary_hashes": {
+    "manifold": "68803fae2d6b33753fa20991acd34557f1bfbedd54ea5688de939db12dead0a3",
+    "gradient_centralization": "7619ed2a5b16cdd579b293961c8297bdbbf8f40e4e71c332269fb4b54f530448",
+    "self_challenge": "1482a44779ce8cc8b9176d0a69e2c76edce4fc1f752f3d8c3589fb8a4fc29c65",
+    "adaptive_clipping": "ed58dacfb98eb6aaa299165ed78c0b48652abde4790187d7b5c5dd7e56c82247"
+  },
+  "git_head": "73ded44b952b60cc1be9aa675f37c4da08ecab61"
+}

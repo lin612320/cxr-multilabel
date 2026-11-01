@@ -1,0 +1,54 @@
+{
+  "schema": "round_q_delivery_v1",
+  "table": "ops/perclass_w02.json",
+  "table_sha256": "7b8d66cb6bb9e477ae45a2d26d71f2f48e7b77d27bda5cb084789e7b1e8ff58a",
+  "fusion": "probability",
+  "batch_size": 1,
+  "norm": {
+    "mean": 0.492905,
+    "std": 0.293502
+  },
+  "full_screen_summary": "results/gpt_20261101_q/full_screen/summary.json",
+  "full_screen_summary_sha256": "20925edfcb0ea524b3789f17c3b35456c0a4d8da92214d9411a66f99aa50ca9b",
+  "full_screen_source_manifest": "results/gpt_20261101_q/full_screen/source_manifest.json",
+  "full_screen_source_manifest_sha256": "01d28888284b9f28f69293320371d8724eb4440685fedad8d6ee9a173ba8b2e4",
+  "runtime_source": "results/gpt_20261031_m/deploy/seven_global_int8",
+  "compact_pool": "results/gpt_20261031_m/legacy_audit/compact_pool",
+  "compact_audit": "results/gpt_20261031_m/legacy_audit/summary.json",
+  "compact_audit_sha256": "fca4ffc35407f37b7dd8a026faf57a572773b44617c857a738296340bab84968",
+  "raw_valid_reference": "results/gpt_20261031_m/deploy/raw_valid_resume_predictions.npz",
+  "raw_valid_reference_sha256": "de54c445dc7f72e7eab667b6919fff5098d61bc7538472c85cc25b41f2ef17c9",
+  "benchmark_inputs": "results/gpt_20261030_e/benchmark_inputs",
+  "candidates": [
+    {
+      "slug": "q_prior_ls",
+      "candidate_id": "q_prior_ls",
+      "rationale": "Fixed TRAIN-prior label smoothing .05; full seven +0.000685225 vs original and +0.000566672 vs matched control; patient-equal deltas negative and CIs cross zero. OOF not admitted. Raw/quantized/CSV validation pending.",
+      "evidence_status": "EXPLORATORY_NOT_PROVEN_ONLINE",
+      "replacements": {
+        "w02": {
+          "training_key": "w02_prior_ls",
+          "checkpoint": "results/gpt_20261101_q/full_screen/w02_prior_ls/epoch_06.pth",
+          "checkpoint_sha256": "3d2b283b63aa1ef1e446ae391cb512411ab258a8a2e9eaeb4c486631672d6024",
+          "complete_json": "results/gpt_20261101_q/full_screen/w02_prior_ls/complete.json",
+          "complete_sha256": "ba25c26677d9f551b47387d29fe44763c1eac0ea8b0ca8edc56387555ea384bb"
+        }
+      }
+    },
+    {
+      "slug": "q_control_backup",
+      "candidate_id": "q_control_backup",
+      "rationale": "Backup matched native BCE control; full seven +0.000118553, equal-patient +0.000024603 and CI crosses zero. Small exploratory variation only, not a new mechanism or proven gain. Independent Q3 may replace this provisional backup.",
+      "evidence_status": "EXPLORATORY_NOT_PROVEN_ONLINE",
+      "replacements": {
+        "w02": {
+          "training_key": "w02_control",
+          "checkpoint": "results/gpt_20261101_q/full_screen/w02_control/epoch_06.pth",
+          "checkpoint_sha256": "d61e3d491413c00d40baafd5768be1e115fecdd7486de67982ac006b93fc695f",
+          "complete_json": "results/gpt_20261101_q/full_screen/w02_control/complete.json",
+          "complete_sha256": "e4df418daf5c83ddbc637a7ba670faac935c354bbffca46da00b2f1c08a07049"
+        }
+      }
+    }
+  ]
+}

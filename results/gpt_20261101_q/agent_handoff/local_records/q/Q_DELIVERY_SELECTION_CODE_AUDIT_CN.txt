@@ -1,0 +1,35 @@
+Round Q 两候选交付代码独立只读审阅
+research_candidates；2026-11-01；未改动任何交付/运行中源码，未提交作业。
+审阅 gpt_q_delivery.py SHA fb09e7e4180acc11ab38ad4086199331878422c6226fb729a7504ea83f7c6fc1；gpt_q_delivery_policy.py SHA b231c70f13021c5c4c9a3b4d28541fa584447a8dd906899a534856229cfbce15。
+
+结论：现有 phase2 能交付两个“已完成训练的新权重替换”探索包，支持原先注册的联合候选及联合控制，不要求候选已超过.001或CI全正；这与用户新授权一致。但独立 Q3 的纯分数变换不能被直接塞进该旧 runner。当前冻结代码不需要为了控制弱正/机制负面而放宽收益门槛，因为它没有这样的硬门槛；真正需要的是基于完整最终原图/6dp证据的诚实人工选择。
+
+实际硬门槛
+1. check_plan要求恰好两个候选，slug/id不同；原表SHA、probability融合、batch1、norm固定。每候选必须有1或2个replacement。
+2. replacement只接受 w02_control / w02_prior_ls / g04_control / g04_lion，必须对应自己的真实member与完成记录/ckpt SHA。w02端点e6、g04e4，schedule10，尝试5777/3792，30344图与官方患者零交集，真实successful+skip=attempted，初始/顺序与各自control一致。
+3. 选择任何一个已完成臂，也要求四臂完整summary、FINISHED、原七重现N2、源manifest以及所有四training记录齐全。不能仅因某控制已完成就绕开未完成/失败的其它臂伪造总summary。
+4. 原通用runtime五个文件SHA固定，不能在phase2直接替换成新的CUDA Graph runtime；运行时派生有独立审阅与runner。
+5. 逐候选实际model/code/licenses合计<=500000000；原图1422图/859study、原七和匹配打包参考逐元素再现；有w02替换时必须额外做同新权重FP16/int8存储完整融合诊断。
+6. release需审阅JSON绑定plan与完整raw validation SHA、所审两slug、原基线复现/来源审计/重复valid无保证/T4未证实。随后实际test生成、portable入口逐字节复现、固定测速结构、打包完整SHA；两CSV必须不同。计算截止<=19:35。
+7. check_review没有delta/eq/CI/OOF硬阈值，也尚未强制绑定独立precision_audit.json；root必须在写审阅JSON前实际看该额外审计。源码默认recommend=false、无线上收益承诺。
+
+联合候选与Q3的实际支持边界
+- 已注册 joint_candidate={w02_prior_ls,g04_lion}可用一个candidate的两个replacements表达，不需要额外训练或改文件；其full报告必须使用已计算joint_candidate_vs_original/control，不能把单臂delta相加。
+- 已注册 joint_control={w02_control,g04_control}同样可用；若选择，应标注“控制重训联合探索”，不能归功于LS/Lion。FULL_RECIPES同时容纳两控制，所以弱正控制能直接交付。
+- 代码也会接受混合未注册交叉组合（如w02_control+g04_lion），因为只逐个replacement校验，未检查组合白名单。这不是研究授权：本轮不要因此自动选它；未预注册/未完整计算的组合不能借代码接受就进入计划。
+- Q3原七不换权重、仅新增TRAIN先验分数变换，违反至少一个replacement及固定runtime/fusion路径；将其假称新训练replacement会破坏证据。应使用delivery agent正在准备的独立Q3交付路径。不要改冻结phase2来塞Q3，也不要复制相同CSV冒充第二方案。
+- 若最终希望“一个Q重训方案+一个Q3”，当前phase2仍要求先做两个重训候选；最小兼容做法是先保留两份真实重训fallback，Q3另包完成后从三份真实结果中最终选两份，其余归档。若时间不足，优先保证已通过审阅的两份完整包，不让尚未闭合的Q3阻断全部交付。
+
+控制弱正/机制负面时的诚实选择
+1. 在六个已固定完整结果（两单机制、机制joint、两控制、controljoint）中按真正部署raw与6dp后的结果重新排序。以原未量化77.71对应基线为主要对照，匹配打包基线辅助分离格式/量化影响。
+2. 控制小正、eq非负、CI跨零可以作为“重训探索备选”；不能写已证明突破或LS/Lion成功。若机制不如控制，优先控制，除非其已注册完整联合结果直接提供更好的证据。
+3. Q3若完整full与H一致支持且原图/6dp不反转，可提供机制不同的第二条路线；负面则如实关闭，不为了多样性选择显著更差方案。
+4. 若所有结果都弱或负，仍可按新授权交付两份来源/结构/复现合规的最高优先级探索候选，但必须明确哪个对照负、CI如何、尚无推荐增益；不把“必须两份”改写为“已经两份提分”。保留原77.71作稳妥基线，比赛仅队长选择提交。
+
+20点前潜在阻塞与最小建议
+A. plan只检查两个slug/id不同，未提前拒绝两个candidate使用同一replacement/checkpoint集合；直到两包全部test/测速之后才检查CSV SHA不同。root在冻结plan前手工/独立轻量核对两套来源配置不同，避免最后才发现重复。不能把文件编号不同当方案不同。
+B. full四臂总完成是现有硬门槛。若任一臂失败，不要补假COMPLETE或改已跑源码；保留诊断并选择真正有来源的独立路径，而不是在最后窗口盲重试。
+C. release的首次共享test推理之外，每候选还要独立portable完整test复现与300图测速；有w02还会多做raw-valid量化诊断。准备完成不等于交付完成，必须从实测进度为这些计算预留时间。不要到19:30才启动release。
+D. runtime派生必须等两个phase2 RELEASE_COMPLETE，再对每候选完整raw/test数值与速度复核；它是额外时间开销，不是生成第二个准确率方案。资源紧张时优先完成两份父包与证据，派生只在固定准入时间够时执行。
+E. GTX/RTX5090速度不证明T4达标；现有脚本只核测速口径并要求承认T4未验证，没有“mean_ms<=100”性能硬门槛。不可把通过脚本等同主办方硬件合规。
+F. 最小执行顺序：完整full结果→挑两个已注册且来源不同的fallback并冻结plan→prepare-valid→同allocation固定6dp审计→审核实际raw/packing/6dp证据→SHA绑定review→release两包→仅有剩余窗口时完成Q3独立包/运行时派生→从真实已完成包选两份，20点前交接全部结果与未完成项。

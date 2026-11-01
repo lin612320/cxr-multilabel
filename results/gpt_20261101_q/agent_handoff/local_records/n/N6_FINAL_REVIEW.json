@@ -1,0 +1,237 @@
+{
+  "decision": "HOLD",
+  "production_approved": false,
+  "recommend_submission": false,
+  "job": "124500",
+  "at": "2026-10-31T23:59:10.374920",
+  "summary_sha256": "a43abcefd0e7db1978a4b6a18af2ed00d42ec31ba02c62ac0449560d10735e63",
+  "baseline": 0.8047248188719781,
+  "report": {
+    "pooled_macro": 0.8033354767735054,
+    "pooled_per_class": [
+      0.6708660572480621,
+      0.8387401982121792,
+      0.7941274291346446,
+      0.7146059760778763,
+      0.8758925519771762,
+      0.8002628463457011,
+      0.8062760939353952,
+      0.7455821013347053,
+      0.9066062017632119,
+      0.8803953117061003
+    ],
+    "folds": [
+      {
+        "fold": 0,
+        "macro": 0.8050041863004092,
+        "per_class": [
+          0.6755702779144122,
+          0.846296315801436,
+          0.7972633987947958,
+          0.7278229207885865,
+          0.8800169503094285,
+          0.7972697210197209,
+          0.8025620464502783,
+          0.7378772208790252,
+          0.9021313906921324,
+          0.8832316203542753
+        ],
+        "studies": 6294,
+        "patients": 3685
+      },
+      {
+        "fold": 1,
+        "macro": 0.8039926360419984,
+        "per_class": [
+          0.6599417025835222,
+          0.84585016599796,
+          0.8091333055123853,
+          0.7057727535761806,
+          0.8711438700982803,
+          0.8025430140858215,
+          0.8068075312753427,
+          0.7484945268561563,
+          0.9112027445845353,
+          0.8790367458498005
+        ],
+        "studies": 6079,
+        "patients": 3685
+      },
+      {
+        "fold": 2,
+        "macro": 0.8047880977004217,
+        "per_class": [
+          0.6786454819944392,
+          0.82627134221295,
+          0.7921610463928063,
+          0.7172555499671021,
+          0.8769480744153173,
+          0.8050787232038432,
+          0.810058581133109,
+          0.7528077031693196,
+          0.9086162867106978,
+          0.8800381878046326
+        ],
+        "studies": 6140,
+        "patients": 3685
+      }
+    ],
+    "mean_fold_macro": 0.8045949733476098,
+    "mean_fold_per_class": [
+      0.6713858208307911,
+      0.8394726080041153,
+      0.7995192502333291,
+      0.7169504081106229,
+      0.8760362982743422,
+      0.8016304861031286,
+      0.80647605295291,
+      0.7463931503015003,
+      0.9073168073291219,
+      0.8807688513362361
+    ],
+    "equal_patient_pooled_macro": 0.8219291554733319,
+    "equal_patient_per_class": [
+      0.6774092076077893,
+      0.8507741769240995,
+      0.8187267645350489,
+      0.7353724054268458,
+      0.9020252249872102,
+      0.8250432873398852,
+      0.8311731634925827,
+      0.763773076622583,
+      0.925645941633202,
+      0.8893483061640723
+    ],
+    "delta": -0.00012984552436834385,
+    "fold_deltas": [
+      -0.0003164322891835436,
+      -0.00026829111040549414,
+      0.00019518682648389518
+    ],
+    "equal_patient_delta": 4.03579153361866e-05,
+    "bootstrap": {
+      "replicates": 500,
+      "unit": "patient within each fixed fold; paired",
+      "mean_fold_macro_ci95": [
+        -0.0005664127214848062,
+        0.00024123186859584608
+      ],
+      "per_class_ci95": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -0.0034117222159218818,
+          0.0019190703331324582
+        ],
+        [
+          -0.0034542829272708408,
+          0.0014495645554130816
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -0.0007630318587020633,
+          0.0009552052617590964
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -0.0007983941948290431,
+          0.0010815504481967884
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "caveat": "Exploratory: folds reused in earlier rounds, no correction for repeated research or recipe comparisons"
+    },
+    "per_class_delta": [
+      0.0,
+      0.0,
+      -0.0007463923498958192,
+      -0.0008320266739144655,
+      0.0,
+      9.121269690615108e-05,
+      0.0,
+      0.00018875108322125023,
+      0.0,
+      0.0
+    ]
+  },
+  "full_baseline_exact": true,
+  "source_manifest_verified": true,
+  "fold_audits": [
+    {
+      "fold": 0,
+      "initial_order_images_match_H": true,
+      "patient_overlap": 0,
+      "prediction_config_hash_verified": true,
+      "checkpoint_sha_recorded": "c846a436f2f6d791c0920363f8f4675db94c53b1eb5ed7b65828bdada931cc6b",
+      "checkpoint_rehashed_in_this_metadata_review": false,
+      "optimizer_integrity": {
+        "successful_optimizer_calls": 4371,
+        "zero_lr_calls": 0,
+        "nonzero_lr_calls": 4371,
+        "synchronizations": 875,
+        "final_partial_cycle": 1,
+        "slow_equals_model": true,
+        "attempted_batches": 4375,
+        "amp_skipped_calls": 4
+      }
+    },
+    {
+      "fold": 1,
+      "initial_order_images_match_H": true,
+      "patient_overlap": 0,
+      "prediction_config_hash_verified": true,
+      "checkpoint_sha_recorded": "33e605878f42a6e47195be8acb28b80f2f74c1c4c6e3a8ed44ad9dc3e05605a0",
+      "checkpoint_rehashed_in_this_metadata_review": false,
+      "optimizer_integrity": {
+        "successful_optimizer_calls": 4454,
+        "zero_lr_calls": 0,
+        "nonzero_lr_calls": 4454,
+        "synchronizations": 891,
+        "final_partial_cycle": 4,
+        "slow_equals_model": true,
+        "attempted_batches": 4459,
+        "amp_skipped_calls": 5
+      }
+    },
+    {
+      "fold": 2,
+      "initial_order_images_match_H": true,
+      "patient_overlap": 0,
+      "prediction_config_hash_verified": true,
+      "checkpoint_sha_recorded": "6d8fd1b69d2059b5ef606d660b47d7ab0e2b72a6345403855a8595e624d5f1a3",
+      "checkpoint_rehashed_in_this_metadata_review": false,
+      "optimizer_integrity": {
+        "successful_optimizer_calls": 4426,
+        "zero_lr_calls": 0,
+        "nonzero_lr_calls": 4426,
+        "synchronizations": 886,
+        "final_partial_cycle": 1,
+        "slow_equals_model": true,
+        "attempted_batches": 4431,
+        "amp_skipped_calls": 5
+      }
+    }
+  ],
+  "reason": "Mean full-seven-member threefold gain negative, two negative folds and patient interval crosses zero. No full training or parameter sweep.",
+  "full_preparation_commit": "7fcfd2394d0668b643025e2269201d570a89ec80",
+  "full_preparation_executed": false
+}

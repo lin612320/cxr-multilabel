@@ -1,0 +1,19 @@
+{
+  "files": {
+    "tests/gpt_q4_delivery.py": "54cd5e3ec645d445acbaffd5a5ec6ec7ef768908edbeb5b32ff64fab23ab63b8",
+    "tests/gpt_q4_delivery_policy.py": "11e4b9e142e2f6c4643e09a2281595a95020b7da2c51acb9f8ff0b5d9e264879",
+    "tests/test_gpt_q4_delivery.py": "7fadf3c0cc1052e40e8ffe5cf4bc8e68e23d6bc6c91cbff01aa2ff81becd60c9",
+    "tests/gpt_q4_delivery_review_TEMPLATE.json": "aea4324c9158181388aaee8c92b05b150ee769629599a89fb601107dc01205f5",
+    "tests/gpt_q4_release_review_TEMPLATE.json": "8f93551410e87df598116f6714b9ef2f8470662ca0f507269acdf04ec837445f",
+    "results/gpt_20261101_q/Q4_DELIVERY_PREPARATION_CN.txt": "8b1bcf9ac3de55a1a8eb9741536b09ce6c4c9f7ba3a58cb1be2421dc109d6bea",
+    "results/gpt_20261101_q/Q_RUNTIME_ENABLEMENT_AUDIT_CN.txt": "3d995644c2b05e4a65896de5f70d5851b9a5f80935f25ec5262eb35f60826649",
+    "results/gpt_20261101_q/Q_SELECTION_RATIONALE_CN.txt": "e8c2c1d9699a18c967aac21116bef77638d30c7505263426f2707b9def352974",
+    "results/gpt_20261101_q/Q_RULES_SSL_CLARIFICATION_CN.txt": "87133072efb4233531f9d760d38e8bd71088d64424ee2c66a9a60efa2b63fff5",
+    "results/gpt_20261101_q/Q_OFFICIAL_SUPPLEMENT_20261027_EXTRACT.txt": "39c170d2413cf5ef049b9b6d7f8b6c8f2ae67e04e2b27caa711cab33231630ab",
+    "results/gpt_20261101_q/Q_PHASE_1703_INDEPENDENT_AUDIT_CN.txt": "2b51975ca57d4f35db1e76c073fe01e5f83cec3c7c34ca6c7097f62fbcc5d382"
+  },
+  "frozen": "2026-11-01T17:29:56.521689+08:00",
+  "gpu_execution": "NOT_EXECUTED",
+  "local_pure_tests": 7,
+  "source_training_unchanged": true
+}

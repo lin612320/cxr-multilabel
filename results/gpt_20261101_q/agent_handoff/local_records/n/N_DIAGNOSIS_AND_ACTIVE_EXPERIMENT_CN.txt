@@ -1,0 +1,10 @@
+Round N阶段记录（2026-10-31；N3仍在运行，非最终提交建议）
+已确认反转：18/global OOF+.004261373→同official-valid折内-.000106138→全量未int8-.005400300；20/half+.003244452→+.001131848→-.001648143。量化对应影响仅+.000016469/+.000049189。不能换算线上分数。
+N2源FP32/cache batch1与既有未量化raw compact预测逐元素完全一致(maxdiff=0)。完整原表batch32=.821252531935；batch1=.821223315831。两条推理路径都保留融合收益反转。fold统一归一化也保留half正、full负。导出格式、int8及batch效应不是主解释。
+固定排序、交换各成员输出边际分布后，full ranks仍保持global/half负，fold ranks仍近零/正。这里用了official-valid分布，只是解释性反事实，不允许拿它生成test候选。
+更新步数核实：t02/i05/w02 fold0都是3811次，full5777次（同终点6epoch）。因此原H是按相同轮数的患者隔离复现，不是相同优化步数。GroupedStudyBatchSampler.__len__还是近似，actual steps约多1.5%，两边均存在；记录已分开nominal/actual。
+原逐类表是针对原全量模型选定，fold重训不保留各成员的相对强弱/互补性。因此不能把fold中global优于原表直接外推至full。该解释仍混有训练样本、步数、历史checkpoint选择，不能声称已证明某一个因果因素，更不能说全量训练比少数据差。
+新增实验：t02固定融合感知一轮微调，预注册见ROUND_N3_PROTOCOL_CN.txt。五个其他成员的clean train study概率冻结，beta0与beta.5两臂同初始checkpoint/数据顺序/单epoch预算，只候选增加固定融合误差目标。四项数学/梯度/adapter测试已在124218 PASS。运行不等于提分，完整六臂（三fold×control/aware）未结束前不报告收益。
+已完成作业：124138回归；124177既有预测诊断；124199统一推理。失败124164和124168留证。当前唯一GPU124218，anode09。anode04 draining已更新旧N2作业节点而非重复提交。
+当前已push 60d31cb6d9412e5f8b5e6eea98f8ae2ccc54541f；tests代码已git ls-files确认。N2 summary SHA6fca945931ca922ab9a626227ee3dcaf8d95e5d08e2cce804ea3af42543c1696。最好线上仍77.71。
+后续：核对完整OOF融合并优于同预算control，证据足够才全30344微调和官方valid完整融合/原图/部署复核；截止01:00。无新的推荐CSV。

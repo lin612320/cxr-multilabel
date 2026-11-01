@@ -1,0 +1,19 @@
+{
+  "repository_root_on_107": "/home/scc/pb24010438/projects/cxr-multilabel",
+  "artifacts": [
+    {
+      "path": "results/gpt_20261101_q/deploy_v1/DEPLOY_q_prior_ls.zip",
+      "bytes": 386750748,
+      "sha256": "c8ebae587c6176d5ad44529270d9821ef398b2e3d766e2cd61740448836ccc9d",
+      "candidate": "q_prior_ls",
+      "available_on": "107 workspace; intentionally not Git blob"
+    },
+    {
+      "path": "results/gpt_20261101_q/deploy_v1/DEPLOY_q_control_backup.zip",
+      "bytes": 386749425,
+      "sha256": "d43b08c3d631a7728d7a50336417d4346a78a9b3b02ba58e8d9798f409fa2438",
+      "candidate": "q_control_backup",
+      "available_on": "107 workspace; intentionally not Git blob"
+    }
+  ]
+}

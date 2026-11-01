@@ -1,0 +1,34 @@
+Round P授权2026-11-01 16:00 CST；guard15:35/stopown15:45。先读ROUND_P_PROTOCOL_CN.txt、ROUND_P1_PROTOCOL_CN.txt和P1_PRODUCTION_PREPARATION_CN.txt。
+107repo /home/scc/pb24010438/projects/cxr-multilabel分支results/gpt-20261029-a，browser2/tab1终端/tab2文件管理。原O最终17f5e05；闭失败配方不重跑。
+P1固定Manifold Mixup代码/协议c7b3975e116864e4a762af424d18b3c8113b62f4已push。唯一Slurm125240于12:54:29登记，anode09 RUNNING；manifold_job.json/manifold_125240.log/manifold/。禁止重复sbatch。
+六项单测PASS，实际batch32/320 GPU smoke PASS：控制训练/推理maxdiff0，finite梯度、实际AMP inf跳步正确，峰值7147739136bytes；预热正常identity/manifold每步.05685201194137335/.05912390593439341秒。仅执行证据，不是提分。先identity三折再manifold三折；查看实际日志/complete/FINISHED/REVIEW_READY/FAILURE，勿假设完成。
+机制仅k04 features.5中层输出整tensor与相同labels插值，p.5 alpha2，独立numpy RNG seed20261101，两臂同抽样；identity不应用混合。保留原36层随机深度，原BCE(auto)/初始化seed42/顺序/25schedule/epoch7/患者/原表。单次forward，推理identity。不扫alpha/layer/p/LR。历史tracked没找到直接manifold训练；不同于关闭pixelMixup和MixStyle。
+仅全6次完成的三折固定7融合；H21基线逐元素一致。candidate-H>=.001、3折正、患者95CI下界>0、eq>=0；candidate-control>0/CI下界>0/eq>=0。重复OOF探索，不保证线上78。
+P1全量代码及回执/交接已git ls-files确认并push d2e93bca8cbbc88d2040dc5604ff42e451ed9a09；4项本地policy测试PASS，远端静态/原配置delta/JSON-YAML PASS；尚无批准JSON/全量作业/CSV。必须六次证据全过且剩余时间足够才能生产。总GPU1CPU4mem16G；src/train.py/原表/他人l2_paths.env保护，所有重计算Slurm，失败保留先诊断。
+已完成N反转诊断未证实更多数据有害；normalization/FP32/cache/raw/batch/int8不能解释，subset/update/member selection仍混杂。O1谱/O2窗口/O3预算/O4PCGrad/O5 depthoff均关闭。最佳线上77.71不变。
+每阶段写交接/入库push；16前真实结果/未完成/SHA/Git/转发包，最后PAUSE自动化保留聊天。比赛队长提交，不直接提交/发消息。无实质变化保持安静。
+
+13:01:52 CST实际续查：唯一125240仍RUNNING anode09，identity fold0训练；尚无complete/FINISHED/REVIEW_READY/失败。未重复提交；无新的完整融合收益。CUA新turn reset后同browser2/tab1恢复，当前input36须AX确认。
+
+13:06:46 CST实际续查：125240唯一RUNNING anode09，identity fold0完整完成6.792254分钟，初始/顺序/样本数等H，患者0；4375尝试/4371成功/4AMP跳步、mixed0。源manifest复核PASS，identity fold1运行。尚无六次完整融合/FINISHED/REVIEW_READY/失败；执行进度不是收益。未重复提交。
+
+13:11:46 CST实际续查：125240唯一RUNNING anode09，identity fold0/1已完整完成6.792254/6.926950分钟，初始/顺序/样本数等H，患者0。f1为4459尝试/4455成功/4AMP跳步、mixed0。源manifest复核PASS，identity fold2运行。暂无六次完整融合/FINISHED/REVIEW_READY/失败；无新提交/生产或收益判断。
+
+13:18:56 CST实际续查：唯一125240仍RUNNING anode09，identity三折全部完成6.792254/6.926950/6.964351分钟，初始/顺序/样本数等H、患者0。f2为4431尝试/4427成功/4AMP跳步、mixed0。源manifest复核PASS，manifold fold0训练。尚无六次完整融合/summary/FINISHED/REVIEW_READY/失败；控制臂完成不是收益。未重复提交，无生产批准或CSV。Git仍d2e93bca8cbbc88d2040dc5604ff42e451ed9a09。
+
+13:21:48 CST实际续查：125240唯一RUNNING anode09，identity三折完成，manifold fold0仍训练；源manifest复核PASS，无失败、paired_complete、summary、FINISHED或REVIEW_READY。与13:18相比无实质变化；无新提交/全量批准/CSV。
+
+13:26:54 CST实际续查：125240唯一RUNNING anode09；identity三折和manifold f0已完成，manifold f1训练。候选f0 6.734993分钟、4375尝试/4372成功/3AMP跳步、2194次混合；初始/顺序/样本数等H、患者0，两臂f0 private_rng_event_sha相同，源manifest复核PASS。未有paired_complete/summary/FINISHED/REVIEW_READY或失败，尚无完整融合收益；无重复作业/生产批准/CSV。
+
+13:31:52 CST实际续查：125240唯一RUNNING anode09；identity三折和manifold f0/f1完成，候选f2训练。f1 6.634266分钟、4459尝试/4455成功/4AMP跳步、2236次混合；已完成五次初始/顺序/样本数等H、患者0，两臂f0/f1 private_rng_event_sha一致，源manifest复核PASS。暂无paired_complete/summary/FINISHED/REVIEW_READY/失败；完整融合仍未产生，未重复提交或生产。
+
+13:45 CST P1 COMPLETE/HOLD: see P1_RESULT_CN.txt. Summary SHA68803fae2d6b33753fa20991acd34557f1bfbedd54ea5688de939db12dead0a3, commit e4a3b2ab3d635d26d5c9c69fa62d04e23e8acf46. New P2 gradient centralization preregistered; code static compile only, no unit/GPU/train/job yet. Read ROUND_P2_PROTOCOL_CN.txt.
+
+13:49:05 actual check: sole P2 job125314 RUNNING anode09, submitted13:46:23.113581, fold0training, complete0/failure0. Source998b07dfb4da4a4eb50bc8babeb5f3afe149c13f, independent full prep+receipt+smoke push499298888127c621d8289b91b7e9b5e6394f7277. 7 protocol testsPASS; actual batch32smokePASS, 113 Conv2d/Linear weights selected, finite gradients, real AMP infskip, peak7147736576bytes, warmed0.057214639894664285/0.057201549969613553sec perstep. No complete fusion gain. Full prep4localpolicy/static/remote original-configdelta+JSON-YAML PASS, NOT_EXECUTED/no approval/fulljob/CSV. Read P2_PRODUCTION_PREPARATION_CN.txt. Evidence local evidence/P_PHASE_1349 verified9manifest entries, packageSHA b44f110e4180cfe779d4c2560c69007876827852f10bf3837f548ddce679922d. P1 remainsHOLD summary68803fae2d6b33753fa20991acd34557f1bfbedd54ea5688de939db12dead0a3.
+
+13:51:48 CST actual check: sole125314 RUNNING anode09, fold0training, no complete/summary/FINISHED/REVIEW_READY/failure. Source21-file manifest verified unchanged. No new full fusion result; no duplicate job or production action. Current terminalinput36 after reset; actual command echo and server prompt verified.
+
+13:59:17.976685 CST actual server check: sole job125314 RUNNING anode09; fold0 COMPLETE 6.574799406528473 min, fold1 training. Fold0 init/order/train_images equal H, patient0, config/heldout SHA verified; 21-source manifest current PASS. Actual optimizer 4375 attempts/4370 successful/5 AMP skips; 113 Conv2d/Linear weights, first finite removed energy fraction .2904952685165131, max residual slice mean3.801316594831405e-09. Checkpoint SHA was recorded at completion, not rehashed in metadata check. No all_complete, summary, FINISHED, REVIEW_READY, or P2 failure. Execution evidence only; no fusion/gain yet. No resubmission or production approval. HEAD499298888127c621d8289b91b7e9b5e6394f7277. Next inspect actual queue/complete3 fusion and apply existing gates.
+
+14:01:48.338568 CST actual server: sole125314 RUNNING anode09. Fold0 and fold1 COMPLETE6.5747994065/6.6315610607min, fold2 training. Fold1 actual4459 attempts/4454 successful/5 AMP skips; first finite removed gradient fraction .4571494062602472, max residual3.6492640020924227e-09. Initial/order/images equal H, patient0, config/heldout SHA and source21 PASS. No summary/FINISHED/REVIEW_READY/failure. No new gain.
+14:02:58 CST prospective read-only RSC history exact search returned0 tracked matches; remote history_rsc_exact.txt untracked. Paper and authors README researched only; no P3 choice/preregistration/code/job. RSC_RESEARCH_ONLY.txt records limitations; P2 full validation retains priority if gate passes.

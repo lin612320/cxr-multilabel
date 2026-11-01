@@ -1,0 +1,25 @@
+Q_RUNTIME_ORIGINAL_RAW 250
+Q_RUNTIME_ORIGINAL_RAW 500
+Q_RUNTIME_ORIGINAL_RAW 750
+Q_RUNTIME_ORIGINAL_RAW 1000
+Q_RUNTIME_ORIGINAL_RAW 1250
+Q_RUNTIME_CANDIDATE_RAW deferred_d2h 250
+Q_RUNTIME_CANDIDATE_RAW deferred_d2h 500
+Q_RUNTIME_CANDIDATE_RAW deferred_d2h 750
+Q_RUNTIME_CANDIDATE_RAW deferred_d2h 1000
+Q_RUNTIME_CANDIDATE_RAW deferred_d2h 1250
+Q_RUNTIME_CANDIDATE_RAW cuda_graph 250
+Q_RUNTIME_CANDIDATE_RAW cuda_graph 500
+Q_RUNTIME_CANDIDATE_RAW cuda_graph 750
+Q_RUNTIME_CANDIDATE_RAW cuda_graph 1000
+Q_RUNTIME_CANDIDATE_RAW cuda_graph 1250
+Q_RUNTIME_TIMING_ROUND original 0 110.09448938071728
+Q_RUNTIME_TIMING_ROUND deferred_d2h 0 111.97300819680095
+Q_RUNTIME_TIMING_ROUND cuda_graph 0 62.82854115590453
+Q_RUNTIME_TIMING_ROUND deferred_d2h 1 110.2212450094521
+Q_RUNTIME_TIMING_ROUND cuda_graph 1 63.760746885091066
+Q_RUNTIME_TIMING_ROUND original 1 110.65437851473689
+Q_RUNTIME_TIMING_ROUND cuda_graph 2 64.13905072957277
+Q_RUNTIME_TIMING_ROUND original 2 111.62598423659801
+Q_RUNTIME_TIMING_ROUND deferred_d2h 2 111.51446321979165
+Q_RUNTIME_PROBE_COMPLETE {"status": "COMPLETE", "source_manifest_sha256": "a2e9f5b47868120ff1e1a39a0d19df2bc4bf28ce3155efeb4edbe861a620bb7a", "numerical_audit_sha256": "c57ad90776ac3b836d5b8eb54c899eae79d18302a8ab43109e16e80fee6f6eeb", "latency_sha256": "f0d1ca5334a09c24bbaa3d7c4b60f34b6121c7323c48dd5b0d593ab96bb95065", "graph_capture": {"status": "CAPTURED", "seconds": 8.381904695183039, "side_stream_warmup_iterations": 5, "static_shape": [1, 3, 320, 320]}, "exact_modes": ["deferred_d2h", "cuda_graph"], "rng_unchanged": {"cpu": true, "cuda": true}, "benchmark_exact_modes": ["deferred_d2h", "cuda_graph"], "numerical_eligible_modes": ["deferred_d2h", "cuda_graph"], "eligible_runtime_modes": ["cuda_graph"], "minimum_speed_improvement_fraction": 0.05, "peak_cuda_allocated_bytes": 565237248, "all_measured_output_files_exact": true, "online_score_claim": false, "deployed": false, "test_accessed": false, "benchmark_source_split": "official_valid", "official_timing_sample": false, "T4_compliance_proven": false, "require_separate_candidate_runtime_validation": true, "completed": "2026-11-01T16:58:42.515159+08:00", "job": "125646"}

@@ -1,0 +1,10 @@
+{
+  "time": "2026-11-01T16:26:30.978717",
+  "phase2_files": 19,
+  "python_static_files": 8,
+  "delivery_policy_tests": 9,
+  "oof_policy_tests": 6,
+  "all_six_oof_exact_H_delta": true,
+  "full_source_manifest_unchanged": true,
+  "phase2_GPU_UNEXECUTED": true
+}

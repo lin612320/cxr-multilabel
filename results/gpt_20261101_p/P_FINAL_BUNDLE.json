@@ -1,0 +1,11 @@
+{
+  "created_at": "2026-11-01T15:50:34.969071",
+  "file": "results/gpt_20261101_p/P_FINAL_HANDOFF.zip",
+  "bytes": 407696,
+  "sha256": "139c72e0194b05c9cca4a47fd32a62f7ac9d64c314519c0b06a42998d5956db1",
+  "manifest_entries": 290,
+  "git_head_pushed": "e94cec32dc0ba156fe9f5a3970532ec110ac19fc",
+  "goal_achieved": false,
+  "all_four_hold": true,
+  "automation_stopped_and_deleted": true
+}

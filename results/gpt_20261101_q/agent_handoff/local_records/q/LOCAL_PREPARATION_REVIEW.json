@@ -1,0 +1,14 @@
+{
+  "status": "STATIC_PASS_GPU_NOT_RUN",
+  "config_delta": "Q1 only train-prior label smoothing .05; Q2 Lion + full lr /3 and wd *3",
+  "remote_history": "16:07:06 one forbidden-config mention only; no prior LS/Lion execution found",
+  "remote_queue": "16:01:01 empty",
+  "actual_full_attempts": {
+    "w02": 5777,
+    "g04": 3792
+  },
+  "cpu_tensor_tests": "NOT_RUN_LOCAL_TORCH_UNAVAILABLE",
+  "batch32_smoke": "NOT_RUN",
+  "archive_sha256": "797aed4050c49ede2753a9c9b3388adceba4c98b74134169cda968e2975703ce",
+  "tests_source_verified_static": true
+}

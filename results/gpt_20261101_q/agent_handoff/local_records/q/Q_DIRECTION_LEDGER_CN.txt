@@ -1,0 +1,268 @@
+Round Q 全方向台账（独立整理；供最终交接更新Q结果行）
+编制/更新时刻：2026-11-01T17:29:32.229233+08:00
+Q快照：1703包182项SHA独立核验；两份原runtime父ZIP已本地完整核验，125689 release完成17:25:55；Q4唯一125695结果待定。
+线上最好仍为77.71；17=77.37、18=77.47、20=77.69。尚无新的线上收益证明。
+本台账区分已训练并完整评价、只做输入评价、排队评价、仅研究和部署预备。所有delta是原AUROC单位，不乘100，不推算线上分数。
+官方valid完整七成员基线0.8212525319350197（859study/1422图）；H患者三折meanfold基线0.8047248188719781（18513study）。两种口径不能横向按绝对AUC排名。
+
+一、已结束O/P固定配方
+
+O1 谱解耦 | TRAINING_AND_COMPLETE_FUSION_EVALUATION_FINISHED | HOLD_CLOSED_FIXED_RECIPE
+配方：k04 lambda=.01；完整30344配对BCE与谱解耦，各固定epoch7
+作业：124979（模型/数据/优化前失败），124982（修复后唯一有效完成）；正式训练次数：2
+完整融合：0.8212525319350197 -> 0.8208563744532821；delta=-0.00039615748173760235；等患者delta=0.0004413367179161076；患者95CI=[-0.0019410036474960624, 0.0012769154259429565]。
+附对照 control_vs_original：delta=-0.0005531755714025532；eq=9.588777105996593e-05；CI=[-0.001062041179336847, 0.0001151441027385355]。
+附对照 spectral_vs_control：delta=0.0001570180896649509；eq=0.0003454489468561417；CI=[-0.0013653990824238232, 0.0017254349664718777]。
+关闭理由：候选低于原完整七融合；虽略胜新BCE对照，两个患者CI均跨零。固定谱解耦关闭，不扫系数。
+证据：D:/Matchs/ncccu/gpt_delivery_20261101_o/results/gpt_20261101_o/spectral_full/summary.json
+远端：results/gpt_20261101_o/spectral_full/summary.json
+SHA256：57cf01475493a6270b1a9851eee4de4e7c6f34569b703560e2372aebd71a3e26
+无新test CSV、无推荐提交。
+
+O2 固定1/99像素窗口 | PIXEL_APPLICABILITY_EVALUATION_ONLY_NO_TRAINING | NOT_TRAINED_PIXEL_GATE
+配方：固定百分位窗口，仅通过预注册像素适用门槛才训练
+作业：124987；正式训练次数：0
+没有训练/完整融合指标。适用比例={'train_fraction': 0.001614816767730029, 'minimum_fraction': 0.25, 'valid_fraction': 0.0007032348804500703}
+关闭理由：训练图中强窗口适用率仅0.001614816767730029，未到固定0.25门槛；6项单测PASS，但没有GPU smoke/正式训练/权重。不是负面训练结果，不扫百分位。
+证据：D:/Matchs/ncccu/gpt_delivery_20261101_o/results/gpt_20261101_o/window/pixel_audit.json
+远端：results/gpt_20261101_o/window/pixel_audit.json
+SHA256：8197eac36b3cbf723615a1cc164ea71874f2c3745b7c2a649f8a627d5311af3a
+无新test CSV、无推荐提交。
+
+O3a 全量固定更新预算：stop_only | TRAINING_AND_COMPLETE_FUSION_EVALUATION_FINISHED | HOLD_CLOSED_FIXED_RECIPE
+配方：完整30344覆盖，固定4431尝试，不改全量LR参考
+作业：124998；正式训练次数：1
+完整融合：0.8212525319350197 -> 0.8194959565500002；delta=-0.0017565753850195876；等患者delta=-0.0014946961595857732；患者95CI=[-0.0034251747979007516, 0.0005873748215335999]。
+附对照 stop_only_vs_prior_control：delta=-0.0012033998136170344；eq=-0.0015905839306457393；CI=[-0.0028703562241645993, 0.0011597344445807207]。
+关闭理由：完整融合低于原及O1新BCE；等患者负、患者CI跨零。关闭固定预算策略，不扫步数。不能据此推断更多数据有害。
+证据：D:/Matchs/ncccu/gpt_delivery_20261101_o/results/gpt_20261101_o/budget_full/summary.json
+远端：results/gpt_20261101_o/budget_full/summary.json
+SHA256：8697e44657a7ca91f0a28c45d30806215fb63ec262e4e478d4e6ce9438b5aa84
+无新test CSV、无推荐提交。
+
+O3b 全量固定更新预算：align_lr | TRAINING_AND_COMPLETE_FUSION_EVALUATION_FINISHED | HOLD_CLOSED_FIXED_RECIPE
+配方：完整30344覆盖，固定4431尝试并对齐预注册LR参考
+作业：124998；正式训练次数：1
+完整融合：0.8212525319350197 -> 0.8200838594904785；delta=-0.0011686724445413078；等患者delta=-0.0012524589126324593；患者95CI=[-0.002749187552097664, 0.0008288903777207457]。
+附对照 align_lr_vs_prior_control：delta=-0.0006154968731387544；eq=-0.0013483466836924252；CI=[-0.002183803999626545, 0.0013727159602782068]。
+关闭理由：完整融合低于原及O1新BCE；等患者负、患者CI跨零。关闭固定预算/LR方案，不扫。
+证据：D:/Matchs/ncccu/gpt_delivery_20261101_o/results/gpt_20261101_o/budget_full/summary.json
+远端：results/gpt_20261101_o/budget_full/summary.json
+SHA256：8697e44657a7ca91f0a28c45d30806215fb63ec262e4e478d4e6ce9438b5aa84
+无新test CSV、无推荐提交。
+
+O4 c8 vs其余9类 PCGrad | TRAINING_AND_COMPLETE_FUSION_EVALUATION_FINISHED | HOLD_CLOSED_FIXED_RECIPE
+配方：k04双反向；仅共享骨干冲突时对称投影；SplitBCE匹配对照；各三折
+作业：125008；正式训练次数：6
+完整融合：0.8047248188719781 -> 0.8047749253350887；delta=5.010646311054412e-05；等患者delta=-0.00014279311581810727；患者95CI=[-0.0001865066669396902, 0.00030892785390034254]。
+三折delta：[0.00020543663745198337, 0.00010610526532683906, -0.0001612225134473011]
+附对照 split_bce_vs_H：delta=0.00015700098245596816；eq=3.739656962420401e-05；CI=[-2.23845046975891e-05, 0.0003518528980645237]。
+附对照 pcgrad_vs_split_bce：delta=-0.00010689451934542404；eq=-0.0001801896854423113；CI=[-0.0003540623397947404, 0.00015345036634361749]。
+关闭理由：delta低于.001、有负折、等患者负、CI跨零，且低于匹配SplitBCE；不做全量，不扫分组/强度/LR。
+证据：D:/Matchs/ncccu/gpt_delivery_20261101_o/results/gpt_20261101_o/pcgrad/evaluation/summary.json
+远端：results/gpt_20261101_o/pcgrad/evaluation/summary.json
+SHA256：756a5673aaf47c24d18b81867bdbad03186fb756cf565eb71c00c56ea3710d33
+无新test CSV、无推荐提交。
+
+O5 关闭随机深度 | TRAINING_AND_COMPLETE_FUSION_EVALUATION_FINISHED | HOLD_CLOSED_FIXED_RECIPE
+配方：仅k04全部36层StochasticDepth.p=0；原其它训练项与固定epoch7保持
+作业：125055（测速准入未训练），125103（唯一有效重试完成）；正式训练次数：3
+完整融合：0.8047248188719781 -> 0.8036785209714475；delta=-0.0010462979005305684；等患者delta=-0.0008546114537821836；患者95CI=[-0.0015843162268598333, -0.0004377283870932781]。
+三折delta：[-0.0008639817671443062, -0.0008639583744045609, -0.001410953560042616]
+关闭理由：三折全负、等患者负、患者CI完全负；不全量、不扫非零概率。旧125055是测速诊断循环混入造成NOT_TRAINED，不是训练收益证据。
+证据：D:/Matchs/ncccu/gpt_delivery_20261101_o/results/gpt_20261101_o/depth_off/evaluation/summary.json
+远端：results/gpt_20261101_o/depth_off/evaluation/summary.json
+SHA256：940f88d2bb833435532be3fbc66d761dfa69c375265822104d62771526ee5ced
+无新test CSV、无推荐提交。
+
+P1 Manifold Mixup | TRAINING_AND_COMPLETE_FUSION_EVALUATION_FINISHED | HOLD_CLOSED_FIXED_RECIPE
+配方：k04 features.5固定alpha2/p.5；独立RNG；identity与manifold各三折
+作业：125240；正式训练次数：6
+完整融合：0.8047248188719781 -> 0.805018718073487；delta=0.000293899201508907；等患者delta=0.0003242653633633852；患者95CI=[-6.948428149541384e-05, 0.0006955352840939257]。
+三折delta：[0.0002833590858188906, -0.00019969986167289733, 0.0007980383803807278]
+附对照 identity_vs_H：delta=0.0；eq=0.0；CI=[0.0, 0.0]。
+附对照 manifold_vs_identity：delta=0.000293899201508907；eq=0.0003242653633633852；CI=[-6.948428149541384e-05, 0.0006955352840939257]。
+关闭理由：delta低于.001、有负折、CI跨零；identity完整融合等H。固定方案关闭，无全量或alpha/p/layer/LR扫描。
+证据：D:/Matchs/ncccu/gpt_work_20261101_p/evidence/P_FINAL_HANDOFF/results/gpt_20261101_p/manifold/evaluation/summary.json
+远端：results/gpt_20261101_p/manifold/evaluation/summary.json
+SHA256：68803fae2d6b33753fa20991acd34557f1bfbedd54ea5688de939db12dead0a3
+无新test CSV、无推荐提交。
+
+P2 梯度中心化 | TRAINING_AND_COMPLETE_FUSION_EVALUATION_FINISHED | HOLD_CLOSED_FIXED_RECIPE
+配方：k04 Conv/Linear含head weight梯度按输出单元减均值，AMP unscale后/global clip前
+作业：125314；正式训练次数：3
+完整融合：0.8047248188719781 -> 0.8043706403338735；delta=-0.0003541785381045992；等患者delta=-0.000398481957202379；患者95CI=[-0.0007456700943192241, 7.783332210608086e-06]。
+三折delta：[-0.0002518348120581493, -0.000424871615511746, -0.0003858291867437913]
+关闭理由：三折全负、等患者负、CI跨零；不做全量、不扫层/强度/LR。
+证据：D:/Matchs/ncccu/gpt_work_20261101_p/evidence/P_FINAL_HANDOFF/results/gpt_20261101_p/gradient_centralization/evaluation/summary.json
+远端：results/gpt_20261101_p/gradient_centralization/evaluation/summary.json
+SHA256：7619ed2a5b16cdd579b293961c8297bdbbf8f40e4e71c332269fb4b54f530448
+无新test CSV、无推荐提交。
+
+P3 通道特征自挑战 | TRAINING_AND_COMPLETE_FUSION_EVALUATION_FINISHED | HOLD_CLOSED_FIXED_RECIPE
+配方：k04 avgpool后/LayerNorm前，固定通道与样本各1/3；单骨干forward，多标签置信度改编
+作业：125348；正式训练次数：3
+完整融合：0.8047248188719781 -> 0.8048492427237308；delta=0.00012442385175270854；等患者delta=-0.00016141662719049155；患者95CI=[-0.00017142485967168973, 0.0004333490265022948]。
+三折delta：[-0.0001337131194618646, 0.0002804879669803251, 0.00022649670773977615]
+关闭理由：delta低于.001、有负折、等患者负、CI跨零；不全量，不扫比例/层/梯度定义/LR。
+证据：D:/Matchs/ncccu/gpt_work_20261101_p/evidence/P_FINAL_HANDOFF/results/gpt_20261101_p/self_challenge/evaluation/summary.json
+远端：results/gpt_20261101_p/self_challenge/evaluation/summary.json
+SHA256：1482a44779ce8cc8b9176d0a69e2c76edce4fc1f752f3d8c3589fb8a4fc29c65
+无新test CSV、无推荐提交。
+
+P4 骨干AGC | TRAINING_AND_COMPLETE_FUSION_EVALUATION_FINISHED | HOLD_CLOSED_FIXED_RECIPE
+配方：k04仅112骨干weight，lambda.01/eps.001单元梯度裁剪，head排除，原global clip5保留
+作业：125413；正式训练次数：3
+完整融合：0.8047248188719781 -> 0.8040392823570844；delta=-0.0006855365148936698；等患者delta=-0.0004465986375742359；患者95CI=[-0.0011071204624705643, -0.00025235627101500175]。
+三折delta：[-0.0009149319280861157, -0.000743013845858842, -0.0003986637707358298]
+关闭理由：三折全负、等患者负且患者CI完全负；固定配方关闭，无全量或lambda/层/LR扫描。
+证据：D:/Matchs/ncccu/gpt_work_20261101_p/evidence/P_FINAL_HANDOFF/results/gpt_20261101_p/adaptive_clipping/evaluation/summary.json
+远端：results/gpt_20261101_p/adaptive_clipping/evaluation/summary.json
+SHA256：ed58dacfb98eb6aaa299165ed78c0b48652abde4790187d7b5c5dd7e56c82247
+无新test CSV、无推荐提交。
+
+二、Q完整筛选及当前交付（1703及两份实际父ZIP已独立核验）
+
+Q1 w02训练先验标签平滑.05 | FULL_TRAINING_AND_COMPLETE_OFFICIAL_VALID_FUSION_FINISHED
+固定范围：ConvNeXt-base seed7/grouped+hflip；原10轮LR schedule固定epoch6；q=.95y+.05pi，pi仅train图级硬标签；原auto pos_weight保持
+已观测状态：125623完整四臂已结束；LS官方valid宏平均对原/控制均小幅正，但两个eq为负、两个患者CI跨零，原OOF政策不准入。保留为弱探索候选，不称稳健提分。 根代理17:08报告actual raw/6dp已完成，两者实际eq均负；不得沿用cached eq符号。
+完整融合vs_original：0.8212525319350197->0.8219377570073061；delta=0.000685225072286344；eq=-0.00012990253659658224；CI=[-0.0004314289141516803, 0.0017809253347979034]。
+完整融合vs_control：0.8213710849823238->0.8219377570073061；delta=0.0005666720249823731；eq=-0.00015450566234682662；CI=[-0.0004543828190454002, 0.001628512727323862]。
+actual6dp后续实查（待下载hash）：{"delta": 0.0007358352046419215, "equal_patient_delta": -6.976622114044373e-05, "patient_ci95": [-0.0003589290292683933, 0.0018190283350992635], "source": "Root actual125679 COMPLETE at17:08; awaiting downloaded exactsummary/hash"}
+仍需：不能放宽原OOF准入；若作为用户授权探索备选，明确eq负与CI跨零；必须原图/FP16/int8/6dp/体积/延迟/独立test CSV重新验证
+来源：D:/Matchs/ncccu/gpt_work_20261101_q/ROUND_Q_PROTOCOL_CN.txt | SHA256 e9ee4453a9048757d9d33bd3a3231d658623c13f6fd2374e0fdc68fbff7880bc
+来源：D:/Matchs/ncccu/gpt_work_20261101_q/RESEARCH_CANDIDATES_CN.txt | SHA256 2c434c8131a18fbd0dbb711e0d14fae0d468c801c32206373d0a1d1b4dacc2ae
+来源：D:/Matchs/ncccu/gpt_work_20261101_q/evidence/Q_PHASE_1657/results/gpt_20261101_q/CONTINUATION_STATE.txt | SHA256 33433666dbf427eafe9f07f7d863bab9c94b3c2df397c5a4d7fd0a5d09d748cc
+来源：D:/Matchs/ncccu/gpt_work_20261101_q/Q_PHASE_1627_INDEPENDENT_AUDIT_CN.txt | SHA256 dc7ac15ef9db6a904b7e2e4358778d058e5ae1008bdee408790847be39320056
+来源：D:/Matchs/ncccu/gpt_work_20261101_q/evidence/Q_PHASE_1657/results/gpt_20261101_q/full_screen/summary.json | SHA256 20925edfcb0ea524b3789f17c3b35456c0a4d8da92214d9411a66f99aa50ca9b
+
+Qw02control w02原BCE匹配重训探索备选 | FULL_TRAINING_AND_COMPLETE_OFFICIAL_VALID_FUSION_FINISHED
+固定范围：保持原w02 BCE配方，原ImageNet/seed7/grouped+hflip/epoch6，替换原七成员中的w02
+已观测状态：完整融合小幅正、eq小幅非负、患者CI跨零；可以评估为低干预探索备选，但不是LS收益或已证明线上增益。 根代理17:08报告actual raw/6dp已完成，两者实际eq均负；不得沿用cached eq符号。
+完整融合vs_original：0.8212525319350197->0.8213710849823238；delta=0.00011855304730397087；eq=2.460312575024437e-05；CI=[-0.00015540707686962502, 0.0004067447479042715]。
+actual6dp后续实查（待下载hash）：{"delta": 0.0001023316640723193, "equal_patient_delta": -9.008225039708328e-06, "patient_ci95": [-0.00017758926362594963, 0.000386829738058323], "source": "Root actual125679 COMPLETE at17:08; awaiting downloaded exactsummary/hash"}
+仍需：原图/量化/6dp/实际模型总文件和延迟；独立CSV重现；不能据微小正差保证超过77.71
+来源：D:/Matchs/ncccu/gpt_work_20261101_q/evidence/Q_PHASE_1657/results/gpt_20261101_q/full_screen/summary.json | SHA256 20925edfcb0ea524b3789f17c3b35456c0a4d8da92214d9411a66f99aa50ca9b
+
+Q2 g04 Lion固定配方 | FULL_TRAINING_AND_COMPLETE_OFFICIAL_VALID_FUSION_FINISHED
+固定范围：DenseNet201 seed42；原10轮LR schedule固定epoch4；Lion beta(.9,.99)，全LR曲线÷3、非零WD×3
+已观测状态：125623完整结束；Lion低于原及新匹配control，eq均负、CI跨零；不优先提交。
+完整融合vs_original：0.8212525319350197->0.8175532528592496；delta=-0.003699279075770068；eq=-0.0027767445417517743；CI=[-0.006715603809078068, 0.00024962147124106136]。
+完整融合vs_control：0.8194381672080709->0.8175532528592496；delta=-0.001884914348821254；eq=-0.00038795734647903977；CI=[-0.004467309409912426, 0.0009666864690128915]。
+仍需：保存负面结果；不因单类正值选择Lion，不扫LR/WD
+来源：D:/Matchs/ncccu/gpt_work_20261101_q/ROUND_Q_PROTOCOL_CN.txt | SHA256 e9ee4453a9048757d9d33bd3a3231d658623c13f6fd2374e0fdc68fbff7880bc
+来源：D:/Matchs/ncccu/gpt_work_20261101_q/evidence/Q_PHASE_1657/results/gpt_20261101_q/CONTINUATION_STATE.txt | SHA256 33433666dbf427eafe9f07f7d863bab9c94b3c2df397c5a4d7fd0a5d09d748cc
+来源：D:/Matchs/ncccu/gpt_work_20261101_q/RESEARCH_CANDIDATES_CN.txt | SHA256 2c434c8131a18fbd0dbb711e0d14fae0d468c801c32206373d0a1d1b4dacc2ae
+来源：D:/Matchs/ncccu/gpt_work_20261101_q/evidence/Q_PHASE_1657/results/gpt_20261101_q/full_screen/summary.json | SHA256 20925edfcb0ea524b3789f17c3b35456c0a4d8da92214d9411a66f99aa50ca9b
+
+Qjoint 固定w02 LS+g04 Lion同时替换 | PREREGISTERED_COMPLETE_FUSION_EVALUATION_FINISHED_NO_EXTRA_TRAINING
+固定范围：仅两个独立训练权重同时置入原77.71逐类表；另有w02control+g04control匹配jointcontrol；不组合训练干预、不扫系数
+已观测状态：预注册联合完整融合已完成，对原及jointcontrol均负、eq均负；无额外训练，不能把单臂delta相加。
+完整融合vs_original：0.8212525319350197->0.8182360777795887；delta=-0.003016454155430981；eq=-0.002626609850565842；CI=[-0.006312595585829177, 0.001314182166797893]。
+完整融合vs_control：0.8194515309741466->0.8182360777795887；delta=-0.0012154531945577029；eq=-0.00025392998806245126；CI=[-0.004150350317424057, 0.0019048144886911703]。
+仍需：保存完整结果；不改成员表或扫系数挽救
+来源：D:/Matchs/ncccu/gpt_work_20261101_q/ROUND_Q_PROTOCOL_CN.txt | SHA256 e9ee4453a9048757d9d33bd3a3231d658623c13f6fd2374e0fdc68fbff7880bc
+来源：D:/Matchs/ncccu/gpt_work_20261101_q/tests/gpt_q_full_run.py | SHA256 57530bb6d1c2891135989b60c680b2381492c805bc9c2a9a734bb0ca53f515b9
+来源：D:/Matchs/ncccu/gpt_work_20261101_q/evidence/Q_PHASE_1657/results/gpt_20261101_q/full_screen/summary.json | SHA256 20925edfcb0ea524b3789f17c3b35456c0a4d8da92214d9411a66f99aa50ca9b
+
+Q3 TRAIN先验启发study分数逆映射 | EVALUATION_ONLY_COMPLETE_NO_TRAINING_NO_FORWARD
+固定范围：原7；当前官方TRAIN图级neg/max(pos,1)→float32 cap20，H各fold TRAIN单独计算；studymean后逐成员f=p/[p+w(1-p)]，原表融合；内部64/最终32
+已观测状态：125666 COMPLETE；full和OOF均负、eq均负；固定方向关闭，不做原图部署/位置/系数/dtype扫描。
+完整融合full：0.8212525319350197->0.8208767118219468；delta=-0.0003758201130729222；eq=-0.0015208134167170816；CI=[-0.0024110582784475356, 0.0014043183785341917]。
+完整融合oof：meanfold 0.8047248188719781->0.8046030124796447；delta=-0.00012180639233339008；eq=-0.00047028702036000514；folds=[5.1499543729627284e-05, 0.00046920632699465337, -0.0008861250477244509]；CI=[-0.0004950113475219326, 0.00021396424213772166]。
+仍需：保存负面完整评价与来源；独立部署预备保持未执行
+来源：D:/Matchs/ncccu/gpt_work_20261101_q/Q_UNWEIGHT_SUBMISSION.json | SHA256 0fb15204ef125bd886600964ddd9e44696aba7d1649b56258481a4509bc3b556
+来源：D:/Matchs/ncccu/gpt_work_20261101_q/ROUND_Q_UNWEIGHT_PROTOCOL_CN.txt | SHA256 430f81de9771865c627b8bb8b254628f6476deef1e851afe3c28c633764eab20
+来源：D:/Matchs/ncccu/gpt_work_20261101_q/Q_POS_WEIGHT_RECOVERY_AUDIT_CN.txt | SHA256 59151c5d9c378eef3a55511981a51f4863e37b56aeeb74898047818ea3deec76
+来源：D:/Matchs/ncccu/gpt_work_20261101_q/evidence/Q_PHASE_1703/results/gpt_20261101_q/train_prior_inverse/summary.json | SHA256 9624c2cf62cb52213f6007be5982d599307326c7e70b960ec8b05dce5a0b54d4
+
+Qruntime 单次D2H/CUDA Graph固定运行时 | RUNTIME_NUMERICAL_AND_SPEED_PROBE_COMPLETE
+固定范围：不变7权重/精度/forward/原表；仅延迟7次D2H为一次或batch1固定GPU图重放；选完整位级一致且>=5%实测加速臂
+已观测状态：125646 COMPLETE；旧7完整1422原图位级/CSV/RNG通过；deferred无加速，cuda_graph唯一eligible；5090 mean110.7916→63.5761ms，T4未实测。
+运行时结果：{"means_ms": {"original": 110.79161737735072, "deferred_d2h": 111.23623880868155, "cuda_graph": 63.5761129235228}, "eligible_modes": ["cuda_graph"], "T4_compliance_proven": false, "accuracy_delta": 0}
+仍需：每个真实新候选独立graph位级/test CSV/实际速度复核；5090加速仍非T4<=100ms认证
+来源：D:/Matchs/ncccu/gpt_work_20261101_q/Q_RUNTIME_SUBMISSION.json | SHA256 46b1b738c028a3e108e0250d534f9f3e4248a37677ebfb965989a2ba5a2406de
+来源：D:/Matchs/ncccu/gpt_work_20261101_q/Q_RUNTIME_PROBE_PREPARATION_CN.txt | SHA256 513a677fbe7c00445e24563ca6d806efd0e95e2294a5014f48f05450aa046d41
+来源：D:/Matchs/ncccu/gpt_work_20261101_q/Q_RUNTIME_DELIVERY_PREPARATION_CN.txt | SHA256 92cba7caa700efd0ff1e64ec9f8b1b089739469080340e2a3ad886938b2c440c
+来源：D:/Matchs/ncccu/gpt_work_20261101_q/evidence/Q_PHASE_1703/results/gpt_20261101_q/runtime_probe_1/SUMMARY.json | SHA256 0cd1d9ca4ca3e12d05de133c75707a1b4ccfb8dd3b0ab7187fcbca2273fe4733
+
+QOOF Q患者三折一致性确认预备 | PREPARATION_ONLY_NOT_EXECUTED_FULL_GATE_FAILED
+固定范围：仅w02/prior_ls或g04/lion固定H对应配方；H原fold norm、train-only prior与原epoch；不从full权重续训
+已观测状态：四臂full完整结果已审：LS两个eq负，Lion总体负；已注册两机制均未达原OOF准入，无OOF作业，不改门槛。
+尚无该阶段完整收益；不把准备/运行时优化当准确率增益。
+仍需：保持未执行；保存准入失败原因，不把准备当三折完成
+来源：D:/Matchs/ncccu/gpt_work_20261101_q/Q_OOF_PREPARATION_CN.txt | SHA256 eb9a9c5e180ceab824d1f7749d8d2361dc4f28ad44489558101e681e1f48afb9
+来源：D:/Matchs/ncccu/gpt_work_20261101_q/evidence/Q_PHASE_1657/results/gpt_20261101_q/full_screen/summary.json | SHA256 20925edfcb0ea524b3789f17c3b35456c0a4d8da92214d9411a66f99aa50ca9b
+
+Qdeploy 两份原runtime父候选已完成与本地核验 | TWO_PARENT_RELEASES_COMPLETE_LOCALLY_HASH_AUDITED
+固定范围：固定7成员/原表，w02导出rowwise int8并隔离FP16诊断，raw valid/test、独立CSV字节复现、体积与速度审查
+已观测状态：125689实际release17:25:55完成；两个ZIP已UI下载并独立全entry CRC/SHA/18条manifest/原77.71表/实际CSV/来源链核验。两CSV行键完全相同但9861概率行不同。control仍为备选，等待Q4；graph派生未完成。
+尚无该阶段完整收益；不把准备/运行时优化当准确率增益。
+仍需：选择完整融合证据最有理由的两份不同候选；精确checkpoint端点w02 epoch06/g04 epoch04，best.pth不是固定端点；<=500000000实际解压总字节、1414study×10行、固定6dp/CRLF/SHA；T4<=100ms仍未实测；不能标合规已证
+来源：D:/Matchs/ncccu/gpt_work_20261101_q/DELIVERY_PLAN_CN.txt | SHA256 52c0ffd7262871607c559199698842e4d7593d3d287b272eec327d702fa79ed1
+来源：D:/Matchs/ncccu/gpt_work_20261101_q/DELIVERY_INDEPENDENT_REVIEW_CN.txt | SHA256 3efdfb784d25549cd036105b004c5f93601f9996f1a699277bf6e3a43711343a
+来源：D:/Matchs/ncccu/gpt_work_20261101_q/Q_RUNTIME_DELIVERY_PREPARATION_CN.txt | SHA256 92cba7caa700efd0ff1e64ec9f8b1b089739469080340e2a3ad886938b2c440c
+来源：D:/Matchs/ncccu/gpt_work_20261101_q/evidence/Q_PHASE_1703/results/gpt_20261101_q/deploy_v1/PREPARED.json | SHA256 c7a04a55ecaab23229cb81676d74db611a37fced2232361e9fc18b73562b5982
+
+Q4 w02固定classifier输入私有Dropout | UNIQUE_JOB_SUBMITTED_RESULT_PENDING_ROOT_REPORTED
+固定范围：原BCE w02 control完整30344/seed7/grouped+hflip/原10schedule固定epoch6；仅classifier.2前B1024 inverted Dropoutp.2，private CUDA seed20261101；eval恒等，无LS组合
+已观测状态：主控报告唯一125695已提交，完整结果待定；本地尚未下载本作业正式单测/smoke/训练结果，不写成已通过或提分。
+尚无该阶段完整收益；不把准备/运行时优化当准确率增益。
+仍需：Slurm单测和batch32真实smoke/保守时间准入；完整full对原+既有匹配control融合、初始/顺序/患者/成功步/私有mask审计；双delta>0eq>=0才有后续OOF准入；原delta>=.001且双CIlo>0才strong探索标签；训练full截止18:15，计算19:35，保留交付时间；不扫描p/层/seed
+来源：D:/Matchs/ncccu/gpt_work_20261101_q/tests/gpt_q4_policy.py | SHA256 02271d3237059d774381d71be0091cf1df3406c1b0c944007641d8ae567fa30a
+来源：D:/Matchs/ncccu/gpt_work_20261101_q/tests/test_gpt_q4_mechanism.py | SHA256 0cfc5baca748d7409630d80e226d00c23a579c9227b7893b314b5e263ea91082
+
+三、已研究但未执行的其余方向
+
+R_ZLPR ZLPR/FZLPR固定多标签损失 | RESEARCH_ONLY_NOT_IMPLEMENTED
+未优先/未执行理由：目标是同图跨类排序，与每类跨图AUROC不完全一致；已有胸片原研究ZLPR .7921低于BCE .7936；FZLPR总体优势主要由Hernia贡献，剔除该类近似delta负。多标签耦合和loss尺度同时变，不为赶进度直接搬tau或扫温度。
+一手来源：https://arxiv.org/abs/2208.02955
+一手来源：https://pmc.ncbi.nlm.nih.gov/articles/PMC12189069/
+
+R_DBFOCAL Distribution-Balanced Focal | RESEARCH_ONLY_NOT_IMPLEMENTED
+未优先/未执行理由：官方rebalance对全零标签repeat_rate=0需要明确语义；原配方还含class-aware采样，直接搬loss不是原复现。儿科胸片原研究DB .665低于weightedBCE .670，修改正常片处理后才.683；当前缺适配验证。
+一手来源：https://www.ecva.net/papers/eccv_2020/papers_ECCV/papers/123490154.pdf
+一手来源：https://raw.githubusercontent.com/wutong16/DistributionBalancedLoss/master/mllt/models/losses/resample_loss.py
+一手来源：https://www.medrxiv.org/content/10.1101/2021.08.12.21261954v1.full.pdf
+
+R_DRLOSS Distributionally robust/class-wise ranking loss | RESEARCH_ONLY_NOT_IMPLEMENTED
+未优先/未执行理由：VOC/COCO证据、SGD/采样和类别数与本项目不同；batch32稀有类常无正例，又贴近已关闭AUC方向；不把改名当新收益。
+一手来源：https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/04926.pdf
+
+R_QUALITY_VOTE Learning quality labels / learning-to-vote | RESEARCH_ONLY_NOT_IMPLEMENTED
+未优先/未执行理由：需要多个标注来源或额外meta-gradient；当前没有可信多个真值，模型自身预测不是独立标注。
+一手来源：https://openaccess.thecvf.com/content/WACV2024/html/Wang_Learning_Quality_Labels_for_Robust_Image_Classification_WACV_2024_paper.html
+
+R_VIEW_ADV AP/PA标签条件梯度反转 | METADATA_AND_LITERATURE_REVIEW_ONLY_NO_TRAINING
+未优先/未执行理由：P1预注册记录：train已知正位AP占比12152/(12152+7604)，valid584/(584+364)，近似一致；原研究macro84.57→83.66，主要是体位公平性改善，缺整体AUC优先依据。此处不补造未保存的URL。
+本地依据：D:/Matchs/ncccu/gpt_work_20261101_p/ROUND_P1_PROTOCOL_CN.txt
+
+R_TRANSFER Q固定机制跨架构迁移 | CONDITIONAL_RESEARCH_PATH_NOT_IMPLEMENTED_OR_RUN
+未优先/未执行理由：首批全量已完成：LS等患者负且CI跨零，Lion与joint负；没有足够一致正证据支持继续跨架构迁移。不把迁移当已执行或允许扫参。
+本地依据：D:/Matchs/ncccu/gpt_work_20261101_q/ROUND_Q_PROTOCOL_CN.txt
+
+R_CALIBRATION_SWEEPS 温度、偏置、rank/几何/RMS或逐类成员权重扫描 | NOT_SELECTED_CLOSED_OR_UNAUTHORIZED_SWEEP
+未优先/未执行理由：最终融合后同类单调变换不能改善AUC；成员级变换虽可改融合排序但需独立预注册。本轮只保留Q3的单一TRAIN公式，不扫温度/位置/权重，避免重复valid选择偏差。
+一手来源：https://arxiv.org/abs/2205.04613
+
+R_REOPEN_CLOSED 外部基础模型、空间头、标签图、SAM、权重汤、BN策略、像素混合等旧方向 | HISTORICAL_CLOSED_OR_OUTSIDE_TIME_DEPLOYMENT_BUDGET
+未优先/未执行理由：不重复H/I/J/K/L/M/N以及AUC/裁剪/空间头/SAM/BN恢复冻结/pixelMixup等已关闭固定配方，不以新名称绕过历史；外部大模型还受训练时间、实际<=500MB与T4延迟限制。这里只汇总方向，不捏造未逐项读取的数值。
+本地依据：D:/Matchs/ncccu/gpt_work_20261101_q/STRATEGY_AUDIT_CN.txt
+
+四、最终交接更新规则
+1. 仅用完整full_screen/summary.json+FINISHED SHA更新Q1/Q2/Qjoint；control重训也可列为探索候选，但不能把control差异归因LS/Lion。不得用partial_reports填最终结论。
+2. Q3只完整full+H评价后更新，保留旧w历史缺口；纯推导/单测/成员AUC恒等不构成融合增益。实际CSV固定6dp可能新增ties，原图交付需审查。
+3. runtime只填位级复现和速度；即使成功仍与父方案相同CSV，不可充当用户要求的第二种准确率候选。
+4. 每个候选写真实相对原/匹配control完整fusion delta、eq、CI、OOF完整性、原图/量化/CSV/体积/延迟以及未过事项。弱证据可标探索，不可标已突破。
+5. 原始O/P报告不修改。Q最终summary、CSV、归档与Git SHA由root真实结果补入；本台账仅新建文档与JSON。
+
+详细机器可读数值与各来源SHA：Q_DIRECTION_LEDGER.json。
+
+四、17:25父包下载后的独立核验补充
+q_prior_ls：ZIP D:\Matchs\ncccu\gpt_delivery_20261101_q\original_runtime\DEPLOY_q_prior_ls.zip
+ZIP SHA c8ebae587c6176d5ad44529270d9821ef398b2e3d766e2cd61740448836ccc9d；CSV SHA 70148f50b9094fe9d7f99d219995028fa3d0286ff1dcdfb065703ba83e37390d；manifest SHA 6b6b5415369f90c25be87825bb426135af7faac1e038a5b4087f04c7c99efdc9。
+7份.pth合计420520058B；model目录含配置420523437B；完整ZIP解压421182037B。原runtime5090均时106.41751791040105ms，T4未证。
+q_control_backup：ZIP D:\Matchs\ncccu\gpt_delivery_20261101_q\original_runtime\DEPLOY_q_control_backup.zip
+ZIP SHA d43b08c3d631a7728d7a50336417d4346a78a9b3b02ba58e8d9798f409fa2438；CSV SHA fb74c4f086137cd40977078712a6e58c0aebb856f26b7ea4a8321c6ee88065c8；manifest SHA f7a3ef7378d17722b4f2cf7bf3ed8d74ca6fae15300b0d55f6575062900a253c。
+7份.pth合计420520058B；model目录含配置420523461B；完整ZIP解压421182120B。原runtime5090均时111.33320807789764ms，T4未证。
+两CSV均1414study/14140行/136患者、固定6dp、有限[0,1]、每study类别1..10齐全，rowkey同一顺序；9861行概率不同，最大差.087728。独立原图byteproof来自实际包manifest，当前本地静态核验没有重跑GPU。原runtime父包保留，不把旧7的graph速度直接继承给这些新权重。最终第二方案待Q4完整证据。

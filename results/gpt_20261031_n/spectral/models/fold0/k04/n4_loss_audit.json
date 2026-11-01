@@ -1,0 +1,9 @@
+{
+  "coefficient": 0.01,
+  "formula": "BCE(pos_weight=auto) + lambda/2 * mean(logits.float()**2)",
+  "first_bce": 1.1831936836242676,
+  "first_penalty": 0.00048719480400905013,
+  "logit_rms": 0.3121521472930908,
+  "original_weight_decay_retained": 0.0001,
+  "no_additional_rng": true
+}

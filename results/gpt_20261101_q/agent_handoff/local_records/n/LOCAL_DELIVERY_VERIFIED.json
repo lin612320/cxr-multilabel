@@ -1,0 +1,11 @@
+{
+  "package": "D:\\Matchs\\ncccu\\gpt_work_20261031_n\\ROUND_N_HANDOFF_20261101.zip",
+  "sha256": "34274e19547bf607aa3cc43e41f4d315cc049a86c0f747ebb47526353d3ca081",
+  "bytes": 185797,
+  "verified_files": 111,
+  "result_commit": "fbd92ef9fc603b04ab758ad470c33e262b946728",
+  "delivery_commit": "651c681f210ec995a3c2d3cea537b369cd1fd001",
+  "decision": "HOLD",
+  "new_candidate": false,
+  "queue_empty_checked_at": "2026-11-01T00:03:47.655316"
+}

@@ -1,0 +1,15 @@
+{
+  "member": "k04_convnext_s_320_e25_s42_full",
+  "short": "k04",
+  "fold": 2,
+  "checkpoint": "results/gpt_20261031_n/anchor/models/fold2/k04/epoch_07.pth",
+  "checkpoint_sha256": "9ae827389ffee7bc47702aa3cb6276487806368c0d33215bd150f1a01f7931de",
+  "prediction_sha256": "fadf9e3b6579ca1ffb1d4fc7232fc2220b6c59599f066bf82c64ba9a76150aad",
+  "config_sha256": "dce513562c662b17c62b5188649d2ecd53c50e3f24839fe73cd903f9ab5e97fe",
+  "initial_state_sha256": "62ea705b8913f429f7820f017dbb33f03888cbf79d7c9f7c9532a5f546e12954",
+  "order_sha256": "a0e83f4d7f3045f2952bd634257cc0c451240ef6aae37d6f1eafd2ef57781aff",
+  "train_images": 20274,
+  "minutes": 8.623212357362112,
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "job": "124389"
+}

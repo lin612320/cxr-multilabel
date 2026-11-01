@@ -1,0 +1,7 @@
+备用机制研究记录，2026-11-01 14:24 CST。仅研究，没有选定、实现、预注册或提交新训练；P3仍优先。
+历史实际tracked git grep（tests/experiments/results/src）：Lion/symbolic discovery零命中；ZLPR/zero bounded log sum/multilabel_categorical_crossentropy零命中；label smoothing两条，为P2讨论和O4禁止配置，没有已训练证据。
+Lion作者实现：https://github.com/google/automl/blob/master/lion/README.md ，NeurIPS2023论文https://arxiv.org/abs/2302.06675 。符号更新只保留动量，作者建议LR缩为AdamW的1/3至1/10，同时weight_decay按反比例增加，并同比例改初始/峰值/终点LR。论文偏好更大批量，小批量实验下限64，不能当成本项目batch32效果证据。若未来选择，必须预注册一套paper-informed映射并承认同时改变优化器及对应LR/WD，不能称完全隔离的单因素；当前不实施。
+ZLPR原文https://arxiv.org/pdf/2208.02955 公式为每图log(1+sum_positive exp(-s))+log(1+sum_negative exp(s))，能处理全零标签，耦合同图不同标签，区别于先前跨图每类别AUC目标；不等于已经证明适合本项目原七融合。
+胸片后续原始研究：https://pmc.ncbi.nlm.nih.gov/articles/PMC12189069/ （Hanif等2025，doi10.3390/bioengineering12060593）。FZLPR把logits除tau，论文固定结果tau=.2。Table2测试平均BCE .7936、ZLPR .7921、FZLPR .8045；Hernia分别.7276/.7406/.8911。由表中数值可见FZLPR平均优势主要来自Hernia；用已四舍五入的总体均值推算排除Hernia后的delta约-.00084，因此不能只拿总体正增益宣称普遍适用。其DenseNet121自定义头、不同训练方案与本项目也不同。本轮暂不优先原始ZLPR或直接搬tau=.2，避免忽略负面证据。
+标签平滑没有数据噪声证据，当前优先级仍低；不可因为历史零命中就当成最有希望。
+下一步先等待P3完整三折七融合；如正面优先生产审核。如负面且时间足够，继续理由和历史审计后只选一个真正新固定机制。不得把本研究当完成或提分。

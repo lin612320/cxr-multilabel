@@ -1,0 +1,13 @@
+Round P3 预注册，2026-11-01 14:11 CST。计算guard15:35，15:45仅停止本轮自有剩余作业，16:00交接；资源GPU1CPU4mem16G。
+P2完整三折七成员delta-.0003541785381045992，三折全负，HOLD；不生产、不扫GC层/强度/LR。下一固定机制选择多标签通道特征自挑战。
+历史：2026-11-01 14:02:58 tracked git grep whole-token RSC / self.?challeng / representation.?self在tests/experiments/results/src零命中，history_rsc_exact.txt留证。旧空间头/裁剪/随机深度关闭/随机擦除不是此训练特征梯度遮蔽机制；本次不改结构、推理池化或任何原提交表。
+原始机制依据：Huang等ECCV2020，https://www.ecva.net/papers/eccv_2020/papers_ECCV/papers/123470120.pdf ，作者https://github.com/DeLightCMU/RSC 。其图像单标签研究按梯度遮蔽表征，并报告1/3特征与1/3样本设定；作者提示环境差异可造成波动。这仅支持机制假设，不是胸片或ConvNeXt提升保证。
+本次明确为多标签改编，不声称原论文精确复现。假设：暂时屏蔽当前判别依赖的部分通道，促使其余特征接受任务监督，可能补充原融合；并未证实当前错误由捷径引起。
+唯一固定干预：只k04，在原avgpool输出(B,768,1,1)、原classifier LayerNorm之前处理。每次原骨干仅前向一次，保留36层原随机深度。用detached FP32 pooled特征做原classifier探测；confidence定义为负的原auto pos_weight BCE逐图10类均值，覆盖全零/多阳性标签。autograd.grad只对detached pooled特征求导，不累积head或backbone参数梯度。按有符号confidence梯度稳定排序，每图遮蔽ceil(C/3)个通道。再以detached原分类头测量该遮蔽的confidence下降，在batch选top ceil(B/3)且下降严格>0的样本；无正下降/非有限探测的样本不遮蔽。其余样本保留全部通道。无缩放补偿、无额外RNG。真正优化仍原AMP前向分类头+原BCE(auto)；探测不增加损失项或二阶梯度。
+这里选择原LayerNorm之前，使梯度不是线性头固定权重而可依赖样本；不做空间梯度遮蔽，避免全局平均池化后的空间梯度平局。上述置信度/正下降筛选是多标签适配，须单独审计；不把mask探测下降当验证集收益。
+原ImageNet seed42、数据顺序、所有参数可训、batch32/320增强归一化、原AdamW/AMP/clip5/25轮schedule固定epoch7、患者三折、原77.71逐类7成员表不变。eval恒等，不添state_dict权重。只一套fraction/位置/score定义，不扫强度/位置/符号/LR。
+先唯一Slurm内单测及真实batch32 smoke，检查纯mask规则、全零/多标签、disabled探测前向/参数梯度与原生逐元素相同、探测不改全局RNG/state/参数grad、eval恒等、实际有限梯度及真实AMP inf跳步、一次骨干、无二阶梯度。正常循环5步预热+2组10步取慢组；正式3折估计和至少30分钟全量预留不越15:35，否则NOT_STARTED，不放宽时间门槛。
+对照复用已审计的P1identity/H21，依据disabled实际输出/梯度和RNG精确性；若disabled不精确则停止诊断，不能以新控制降低门槛。三折initial/order/images必须等H，患者零交集；source/config/heldout/checkpoint SHA、mask调用/样本/通道数量、探测有限性/实际confidence下降、真实optimizer成功/AMP跳步均记录；原H完整融合与P1identity单成员预测逐元素重现。
+只全部三折固定7成员融合是结果。全量必要门槛meanfold delta>=.001、三折全正、患者95CI下界>0、等患者>=0。多轮OOF/officialvalid反复探索，不换算线上分、不保证78；未过即HOLD，不扫参数。
+只有完整证据通过并审阅SHA/初始/顺序/患者后，才准备对应全30344原ImageNet初始化/原25schedule/fixedepoch7同配方；至少max(30,最大折分钟*1.6*1.1+15)且不越15:35。O1已有原生BCE仅对照，不用于初始化；需复核源/配置/ckpt及原预测，同设备原7/O1/P3全官方valid859study，原7必须逐元素再现N2，O1必须逐元素再现旧预测。对原delta>=.001/eq>=0/CI下界>0，且对O1delta>0/eq>=0/CI下界>0才继续部署审阅，正OOF不覆盖负全量。
+当前全量代码尚未准备或执行，无批准/全量作业/CSV。通过后仍需原图部署再现、实际总模型文件<=500MB、T4延迟风险/CSV结构SHA；5090不证明T4<=100ms。默认不读test、不提交，队长负责比赛提交。失败/半成品保留，代码tests入库push后执行。

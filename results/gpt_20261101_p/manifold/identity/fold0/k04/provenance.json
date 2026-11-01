@@ -1,0 +1,166 @@
+{
+  "run_id": "P_identity_k04_f0",
+  "git_commit": "c7b3975e116864e4a762af424d18b3c8113b62f4",
+  "seed": 42,
+  "env": {
+    "python": "3.12.3",
+    "platform": "Linux-6.8.0-53-generic-x86_64-with-glibc2.39",
+    "torch": "2.10.0+cu128",
+    "torchvision": "0.25.0+cu128",
+    "numpy": "2.5.4",
+    "pandas": "3.0.6",
+    "pyyaml": null,
+    "scikit-learn": null,
+    "PIL": "13.0.0",
+    "cuda_runtime": "12.8",
+    "gpu_name": "NVIDIA GeForce RTX 5090",
+    "gpu_count": 1
+  },
+  "config": {
+    "path": "/home/scc/pb24010438/projects/cxr-multilabel/tests/gpt_p_configs/identity_f0.json",
+    "sha256": "137ca43a3b11513f5ece5002e749821bb00b80c0fa7bf822a3bd7698a88a46d5"
+  },
+  "data_split": {
+    "path": "/home/scc/pb24010438/projects/cxr-multilabel/tests/gpt_oof3_20261029.json",
+    "sha256": "232805ca902431ded3756410f351fef03cbba78a0455da857a675df2fb824084",
+    "bytes": 833387,
+    "mtime": "2026-10-29T12:27:21Z"
+  },
+  "config_snapshot": {
+    "data_dir": "${CXR_DATA}",
+    "cache_dir": "${CXR_CACHE_320}",
+    "model": "convnext_small",
+    "pretrained": true,
+    "size": 320,
+    "epochs": 25,
+    "batch_size": 32,
+    "lr": 0.0001,
+    "head_lr_mult": 10.0,
+    "weight_decay": 0.0001,
+    "loss": "bce",
+    "pos_weight": "auto",
+    "warmup_epochs": 2,
+    "amp": true,
+    "seed": 42,
+    "fold": 0,
+    "valid_official": false,
+    "agg": "max",
+    "workers": 3,
+    "norm_mean": 0.4925987767386652,
+    "norm_std": 0.29365948591699464,
+    "save_all_epochs": true,
+    "h_stop_epoch": 7,
+    "h_patient_power": 0.0,
+    "p_recipe": "k04_features5_manifold_alpha2_p0.5_epoch7",
+    "p_mix": false
+  },
+  "started_at": "2026-11-01T04:55:54.393310Z",
+  "epoch_checkpoints": [
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261101_p/manifold/identity/fold0/k04/epoch_01.pth",
+      "sha256": "0fdfd8ee5f8439212ed5e6b03c13386f1f26b70744a4009f946d216d9b85c69f",
+      "bytes": 197960365,
+      "mtime": "2026-11-01T04:57:16Z",
+      "epoch": 1,
+      "val_macro_auc": 0.7494892593602503,
+      "val_macro_f1": 0.37067755810668296,
+      "train_loss": 1.0143451006889344,
+      "lr": 5.008e-05
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261101_p/manifold/identity/fold0/k04/epoch_02.pth",
+      "sha256": "fa772f2fd875ff3a3e15f27ec526128c0f582840d1beabf36740128939752a76",
+      "bytes": 197960365,
+      "mtime": "2026-11-01T04:58:08Z",
+      "epoch": 2,
+      "val_macro_auc": 0.7805587387269536,
+      "val_macro_f1": 0.3896655976500289,
+      "train_loss": 0.9310122623443603,
+      "lr": 0.0001
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261101_p/manifold/identity/fold0/k04/epoch_03.pth",
+      "sha256": "5a7f387cffb1d362b1bf57a3e6994703c9de16243da1a6991d8f588187a5b02e",
+      "bytes": 197960365,
+      "mtime": "2026-11-01T04:59:01Z",
+      "epoch": 3,
+      "val_macro_auc": 0.7919498019530019,
+      "val_macro_f1": 0.40110280235948875,
+      "train_loss": 0.8836499877929688,
+      "lr": 9.953429730181653e-05
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261101_p/manifold/identity/fold0/k04/epoch_04.pth",
+      "sha256": "0972683fe0e70e200fc235841b2abff42a6bb82f4d426ed944e787be996258f3",
+      "bytes": 197960365,
+      "mtime": "2026-11-01T04:59:52Z",
+      "epoch": 4,
+      "val_macro_auc": 0.7892619515738608,
+      "val_macro_f1": 0.41032046416541534,
+      "train_loss": 0.8420643689632415,
+      "lr": 9.814586436738998e-05
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261101_p/manifold/identity/fold0/k04/epoch_05.pth",
+      "sha256": "af66b7abf83278a909ef646c64b3af3fe7a6e3f0a35aeed2dadd2749f5d2c7da",
+      "bytes": 197960365,
+      "mtime": "2026-11-01T05:00:44Z",
+      "epoch": 5,
+      "val_macro_auc": 0.7951136852793117,
+      "val_macro_f1": 0.4068499379422099,
+      "train_loss": 0.7960046511650085,
+      "lr": 9.586056507527266e-05
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261101_p/manifold/identity/fold0/k04/epoch_06.pth",
+      "sha256": "dbdfa5bae477a2a09a5649e29b69429c24c0629b7e17d5af383f6d285bb6fd7a",
+      "bytes": 197960365,
+      "mtime": "2026-11-01T05:01:37Z",
+      "epoch": 6,
+      "val_macro_auc": 0.7913325424573163,
+      "val_macro_f1": 0.41497754449743934,
+      "train_loss": 0.7466852524280548,
+      "lr": 9.272097022732443e-05
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261101_p/manifold/identity/fold0/k04/epoch_07.pth",
+      "sha256": "756d1570e55a14945450cf8d5c8efe6cff4001ca4e6ce434b1d6f48b491cb63c",
+      "bytes": 197960365,
+      "mtime": "2026-11-01T05:02:29Z",
+      "epoch": 7,
+      "val_macro_auc": 0.7865160165084577,
+      "val_macro_f1": 0.42541713509246976,
+      "train_loss": 0.6808949404239655,
+      "lr": 8.8785564535221e-05
+    }
+  ],
+  "cache": {
+    "dir": "/home/scc/pb24010438/projects/cxr-cache/v1_320",
+    "size": 320,
+    "n": 33984,
+    "index": {
+      "path": "/home/scc/pb24010438/projects/cxr-cache/v1_320/index.json",
+      "sha256": "dd16b879846918d31c70aa227c70912725c82046c658022cacacc239392fba8e",
+      "bytes": 5489863,
+      "mtime": "2026-10-17T09:05:59Z"
+    },
+    "meta": {
+      "path": "/home/scc/pb24010438/projects/cxr-cache/v1_320/meta.json",
+      "sha256": "e97fe6196421ce142746a41d625be4a12df7ede4ba59cf929c4a7c7c6210f3fb",
+      "bytes": 482,
+      "mtime": "2026-10-17T09:05:59Z"
+    },
+    "note": "images.npy 未逐字节哈希（3~5GB）；其内容映射由 index.json 决定"
+  },
+  "finished_at": "2026-11-01T05:02:35.390347Z",
+  "minutes": 6.69,
+  "best": {
+    "path": "/home/scc/pb24010438/projects/cxr-multilabel/results/gpt_20261101_p/manifold/identity/fold0/k04/best.pth",
+    "sha256": "d008932c931d264659b3547057ec9d6df0592ef22eed0bb78c918bee5a950e4f",
+    "bytes": 197937013,
+    "mtime": "2026-11-01T05:00:44Z"
+  },
+  "n_epoch_checkpoints": 7,
+  "medical_pretrained_used": false,
+  "test_peek_used": false
+}

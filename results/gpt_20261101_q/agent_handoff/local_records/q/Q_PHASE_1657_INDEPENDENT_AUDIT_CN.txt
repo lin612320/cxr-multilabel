@@ -1,0 +1,45 @@
+Round Q 四次全量筛选独立审阅（只审完整证据；不改变已冻结训练/门槛）
+审阅时间：2026-11-01T17:02:20.464436+08:00
+完整证据：D:/Matchs/ncccu/gpt_work_20261101_q/evidence/Q_PHASE_1657/results/gpt_20261101_q/full_screen
+summary SHA256：20925edfcb0ea524b3789f17c3b35456c0a4d8da92214d9411a66f99aa50ca9b
+作业125623 COMPLETE；证据包Git/远端一致 a40aa0469968763758019aefca6c067ce81ddd2e。
+证据包119项manifest的大小及SHA全部独立复核；22项冻结源码/原配置/原表都找到本地同SHA副本独立复核。
+
+结果及选择含义：
+w02_control_vs_original: macro 0.8212525319350197 -> 0.8213710849823238; delta 0.00011855304730397087; 等患者 2.460312575024437e-05; 患者95CI [-0.00015540707686962502, 0.0004067447479042715]。
+w02_prior_ls_vs_original: macro 0.8212525319350197 -> 0.8219377570073061; delta 0.000685225072286344; 等患者 -0.00012990253659658224; 患者95CI [-0.0004314289141516803, 0.0017809253347979034]。
+w02_prior_ls_vs_control: macro 0.8213710849823238 -> 0.8219377570073061; delta 0.0005666720249823731; 等患者 -0.00015450566234682662; 患者95CI [-0.0004543828190454002, 0.001628512727323862]。
+g04_control_vs_original: macro 0.8212525319350197 -> 0.8194381672080709; delta -0.0018143647269488138; 等患者 -0.0023887871952727345; 患者95CI [-0.004120732100798194, 0.000964664419731232]。
+g04_lion_vs_original: macro 0.8212525319350197 -> 0.8175532528592496; delta -0.003699279075770068; 等患者 -0.0027767445417517743; 患者95CI [-0.006715603809078068, 0.00024962147124106136]。
+g04_lion_vs_control: macro 0.8194381672080709 -> 0.8175532528592496; delta -0.001884914348821254; 等患者 -0.00038795734647903977; 患者95CI [-0.004467309409912426, 0.0009666864690128915]。
+joint_candidate_vs_original: macro 0.8212525319350197 -> 0.8182360777795887; delta -0.003016454155430981; 等患者 -0.002626609850565842; 患者95CI [-0.006312595585829177, 0.001314182166797893]。
+joint_control_vs_original: macro 0.8212525319350197 -> 0.8194515309741466; delta -0.001801000960873278; 等患者 -0.0023726798625033907; 患者95CI [-0.004179332823484993, 0.0009464477534719735]。
+joint_candidate_vs_control: macro 0.8194515309741466 -> 0.8182360777795887; delta -0.0012154531945577029; 等患者 -0.00025392998806245126; 患者95CI [-0.004150350317424057, 0.0019048144886911703]。
+
+LS为当前四臂筛选里最有探索价值的干预，但只是官方valid弱正候选：对原及匹配control两个等患者delta均为负，两个患者CI均跨零，没有稳健增益或线上突破证据。原OOF准入要求两个eq>=0，因此不准入；不因用户想要两份文件就改写该结果。
+LS的c1差值占宏平均净变化约75.01%，c1自身CI跨零；这是完整结果的集中性描述，不能据此删类、挑类改表或宣称发现病种机制。
+w02 control完整融合对原很小正、等患者很小非负，CI跨零；可在用户授权的探索提交范围内作为保守重训候选进入原图/量化/6dp复核，但它是原BCE匹配重训，不是LS机制收益。
+g04 control本身已低于旧原成员融合；Lion又低于匹配control，joint也低于原及jointcontrol。完整证据没有支持优先提交Lion或joint的理由，不能用某单类正值挽救总体负面。
+
+训练可比性核验：
+四complete逐字段等summary.training；h_protocol/q_optimizer/q_loss/初始与顺序TXT逐字段一致；provenance.config_snapshot逐字段等冻结config且config SHA一致。
+每臂30344图/18513study训练；1422图/859study官方valid；train/valid患者交集0。原7同设备预测逐元素重现N2由完成runner记录，缓存index与固定split SHA一致。
+四个q_setup引用原H fold0对应member初始化，引用complete SHA和initial_state_sha本地独立复核；setup state/RNG不变、原参数均可训。
+w02控制/LS配置差异仅q_variant与q_smoothing(.0→.05)，同prior/硬标签SHA/原auto pos_weight；g04差异仅q_variant、LR÷3、WD×3；Lion beta(.9,.99)。
+w02两个初始化及顺序digest完全一致，各5777尝试/5773真实成功/4 AMPskip；g04两个初始化及顺序digest完全一致，control3792/3790/2，Lion3792/3788/4。
+成功optimizer计数来自post_hook，不能把名义batch全算成功。w02两臂skip总数虽然同为4，成功LR积分不同，说明不能宣称成功更新位置或累计LR曝光完全相同；这是实际AMP动态的一部分，不是盲重试理由。
+同一冻结source_manifest在所有臂完成后重核。provenance Git HEAD从3490cb4变到e39d300（期间新增独立预备），但22项实际训练源SHA未改变；不能仅看Git HEAD变化判断训练配方变化。
+
+固定端点及交付要求：
+w02只用epoch_06.pth，g04只用epoch_04.pth；schedule_epochs=10不是实际训练10轮。provenance记录的best.pth是另一份保存产物和SHA，禁止替换已绑定固定端点；这不等于声称其一定来自不同epoch。
+w02_control: results/gpt_20261101_q/full_screen/w02_control/epoch_06.pth; SHA d61e3d491413c00d40baafd5768be1e115fecdd7486de67982ac006b93fc695f; 10.637376336256663分钟。
+w02_prior_ls: results/gpt_20261101_q/full_screen/w02_prior_ls/epoch_06.pth; SHA 3d2b283b63aa1ef1e446ae391cb512411ab258a8a2e9eaeb4c486631672d6024; 10.643141877651214分钟。
+g04_control: results/gpt_20261101_q/full_screen/g04_control/epoch_04.pth; SHA 54cd4361bcf8ed4fa31a3bbd3be6446f704657d61c1a95522180c3f35da85696; 7.32929368019104分钟。
+g04_lion: results/gpt_20261101_q/full_screen/g04_lion/epoch_04.pth; SHA e66462492e5a0e548d5dfdf2132c99d30704533f12bc8e8ae3473acc7707783e; 8.753870475292207分钟。
+
+审阅边界：
+本次下载的是小型metadata包，不含大型checkpoint/预测NPZ；没有重新读取那些大文件，也没有重新计算AUC或Bootstrap。其SHA为完成runner计算，本次核对其跨metadata一致性。后续交付必须重新hash实际checkpoint及全源，并从原图推理复核。
+缓存images.npy在原provenance里未逐字节hash，不能说图像缓存全字节复核；index/meta与标签SHA已核对。
+探索官方valid反复使用，非独立在线验证。LS/控制实际rawFP16、w02int8、固定6dp排名效应未在本审计执行；仍须输出真实不同CSV及独立重现、真实总文件<=500MB、延迟复核。5090不能证明T4<=100ms。
+本审阅不写任何批准JSON、不提交作业、不访问test、不生成CSV，不放宽原OOF门槛。
+结构化审计：D:/Matchs/ncccu/gpt_work_20261101_q/Q_PHASE_1657_INDEPENDENT_AUDIT.json SHA f53424b03470fe29185cbd340ba1a8e6a27ab5e6cdc86c8dc0f3dcdf3f0d3a70

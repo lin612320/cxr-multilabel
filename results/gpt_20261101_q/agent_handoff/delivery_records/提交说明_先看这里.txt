@@ -1,0 +1,29 @@
+Round Q 最终交付 — 2026-11-01 17:44 CST，按用户额度不足要求提前收尾
+
+提交顺序：
+1. 首选 original_runtime/q_prior_ls/submission.csv；完整包 original_runtime/DEPLOY_q_prior_ls.zip。
+   固定 w02 先验标签平滑 eps=.05，其余原七成员表不变。实际原图、打包后6位小数完整官方valid AUC相对原方案 +0.0007358352046419215；等患者 -0.00006976622114044373；患者95%CI [-0.0003589290292683933,0.0018190283350992635]。
+2. 备选 original_runtime/q_control_backup/submission.csv；完整包 original_runtime/DEPLOY_q_control_backup.zip。
+   固定 w02 原生BCE匹配重训替换，其余原七成员表不变。相对原方案 +0.0001023316640723193；等患者 -0.000009008225039708328；患者95%CI [-0.00017758926362594963,0.000386829738058323]。
+
+两者均是弱证据探索候选，不是已证实突破77.71。第二份不是第二个成功的新机制。重复官方valid筛选存在探索偏差，不能把delta乘100预测线上分数。原77.71最佳方案保持不变。
+
+两CSV各14140行=1414 study×10类，顺序/唯一键/概率范围/6位小数已核验；9861行概率不同。两包均经过真实原图2218张独立子进程预测，CSV逐字节一致；下载后ZIP全文件CRC/SHA/清单审计通过。本地小目录只提取CSV与证据，运行必须完整解压ZIP。
+包包含 code/、model/、submission.csv、README、许可和审计文件。解压总大小421182037/421182120字节，低于500000000；模型目录含配置420523437/420523461字节。
+复现命令（在完整解压后的包目录）：
+python code/predict.py --data-root /path/to/extracted --model-dir model --out reproduced.csv --expected-csv submission.csv
+计时命令：
+python code/cost.py --images-dir /path/to/images100 --warmup-dir /path/to/warmup5 --model-dir model --out latency.json
+
+重要未完成项：T4<=100ms尚未实测证实。现有原运行时5090均时约106.42/111.33ms，存在正式测速不达标风险，不能写成完全合规。旧七模型CUDA Graph探针虽逐位一致且加速，但没有在这两个新权重上完成部署验证；交付包没有擅自替换成未验证的加速版。两方案Q患者OOF未准入/未执行。线上仍由队长提交，未代提交或对外发消息。
+
+其余实际尝试：
+- g04 Lion 完整valid delta -0.003699279075770068；与LS组合 -0.003016454155430981，关闭。
+- TRAIN先验逆映射 full delta -0.0003758201130729222，三折OOF -0.00012180639233339008，关闭。
+- 最后Q4头Dropout125695已完整完成，macro0.8206019786271618，对原delta -0.0006505533078577375，对匹配控制 -0.0007691063551617083，等患者也负；关闭，不做OOF、原图生产或CSV。
+- 原七模型运行时探针CUDA Graph约110.79→63.58ms，仅为已测旧权重的速度证据，不是准确率候选，也不证明T4。
+- Q4 OOF/独立部署/单包Graph与两父包Graph仅准备，均未执行；不把源码/单测当交付收益。
+- 其他研究方向、原始来源与未选理由见 Q_DIRECTION_LEDGER_CN.txt；O/P历史关闭方向没有重跑。
+
+17:44:44服务器用户队列为空，无需取消作业。Git已实际push，HEAD和origin同为fd19699df2893c7af203ffd0c0e5fa42eae60256。round-q-20已通过工具设为PAUSED并核验，保留聊天。
+完整ZIP与CSV SHA256见 FINAL_CLOSEOUT.json。协议、既有完整证据及方向台账见 ROUND_Q_RESULTS_AND_RESEARCH.zip；最后Q4原始完整summary/metadata已入上述Git提交，本地交接保留真实终端审阅摘要和summarySHA。

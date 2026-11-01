@@ -1,0 +1,24 @@
+{
+  "server_checked_at": "2026-11-01T15:03:40.300659+08:00",
+  "local_verified_at": "2026-11-01T15:08:15.393080",
+  "stage": "P4_COMPLETE_HOLD_CLOSEOUT_PENDING",
+  "round_p_jobs": [
+    "125240",
+    "125314",
+    "125348",
+    "125413"
+  ],
+  "queue_empty": true,
+  "all_fixed_recipes_closed": true,
+  "full_preparations_executed": false,
+  "new_submission_recommended": false,
+  "latest_git_head_pushed": "73ded44b952b60cc1be9aa675f37c4da08ecab61",
+  "package": "P_PHASE_1503.zip",
+  "package_sha256": "0e250f51ea4e3ef3678212ac7e74161afbf3315a7c5b373a8bdef16c18a758a1",
+  "manifest_entries_verified": 182,
+  "pending": [
+    "15:45 own-job check and stop if still live",
+    "final handoff before16:00",
+    "pause round-l-18 and preserve chat"
+  ]
+}

@@ -1,0 +1,138 @@
+Round Q 两份探索提交件的部署审计与执行计划
+2026-11-01；本报告为本地只读审计，不代表已生成新权重、CSV或部署验证。
+审计范围：gpt_work_20261031_m、gpt_delivery_20261031_m、P4_DEPLOYMENT_READINESS_NOT_EXECUTED.txt、原逐类表。未访问远端、未提交作业、未改原77.71资产。
+
+一、交付选择
+1. 最快且最稳的接口是“每个候选各替换一个同架构生产成员，保留原逐类成员表”。两份分别建目录、分别留SHA、分别原图复现。训练期间可先准备导出及检查代码，最终只能绑定实际完成权重。
+2. 两个不同k04权重应分别替换，不能默认一起融合。旧单份七成员模型420,523,868 bytes，其中k04为99,125,599 bytes；同时加载两套k04约519,649,467 bytes，超过严格500,000,000。平均两份CSV并不会消除实际推理需要的第八套模型。
+3. 原七成员全FP16 compact仍为507,203,589 bytes，略超500MB；已验证旧包用w02逐输出单元int8“存储”，加载时反量化为浮点，其余compact。新包需重算实际字节并复核数值影响，不把训练checkpoint大小当部署大小。
+4. 用户本次授权两份探索提交尝试；旧 .001 强门槛不能自动阻止生成两份探索件，但必须并列报告完整OOF、官方valid、原图部署valid，标明证据不足/负面结果。不得将选择出的前两名写成已证明突破77.71。比赛由队长提交。
+5. 旧18/20均已线上失败（77.47/77.69），不可作为本次新候选；旧17=77.37也关闭。旧M README中的“线上未提交”已过时。
+
+二、可复用的真实文件与保护边界
+远端仓库根 R=/home/scc/pb24010438/projects/cxr-multilabel。
+通用独立运行时：R/results/gpt_20261031_m/deploy/seven_global_int8/code/{predict.py,model.py,utils.py,cost.py,requirements.txt}。
+本地准确副本：D:/Matchs/ncccu/gpt_delivery_20261031_m/evidence/results/gpt_20261031_m/deploy/seven_global_int8/code/。
+已实际核验本地SHA256：
+predict.py 6da3ef423c9027f38244de3540ac5cbaef727729a4813c857e77df2177b46b7f
+model.py 9adfddabeed7a28b8c15b37f372a175b016b0dd3866c9962f53e0c02279a9b6c
+utils.py 3d376f2e05760d8f79dc2e654ae82dcf2e41acd949adcb02fba18b66e218ae82
+cost.py 006b059c798c5da6c57a42685d1ea9bb21126dd15203db31e8a845ed758426b8
+requirements.txt f7280eebdb6518b7827b50711d893b893af351f03db0703fdab9e232e54d990a
+
+原77.71逐类表：R/ops/perclass_w02.json。
+本地核验副本：D:/Matchs/ncccu/gpt_delivery_20261101_o/ops/perclass_w02.json。
+SHA256 7b8d66cb6bb9e477ae45a2d26d71f2f48e7b77d27bda5cb084789e7b1e8ff58a。
+此表只读，另建Q candidate.json。旧seven_global_int8/model/candidate.json的10类均为七模型等权，是18号配方，禁止直接当77.71表复用。
+精确逐类前缀：c1=k01,t02,w02；c2=g04,i05；c3=g04,k01,k04；c4=k04,t02,w02；c5=g04,k01,m02,w02；c6=k04,m02,t02,w02；c7=g04,m02,w02；c8=i05,k04,m02,t02；c9=g04,w02；c10=g04,k01,w02。
+Q成员替换应对同一个原成员在上述所有类中的出现保持一致；不要顺手对官方valid单类挑表。
+
+可读、可提取逻辑但不可直接运行的旧脚本：
+D:/Matchs/ncccu/gpt_work_20261031_m/tests/gpt_m_legacy_audit.py：compact导出准确逻辑。
+D:/Matchs/ncccu/gpt_work_20261031_m/tests/gpt_m_deploy.py：raw_set、runtime、infer_all、quantize、candidate配置格式。
+D:/Matchs/ncccu/gpt_work_20261031_m/tests/gpt_m_valid_metrics.py：evaluate(y,baseline,candidate,groups)，1000次患者cluster配对bootstrap。
+D:/Matchs/ncccu/gpt_work_20261031_m/tests/gpt_m_finalize.py：CSV、文件清单、zip检查模板。
+陷阱：gpt_m_deploy.validate/release固定旧18/20配方；infer_all内部也调用旧guard；导入依赖gpt_m_resolution绑定M目录和旧截止时间。因此应新建独立Q导出/校验脚本，仅移植经审阅的通用函数，显式Q路径及19:35计算guard（如主代理采纳），不直接调旧主程序或偷偷放宽旧门槛。O/P全量脚本同理，不能跑错配方。
+
+三、权重来源及导出
+原生产模型：R/submit/model/<完整成员名>.pth；旧compact池：R/results/gpt_20261031_m/legacy_audit/compact_pool/；来源记录：同目录上层summary.json。
+完整成员名及旧compact字节：
+g04_densenet201_320_e10_s42_full 38018645
+i05_efficientnetv2s_full_e6_grouped_hflip_s7 41574023
+k01_convnext_t_320_e25_s7_full 55761527
+k04_convnext_s_320_e25_s42_full 99125599
+m02_convnext_t_ssl_320_e10_s42_full 55762467
+t02_efficientnetv2s_full_e8_grouped_hflip_s7 41574023
+w02_convnextbase_full_e10_grouped_hflip_s7 175387305（compact原浮点）/88703710（旧18已验证int8存储版）
+旧int8 w02位置：R/results/gpt_20261031_m/deploy/seven_global_int8/model/w02_convnextbase_full_e10_grouped_hflip_s7.pth；SHA256 9e5b3c4c41209613a7e8eb18499119e3bc4a7aed01b761e10b9697b0f6a88517。
+原k04生产source SHA c73e626ffc5605841fac35ee4b4967baa1068ef3e06e8c7c42258886b5cfc08f；旧compact k04 SHA c2f753a7ac3a71a91510f669c05168ec9862abf3509fbe98c4b4efaea770335d。
+以上为本地已归档来源记录，执行时必须实际重hash待复用远端文件。
+
+准确compact导出算法：build_model(arch,10,False,size=320)，加载原state严格匹配；收集每个Conv2d/Linear模块recurse=False的全部参数名（包括bias）；仅这些浮点tensor转half，其他参数及buffer保留；保存dict(model=state,model_name=arch,size=320,epoch=真实epoch,source_sha256=训练ckpt实际SHA)。不能把全state盲目half。
+新文件名用独立Q名，别覆盖原k04.pth。manifest同时记录训练run/配置/source/init/data/order/ckpt SHA，以及导出后文件SHA。
+int8存储算法：floating且ndim>=2的tensor按第0维逐行取maxabs/127，minscale1e-12，round/clamp[-127,127]/int8；其余保持。加载还原q.float()*row_scale，不是量化激活或int8算子提速。新候选若新增量化，应另验证，不能沿用旧w02微小影响结论。
+
+四、candidate.json最小准确接口
+独立目录建议：R/results/gpt_20261101_q/deploy/q_a/与q_b/，各含code/model/licenses。根目录不可覆盖已有半成品。
+配置键：candidate_id（先用Q_A/Q_B描述ID，正式编号由主代理核查确定）、form、batch_size=1、fusion='probability'、norm={mean:0.492905,std:0.293502}、members=[{id,file,kind:'standard',sha256},...]、weights=10×N、frozen_before_test=true。
+成员顺序和权重矩阵必须一致：weights[c,j]=1/len(table[c]) 当成员j属于该类，否则0。要求非负，每类和为1，绝对误差<=1e-12。替换成员别名需显式映射、保留原表SHA。
+同架构训练机制若eval恒等，无需改model.py；若真改架构/输出方式，必须实现自己的独立load/infer并验证，不能强套通用runtime。
+
+五、原图valid及CSV可复现流程
+数据根 /home/scc/pb24010438/projects/cxr-data/extracted；raw_set读取cxr_first/{valid,test}.csv及同名目录。
+当前raw preprocess：load_gray→crop_black→320×320 PIL Lanczos reducing_gap=2；灰度除255、common norm、复制3通道；batch1/CUDA autocastFP16；Conv/Linear module.half；sigmoid每图；先每成员study均值并转float32再转float64，最后逐类概率融合。顺序不可改。
+valid实际1422图/859study/228患者；包含全负study。test实际2218图/1414study。Study_id排序，study内Dicom_id排序；一study只有一个Subject_id，不能重复Dicom。
+raw参考：R/results/gpt_20261031_m/deploy/raw_valid_resume_predictions.npz，含original_<member>/quant_<member>及ids/groups/y。先核实键名和SHA；完整原始成员raw输出对照，不能拿cache32预测要求逐元素相等。
+原cache官方valid锚点.821252588854024；M原图batch1原权重原表曾为.8212233158309227，不能混为同一次结果。新全量Q训练缓存评估和部署原图评估需分开报告。
+两候选可共享同一Slurm中六个不变成员的rawvalid推理结果以节省时间；但各新成员必须实际推理，分别形成完整融合；保存全部permodel arrays、同设备原始baseline、压缩baseline、候选结果和配对患者CI。
+
+GPU任务内可执行的独立原图test命令模板（主代理提交Slurm后执行）：
+python results/gpt_20261101_q/deploy/q_a/code/predict.py --data-root /home/scc/pb24010438/projects/cxr-data/extracted --model-dir results/gpt_20261101_q/deploy/q_a/model --out results/gpt_20261101_q/deploy/q_a/submission.csv
+python results/gpt_20261101_q/deploy/q_a/code/predict.py --data-root /home/scc/pb24010438/projects/cxr-data/extracted --model-dir results/gpt_20261101_q/deploy/q_a/model --out results/gpt_20261101_q/deploy/q_a/submission_reproduced.csv --expected-csv results/gpt_20261101_q/deploy/q_a/submission.csv
+q_b同理。predict.py会写submission_reproduced.reproduction.json；它自身仅assert概率差<=1.01e-6，byte_identical只是报告。Q检查必须另外assert byte_identical=true且两CSV SHA完全相同。
+
+CSV准确格式：header Subject_id,Study_id,Predict_class,Probability；14140数据行；1414 study每个连续10类，Predict_class为1..10；Subject/Study来自原test元信息；概率有限[0,1]；六位小数；CRLF换行，整文件14141个CRLF。禁止Excel重存。检查主键唯一、ID集合与元数据完全一致、全部行和参考键顺序一致。
+独立每份CSV与model/candidate.json/source/git的SHA绑定。若两候选CSV逐字节相同，要明确它们不是两次不同探索。
+
+六、体积、延迟、完整交付
+单包真实code+model+licenses全部实际文件字节（排除pycache）必须<=500000000；zip解压总字节亦检查，不能只报zip压缩后大小。旧七成员code/model/licenses420609196 bytes仅为参考。
+实际同pipeline测速命令模板：
+python results/gpt_20261101_q/deploy/q_a/code/cost.py --images-dir results/gpt_20261030_e/benchmark_inputs/images100 --warmup-dir results/gpt_20261030_e/benchmark_inputs/warmup5 --model-dir results/gpt_20261101_q/deploy/q_a/model --out results/gpt_20261101_q/deploy/q_a/latency.json
+该脚本真实batch1，5预热图、100图×3轮，计时含磁盘读图/原图预处理/所有模型/融合/写CSV，不含模型加载。输出device/mean/median/p95；cost只自动统计model目录字节，需要上面额外wholepackage统计。
+旧七成员在RTX5090 mean110.689273ms/图、median113.817610、p95123.533478，已超过100ms；不能宣称T4达标。历史归档10/27规则为T4 batch1<=100ms，100–150仅一次优化机会，>150不认定；本次应如实附T4未测风险，不把CSV可接受等同最终合规。
+旧规则出处（本审计未重新联网核验）：https://ncccu2026.oss-cn-zhangjiakou.aliyuncs.com/ueditor/20261027/b23d6a1f19602da2a9bd4048108175d0.pdf
+禁止无时限新增TTA、多crop或第八模型。它们需要另算体积/时延及完整融合收益。
+打包每候选独立zip：code/、model/、licenses/、submission.csv、candidate_manifest.json、FILES_SHA256.json、README.txt；报告中给独立执行命令、训练证据/完整融合指标、负面证据、体积、实际device时延/T4未测、所有SHA。本地轻量交接可仅CSV/code/manifest；完整模型包保留远端并写清楚实际路径和SHA。
+
+七、预算和未解决项
+旧独立原图test跑一次267.503892秒，约4.46分钟；两份首次生成+独立再现共四次约18分钟，另加valid、导出/hash、测速、zip及本地下载/核验。建议最晚19:15–19:20转交付，留30–45分钟；19:35 guard只作为最后计算上限，不能把全部部署挤到最后十分钟。
+不可把旧报告中的runtime引用视为已验证当前远端文件；正式执行要核对远端实际SHA、modelsource、环境requirements、原图布局、GPU队列与仅自有作业。
+必须补：两份实际候选recipe及full checkpoint；每候选实际导出SHA/真实大小；完整同设备rawvalid；test CSV和逐字节独立复现；新实际时延；每包manifest/zip SHA；Git push及本地同步。
+本报告未执行以上任何新候选计算。没有访问test、没有训练、没有产生新CSV，没有代为比赛提交。
+
+八、后续已完成的本地独立Q代码准备（仍未GPU执行）
+在主代理新增授权后，新增以下四个独立文件；不调用旧M/O/P主程序：
+tests/gpt_q_delivery.py
+tests/gpt_q_delivery_policy.py
+tests/test_gpt_q_delivery_policy.py
+tests/gpt_q_delivery_plan_TEMPLATE.json
+本地7项pure policy单测PASS，三份Python AST及模板JSON解析PASS。单测覆盖逐类表支持集、重复别名/第八模型拒绝、真实SHA和固定归一化、全量30344及真实optimizer计数、SHA绑定探索审阅、路径越界、CSV元信息/六位小数/CRLF。尚未远端编译、真实模型导出、原图推理或GPU smoke；不能写成部署已完成。
+
+执行前把模板的候选recipe、权重/complete路径及真实SHA填好并另存 results/gpt_20261101_q/DELIVERY_PLAN.json。模板SHA占位符会被拒绝，绝不能填全零冒充真实值。每个候选replacements接受原完整成员名或唯一短前缀，如w02/g04/k04；每份1或2个替换，候选总数严格2，架构必须与原成员相同。w02自动int8存储，其他成员精确compact，原表不改。
+新增全量complete.json兼容O系列格式：checkpoint、checkpoint_sha256、initial_sha256、order_sha256，protocol.train_images=30344、protocol.official_valid_patient_overlap=0；optimizer_audit包含attempted_batches、successful_optimizer_calls、amp_skipped_calls且相加一致。若新训练器采用别的字段，先做有来源的格式适配/代码审阅，不能编造审核信息或直接使用OOF折权重。
+
+远端Slurm分阶段命令（必须先确认唯一作业及资源）：
+python tests/test_gpt_q_delivery_policy.py
+python tests/gpt_q_delivery.py --phase prepare-valid --plan results/gpt_20261101_q/DELIVERY_PLAN.json --output results/gpt_20261101_q/deploy_v1
+输出：PREPARED.json、冻结plan、两份export/code/model/license、source_evidence、evaluation/VALIDATION_COMPLETE.json、两份raw_validation.json/raw_valid.npz。
+本阶段禁止test访问，先复现7个原compact成员与旧int8部署成员的rawvalid预测，要求与旧raw参考逐元素相同，再比较两份候选对原始raw和匹配compact/int8 baseline的完整融合。旧raw参考SHA de54c445dc7f72e7eab667b6919fff5098d61bc7538472c85cc25b41f2ef17c9；compact来源summary SHA fca4ffc35407f37b7dd8a026faf57a572773b44617c857a738296340bab84968。
+
+之后由主代理实审完整结果与负面证据，写SHA绑定的results/gpt_20261101_q/DELIVERY_REVIEW.json，字段必须包括：
+approve_two_exploratory_csvs=true
+plan_sha256=<实际外部plan文件SHA>
+validation_sha256=<实际evaluation/VALIDATION_COMPLETE.json SHA>
+audited_candidates=["q_a","q_b"]（与实际slug顺序相同）
+raw_baseline_reproduction_passed=true
+source_and_full_training_audit_passed=true
+acknowledge_repeated_validation_and_no_online_gain_guarantee=true
+acknowledge_T4_unverified=true
+这是主代理受用户授权作探索交付的审阅，不是再次向用户请求许可，也不含虚构的AUC强门槛。
+
+python tests/gpt_q_delivery.py --phase release --plan results/gpt_20261101_q/DELIVERY_PLAN.json --output results/gpt_20261101_q/deploy_v1 --review results/gpt_20261101_q/DELIVERY_REVIEW.json
+输出每份实际CSV、独立原图逐字节复现、真实cost时延、manifest、DEPLOY_q_a.zip/DEPLOY_q_b.zip，最后RELEASE_COMPLETE.json含CSV与包SHA。两份CSV相同则拒绝写完整交付标记。
+默认最晚计算2026-11-01 19:35+08:00，CLI只允许提前、不允许超过。失败留Q_DELIVERY_FAILURE_<phase>_<time>.txt，不覆盖旧输出、不盲重试。已完成prepare可另用--phase valid；失败validation目录不可覆盖，诊断后需新输出目录或明确保留移位。
+manifest的recommend默认false、online_score=null、status明确探索未线上测试；最终两个方案如何排序及是否建议队长承担探索风险由主代理依据完整证据撰写，不由脚本把负面结果自动包装成成功。
+
+新增w02量化隔离审计：对每个实际替换w02的候选，prepare同时从同一full checkpoint另导出FP16 compact诊断文件，放out/quantization_diagnostics/<slug>/，不进入candidate/model、不计作提交模型、不进入部署zip。valid在同raw图/同设备实际推理，保持其他成员及权重表不变，比较“新w02 int8存储完整融合”与“同一新w02 FP16完整融合”。raw_validation.json.new_w02_storage_quantization记录完整融合delta/患者CI、融合maxabs、成员study maxabs/meanabs、FP16候选对原始baseline，并保存raw_valid_quantization.npz。不得把新训练收益与新w02量化影响混为一项，也不得将该额外诊断权重装进提交包。
+
+九、独立审阅后新增的真实来源约束
+经audit_strategy与主代理审阅，当前runner收紧到本轮已预注册full_screen四臂，不能误把同架构旧权重/匹配control当成机制候选。plan新增full_screen_summary/source_manifest的路径和真实SHA；每个replacement新增training_key。当前合法key为w02_control、w02_prior_ls、g04_control、g04_lion，允许其中明确选定的1或2个成员替换组合，仍保持七成员。
+prepare、valid、release均重新hash full_screen源manifest中的全部源码/原配置/协议，baseline_sources原始checkpoint及selected新checkpoint。summary必须COMPLETE、FINISHED的summary SHA与job相同、原N2逐元素复现与初始/顺序配对为真；selected complete须与summary.training[training_key]整个对象相同，并校验member/short/variant、configSHA、原seed、原10epoch schedule、实际fixed epoch、尝试次数及与同成员control的初始/顺序SHA。
+固定端点w02=epoch06、5777尝试；g04=epoch04、3792尝试。模板已修正为实际目录及epoch06/04。此为真实来源绑定，不重新施加.001推荐门槛。9项纯policy测试PASS（新增拒绝同架构control冒充、旧checkpoint、错误端点）；尚未远端GPU执行。
+
+十、轻量阶段证据收集器
+新增tests/gpt_q_evidence.py，只用Python标准库，可在login轻量执行：
+python tests/gpt_q_evidence.py --phase Q_PHASE_1730
+默认扫描results/gpt_20261101_q的小metadata，以及tests/gpt_q*.py/test_gpt_q*.py、gpt_q*_configs、Q模板；包含stage协议、summary/complete/audit/review/回执/小日志。logs严格<2,000,000 bytes；其他metadata<4,000,000 bytes；整个捕获<=64,000,000 bytes。权重/图片/CSV/NPZ/ZIP不读取，model目录仅例外收candidate.json；旧evidence目录被剪枝，不递归打包历史包。
+输出results/gpt_20261101_q/evidence/<phase>.zip与<phase>.delivery.json。zip内MANIFEST_SHA256.json列每项repo相对路径/bytes/SHA/mtime、实际Git HEAD/branch/upstream、源码tracked状态和排除原因；打包后实际逐项回读核验。当前源码未tracked会明确标出，不把存在误报入库；主代理仍需git ls-files、commit、push确认。phase必须新名字，拒绝覆盖。
+已通过4个边界fixture（metadata、禁止读取CSV、超限日志不读取、模型仅candidate配置）和完整小fixture zip/manifest 3项回读核验。fixture的Git信息为模拟值，仅测试内部逻辑，未冒充远端真实阶段证据。没有运行真实远端collector，没有产生实际Q阶段包。

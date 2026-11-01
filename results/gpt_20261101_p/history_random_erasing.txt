@@ -1,0 +1,117 @@
+experiments/batch_20261102_a/configs/f03_cnxtt_320_e10_s42_f0_strongaug.yaml:1:# F3 · ConvNeXt-Tiny @320 · **+ 强增强**（hflip 0.5 + RRC 0.8~1.0 + Cutout p=0.3）
+experiments/batch_20261102_a/configs/f03_cnxtt_320_e10_s42_f0_strongaug.yaml:3:# 与 f01 的差：hflip 0.5 / rrc_min 0.8 / cutout 0.3。
+experiments/batch_20261102_a/configs/f03_cnxtt_320_e10_s42_f0_strongaug.yaml:10:#   3. 30k 图喂 28M 参数，无翻转 / 无 RRC / 无 Cutout，正则手段基本是空的。
+experiments/batch_20261102_a/configs/f03_cnxtt_320_e10_s42_f0_strongaug.yaml:15:#   · Cutout 只在 2%~10% 面积、p=0.3，且归一化后**填 0**（= 数据集均值中性灰），
+experiments/batch_20261102_a/configs/f03_cnxtt_320_e10_s42_f0_strongaug.yaml:19:# 若 f3 − f2 ≈ 0，说明 RRC/Cutout 没有额外贡献，只用 hflip 更省事。
+experiments/batch_20261102_a/configs/f03_cnxtt_320_e10_s42_f0_strongaug.yaml:20:# 估计耗时：约 28 分钟（RRC/Cutout 略增 CPU 开销）
+experiments/batch_20261102_a/configs/f03_cnxtt_320_e10_s42_f0_strongaug.yaml:51:cutout: 0.3
+experiments/batch_20261102_a/configs/f03_cnxtt_320_e10_s42_f0_strongaug.yaml:52:cutout_scale: 0.10
+experiments/batch_20261102_a/submit.sh:15:#   f03  + hflip + RRC + Cutout      ← "强增强"整包
+experiments/batch_20261102_a/submit.sh:42:echo "  f03 强增强          hflip + RRC 0.8~1.0 + Cutout 0.3"
+experiments/batch_20261102_a/submit.sh:63:  && echo "  ✅ dataset.py 支持 hflip/rrc/cutout" \
+experiments/batch_20261102_a/submit.sh:188:  CO=$(grep -E '^cutout:' "$f" | head -1 | awk '{print $2}' || true)
+experiments/batch_20261102_a/submit.sh:191:  echo "       hflip=${HF:-0}  rrc=${RR:-0}  cutout=${CO:-0}  ema=${EM:-0}"
+experiments/batch_20261102_a/submit.sh:215:#    期望：f01 无此行；f02 hflip=0.5；f03 hflip/rrc_min/cutout；f05 hflip
+experiments/batch_20261102_a/submit.sh:233:  f03 − f02 ≈ 0       ⇒ RRC/Cutout 没额外贡献，只用 hflip 更省事
+"experiments/batch_20261102_a/\344\275\234\344\270\232\345\215\225.md":20:| **f03** | `hflip` + `RRC 0.8~1.0` + `Cutout 0.3` | "强增强"整包，看比单纯翻转多不多 |
+"experiments/batch_20261102_a/\344\275\234\344\270\232\345\215\225.md":72:| `dataset.py` 支持 `hflip/rrc_min/cutout` | 直接拒交 |
+"experiments/batch_20261102_a/\344\275\234\344\270\232\345\215\225.md":91:#         f03 → hflip=0.5  rrc_min=0.8  rrc_max=1.0  cutout=0.3  cutout_scale=0.1
+"experiments/batch_20261102_a/\344\275\234\344\270\232\345\215\225.md":143:| `f03 − f02 ≈ 0` | RRC/Cutout 没额外贡献，只用 hflip 更省事 |
+experiments/batch_20261104_a/configs/h07_cnxtt_f0_e6_grouped_hflip_rrc_cut_s42.yaml:1:# H7 · H6 + 强增强（RRC 0.8~1.0 + Cutout p=0.3）
+experiments/batch_20261104_a/configs/h07_cnxtt_f0_e6_grouped_hflip_rrc_cut_s42.yaml:4:# Cutout 只在 2%~10% 面积、归一化后填 0（= 数据集均值，不造黑边）。
+experiments/batch_20261104_a/configs/h07_cnxtt_f0_e6_grouped_hflip_rrc_cut_s42.yaml:38:cutout: 0.3
+experiments/batch_20261104_a/configs/h07_cnxtt_f0_e6_grouped_hflip_rrc_cut_s42.yaml:39:cutout_scale: 0.10
+experiments/batch_20261104_a/submit.sh:44:echo "   h07 h06 + RRC + Cutout    强增强能不能补回含PA"
+experiments/batch_20261104_a/submit.sh:75:  "cutout|src/dataset.py" \
+experiments/batch_20261104_a/submit.sh:281:    /^(model|size|epochs|seed|grouped_batch|hflip|rrc_min|cutout|view_consistency):/ { v[$1]=$2 }
+experiments/batch_20261104_a/submit.sh:283:      printf "       %s@%s e%s seed%s  grouped=%s hflip=%s rrc=%s cutout=%s vcons=%s\n",
+experiments/batch_20261104_a/submit.sh:288:        (v["cutout"]           == "" ? "0"     : v["cutout"]),
+experiments/batch_20261105_a/configs/i01_convnexttiny_full_e6_grouped_hflip_s42.yaml:16:#   · 强增强 RRC+Cutout  h07 − h06 = −0.0033
+experiments/batch_20261105_a/configs/i02_convnexttiny_full_e6_grouped_hflip_s7.yaml:16:#   · 强增强 RRC+Cutout  h07 − h06 = −0.0033
+experiments/batch_20261105_a/configs/i03_convnextsmall_full_e6_grouped_hflip_s42.yaml:16:#   · 强增强 RRC+Cutout  h07 − h06 = −0.0033
+experiments/batch_20261105_a/configs/i04_efficientnetv2s_full_e6_grouped_hflip_s42.yaml:16:#   · 强增强 RRC+Cutout  h07 − h06 = −0.0033
+experiments/batch_20261105_a/configs/i05_efficientnetv2s_full_e6_grouped_hflip_s7.yaml:16:#   · 强增强 RRC+Cutout  h07 − h06 = −0.0033
+experiments/batch_20261105_a/configs/i06_densenet121_full_e6_grouped_hflip_s7.yaml:16:#   · 强增强 RRC+Cutout  h07 − h06 = −0.0033
+experiments/batch_20261105_a/configs/i07_densenet201_full_e6_grouped_hflip_s42.yaml:16:#   · 强增强 RRC+Cutout  h07 − h06 = −0.0033
+experiments/batch_20261105_a/configs/i08_resnet50_full_e6_grouped_hflip_s7.yaml:16:#   · 强增强 RRC+Cutout  h07 − h06 = −0.0033
+experiments/batch_20261109_a/configs/x01_convnextbase_mixup02_e6_s42.yaml:4:# 被否掉的是别的：RRC+Cutout −0.0033、分辨率 @384 全负、保长宽比 −0.0069/hflip TTA −0.0037。
+experiments/batch_20261121_b/configs/p01_convnextbase_320_e24_long_s42.yaml:7:#       RRC + cutout  −0.0033
+experiments/batch_20261121_b/configs/p01_convnextbase_320_e24_long_s42.yaml:21:#   hflip 0.5 + rrc 0.7~1.0 + cutout 0.5@0.15 + EMA 0.999
+experiments/batch_20261121_b/configs/p01_convnextbase_320_e24_long_s42.yaml:62:cutout: 0.5
+experiments/batch_20261121_b/configs/p01_convnextbase_320_e24_long_s42.yaml:63:cutout_scale: 0.15
+experiments/batch_20261121_b/configs/p02_convnextbase_320_e24_long_s7.yaml:42:cutout: 0.5
+experiments/batch_20261121_b/configs/p02_convnextbase_320_e24_long_s7.yaml:43:cutout_scale: 0.15
+experiments/batch_20261121_b/configs/p03_convnextbase_320_e24_heavy_s2024.yaml:1:# p03 —— 与 p01 只差增强强度：**rrc 0.5~1.0 + cutout 0.7@0.20**（更狠）+ seed 2024。
+experiments/batch_20261121_b/configs/p03_convnextbase_320_e24_heavy_s2024.yaml:44:cutout: 0.7
+experiments/batch_20261121_b/configs/p03_convnextbase_320_e24_heavy_s2024.yaml:45:cutout_scale: 0.20
+experiments/batch_20261121_b/run_long.sh:7:#       RRC + cutout            −0.0033
+experiments/batch_20261121_b/run_long.sh:18:# 这一批：epochs 24 / warmup 2 / hflip+RRC+cutout / EMA 0.999，
+experiments/batch_20261121_b/run_long.sh:22:#   p01 convnext_base e24 s42   hflip + rrc 0.7~1.0 + cutout 0.5@0.15 + EMA
+experiments/batch_20261121_b/run_long.sh:25:#   p03 更狠的增强 rrc 0.5~1.0 + cutout 0.7@0.20，seed 2024
+experiments/batch_20261121_b/run_long.sh:95:for pat in 'warmup_epochs' 'ema_decay' 'rrc_min' 'cutout_scale' 'lr_lambda'; do
+experiments/batch_20261121_b/run_long.sh:99:echo "[OK] train.py 支持 warmup / cosine / ema / rrc / cutout"
+experiments/batch_20261121_b/run_long.sh:124:  # epochs 必须 24（不是 6），warmup 2，EMA 非 0，RRC/cutout 非 0
+experiments/batch_20261121_b/run_long.sh:129:  grep -qE '^cutout: 0\.[0-9]+$' "$CFG" || { echo "  [FAIL] $r 没开 cutout"; exit 4; }
+experiments/batch_20261121_b/run_long.sh:131:  echo "  [OK] $r  e24/warmup2/EMA/RRC/cutout 全在"
+experiments/batch_20261122_a/configs/q01_densenet201_320_e10_s7.yaml:20:#   同一天的长训练批（e24 + RRC + cutout + EMA）三份全部低于 e6 的 c00，
+experiments/batch_20261122_a/run_seed7.sh:10:#   同一天的长训练批（e24 + RRC + cutout + EMA）三份全部低于 e6 的 c00，
+results/gpt_20261029_c/oof/fold0/driver.log:34:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261029_c/oof/fold0/train.log:34:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261029_c/oof/fold1/driver.log:34:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261029_c/oof/fold1/train.log:34:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261029_c/oof/fold2/driver.log:34:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261029_c/oof/fold2/train.log:34:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261029_c/oof_inner/fold0/driver.log:34:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261029_c/oof_inner/fold0/train.log:34:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261029_c/oof_inner/fold1/driver.log:34:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261029_c/oof_inner/fold1/train.log:34:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261029_c/oof_inner/fold2/driver.log:34:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261029_c/oof_inner/fold2/train.log:34:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261031_j/robust/fold0/i05/driver.log:37:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261031_j/robust/fold0/i05/train.log:37:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261031_j/robust/fold0/w02/driver.log:37:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261031_j/robust/fold0/w02/train.log:37:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261031_j/robust/fold1/i05/driver.log:37:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261031_j/robust/fold1/i05/train.log:37:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261031_j/robust/fold1/w02/driver.log:37:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261031_j/robust/fold1/w02/train.log:37:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261031_j/robust/fold2/i05/driver.log:37:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261031_j/robust/fold2/i05/train.log:37:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261031_j/robust/fold2/w02/driver.log:37:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261031_j/robust/fold2/w02/train.log:37:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261031_k/llrd/fold0/w02/driver.log:37:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261031_k/llrd/fold0/w02/train.log:37:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261031_k/llrd/fold1/w02/driver.log:37:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261031_k/llrd/fold1/w02/train.log:37:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261031_k/llrd/fold2/w02/driver.log:37:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261031_k/llrd/fold2/w02/train.log:37:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261031_l/failures/job123168/fold0_w02/driver.log:37:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261031_l/failures/job123168/fold0_w02/train.log:37:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261031_l/l3/unweighted_w02/fold0/w02/driver.log:36:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261031_l/l3/unweighted_w02/fold0/w02/train.log:36:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261031_l/l3/unweighted_w02/fold1/w02/driver.log:36:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261031_l/l3/unweighted_w02/fold1/w02/train.log:36:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261031_l/l3/unweighted_w02/fold2/w02/driver.log:36:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261031_l/l3/unweighted_w02/fold2/w02/train.log:36:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261031_l/mixstyle/fold0/w02/driver.log:37:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261031_l/mixstyle/fold0/w02/train.log:37:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261031_l/mixstyle/fold1/w02/driver.log:37:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261031_l/mixstyle/fold1/w02/train.log:37:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261031_l/mixstyle/fold2/w02/driver.log:37:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261031_l/mixstyle/fold2/w02/train.log:37:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261031_n/failures/job124218/partial_output/control/fold0/t02/driver.log:41:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+results/gpt_20261031_n/failures/job124218/partial_output/control/fold0/t02/train.log:41:        其余取默认: scale_min=0.9  scale_max=1.1  degrees=10.0  translate=0.05  rrc_min=0.0  cutout=0.0  cutout_scale=0.1
+src/dataset.py:194:                    cutout: float = 0.0, cutout_scale: float = 0.10,
+src/dataset.py:199:    历史行为是 `hflip=0, scale 0.9~1.1, degrees=10, translate=0.05, 无 RRC, 无 cutout`，
+src/dataset.py:211:        转 float → [翻转] → [RRC] → Affine → Blur → Normalize → [Cutout]
+src/dataset.py:212:      · Cutout 放 Normalize 之后、且填 0：归一化后 0 就是数据集均值（中性灰），
+src/dataset.py:221:    cutout       : RandomErasing 概率，0 = 关
+src/dataset.py:222:    cutout_scale : 擦除面积占全图比例的上限
+src/dataset.py:246:    if cutout > 0:
+src/dataset.py:247:        ops.append(T.RandomErasing(p=float(cutout),
+src/dataset.py:248:                                   scale=(0.02, float(cutout_scale)),
+src/dataset.py:291:                   "rrc_min", "rrc_max", "cutout", "cutout_scale"}
+src/dataset.py:480:    键白名单见 CXRDataset.__init__。不传 = 历史行为（无翻转、无 RRC、无 cutout）。
+src/train.py:1126:    # 不写这些键 = 历史行为（无翻转、无 RRC、无 cutout），旧配置逐位可复现。
+src/train.py:1128:                "rrc_min", "rrc_max", "cutout", "cutout_scale")
+src/train.py:1135:                        rrc_min=0.0, cutout=0.0, cutout_scale=0.10)

@@ -1,0 +1,6 @@
+
+10:12 CST新增续查信息（覆盖上文过时进度）：O4作业125008仍唯一RUNNING，split_bce三折已全部完成9.249073/9.358483/9.356850分钟，初始化/顺序/样本数逐项等H、患者零交集；pcgrad fold0运行。尚无完整六次/三折七成员比较，不能把控制臂完成当收益。
+等待O4期间已完成新机制的历史排查和预注册，先读同目录ROUND_O5_PROTOCOL_CN.txt。仅固定k04训练随机深度关闭：实际原模型36个StochasticDepth.p由0线性到.4，全部设0；不全局eval、不冻结、不加第二次前向或KL。原BCE(auto)/AdamW/AMP/clip/初始化seed42/数据顺序/25轮日程/epoch7/原7表保持。改变的是残差丢弃正则化和随机梯度重缩放，不声称只有方差变化。与已失败L2不同，L2明确保留原随机深度强度；tracked history检索12行未发现关闭强度实验，不扫描非零概率。
+O5代码11文件已git ls-files确认并push b516766b08189584a491bea8634dc360a066f3e3；本地/远端静态语法、JSON-YAML、与H精确配置deltaPASS。四项单测和真实batch32GPU smoke尚未运行，不能写成已通过。唯一O5依赖作业125055 afterok:125008，已确认PENDING Dependency；depth_job.json，未来depth_125055.log，输出depth_off/。禁止重复sbatch。仅O4完整完成且无生产优先信号、并保留25分钟全量复核时间时才执行O5，否则自动DEFERRED/NOT_STARTED。O4若正面必须先审阅其生产，O5不得抢占。总资源仍单GPU1CPU4mem16G。
+O5仅完整三折固定七成员融合可判定，逐元素重现H基线、患者隔离、初始化/顺序/样本数/source/config/pred/ckpt SHA、36层p归零与所有参数可训/optimizer跳步审计；必要生产门槛meanfold>=.001、三折均正、患者95CI下界>0、等患者非负。查depth_off/evaluation/summary.json、FINISHED、FULL_TRAINING_REVIEW_READY和O5_FAILURE。
+O5全量代码尚未准备或执行。若O5完整支持且时间够，准备对应全30344原ImageNet/7轮固定配方和SHA绑定review；同设备重算原7、O1已完成原生BCE control与O5替换完整官方valid。复用O1control作已有匹配对照须核验源/配置/初始/顺序SHA并复现原预测，不用其权重初始化O5。全量仍需对原delta>=.001/等患者非负/患者CI下界>0，并胜过O1control且等患者非负/CI下界>0，再审原图/真实<=500MB/延迟/CSV。不要直接运行O4或N3/N5/N6生产脚本，它们配方不同。无新候选或提分证据；准备和依赖排队不是完成。截止11:35计算/11:45停止本轮O4/O5尚存活作业/12:00交接不变。

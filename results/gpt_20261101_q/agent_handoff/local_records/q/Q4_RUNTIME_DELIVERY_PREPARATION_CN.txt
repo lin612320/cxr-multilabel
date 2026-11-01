@@ -1,0 +1,31 @@
+Q4 单包同预测运行时派生准备（未批准、未运行）
+
+这不是新准确率候选，也不选择训练配方。只允许一个真实完成的 Q4 原runtime父包派生一个更快runtime；保留原包不覆盖。
+新增 gpt_q4_runtime_delivery.py / policy / test / review模板。冻结 Q4 delivery、Q4训练、phase2和原两包runtime派生源码全部未改。
+
+前置证据
+新schema round_q4_single_same_predictions_runtime_review_v1，只认Q4单RELEASE_COMPLETE及单candidate_manifest；不接受/伪造两父deliveries或parents。
+必须先真实批准并完成原runtime Q4交付；重hash父ZIP/解包files/7模型/config/CSV/初次和release review/原图NPZ/PREPARED/VALIDATION_COMPLETE/SOURCE_MANIFEST。
+父必须无Q4_DELIVERY_FAILURE，实际新Q4原图预测和原7/packed7逐元素基线均已通过。绑定冻结Q4 delivery54cd5e.../policy11e4b9...。
+父raw_valid.npz在Q4输出根，新的验证函数显式传入该路径，不冒用phase2候选子目录的布局。
+old7 runtime probe 的SUMMARY/FINISHED/NUMERICAL/LATENCY/GRAPH/ENVIRONMENT/CONFIG/固定valid105和source manifest全部SHA复核；资格计算重算，取eligible_runtime_modes中实测最快固定臂。
+原7probe资格只是执行准入；新Q4权重必须重新证明等价与速度。
+
+最小变更
+复用已审冻结gpt_q_runtime_delivery.py的build/runtime/valid_audit/environment/file_records，强绑定SHA a96017...；其policy强绑定3f5a9f...。
+仅改变predict.py的infer_shared及一个adapter import，新增独立backend源码从冻结probe893115...抽取。原ops逐类表、7模型文件、norm、预处理、聚合、概率融合、CSV格式及config所有字节保持。
+私有backend模块/图捕获状态与父隔离；不继承任何别的权重的捕获图。失败停止，不能fallback冒充加速通过。
+
+新候选必须实际重新执行的验证
+1422原图859study228患者：父/派生逐图每成员logits、sigmoid概率、study聚合和完整7融合逐位完全相等，父融合也须逐位重现其已发布raw_valid。
+valid-only固定105张前5预热后100测三轮；每轮输出逐位/预测文件逐字节相等、CPU/CUDA全局RNG不变，新权重实测平均延迟必须优于其同机原runtime至少5%。
+原父CSV已独立复现，因此只额外执行一次派生包完整test原图预测2218图1414study14140行；必须逐字节等父CSV。
+真实7模型/code/licenses以及含CSV/manifest/README最终ZIP解包总字节都<=500000000。记录图捕获、device/software/backend、CSV/模型/代码/ZIP SHA。
+5090测速不证明T4<=100ms；valid105不是比赛官方测速样本，不新增准确率/线上分数宣称。
+
+运行接口（需要root实际审阅后独立Slurm，目前没有批准JSON或作业）
+python -u tests/gpt_q4_runtime_delivery.py --review results/gpt_20261101_q/Q4_RUNTIME_REVIEW.json --output results/gpt_20261101_q/q4_runtime_v1
+输出Q4_RUNTIME_RELEASE_COMPLETE.json，字段delivery是单对象，不伪造两包结构；一个DEPLOY_RUNTIME_q_w02_head_dropout.zip。
+时间准入5662*max(.12,probe原ms/1000,父实测ms/1000)*1.25+180秒，按单候选计算；GPU截止19:25，打包最迟19:35，至少10分钟最终打包预留。
+失败留证新目录Q4_RUNTIME_DELIVERY_FAILURE.txt，不覆盖/不重试，不触碰原父和现有两个精度候选。
+本地仅纯policy测试/静态编译；无GPU、无真实runtime结果、无新CSV/打包。

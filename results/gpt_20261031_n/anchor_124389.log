@@ -1,0 +1,16 @@
+.../home/scc/pb24010438/projects/cxr-multilabel/tests/test_gpt_n5_protocol.py:19: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  p=a.penalty(.01);self.assertEqual(float(p),0)
+...
+----------------------------------------------------------------------
+Ran 6 tests in 0.193s
+
+OK
+N5_SMOKE {'job': '124389', 'gpu': 'NVIDIA GeForce RTX 5090', 'batch_size': 32, 'size': 320, 'peak_allocated_bytes': 7140711936, 'rng_unchanged': True, 'finite_gradient': True, 'head_excluded': True, 'post_step_penalty': 0.002194496337324381, 'seconds': 13.146455764770508}
+N5_START k04 0
+N5_COMPLETE k04 0 8.745207528273264
+N5_START k04 1
+N5_COMPLETE k04 1 8.45197418530782
+N5_START k04 2
+N5_COMPLETE k04 2 8.623212357362112
+N5_FULL_FUSION k04 {"delta": -0.000701400497488347, "fold_deltas": [-0.00037945066304079234, -0.0008276073536499506, -0.000897143475774187], "equal_patient_delta": -0.0007802388896201995, "bootstrap": {"replicates": 500, "unit": "patient within each fixed fold; paired", "mean_fold_macro_ci95": [-0.001171356395610796, -0.0002397818883184683], "per_class_ci95": [[0.0, 0.0], [0.0, 0.0], [-0.00639168866800136, -0.00015903069569957708], [-0.0036180826090138037, 0.00182246245898359], [0.0, 0.0], [-0.0021633182038841873, -0.00016017631680649975], [0.0, 0.0], [-0.0028789422676750213, -0.0009714994819771574], [0.0, 0.0], [0.0, 0.0]], "caveat": "Exploratory: folds reused in earlier rounds, no correction for repeated research or recipe comparisons"}}

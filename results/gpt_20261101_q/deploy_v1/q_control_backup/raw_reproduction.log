@@ -1,0 +1,5 @@
+RAW_SHARED_IMAGES 500
+RAW_SHARED_IMAGES 1000
+RAW_SHARED_IMAGES 1500
+RAW_SHARED_IMAGES 2000
+RAW_REPRODUCTION_DONE {"images": 2218, "studies": 1414, "rows": 14140, "sha256": "fb74c4f086137cd40977078712a6e58c0aebb856f26b7ea4a8321c6ee88065c8", "bytes": 538781, "seconds": 273.414039850235, "config_sha256": "cd475ab18b9a859f364575537baac39b6d93afa9758cbb90cb7bde6656f339aa", "T4_measured": false, "byte_identical": true, "max_abs": 0.0, "changed_values": 0}

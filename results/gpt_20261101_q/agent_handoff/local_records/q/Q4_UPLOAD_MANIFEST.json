@@ -1,0 +1,24 @@
+{
+  "files": {
+    "tests/gpt_q4_mechanism.py": "2c812f319b226490e59e2ab504150bc9387020b6bee4b105e0aa908db417d031",
+    "tests/gpt_q4_train.py": "4a173f44597e160e49e7a8466d3ae0b2a8e970f87140d7efd76112bf6707e4d3",
+    "tests/gpt_q4_smoke.py": "ad3053ac40fff7aa26a5077bfad36a72e13b10dfe38d96560f9fe78c8d6b4fb5",
+    "tests/gpt_q4_policy.py": "02271d3237059d774381d71be0091cf1df3406c1b0c944007641d8ae567fa30a",
+    "tests/test_gpt_q4_policy.py": "500002264525bc835598b2c6bcf1e7528e00d68b0c9b85e627d9f12039d4dfa1",
+    "tests/test_gpt_q4_mechanism.py": "0cfc5baca748d7409630d80e226d00c23a579c9227b7893b314b5e263ea91082",
+    "tests/gpt_q4_full_run.py": "fb77e73b23590a1c05adc703b23d177c0ffa2e62d407a4d38ea292e5c984c56e",
+    "tests/gpt_q4_configs/w02_full.json": "b2402930131bcad81ba79559ac981204734281d5c60abb9c3176f665400c2d60",
+    "results/gpt_20261101_q/ROUND_Q4_PROTOCOL_CN.txt": "bd89e4080421dccd28bb21771901a8c18d0ee37b5e3cf56b60b172cef425c4b3",
+    "results/gpt_20261101_q/Q4_HISTORY_RESEARCH_CN.txt": "d6272b4c4c6cc415ddc2b7030001229be3bd55e9ede45d72c1b8899c9e6d4f46",
+    "results/gpt_20261101_q/Q_HEAD_DROPOUT_RESEARCH_CN.txt": "0b089a92268b8450c97afdc7c108add04aad5e3f5efbf6f5f6feaa8c2b2faa18",
+    "results/gpt_20261101_q/Q_LOOKAHEAD_HISTORY_REVIEW_CN.txt": "50861e51b5ba211ba9bb65858a18a8610e3d82901717bec2c7a5b29b8b5d31b5",
+    "results/gpt_20261101_q/Q_PHASE_1657_INDEPENDENT_AUDIT_CN.txt": "24ea7d768981669d645d9617e6bd05877a43d791cd698890ecd188c493d43a36",
+    "results/gpt_20261101_q/Q_PHASE_1657_INDEPENDENT_AUDIT.json": "f53424b03470fe29185cbd340ba1a8e6a27ab5e6cdc86c8dc0f3dcdf3f0d3a70",
+    "results/gpt_20261101_q/Q_PHASE_1703_INDEPENDENT_AUDIT.json": "0eed657c206226b30c1cfc3c94ce3b001a4b1916be2d68d0571c4648dff6a2c6"
+  },
+  "frozen": "2026-11-01T17:12:43.645243+08:00",
+  "gpu_unit_tests_and_smoke": "NOT_YET_EXECUTED",
+  "pure_policy_tests": 6,
+  "recipe": "w02_classifier_input_dropout_p0.2_epoch6",
+  "trained": false
+}

@@ -1,0 +1,15 @@
+{
+  "job": "125666",
+  "submitted_at": "2026-11-01T16:48:11.815688",
+  "dependency": "afterany:125646",
+  "source_sha256": "50d8c72e6877194047a8894f918288ba70b4bfdcfb866d4526ecae103ed84a40",
+  "git_head": "d8ac33117cb84f9341867a8db0d4f61390870181",
+  "recipe": "original7_studymean_train_prior_inverse_fixed_table",
+  "last_observed": "PENDING Dependency",
+  "log": "results/gpt_20261101_q/unweight_125666.log",
+  "output": "results/gpt_20261101_q/train_prior_inverse",
+  "no_training": true,
+  "no_forward": true,
+  "no_test": true,
+  "no_csv": true
+}

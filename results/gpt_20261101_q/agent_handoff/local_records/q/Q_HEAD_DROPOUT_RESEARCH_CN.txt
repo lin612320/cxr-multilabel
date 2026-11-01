@@ -1,0 +1,44 @@
+Round Q 最后一项固定训练方向独立研究：w02 分类头前随机 Dropout
+日期：2026-11-01，约17:07 CST。状态仅研究建议；未写训练代码、未提交作业、未获得候选结果。
+
+决定：可在剩余窗口中做一项小成本独立对照；固定丢弃概率 p=.2。证据强度中低，不称已证实过拟合，也不保证提分。若 root 的真实资源/交付时间核算不允许，优先已有两方案原图/CSV交付。
+
+一、历史区别，不能仅按名字判断
+本地 rg 对 txt/py/json/md 文本检索 dropout/drop.path/DropBlock/Bernoulli/随机失活/随机丢弃/classifier.*drop，排除 evidence 重复副本。未发现原 w02/ConvNeXt-base classifier.2 输入处直接随机 mask 的已执行配对实验。远端 tracked 历史仍由 root 做精确检索；不能把本地副本当整个远端 Git 完备证明。
+实际已有 Dropout 使用：E 的 DINO/SigLIP 新头 p=.1、D 的局部裁剪新增分支 p=.2、F 冻结特征 MLP p=.3，以及 I/L2 的 toy 测试。它们不构成原 w02 原头仅新增 dropout 的同干预对照；也不能说团队从未使用 Dropout。
+P3 实际源码 tests/gpt_p3_rsc.py：在 avgpool 原 LayerNorm 之前，以加权 BCE 置信度的特征梯度定向选择 ceil(C/3) 通道，再对最多 ceil(B/3) 正置信度下降样本遮蔽，不重缩放、不新增随机数。候选不同在于：原 LayerNorm 之后、全部样本独立 Bernoulli 随机通道、不看标签或梯度、1/(1-p) 重缩放。这些是运算及训练目标区别，不是换名。
+L2 用原随机深度的两次前向及 Bernoulli KL；O5 直接关闭残差随机深度。新项保留原骨干随机深度、一次前向、无 KL。N6 Lookahead 已完成负面关闭，不能重复：相关独立审阅见 Q_LOOKAHEAD_HISTORY_REVIEW_CN.txt。
+
+二、唯一固定配方建议
+只 w02，convnext_base。原 cfg 实际 seed=7，原 ImageNet 初始化、30344 全训练图、grouped_batch=true、batch32、320、原 mean/std、BCE(auto 硬标签计数 pos_weight)、AdamW、clip5、AMP、10轮原LR日程固定epoch6、所有原随机深度和增强均保留。复用本轮已完成 w02_control 作真实匹配控制，不从其权重初始化。
+在原 classifier.2 Linear 前钩子接收到的 B×1024 特征上，仅 training 时 z'=z*m/.8，其中每图每通道 m~Bernoulli(.8)。该位置在原 classifier LayerNorm+Flatten 之后，避免对已遮蔽向量重新做 LayerNorm 引入另一种干预。p=.2 从第1个训练批到第6轮结束固定不变，不采用早期/晚期/衰减日程，不改 LS 标签，不与其他新机制组合。
+建议私有 CUDA torch.Generator，固定 seed20261101，在该 generator 抽 mask；设置钩子不改原参数、state_dict 键或全局 CPU/CUDA RNG。这使额外 mask 不占用骨干随机深度的全局 RNG 流，不能声称不同数值模型拥有相同训练轨迹。eval 完全恒等、不抽 mask；推理仍使用原模型结构，无额外参数或模型文件。不加新 Sequential 层来改变 classifier 索引/权重键。
+只有一个完整权重候选和一套完整原七成员融合表，不扫 p/layer/seed/LR，不挑 epoch。不据单模型或单类波动宣布成功。
+
+三、为什么固定 .2 而非 .5
+Srivastava等 JMLR2014 原文 Appendix A.4（PDF第25页，印刷1953页附近）说明隐藏单元常用保留率 .5至.8。使用该先验范围较温和端保留率 .8，即 PyTorch 意义 drop p=.2。原文常见默认保留率.5并不是对本任务微调的最优证明。
+inverted mask 乘数的条件期望1、方差 p/(1-p)。p=.2对应.25，p=.5对应1；后者增加四倍乘性噪声方差。本任务固定短6轮、已有骨干随机深度，并无充分欠拟合/过拟合因果诊断，因此不选更强 .5，也不通过延长轮次补偿后把结果称同预算。
+这是明示的风险控制推断，不是文献给了胸片 .2 最优值。原论文报告 dropout 一般可能需更多训练迭代，故短期固定轮次可能变差，真实完整融合须否决坏方案。
+
+四、主要来源与反证
+1. Srivastava et al., Dropout: A Simple Way to Prevent Neural Networks from Overfitting, JMLR2014。
+https://jmlr.org/papers/v15/srivastava14a.html
+https://jmlr.org/papers/volume15/srivastava14a/srivastava14a.pdf
+支持随机删特征抑制共适应、单网络推理，以及常用保留率范围；没有证明我们的多标签加权 BCE/ConvNeXt/短微调会提高 AUROC。
+2. Liu et al., Dropout Reduces Underfitting, ICML2023。
+https://proceedings.mlr.press/v202/liu23aq.html
+https://proceedings.mlr.press/v202/liu23aq/liu23aq.pdf
+https://github.com/facebookresearch/dropout
+它说明 dropout 的收益随训练阶段/容量而变；持续标准 dropout 在论文某些欠拟合模型中损害训练和验证，不能拿标题声称任何短训练都受益。其 ConvNeXt 主要试 stochastic depth，ViT/Mixer/Swin 的分阶段 dropout 不等于这里的单头固定 dropout；不照搬其扫描或日程。
+3. 原 ConvNeXt 作者源码：
+https://github.com/facebookresearch/ConvNeXt/blob/main/models/convnext.py
+原最终 pooled→LayerNorm→Linear 没有独立头 dropout；我们使用的是 torchvision 实际模型，应通过 smoke 确认真实 classifier.2 为 Linear 且输入B×1024，而不能凭作者另一实现硬编码成功。
+
+五、最低执行/评价审计建议（给 root，不是运行记录）
+设置和 p=0 开关关闭后，参数/state/RNG 不变；关闭适配器训练输出/所有参数梯度/AdamW更新严格等 control；eval输出完全相同且私有和全局RNG都不推进。私有mask按同seed复现，独立样本×通道而非整batch共享；记录mask数/保留计数与末态SHA，p=.2不是实际每批恰好20%。
+真实 batch32/320 finitegradient、真实 GradScaler inf跳步通过；正式顺序仍原 backward/unscale/clip/scaler.step/update。时间预热5步后二组10步正常循环，禁在计时段逐参数 finite→CPU 同步。当前 w02_control 实测训练10.637分钟可作粗参考，不替代新 smoke。
+全量完成要 initial/order/图数/患者隔离/actual optimizer成功和AMPskip/source/config/heldout/ckpt SHA；同设备原7逐元素复现、对原7和匹配control完整study融合AUC/患者均权/CI同时报告。固定5777尝试需从真实原grouped schedule核验，不用ceil(30344/32)*6替代。
+若正面再考虑剩余时间内补OOF；任何全量负面不得用单类正/OOF正掩盖。作为用户明确要求的探索提交候选仍须原图、导出量化/6dp排序、总文件500MB、实际CSV结构SHA与延迟风险审阅。不能以找到新机制替代两个真实交付成果。
+
+六、综合判断
+在所有已关闭方法之外，这是尚未找到同干预执行记录、低实现风险、不增加部署体积的最后一个合理假设。预期收益不确定，优先级高于重跑已失败Lookahead或盲换优化器；没有依据称它明显强于已见弱正LS。只支持一次固定全量尝试，不支持为凑次数展开dropout强度/层/日程搜索。

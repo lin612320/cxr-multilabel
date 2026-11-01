@@ -1,0 +1,59 @@
+2026-10-31 21:00 CST收到新授权，截止2026-11-01 01:00。Round N先查OOF到全量模型反转，再做有证据的新实验。
+107仓库/home/scc/pb24010438/projects/cxr-multilabel，branch results/gpt-20261029-a，git fetch后HEAD与origin同为94337c5c021c2c018065509e291414036057e5a4。队列初始空。
+已登记唯一CPU前置回归124138（原57/H4/M6），先检查实际日志，不重复提交。新结果目录results/gpt_20261031_n。
+阶段N1只使用既有H/M预测作解释性诊断，不产生候选，不运行训练。下一步以实际作业记录为准。
+计算guard00:35，00:45停止自有仍活作业，01:00前交接。自动续查待更新到新截止。
+原回归124138已COMPLETED/0，57及H4/M6通过；N1代码/协议/线上反馈已push7913ba3，tests/gpt_n_cached_audit.py入库。唯一CPU诊断124164已登记，先核实cached_124164.log与cached_audit/FINISHED.json，不重复提交。round-l-18已更新Round N，ACTIVE每5分钟到11月1日01:00。
+N1首诊断124164数值一致性断言失败，已保留failures/job124164；de475ee修复实际交付float64权重求和并push。重试124168因作业命名替换误改入口文件名，Python未启动；保留failures/job124168。唯一有效重试124177，cached_fix2_job.json / cached_fix2_124177.log。须先核查此作业与cached_audit/FINISHED.json，禁止重复提交。
+N1 124177已完成，完整summary及成员类CSV入库push4b26056。global OOF+.00426137→同official-valid折内-.00010614→全量无int8-.00540030；half+.00324445→+.00113185→-.00164814；int8只+1.65e-5/+4.92e-5。交换边际分布仍维持反转，倾向排序/互补性变化，不能称因果证明。N2 tests/gpt_n_runtime_audit.py入库：唯一GPU作业124199，runtime_job.json/runtime_124199.log，先查队列和runtime_audit完成JSON，禁止重复提交。初始anode04资源排队，未执行不算完成。
+N2 124199已完成；anode04 draining排队已scontrol修改同一作业ReqNodeList=anode09，未重复提交。源FP32 cache batch1 vs既有原图compact未量化预测逐元素maxdiff=0；batch32完整原表.821252531935、batch1 .821223315831。fold共同归一化half均约+.00112406，全量batch32 -.00166517/batch1-.00164814，反转仍在。实际t02/i05/w02 H f0更新3811次、full5777次；既有epoch不等步数，不能因果声称更多数据有害。N2_REVIEW.json SHA0535edee3dc1297bf66171063a47101604fe8a9161f6290da1fe600b30b3e8aa。
+N3固定融合感知微调已预注册ROUND_N3_PROTOCOL_CN.txt。代码60d31cb已push且git ls-files确认3脚本入库。唯一GPU作业124218，ensemble_job.json / ensemble_124218.log / ensemble_aware/*。先4项数学/梯度/adapter测试；5个同折peer只推理训练集，再t02 control(beta0)和aware(beta.5)各1epoch三折；只动beta、初始化和数据顺序SHA配对，原表不改。两臂都是study mean-prob BCE续训，候选在c1/c4/c6/c8增加K倍融合BCE并50%自身loss锚定。不是模型互相蒸馏，非test-time校准。原H是未续训基线，只有新增control为同预算对照。N3只在完整融合三折/患者bootstrap/等患者及胜过control后才FULL_TRAINING_REVIEW_READY；然后审阅并全30344对应full checkpoint微调及官方valid，不能单看OOF发候选。不得重复提交124218。
+N3 124218在首control模型构建前因JSON lr=1e-05被YAML加载为字符串而断言失败，无任何优化更新；全部partial移至failures/job124218/partial_output，原脚本/日志/配置/recovery.json已保留入库。修复只将数值检查float化并新增JSON→YAML往返测试；fold0五peer已有预测SHA校验复用不重算。修复代码4f3884c已push，唯一有效重试124227（ensemble_repair_job.json、ensemble_repair_124227.log），先核查此作业，不能再次提交124218。
+全量准备代码0f56402已push但未运行；tests/gpt_n_full_run.py要求ensemble_aware/PRODUCTION_REVIEW.json，approve_fixed_recipe_full30344=true且summary SHA绑定，仅完整OOF门槛通过后才运行。首fold两臂均完成且初始化/顺序断言通过；最后成功读到124227进入fold1control。新增只读像素重复审计tests/gpt_n_pixel_audit.py已本地编译，ZIP ee7a8ab3d3ae47dda7361d42d23525c8250c3854914a95ebeb521e67d70b5fd7已尝试上传并登记afterany:124227 CPU作业，但终端随后无回显，不能确认其上传/commit/sbatch成功。必须先查results/gpt_20261031_n/pixel_job.json和队列，不得重复提交。正在按平台刷新并重新连接恢复终端；Slurm作业独立于终端仍应核查。
+21:51重连成功，核实旧像素sbatch未执行且receipt不存在后，完成登记唯一CPU只读审计124259(afterany:124227)，代码5b02b4d已push，pixel_job.json / pixels_124259.log / pixel_audit/。N3末次已到fold2，两臂前两fold都完成。自动续查编码问题已用直接结构化参数重写恢复完整英文指令；今后读automation TOML经Python必须py -X utf8并ensure_ascii=True，避免GBK stdout被工具UTF8解码后回写乱码。
+
+22:00 N3与像素审计均已完成，队列空。N3固定完整7成员三折aware-H=-0.000367242921481492，fold=[-.0007946129194473794,-.000186859839439002,-.000120256005558206]，95CI[-.000651868010772634,-.000131521716609659]，等患者-.000392172793535872；control-H=-.000360509295783684；aware-control=-.000006733625697808且CI跨零。全部HOLD，N3不生产，三折初始化/顺序精确匹配、患者零交集、所有checkpoint/pred/config SHA复核完成。summary SHA62ba47f8756aa7b7d6992ee557dea928ebff23e86a25b69102f1e94e28ceead0，N3_FINAL_REVIEW SHA0cb644a9aa32f3182cd6d92c95e2275657ca3a76cb6fb09f32f5c40f4c47a72b。
+像素审计124259读train30344/valid1422，test0；14组28张重复全部同study，跨患者/跨fold/跨train-valid及标签冲突均0。仅9个train study涉及，不能据此改标签或认为找到提分源。summary SHAc48e9f052168b025ade2afbfeb0eec2b180f82922e6556ba39edcd8f8e5b75a1；详细ID留107不push，已push aggregate。
+BN恢复/freeze与像素Mixup查到旧失败，不重跑；L2-SP查阅但未实施。新机制谱解耦已查tracked history无直接匹配，ROUND_N4_PROTOCOL_CN.txt预注册；原BCE+.01/2*mean(logits.float()**2)，原weight_decay保留。w02从原H初始化三折10轮日程6轮终点先，若达门槛优先全量审阅，否则k04三折25轮日程7轮终点；比较原表完整融合w02/k04/both，绝不调lambda。
+N3完整证据和N4代码/6配置已push e51ce30，git ls-files确认tests。唯一N4 GPU作业124279，spectral_job.json/spectral_124279.log/spectral/；最初PENDING，务必查实际状态，不能重复提交。先5项单测，再训练；未运行通过不能称完成。所有运行GPU1CPU4mem16G。首终端断开重连恢复；提交时用git -c user.name=Codex -c user.email=codex@openai.com，不修改全局身份。
+N4全量生产脚本尚未准备；N3现有gpt_n_full_run.py是不同配方，不能直接拿来跑N4。N4必须全部完整融合证据审阅再准备对应全30344，从原自然预训练初始化，保持原终点，并重算同设备官方valid。自动续查需改为N3关闭、N4工作中。截止仍11月1日01:00，compute00:35，stop00:45。
+
+22:17 N4 job124279已RUNNING anode09，5项单测PASS；实际first loss audit coefficient=.01、BCE1.078328371、penalty.00028952671，初始logit RMS.24063529；首fold正常训练，仅为执行核验，不是提分结果。交接与receipt已push b4b6bcfadd6057c31ce5803932ec875356656a27。
+
+2026-10-31 22:20:10 CST以107服务器时钟核查：124279 RUNNING anode09，w02fold0 complete(8.354分钟且初始化/顺序断言已过)，fold1训练；无FULL_TRAINING_REVIEW_READY、无FINISHED。前条22:17为手写近似标记，准确作业时刻以Slurm和receipt时间戳为准。旧browser2/tab2虽显示prompt但输入无回显，重连后仍不响应；同一107新建browser2/tab5成功恢复，今后优先tab5（当前input36），tab2未关闭。文件管理仍tab3。没有重复提交或重启训练，无新融合结论。
+
+2026-10-31 22:25:48 CST服务器实查：唯一124279 RUNNING anode09，运行14:14；w02仅fold0完成，fold1进行中；无FINISHED/FULL_TRAINING_REVIEW_READY/evaluation summary。tab5真实命令回显正常。一次只读状态脚本因换行转义SyntaxError未读取，改用chr(10)后读取成功，不涉及训练失败或重启。没有新完整融合结论，未重复提交。
+2026-10-31 22:32:45 CST服务器实查：124279唯一RUNNING，w02 fold0/fold1完成且driver配对完整性断言已过，fold2训练中。无N4_FAILURE、无summary/FINISHED/REVIEW_READY；仍无可报告完整融合增益，未启动全量，未重复提交。
+2026-10-31 22:38:26 CST，Round N4 w02 完整审阅
+结论：固定 lambda=0.01 谱解耦只替换 w02，不提分，HOLD，不全量生产，不推荐提交。
+完整三折七成员融合 macro-AUC：H基线0.8047248188719781，候选0.8045035704038505，差值-0.00022124846812765497。
+三折差值：-0.00021001308763990423，-0.000060547060084070736，-0.00039318525665898996；全部负。
+患者配对bootstrap 500次 95%CI：[-0.00041729922210820953, -0.00001682022264490225]；等患者差值-0.0002201227664597738。
+c1差值-0.0022062502090193226；c8为0，因为原表c8不包含w02。不能拿这里的单类变化替代完整融合结论。
+审阅核验：原H完整融合逐元素一致；三折初始state、顺序和图数与H完全匹配；患者零交集；源manifest、预测和配置SHA复核；checkpoint SHA为训练完成时记录，此次未重新遍历大checkpoint。
+summary_w02 SHA1397ede0038ed0cd34ea7106d0d4407b47acc1e715c35e468e4b3a4958e2d1c9。
+N4_W02_REVIEW.json SHAc0fa188947ce8f670c06fc50074313a9403b8eff25d57cb007684a97ff3d654c。
+代码与证据已push fb2cba6ed69028c7624542373cc323c5ec995236；git ls-files确认N4三脚本和单测入库。
+唯一原作业124279仍在anode09，已按预注册进入k04三折；随后判断k04和联合替换完整融合。无重复提交，无全量训练，无test CSV。
+22:43:38服务器实查124279唯一RUNNING，k04fold0已完成6.559min，fold1训练，尚无k04三折结论。备选L2-SP已读原论文并检索入库历史，仅匹配N4文档尚未实施；详细假设/固定候选方案在本地N5_L2SP_RESEARCH_CN.txt，仍研究状态，未写执行脚本、未登记作业、未训练。只有N4全部结束且无生产优先证据/时间足够才考虑实施。
+2026-10-31 23:01 CST: N4 job124279 COMPLETE. 六折初始化/顺序/训练图数、患者零交集、配置/预测/源SHA核对通过，H完整融合逐元素一致。w02 delta=-.000221248468127655；k04=+.00031594785363942，三折[.000271615607360887,.000530379399137138,.000145848554420347]，患者95CI[.000083849662942,.000572213720392]，等患者+.000168685205466；联合+.000086155074457，负一折，等患者为负。k04有小幅探索性正信号，但未过预注册.001生产门槛，全部HOLD，不生产、不调lambda。完整summary SHA6736e6b6f698a1c6426462965fcc1c3a8b679e9ef9958e3f9770780285bf98ab。
+N4_FINAL_REVIEW与N5代码/3配置/协议已push a822924439ba0ca94a7a62d5b59dcbf98481e004，git ls-files确认tests入库。N5固定L2-SP：原BCE+.01/2*SUM((继承参数-原ImageNet参数)^2)，排除新10类head，原AdamW保留、全参数可训练、无额外RNG；只k04三折25轮日程/7轮终点/原表/H21基线。
+唯一N5作业124389，23:00:09提交，23:00:47服务器确认RUNNING anode09；6项单测PASS，真实batch32/320GPU smoke PASS，峰值7140711936bytes，fold0训练。anchor_job.json / anchor_124389.log / anchor/，禁止重复提交。当前没有N5完整融合收益。N5全量生产代码未准备，旧gpt_n_full是N3，不能直接复用。截止仍00:35计算、00:45停止本轮活作业、01:00交接。
+N5回执、GPU smoke和阶段交接已push db31fa6c2f49f9201434e4657f1b42eb54043bf3；N4_FINAL_REVIEW SHA d81c36662c60473e569e82e2ba1ae8e033c87d1f1d8c5b0192f207ee078131e2。自动续查已更新到N5唯一作业124389，仍每5分钟，截止不变。
+23:04:18服务器实查124389唯一RUNNING anode09；fold0仍训练，尚无complete/FINISHED/REVIEW_READY和失败文件。没有新完整融合结论。只读检查现有L全量adapter和N3 full runner：N5需独立全量wrapper，保留原ImageNet初始化并复用锚点目标，官方valid应另用同一公共归一化/同设备重新预测七成员比较；不得直接拿N3续训脚本或训练缓存val_pred替代部署复核。目前未新增/启动全量代码，未重复sbatch。
+23:10:12服务器实查N5唯一作业124389 RUNNING anode09；fold0完成8.7452分钟，初始state/采样顺序/图数精确匹配H，锚点未变、全部参数可训练、模型已更新、末步penalty .0998543352。日志固定epoch7结束，driver已推进后续折；无失败/FINISHED/REVIEW_READY。仅训练完整性核验，无完整融合收益。未改运行代码、未重复提交。
+23:19:34服务器实查124389唯一RUNNING anode09；fold0/fold1完成8.7452/8.4520分钟，初始/顺序/图数匹配H且锚点完整性断言通过，fold2训练，无失败/FINISHED/REVIEW_READY，无N5完整融合结果。
+全量准备9b1a945f46011e00cdefd3623fff5ff9be51a901已push并git ls-files确认：tests/gpt_n5_full_policy.py/full_train.py/full_run.py、test_gpt_n5_full_policy.py及k04_full.json。4项本地纯门禁测试PASS，静态编译/JSON-YAML配置往返PASS；尚未执行生产代码，没有批准JSON或全量作业。新代码不修改当前OOF进程。
+若且仅若完整N5证据达门槛，审阅后写anchor/PRODUCTION_REVIEW.json绑定summary SHA，字段approve_fixed_recipe_full30344=true、recipe=k04_l2sp_lambda0.01_epoch7、audited_complete_folds=[0,1,2]、source_init_order_patient_hash_audit_passed=true。仍须124389结束后单独Slurm运行全量入口，保持资源总限及截止。输出anchor_full_production，先全量训练和同设备cache七成员对照；无test/CSV/提交推荐。FP32 tensor字节不等于最终部署总字节，原图部署/真实体积/延迟复核仍必须完成。自动续查提示已更新。
+23:21:46服务器实查124389唯一RUNNING anode09，前两折完成，fold2日志23:21:40继续更新，无失败/FINISHED/REVIEW_READY。没有新完整融合结论，无全量批准或作业，未重复提交。
+
+23:30:05服务器核验N5完整结束；完整融合下降.000701400497488347，三折均负/患者CI全负，N5 HOLD。详见N5_RESULT_CN.txt。代码与否定审阅推送d2c3792。N6固定Lookahead代码在登记前修正继承输出目录、补隔离测试；原始上传ZIP保留但应使用Git中的修正版。
+
+23:38:35服务器实查：唯一N6作业124500 RUNNING anode09，7项单测PASS，batch32/320真实smoke有限梯度与AMP跳步审计PASS，峰值6951579136 bytes，fold0开始。尚无完整融合结果。代码d2c3792；作业和smoke回执已push b95ff2c265ccf1ab6b17226d9a3f886087cc6f5b。N6输出lookahead/，无N6全量生产代码/审批，不能直接用N5 L2-SP生产入口。自动续查已更新为N6，禁止重复提交。
+
+23:44:26服务器实查124500唯一RUNNING，fold0尚未complete，无失败/FINISHED/REVIEW_READY，没有完整融合结论。N6全量准备已push 7fcfd2394d0668b643025e2269201d570a89ec80：tests/gpt_n6_full_policy.py/full_train.py/full_run.py、4项纯门禁测试和独立gpt_n6_full_configs/k04_full.json。本地4项测试、静态编译与远程配置往返/原配置唯一变量断言PASS；未执行，无批准JSON/全量作业。需完整OOF过门槛后绑定SHA审阅，剩余时间须足够训练+20分钟验证。默认无test/CSV/推荐，原图部署/真实字节/延迟仍须复核。自动续查提示已更新。
+
+23:46:50服务器实查124500唯一RUNNING anode09；fold0完成6.651818756分钟，初始化/顺序/图数匹配H。4375批中实际4371次非零LR优化器调用，AMP跳过4次；875次慢权重同步含终点余1步同步，最终slow=model。fold1继续训练，无失败/FINISHED/REVIEW_READY，没有完整融合收益。H旧基线的成功优化器步数仍未被审计，不能拿批次数当成功更新次数。无全量批准/作业，未重复提交。
+
+N6完整结束，三折七成员delta=-0.000129845524368344，两折负/CI跨零，HOLD，不生产不提交。完整证据和交接已push651c681f210ec995a3c2d3cea537b369cd1fd001；结果源提交fbd92ef9fc603b04ab758ad470c33e262b946728。00:03:47确认用户队列空；交接包已下载校验111文件，SHA256=34274e19547bf607aa3cc43e41f4d315cc049a86c0f747ebb47526353d3ca081。没有新增CSV，已训练作业全部完成。最终交接见ROUND_N_FINAL_HANDOFF_CN.txt。
+Round N final handoff complete. Automation round-l-18 PAUSED. Queue empty verified 2026-11-01 00:03:47 CST. Delivery commit 651c681f210ec995a3c2d3cea537b369cd1fd001 pushed. Package SHA256 34274e19547bf607aa3cc43e41f4d315cc049a86c0f747ebb47526353d3ca081. Decision HOLD; no new CSV; no production training.

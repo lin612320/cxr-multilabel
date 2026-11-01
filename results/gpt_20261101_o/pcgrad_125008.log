@@ -1,0 +1,46 @@
+../home/scc/pb24010438/projects/cxr-multilabel/tests/test_gpt_o4_protocol.py:45: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/scc/pb24010438/projects/cxr-multilabel/tests/gpt_o4_configs/split_bce_f0.json' mode='r' encoding='UTF-8'>
+  p=R/f'tests/gpt_o4_configs/{arm}_f{f}.json';c=json.load(open(p));b=json.load(open(R/f'tests/gpt_h_configs/k04_f{f}_baseline.json'))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/scc/pb24010438/projects/cxr-multilabel/tests/test_gpt_o4_protocol.py:45: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/scc/pb24010438/projects/cxr-multilabel/tests/gpt_h_configs/k04_f0_baseline.json' mode='r' encoding='UTF-8'>
+  p=R/f'tests/gpt_o4_configs/{arm}_f{f}.json';c=json.load(open(p));b=json.load(open(R/f'tests/gpt_h_configs/k04_f{f}_baseline.json'))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/scc/pb24010438/projects/cxr-multilabel/tests/test_gpt_o4_protocol.py:45: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/scc/pb24010438/projects/cxr-multilabel/tests/gpt_o4_configs/split_bce_f1.json' mode='r' encoding='UTF-8'>
+  p=R/f'tests/gpt_o4_configs/{arm}_f{f}.json';c=json.load(open(p));b=json.load(open(R/f'tests/gpt_h_configs/k04_f{f}_baseline.json'))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/scc/pb24010438/projects/cxr-multilabel/tests/test_gpt_o4_protocol.py:45: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/scc/pb24010438/projects/cxr-multilabel/tests/gpt_h_configs/k04_f1_baseline.json' mode='r' encoding='UTF-8'>
+  p=R/f'tests/gpt_o4_configs/{arm}_f{f}.json';c=json.load(open(p));b=json.load(open(R/f'tests/gpt_h_configs/k04_f{f}_baseline.json'))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/scc/pb24010438/projects/cxr-multilabel/tests/test_gpt_o4_protocol.py:45: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/scc/pb24010438/projects/cxr-multilabel/tests/gpt_o4_configs/split_bce_f2.json' mode='r' encoding='UTF-8'>
+  p=R/f'tests/gpt_o4_configs/{arm}_f{f}.json';c=json.load(open(p));b=json.load(open(R/f'tests/gpt_h_configs/k04_f{f}_baseline.json'))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/scc/pb24010438/projects/cxr-multilabel/tests/test_gpt_o4_protocol.py:45: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/scc/pb24010438/projects/cxr-multilabel/tests/gpt_h_configs/k04_f2_baseline.json' mode='r' encoding='UTF-8'>
+  p=R/f'tests/gpt_o4_configs/{arm}_f{f}.json';c=json.load(open(p));b=json.load(open(R/f'tests/gpt_h_configs/k04_f{f}_baseline.json'))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/scc/pb24010438/projects/cxr-multilabel/tests/test_gpt_o4_protocol.py:45: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/scc/pb24010438/projects/cxr-multilabel/tests/gpt_o4_configs/pcgrad_f0.json' mode='r' encoding='UTF-8'>
+  p=R/f'tests/gpt_o4_configs/{arm}_f{f}.json';c=json.load(open(p));b=json.load(open(R/f'tests/gpt_h_configs/k04_f{f}_baseline.json'))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/scc/pb24010438/projects/cxr-multilabel/tests/test_gpt_o4_protocol.py:45: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/scc/pb24010438/projects/cxr-multilabel/tests/gpt_o4_configs/pcgrad_f1.json' mode='r' encoding='UTF-8'>
+  p=R/f'tests/gpt_o4_configs/{arm}_f{f}.json';c=json.load(open(p));b=json.load(open(R/f'tests/gpt_h_configs/k04_f{f}_baseline.json'))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/scc/pb24010438/projects/cxr-multilabel/tests/test_gpt_o4_protocol.py:45: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/scc/pb24010438/projects/cxr-multilabel/tests/gpt_o4_configs/pcgrad_f2.json' mode='r' encoding='UTF-8'>
+  p=R/f'tests/gpt_o4_configs/{arm}_f{f}.json';c=json.load(open(p));b=json.load(open(R/f'tests/gpt_h_configs/k04_f{f}_baseline.json'))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+....
+----------------------------------------------------------------------
+Ran 6 tests in 0.195s
+
+OK
+O4_BATCH32_SMOKE_PASS 0.0003223750973120332 {'False': 0.12334728240966797, 'True': 0.12605273723602295}
+O4_START split_bce 0
+O4_COMPLETE split_bce 0 9.249073378245036
+O4_START split_bce 1
+O4_COMPLETE split_bce 1 9.358482873439788
+O4_START split_bce 2
+O4_COMPLETE split_bce 2 9.356849936644236
+O4_START pcgrad 0
+O4_COMPLETE pcgrad 0 9.685190725326539
+O4_START pcgrad 1
+O4_COMPLETE pcgrad 1 9.730953427155812
+O4_START pcgrad 2
+O4_COMPLETE pcgrad 2 9.755000336964924
+O4_FULL_FUSION_RESULT {"split_bce_vs_H": {"delta": 0.00015700098245596816, "fold_deltas": [0.00012347771830156784, 0.0003452083213548729, 2.316907711463756e-06], "equal_patient_delta": 3.739656962420401e-05, "bootstrap": {"replicates": 500, "unit": "patient within each fixed fold; paired", "mean_fold_macro_ci95": [-2.23845046975891e-05, 0.0003518528980645237], "per_class_ci95": [[0.0, 0.0], [0.0, 0.0], [0.0003014307454421504, 0.0028626498627987366], [-0.001321047474694496, 0.0010412833127700593], [0.0, 0.0], [-0.00022951934791365922, 0.0005933267332468385], [0.0, 0.0], [-0.0004658239262732076, 0.00028811371692286737], [0.0, 0.0], [0.0, 0.0]], "caveat": "Exploratory: folds reused in earlier rounds, no correction for repeated research or recipe comparisons"}}, "pcgrad_vs_H": {"delta": 5.010646311054412e-05, "fold_deltas": [0.00020543663745198337, 0.00010610526532683906, -0.0001612225134473011], "equal_patient_delta": -0.00014279311581810727, "bootstrap": {"replicates": 500, "unit": "patient within each fixed fold; paired", "mean_fold_macro_ci95": [-0.0001865066669396902, 0.00030892785390034254], "per_class_ci95": [[0.0, 0.0], [0.0, 0.0], [-0.0006937786201151754, 0.0027283330772994354], [-0.0024838014942182257, 0.0010305319243478278], [0.0, 0.0], [-0.00036521592681163596, 0.0008039626902545152], [0.0, 0.0], [-0.0007384664125022737, 0.0005722211880895657], [0.0, 0.0], [0.0, 0.0]], "caveat": "Exploratory: folds reused in earlier rounds, no correction for repeated research or recipe comparisons"}}, "pcgrad_vs_split_bce": {"delta": -0.00010689451934542404, "fold_deltas": [8.195891915041553e-05, -0.00023910305602803383, -0.00016353942115876485], "equal_patient_delta": -0.0001801896854423113, "bootstrap": {"replicates": 500, "unit": "patient within each fixed fold; paired", "mean_fold_macro_ci95": [-0.0003540623397947404, 0.00015345036634361749], "per_class_ci95": [[0.0, 0.0], [0.0, 0.0], [-0.0023618031793361575, 0.001167509108040932], [-0.002234610380218871, 0.0010351022551594762], [0.0, 0.0], [-0.0005626645200488158, 0.0006022267078672638], [0.0, 0.0], [-0.0006300049570518273, 0.000650730874854279], [0.0, 0.0], [0.0, 0.0]], "caveat": "Exploratory: folds reused in earlier rounds, no correction for repeated research or recipe comparisons"}}}

@@ -1,0 +1,60 @@
+Round Q 独立患者三折确认预备（未执行、无权重、无收益）
+2026-11-01
+
+用途与边界
+本预备只补证第一批完整 full_screen 中已经观察为正的固定成员机制，不改变运行中 full_screen 的任何源文件，不提交作业，不重新搜索参数，不用官方 valid 重新选择 epoch。
+允许的两组只有 w02/prior_ls 和 g04/lion。没有两者组合的 OOF 重训、没有交叉架构试扫。若以后授权新增固定配方，须另行预注册。
+full 相对原七成员和相对匹配控制都必须 delta > 0，并且两个 equal_patient_delta 都 >= 0。CI 不作为此补证的启动门槛：较弱的正 full 信号可以继续检查，但不得称为强证据或线上收益。
+full 的四次训练必须全部结束且 summary.status=COMPLETE、FINISHED.json SHA 一致。不能按 partial_reports 提交。
+
+独立文件（必须入库 git ls-files 并 push 后才能运行）
+tests/gpt_q_oof_policy.py
+tests/gpt_q_oof_run.py
+tests/gpt_q_oof_evaluate.py
+tests/test_gpt_q_oof_policy.py
+tests/gpt_q_oof_configs/w02_prior_ls_f0.json、f1.json、f2.json
+tests/gpt_q_oof_configs/g04_lion_f0.json、f1.json、f2.json
+results/gpt_20261101_q/Q_OOF_PREPARATION_CN.txt
+本地六项纯 policy 测试和四个 Python 文件静态编译 PASS；GPU OOF 尚未执行。通过纯测试不代表训练通过或模型提分。
+
+唯一允许的配置变化
+配置从 H 的对应 member/fold baseline JSON 复制。保留原每折 train-only 归一化，不能套用 full 的全训练集均值/方差。保留 ImageNet 初始化、seed、患者拆分、数据顺序、增强、分组采样、原十轮 LR 日程、batch32/320、自动 pos_weight、AMP/global clip5、原固定七成员表。
+w02 为原 seed7/ConvNeXt-Base/grouped+hflip.5/固定 epoch6；只增加 q_* 元数据和 prior smoothing epsilon=.05。
+g04 为原 seed42/DenseNet201/固定 epoch4；只增加 q_* 元数据和固定 Lion beta(.9,.99)、全部组 LR 除3、weight_decay乘3。原头部 LR 倍率保留，不二次缩放。
+三折 q_deadline 固定为 2026-11-01T18:30:00+08:00。OOF 的历史 agg=max/mean 训练元数据原样保留；完整融合统一从 val_pred 中逐图概率取 study mean，重现原部署语义。g04 的 native agg=max 不得误用于固定七成员融合。
+
+审阅绑定
+在 results/gpt_20261101_q/ 下新建且入库一个具体审阅 JSON，例如 OOF_REVIEW_w02_prior_ls.json，字段必须全部明确：
+{
+  "approve_threefold_confirmation": true,
+  "member": "w02",
+  "variant": "prior_ls",
+  "full_summary_sha256": "真实完整full_screen/summary.json的SHA256",
+  "full_source_config_checkpoint_audit_passed": true
+}
+g04 使用 member=g04, variant=lion。批准只用于该完整 full summary 对应的同一配方，不泛化到其他成员或系数。
+runner 重核 full source_manifest、两臂 config、checkpoint、val_pred、complete、患者0及初始化/顺序配对；同时计算两臂 heldout_official 文件 SHA。不会用 full 权重初始化 OOF，正式训练仍从原 ImageNet。
+
+执行接口（仅由主控在唯一新 Slurm 作业内调用，不在登录节点训练）
+python -u tests/gpt_q_oof_run.py --member w02 --variant prior_ls --full-summary-sha <真实SHA> --review results/gpt_20261101_q/OOF_REVIEW_w02_prior_ls.json
+或显式 g04/lion。同用户总资源仍 GPU1/CPU4/mem16G，不能与第一批或其他自有 GPU 训练并行。
+默认输出 results/gpt_20261101_q/oof_w02_prior_ls/ 或 oof_g04_lion/；存在任何同名输出即拒绝覆盖/续跑。失败保留 Q_OOF_FAILURE_<job>.txt 和半成品，不盲重试。
+
+时间准入
+估时取以下最大值再加5分钟完整融合/患者bootstrap/检查点hash：
+1. 对应 full candidate 实际 minutes * 2.2；
+2. N2 已审计三折 actual_batches_per_epoch 总和 * 同成员实际smoke较慢组 seconds_per_step * 1.35，再加9分钟验证/IO；
+3. H 对应三折实际 minutes 合计 * 1.15。
+整轮必须在18:30前完成；同时始终保证19:35计算guard前至少45分钟部署。准入不够则写 Q_OOF_NOT_STARTED_<member_variant>_<job>.json，不训练。每折前再次按剩余真实步数估计是否可全部完成，不放宽deadline。未完成三折不出完整融合收益结论。
+
+执行与证据
+逐折检查原H initial SHA/order SHA/train_images，患者交集0，完整对应原配置SHA，真实 optimizer 成功post-hook次数+AMP跳步=attempts。w02使用N2实数 grouped batch计数，不能拿 sampler.__len__ 或名义batch当真实optimizer更新数。
+每折保存固定epoch checkpoint SHA、config SHA、val_pred SHA、heldout SHA、protocol、q_setup/q_optimizer/q_loss审计和complete.json。
+评估只在完整三折之后，重现21个H成员的原固定七成员融合并逐元素比较。另核对已有P1 identity的k04单成员和完整融合逐元素一致：P1没有w02/g04 identity，不声称有这两个成员的P1配对训练。w02/g04原生/factory控制的输出、梯度、AdamW更新、RNG恒等证据来自本批真实smoke。
+新的Q三折checkpoint在评估时重读hash；旧H/P1 checkpoint仅沿用完成记录的SHA，复核旧预测/config等小文件，不冒称全部旧大权重已重读。
+
+完整结果与解释
+evaluation/summary.json、evaluation/full_fusion_oof.npz、all_complete.json、FINISHED.json。
+报告mean-fold完整七成员delta、三折delta、等患者delta、500次患者成组配对bootstrap CI、每类delta（仅解释，不据此改成员表）。强OOF一致性门槛仍为meanfold delta>=.001、三折全正、等患者非负、患者95CI下界>0；通过仅写OOF_REVIEW_READY.json，deploy_approval=false，不再重训full。
+这里是根据已探索official valid选择配方后在历史重复使用的患者折上作一致性检查，不是全新未接触的独立验证；不能覆盖负面full结果、不能担保线上突破77.71。
+未过强OOF门槛仍保留完整真实结果。用户已授权两个探索性提交候选，是否交付及证据等级由主控结合full/OOF/实际部署复现审阅；本runner不访问test、不产CSV、不推荐提交。

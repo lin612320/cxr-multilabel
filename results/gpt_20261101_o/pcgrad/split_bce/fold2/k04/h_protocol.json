@@ -1,0 +1,17 @@
+{
+  "fold": 2,
+  "patient_overlap": 0,
+  "train_images": 20274,
+  "train_studies": 12373,
+  "train_patients": 7370,
+  "schedule_epochs": 25,
+  "fixed_stop_epoch": 7,
+  "patient_power": 0.0,
+  "weight_min": 1.0,
+  "weight_max": 1.0,
+  "image_weight_mean": 1.0,
+  "weight_sha256": "311bbb14081e55408ea6bc6d1ebdbc2badebe2987f8b2b0757b15015691c4968",
+  "train_source_sha256": "62df035432d29ceaf32088f69525eb66abfe382d9c4651f15c105469f41aca29",
+  "job": "125008",
+  "policy": "n_train_studies(patient)^(-power), normalized over training images; fixed endpoint; no outer selection"
+}

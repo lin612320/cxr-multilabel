@@ -1,0 +1,28 @@
+./home/scc/pb24010438/projects/cxr-multilabel/tests/test_gpt_p_protocol.py:53: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/scc/pb24010438/projects/cxr-multilabel/tests/gpt_h_configs/k04_f0_baseline.json' mode='r' encoding='UTF-8'>
+  base=json.load(open(root/f'tests/gpt_h_configs/k04_f{f}_baseline.json'))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/scc/pb24010438/projects/cxr-multilabel/tests/test_gpt_p_protocol.py:53: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/scc/pb24010438/projects/cxr-multilabel/tests/gpt_h_configs/k04_f1_baseline.json' mode='r' encoding='UTF-8'>
+  base=json.load(open(root/f'tests/gpt_h_configs/k04_f{f}_baseline.json'))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/scc/pb24010438/projects/cxr-multilabel/tests/test_gpt_p_protocol.py:53: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/scc/pb24010438/projects/cxr-multilabel/tests/gpt_h_configs/k04_f2_baseline.json' mode='r' encoding='UTF-8'>
+  base=json.load(open(root/f'tests/gpt_h_configs/k04_f{f}_baseline.json'))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.....
+----------------------------------------------------------------------
+Ran 6 tests in 0.490s
+
+OK
+P_BATCH32_SMOKE_PASS {"identity": {"block_seconds": [0.05675229635089636, 0.05685201194137335], "seconds_per_step": 0.05685201194137335}, "manifold": {"block_seconds": [0.05912390593439341, 0.057719798758625984], "seconds_per_step": 0.05912390593439341}}
+P_START identity 0
+P_COMPLETE identity 0 6.792253959178924
+P_START identity 1
+P_COMPLETE identity 1 6.926949683825175
+P_START identity 2
+P_COMPLETE identity 2 6.964350994427999
+P_START manifold 0
+P_COMPLETE manifold 0 6.734992607434591
+P_START manifold 1
+P_COMPLETE manifold 1 6.634265871842702
+P_START manifold 2
+P_COMPLETE manifold 2 6.850903387864431
+P_FULL_FUSION_RESULT {"identity_vs_H": {"delta": 0.0, "fold_deltas": [0.0, 0.0, 0.0], "equal_patient_delta": 0.0, "bootstrap": {"replicates": 500, "unit": "patient within each fixed fold; paired", "mean_fold_macro_ci95": [0.0, 0.0], "per_class_ci95": [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0]], "caveat": "Exploratory: folds reused in earlier rounds, no correction for repeated research or recipe comparisons"}}, "manifold_vs_H": {"delta": 0.000293899201508907, "fold_deltas": [0.0002833590858188906, -0.00019969986167289733, 0.0007980383803807278], "equal_patient_delta": 0.0003242653633633852, "bootstrap": {"replicates": 500, "unit": "patient within each fixed fold; paired", "mean_fold_macro_ci95": [-6.948428149541384e-05, 0.0006955352840939257], "per_class_ci95": [[0.0, 0.0], [0.0, 0.0], [-0.0015510355396048013, 0.003638309164792929], [-0.0015214438062116503, 0.0030268160142488546], [0.0, 0.0], [0.00033840551420491564, 0.0018531560070450517], [0.0, 0.0], [-0.0007963413843631945, 0.0008262229485420017], [0.0, 0.0], [0.0, 0.0]], "caveat": "Exploratory: folds reused in earlier rounds, no correction for repeated research or recipe comparisons"}}, "manifold_vs_identity": {"delta": 0.000293899201508907, "fold_deltas": [0.0002833590858188906, -0.00019969986167289733, 0.0007980383803807278], "equal_patient_delta": 0.0003242653633633852, "bootstrap": {"replicates": 500, "unit": "patient within each fixed fold; paired", "mean_fold_macro_ci95": [-6.948428149541384e-05, 0.0006955352840939257], "per_class_ci95": [[0.0, 0.0], [0.0, 0.0], [-0.0015510355396048013, 0.003638309164792929], [-0.0015214438062116503, 0.0030268160142488546], [0.0, 0.0], [0.00033840551420491564, 0.0018531560070450517], [0.0, 0.0], [-0.0007963413843631945, 0.0008262229485420017], [0.0, 0.0], [0.0, 0.0]], "caveat": "Exploratory: folds reused in earlier rounds, no correction for repeated research or recipe comparisons"}}}

@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "full_summary_sha256": "20925edfcb0ea524b3789f17c3b35456c0a4d8da92214d9411a66f99aa50ca9b",
+  "prepared_sha256": "c7a04a55ecaab23229cb81676d74db611a37fced2232361e9fc18b73562b5982",
+  "release_provenance_exactly_equals_prepared": true,
+  "member": "w02_convnextbase_full_e10_grouped_hflip_s7",
+  "training_key": "w02_prior_ls",
+  "checkpoint": "results/gpt_20261101_q/full_screen/w02_prior_ls/epoch_06.pth",
+  "checkpoint_sha256": "3d2b283b63aa1ef1e446ae391cb512411ab258a8a2e9eaeb4c486631672d6024",
+  "exported_sha256": "f4b7f44917eecbbc27c5936e48b6a61efda104c288ebb0f3d6853d484ba417ae",
+  "config_sha256": "fd230e3d3a048b00938e4eb71bf8e20bd677c33a9b5c586364445c538385308e",
+  "epoch": 6,
+  "source_model_vs_metadata_verified": true,
+  "local_checkpoint_tensor_load_performed": false
+}

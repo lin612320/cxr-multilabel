@@ -1,0 +1,927 @@
+{
+  "candidate": "q_prior_ls",
+  "candidate_id": "q_prior_ls",
+  "status": "VERIFIED_EXPLORATORY_CANDIDATE_ONLINE_UNTESTED",
+  "online_score": null,
+  "recommend": false,
+  "plan_sha256": "ab696ea3c7a24b496745027195d0fe4f5fcc721776231f8b2c6319701853cb56",
+  "review_sha256": "45f255335d028f86399f9165cb6e46cdd677a74c78ce6973ce8a549f01c37fc5",
+  "validation": {
+    "against_original_raw": {
+      "baseline_macro": 0.821223222317737,
+      "candidate_macro": 0.8219591510355645,
+      "delta": 0.0007359287178276719,
+      "baseline_per_class": [
+        0.7512974051896207,
+        0.8806799500230157,
+        0.808372105460185,
+        0.7736391016583625,
+        0.8831638616175783,
+        0.7900906274334378,
+        0.7983825794706625,
+        0.7306237774396871,
+        0.9130152818800565,
+        0.882967533004763
+      ],
+      "candidate_per_class": [
+        0.7570109780439122,
+        0.8806799500230157,
+        0.808372105460185,
+        0.7741596638655462,
+        0.8834326788218794,
+        0.7903888529913682,
+        0.7980247086464703,
+        0.7306237774396871,
+        0.9136830615127777,
+        0.8832157335508042
+      ],
+      "per_class_delta": [
+        0.0057135728542914155,
+        0.0,
+        0.0,
+        0.0005205622071837723,
+        0.0002688172043010528,
+        0.0002982255579303539,
+        -0.00035787082419214133,
+        0.0,
+        0.0006677796327211327,
+        0.00024820054604113295
+      ],
+      "equal_patient_delta": -7.34895855627582e-05,
+      "bootstrap": {
+        "requested": 1000,
+        "valid": 1000,
+        "unit": "paired patient clusters",
+        "macro_ci95": [
+          -0.000358944726475546,
+          0.0018190514981174973
+        ],
+        "per_class_ci95": [
+          [
+            -0.0023979538529983243,
+            0.01535675570523405
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.0033753226963146726,
+            0.004536249367133007
+          ],
+          [
+            -0.0012162459791920238,
+            0.0017952226675865734
+          ],
+          [
+            -0.0015276820654743922,
+            0.001855813580308135
+          ],
+          [
+            -0.0025429324548000704,
+            0.0015296897372369333
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.0005549906855091908,
+            0.002049235342546595
+          ],
+          [
+            -0.0011285004242006706,
+            0.0014008166398807227
+          ]
+        ]
+      },
+      "caveat": "Repeated official valid is exploratory; not independent online gain evidence"
+    },
+    "against_matched_packed_original": {
+      "baseline_macro": 0.8211954645598218,
+      "candidate_macro": 0.8219591510355645,
+      "delta": 0.0007636864757427086,
+      "baseline_per_class": [
+        0.7508483033932135,
+        0.8806799500230157,
+        0.808372105460185,
+        0.7737785379638581,
+        0.8832047685834502,
+        0.7899912189141276,
+        0.7984953865782881,
+        0.7306237774396871,
+        0.9129960190060357,
+        0.8829645782363579
+      ],
+      "candidate_per_class": [
+        0.7570109780439122,
+        0.8806799500230157,
+        0.808372105460185,
+        0.7741596638655462,
+        0.8834326788218794,
+        0.7903888529913682,
+        0.7980247086464703,
+        0.7306237774396871,
+        0.9136830615127777,
+        0.8832157335508042
+      ],
+      "per_class_delta": [
+        0.006162674650698641,
+        0.0,
+        0.0,
+        0.00038112590168815075,
+        0.00022791023842916314,
+        0.00039763407724058286,
+        -0.0004706779318177645,
+        0.0,
+        0.0006870425067420083,
+        0.00025115531444630523
+      ],
+      "equal_patient_delta": -7.069162927731964e-05,
+      "bootstrap": {
+        "requested": 1000,
+        "valid": 1000,
+        "unit": "paired patient clusters",
+        "macro_ci95": [
+          -0.0003518976034972401,
+          0.001840658319405983
+        ],
+        "per_class_ci95": [
+          [
+            -0.002021249634105704,
+            0.015962085645567333
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.0036283640308359955,
+            0.004256913947269808
+          ],
+          [
+            -0.0014047987185181715,
+            0.0017506687965186858
+          ],
+          [
+            -0.001373670445486619,
+            0.001875931061324695
+          ],
+          [
+            -0.0027119876935236984,
+            0.001378865302017775
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.000566839755499915,
+            0.0020864994688147205
+          ],
+          [
+            -0.0011279162826550865,
+            0.001368163076105472
+          ]
+        ]
+      },
+      "caveat": "Repeated official valid is exploratory; not independent online gain evidence"
+    },
+    "csv_created": false,
+    "status": "EXPLORATORY_REVIEW_REQUIRED",
+    "recommend": false,
+    "baseline_member_predictions_exact": true,
+    "T4_measured": false,
+    "device": "NVIDIA GeForce RTX 5090",
+    "export_sha256": "ea3564593f92fc91412a2259727b26b2ace0c711e617aa4f4c0cb7f5a51f3471",
+    "new_w02_storage_quantization": {
+      "complete_fusion": {
+        "baseline_macro": 0.821935154562419,
+        "candidate_macro": 0.8219591510355645,
+        "delta": 2.3996473145748708e-05,
+        "baseline_per_class": [
+          0.7565369261477045,
+          0.8806799500230157,
+          0.808372105460185,
+          0.774261917156243,
+          0.8834385226741468,
+          0.7904302732077473,
+          0.7980869470506776,
+          0.7306237774396871,
+          0.9137408501348402,
+          0.8831802763299412
+        ],
+        "candidate_per_class": [
+          0.7570109780439122,
+          0.8806799500230157,
+          0.808372105460185,
+          0.7741596638655462,
+          0.8834326788218794,
+          0.7903888529913682,
+          0.7980247086464703,
+          0.7306237774396871,
+          0.9136830615127777,
+          0.8832157335508042
+        ],
+        "per_class_delta": [
+          0.000474051896207639,
+          0.0,
+          0.0,
+          -0.00010225329069679656,
+          -5.843852267428673e-06,
+          -4.142021637909554e-05,
+          -6.2238404207271e-05,
+          0.0,
+          -5.778862206251567e-05,
+          3.545722086295555e-05
+        ],
+        "equal_patient_delta": 3.135466118557862e-05,
+        "bootstrap": {
+          "requested": 1000,
+          "valid": 1000,
+          "unit": "paired patient clusters",
+          "macro_ci95": [
+            -7.68476250375294e-05,
+            0.00012297011174270924
+          ],
+          "per_class_ci95": [
+            [
+              -0.0002086048585228678,
+              0.0013043695080395682
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              -0.0006720204839244015,
+              0.0003931492735940011
+            ],
+            [
+              -0.00019902414898635145,
+              0.00012897404015469726
+            ],
+            [
+              -0.0002838992866584816,
+              0.00018700117822459392
+            ],
+            [
+              -0.00037015761529441413,
+              0.00021822897290695294
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              -0.00024368923836740053,
+              0.0001192330704907901
+            ],
+            [
+              -9.20800900737595e-05,
+              0.0002111145957293197
+            ]
+          ]
+        },
+        "caveat": "Repeated official valid is exploratory; not independent online gain evidence"
+      },
+      "full_fusion_max_abs": 0.007080078125,
+      "member_study_max_abs": 0.027099609375,
+      "member_study_mean_abs": 0.0017300978165263,
+      "unquantized_candidate_against_original": {
+        "baseline_macro": 0.821223222317737,
+        "candidate_macro": 0.821935154562419,
+        "delta": 0.0007119322446819231,
+        "baseline_per_class": [
+          0.7512974051896207,
+          0.8806799500230157,
+          0.808372105460185,
+          0.7736391016583625,
+          0.8831638616175783,
+          0.7900906274334378,
+          0.7983825794706625,
+          0.7306237774396871,
+          0.9130152818800565,
+          0.882967533004763
+        ],
+        "candidate_per_class": [
+          0.7565369261477045,
+          0.8806799500230157,
+          0.808372105460185,
+          0.774261917156243,
+          0.8834385226741468,
+          0.7904302732077473,
+          0.7980869470506776,
+          0.7306237774396871,
+          0.9137408501348402,
+          0.8831802763299412
+        ],
+        "per_class_delta": [
+          0.0052395209580837765,
+          0.0,
+          0.0,
+          0.0006228154978805689,
+          0.0002746610565684815,
+          0.0003396457743094494,
+          -0.00029563241998487033,
+          0.0,
+          0.0007255682547836484,
+          0.0002127433251781774
+        ],
+        "equal_patient_delta": -0.00010484424674833681,
+        "bootstrap": {
+          "requested": 1000,
+          "valid": 1000,
+          "unit": "paired patient clusters",
+          "macro_ci95": [
+            -0.0003923561643636095,
+            0.0018070715579546666
+          ],
+          "per_class_ci95": [
+            [
+              -0.0029955197196314953,
+              0.015277574783201752
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              -0.003427744861796825,
+              0.0046195301919507515
+            ],
+            [
+              -0.0011426758634272755,
+              0.001791815645601438
+            ],
+            [
+              -0.001467321104267516,
+              0.0018914656022200407
+            ],
+            [
+              -0.0024603821812083453,
+              0.0016117217952798853
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              -0.0005493073967777512,
+              0.002081868539666192
+            ],
+            [
+              -0.0011065789993121632,
+              0.0013690479136317878
+            ]
+          ]
+        },
+        "caveat": "Repeated official valid is exploratory; not independent online gain evidence"
+      },
+      "diagnostic_export": {
+        "member": "w02_convnextbase_full_e10_grouped_hflip_s7",
+        "path": "results/gpt_20261101_q/deploy_v1/quantization_diagnostics/q_prior_ls/w02_convnextbase_full_e10_grouped_hflip_s7.pth",
+        "sha256": "3e834eaee6c87a7a5908da290e0dfac041b3c855a2389da79d8a856d1f443870",
+        "export": {
+          "source": "results/gpt_20261101_q/full_screen/w02_prior_ls/epoch_06.pth",
+          "source_sha256": "3d2b283b63aa1ef1e446ae391cb512411ab258a8a2e9eaeb4c486631672d6024",
+          "exported_sha256": "3e834eaee6c87a7a5908da290e0dfac041b3c855a2389da79d8a856d1f443870",
+          "bytes": 175387305,
+          "stored_precision": "Conv2d/Linear parameters FP16; other parameters and buffers unchanged",
+          "model_name": "convnext_base",
+          "epoch": 6
+        },
+        "deployment_file": false,
+        "purpose": "Same new w02 FP16 compact reference; isolate int8 storage effect"
+      },
+      "deployment_model_count": 7,
+      "note": "Diagnostic FP16 w02 is outside both deployment packages; same training source, other members and fusion unchanged"
+    }
+  },
+  "provenance": {
+    "config_sha256": "35f45c8c944e7bfa61b85635149ec0b88a7c8b83e4cfbf87acbf1cbb538de0a6",
+    "provenance": {
+      "g04_densenet201_320_e10_s42_full": {
+        "source": "results/gpt_20261031_m/deploy/seven_global_int8/model/g04_densenet201_320_e10_s42_full.pth",
+        "source_sha256": "aa3e82651be2439b6e7102697bea6b7a7de3521c55da4e953f2c917a20c66873",
+        "exported_sha256": "aa3e82651be2439b6e7102697bea6b7a7de3521c55da4e953f2c917a20c66873",
+        "bytes": 38018645,
+        "reused_unchanged": true,
+        "original_provenance": {
+          "source": "submit/model/g04_densenet201_320_e10_s42_full.pth",
+          "source_sha256": "30ec181aefd2b558540557fd08c1e971e7be18cfb3e5dd320f120a59b3ee48df",
+          "exported_sha256": "aa3e82651be2439b6e7102697bea6b7a7de3521c55da4e953f2c917a20c66873",
+          "bytes": 38018645,
+          "stored_precision": "conv/linear FP16; other parameters and buffers unchanged",
+          "original_meta": {
+            "run_id": "g04_densenet201_320_e10_s42_full",
+            "ckpt": "results/batch_20261021_b/g04_densenet201_320_e10_s42_full/best.pth",
+            "model": "densenet201",
+            "size": 320,
+            "n_params": 18112138,
+            "fp32_mb": 69.09,
+            "fp16_mb": 34.55,
+            "epoch": 4,
+            "val_macro_auc": 0.7935077314852237,
+            "tta": "none"
+          }
+        }
+      },
+      "i05_efficientnetv2s_full_e6_grouped_hflip_s7": {
+        "source": "results/gpt_20261031_m/deploy/seven_global_int8/model/i05_efficientnetv2s_full_e6_grouped_hflip_s7.pth",
+        "source_sha256": "c7dd5f0db37a094bb55aa5edb852176d625d649e3cd9fbf8746baee1fa5735a8",
+        "exported_sha256": "c7dd5f0db37a094bb55aa5edb852176d625d649e3cd9fbf8746baee1fa5735a8",
+        "bytes": 41574023,
+        "reused_unchanged": true,
+        "original_provenance": {
+          "source": "submit/model/i05_efficientnetv2s_full_e6_grouped_hflip_s7.pth",
+          "source_sha256": "75e522aac3a8a7652201744a4f4d78d78441897b1830510302368ffbefdb7720",
+          "exported_sha256": "c7dd5f0db37a094bb55aa5edb852176d625d649e3cd9fbf8746baee1fa5735a8",
+          "bytes": 41574023,
+          "stored_precision": "conv/linear FP16; other parameters and buffers unchanged",
+          "original_meta": {
+            "run_id": "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+            "ckpt": "results/batch_20261105_a/i05_efficientnetv2s_full_e6_grouped_hflip_s7/best.pth",
+            "model": "efficientnet_v2_s",
+            "size": 320,
+            "n_params": 20190298,
+            "fp32_mb": 77.02,
+            "fp16_mb": 38.51,
+            "epoch": 6,
+            "val_macro_auc": 0.8038904133546483,
+            "tta": "none"
+          }
+        }
+      },
+      "k01_convnext_t_320_e25_s7_full": {
+        "source": "results/gpt_20261031_m/deploy/seven_global_int8/model/k01_convnext_t_320_e25_s7_full.pth",
+        "source_sha256": "7de7d71f90d9fd4c569c552f15c316b03e17a8809500b12dbb5eb2c23fe99ffb",
+        "exported_sha256": "7de7d71f90d9fd4c569c552f15c316b03e17a8809500b12dbb5eb2c23fe99ffb",
+        "bytes": 55761527,
+        "reused_unchanged": true,
+        "original_provenance": {
+          "source": "submit/model/k01_convnext_t_320_e25_s7_full.pth",
+          "source_sha256": "31c94bae6887d06f15267ede402eb4e1868ae237027cf50a7855d2aec24a2040",
+          "exported_sha256": "7de7d71f90d9fd4c569c552f15c316b03e17a8809500b12dbb5eb2c23fe99ffb",
+          "bytes": 55761527,
+          "stored_precision": "conv/linear FP16; other parameters and buffers unchanged",
+          "original_meta": {
+            "run_id": "k01_convnext_t_320_e25_s7_full",
+            "ckpt": "results/batch_20261024_b/k01_convnext_t_320_e25_s7_full/best.pth",
+            "model": "convnext_tiny",
+            "size": 320,
+            "n_params": 27827818,
+            "fp32_mb": 106.15,
+            "fp16_mb": 53.08,
+            "epoch": 7,
+            "val_macro_auc": 0.7915692537701181,
+            "tta": "none"
+          }
+        }
+      },
+      "k04_convnext_s_320_e25_s42_full": {
+        "source": "results/gpt_20261031_m/deploy/seven_global_int8/model/k04_convnext_s_320_e25_s42_full.pth",
+        "source_sha256": "c2f753a7ac3a71a91510f669c05168ec9862abf3509fbe98c4b4efaea770335d",
+        "exported_sha256": "c2f753a7ac3a71a91510f669c05168ec9862abf3509fbe98c4b4efaea770335d",
+        "bytes": 99125599,
+        "reused_unchanged": true,
+        "original_provenance": {
+          "source": "submit/model/k04_convnext_s_320_e25_s42_full.pth",
+          "source_sha256": "c73e626ffc5605841fac35ee4b4967baa1068ef3e06e8c7c42258886b5cfc08f",
+          "exported_sha256": "c2f753a7ac3a71a91510f669c05168ec9862abf3509fbe98c4b4efaea770335d",
+          "bytes": 99125599,
+          "stored_precision": "conv/linear FP16; other parameters and buffers unchanged",
+          "original_meta": {
+            "run_id": "k04_convnext_s_320_e25_s42_full",
+            "ckpt": "results/batch_20261024_b/k04_convnext_s_320_e25_s42_full/best.pth",
+            "model": "convnext_small",
+            "size": 320,
+            "n_params": 49462378,
+            "fp32_mb": 188.68,
+            "fp16_mb": 94.34,
+            "epoch": 7,
+            "val_macro_auc": 0.8010938524173662,
+            "tta": "none"
+          }
+        }
+      },
+      "m02_convnext_t_ssl_320_e10_s42_full": {
+        "source": "results/gpt_20261031_m/deploy/seven_global_int8/model/m02_convnext_t_ssl_320_e10_s42_full.pth",
+        "source_sha256": "b531b0124b4d9ec7fbdd04597d5925a1355cc06787d05e7ed97d4786b2f80673",
+        "exported_sha256": "b531b0124b4d9ec7fbdd04597d5925a1355cc06787d05e7ed97d4786b2f80673",
+        "bytes": 55762467,
+        "reused_unchanged": true,
+        "original_provenance": {
+          "source": "submit/model/m02_convnext_t_ssl_320_e10_s42_full.pth",
+          "source_sha256": "c687f80b0feab25f0566e12c9810a5bbd53c34df97bc12811a5fa868f1d71044",
+          "exported_sha256": "b531b0124b4d9ec7fbdd04597d5925a1355cc06787d05e7ed97d4786b2f80673",
+          "bytes": 55762467,
+          "stored_precision": "conv/linear FP16; other parameters and buffers unchanged",
+          "original_meta": {
+            "run_id": "m02_convnext_t_ssl_320_e10_s42_full",
+            "ckpt": "results/batch_20261025_b/m02_convnext_t_ssl_320_e10_s42_full/best.pth",
+            "model": "convnext_tiny",
+            "size": 320,
+            "n_params": 27827818,
+            "fp32_mb": 106.15,
+            "fp16_mb": 53.08,
+            "epoch": 5,
+            "val_macro_auc": 0.8002640523357097,
+            "tta": "none"
+          }
+        }
+      },
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7": {
+        "source": "results/gpt_20261031_m/deploy/seven_global_int8/model/t02_efficientnetv2s_full_e8_grouped_hflip_s7.pth",
+        "source_sha256": "d4d8ac685a15c14b0d67e5fa5a720e4949e49f35d177195a98d79d0a392380bf",
+        "exported_sha256": "d4d8ac685a15c14b0d67e5fa5a720e4949e49f35d177195a98d79d0a392380bf",
+        "bytes": 41574023,
+        "reused_unchanged": true,
+        "original_provenance": {
+          "source": "submit/model/t02_efficientnetv2s_full_e8_grouped_hflip_s7.pth",
+          "source_sha256": "320a264c1b86d6045aa6dcf24d77fb5f88e8c60a98baf88e30dffed57dd94597",
+          "exported_sha256": "d4d8ac685a15c14b0d67e5fa5a720e4949e49f35d177195a98d79d0a392380bf",
+          "bytes": 41574023,
+          "stored_precision": "conv/linear FP16; other parameters and buffers unchanged",
+          "original_meta": {
+            "run_id": "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+            "ckpt": "results/batch_20261106_a/t02_efficientnetv2s_full_e8_grouped_hflip_s7/best.pth",
+            "model": "efficientnet_v2_s",
+            "size": 320,
+            "n_params": 20190298,
+            "fp32_mb": 77.02,
+            "fp16_mb": 38.51,
+            "epoch": 6,
+            "val_macro_auc": 0.803948654547896,
+            "tta": "none"
+          }
+        }
+      },
+      "w02_convnextbase_full_e10_grouped_hflip_s7": {
+        "source": "results/gpt_20261101_q/full_screen/w02_prior_ls/epoch_06.pth",
+        "source_sha256": "3d2b283b63aa1ef1e446ae391cb512411ab258a8a2e9eaeb4c486631672d6024",
+        "exported_sha256": "f4b7f44917eecbbc27c5936e48b6a61efda104c288ebb0f3d6853d484ba417ae",
+        "bytes": 88703774,
+        "stored_precision": "rowwise int8 storage; float dequantization; no activation quantization",
+        "model_name": "convnext_base",
+        "epoch": 6,
+        "complete": "results/gpt_20261101_q/full_screen/w02_prior_ls/complete.json",
+        "complete_sha256": "ba25c26677d9f551b47387d29fe44763c1eac0ea8b0ca8edc56387555ea384bb",
+        "training_audit": {
+          "train_images": 30344,
+          "patient_overlap": 0,
+          "attempted": 5777,
+          "successful": 5773,
+          "amp_skipped": 4
+        },
+        "training_key": "w02_prior_ls",
+        "config": "tests/gpt_q_configs/w02_prior_ls.json",
+        "config_sha256": "fd230e3d3a048b00938e4eb71bf8e20bd677c33a9b5c586364445c538385308e",
+        "full_screen_summary_sha256": "20925edfcb0ea524b3789f17c3b35456c0a4d8da92214d9411a66f99aa50ca9b",
+        "full_screen_source_manifest_sha256": "01d28888284b9f28f69293320371d8724eb4440685fedad8d6ee9a173ba8b2e4"
+      }
+    },
+    "files": [
+      {
+        "path": "code/cost.py",
+        "bytes": 2462,
+        "sha256": "006b059c798c5da6c57a42685d1ea9bb21126dd15203db31e8a845ed758426b8"
+      },
+      {
+        "path": "code/model.py",
+        "bytes": 5206,
+        "sha256": "9adfddabeed7a28b8c15b37f372a175b016b0dd3866c9962f53e0c02279a9b6c"
+      },
+      {
+        "path": "code/predict.py",
+        "bytes": 5863,
+        "sha256": "6da3ef423c9027f38244de3540ac5cbaef727729a4813c857e77df2177b46b7f"
+      },
+      {
+        "path": "code/requirements.txt",
+        "bytes": 1175,
+        "sha256": "f7280eebdb6518b7827b50711d893b893af351f03db0703fdab9e232e54d990a"
+      },
+      {
+        "path": "code/utils.py",
+        "bytes": 24037,
+        "sha256": "3d376f2e05760d8f79dc2e654ae82dcf2e41acd949adcb02fba18b66e218ae82"
+      },
+      {
+        "path": "model/candidate.json",
+        "bytes": 3379,
+        "sha256": "35f45c8c944e7bfa61b85635149ec0b88a7c8b83e4cfbf87acbf1cbb538de0a6"
+      },
+      {
+        "path": "model/g04_densenet201_320_e10_s42_full.pth",
+        "bytes": 38018645,
+        "sha256": "aa3e82651be2439b6e7102697bea6b7a7de3521c55da4e953f2c917a20c66873"
+      },
+      {
+        "path": "model/i05_efficientnetv2s_full_e6_grouped_hflip_s7.pth",
+        "bytes": 41574023,
+        "sha256": "c7dd5f0db37a094bb55aa5edb852176d625d649e3cd9fbf8746baee1fa5735a8"
+      },
+      {
+        "path": "model/k01_convnext_t_320_e25_s7_full.pth",
+        "bytes": 55761527,
+        "sha256": "7de7d71f90d9fd4c569c552f15c316b03e17a8809500b12dbb5eb2c23fe99ffb"
+      },
+      {
+        "path": "model/k04_convnext_s_320_e25_s42_full.pth",
+        "bytes": 99125599,
+        "sha256": "c2f753a7ac3a71a91510f669c05168ec9862abf3509fbe98c4b4efaea770335d"
+      },
+      {
+        "path": "model/m02_convnext_t_ssl_320_e10_s42_full.pth",
+        "bytes": 55762467,
+        "sha256": "b531b0124b4d9ec7fbdd04597d5925a1355cc06787d05e7ed97d4786b2f80673"
+      },
+      {
+        "path": "model/t02_efficientnetv2s_full_e8_grouped_hflip_s7.pth",
+        "bytes": 41574023,
+        "sha256": "d4d8ac685a15c14b0d67e5fa5a720e4949e49f35d177195a98d79d0a392380bf"
+      },
+      {
+        "path": "model/w02_convnextbase_full_e10_grouped_hflip_s7.pth",
+        "bytes": 88703774,
+        "sha256": "f4b7f44917eecbbc27c5936e48b6a61efda104c288ebb0f3d6853d484ba417ae"
+      },
+      {
+        "path": "licenses/DINOv2_LICENSE.txt",
+        "bytes": 11359,
+        "sha256": "600cc67cc4cb2f5ea317dcfc687ad1c74dc4bec8782bbe9db0afd83513b935b7"
+      },
+      {
+        "path": "licenses/DINOv2_MODEL_CARD.md",
+        "bytes": 9152,
+        "sha256": "70ca59606bee0a5fbb1baec80e7e29a93cd7cfbe26ca1910c52a852c4aab09d0"
+      },
+      {
+        "path": "licenses/SigLIP2_MODEL_CARD.md",
+        "bytes": 3375,
+        "sha256": "3f093559c3a18d94d9336249cf2e4e42ec8752413f07eb6634e2820e4ea120ad"
+      },
+      {
+        "path": "licenses/SigLIP2_upstream_LICENSE.txt",
+        "bytes": 11356,
+        "sha256": "43070e2d4e532684de521b885f385d0841030efa2b1a20bafb76133a5e1379c1"
+      },
+      {
+        "path": "licenses/timm_LICENSE.txt",
+        "bytes": 11343,
+        "sha256": "71b111620fa32c17a80ccd6db2da759d31a591e497d8b5f382174f59d1b59d49"
+      }
+    ],
+    "loaded_model_code_license_bytes": 420608765
+  },
+  "csv": {
+    "rows": 14140,
+    "studies": 1414,
+    "sha256": "70148f50b9094fe9d7f99d219995028fa3d0286ff1dcdfb065703ba83e37390d",
+    "bytes": 538781
+  },
+  "raw_reproduction": {
+    "images": 2218,
+    "studies": 1414,
+    "rows": 14140,
+    "sha256": "70148f50b9094fe9d7f99d219995028fa3d0286ff1dcdfb065703ba83e37390d",
+    "bytes": 538781,
+    "seconds": 260.70922231674194,
+    "config_sha256": "35f45c8c944e7bfa61b85635149ec0b88a7c8b83e4cfbf87acbf1cbb538de0a6",
+    "T4_measured": false,
+    "byte_identical": true,
+    "max_abs": 0.0,
+    "changed_values": 0
+  },
+  "latency": {
+    "device": "NVIDIA GeForce RTX 5090",
+    "batch_size": 1,
+    "samples": 100,
+    "rounds": 3,
+    "warmup_images": 5,
+    "mean_ms": 106.41751791040105,
+    "median_ms": 109.8658088594675,
+    "p95_ms": 118.61747546742359,
+    "per_image_three_round_mean_ms": [
+      90.37579782307148,
+      95.71319135526817,
+      111.4530364672343,
+      118.43992335100968,
+      110.11742800474167,
+      106.41887225210667,
+      88.93323875963688,
+      92.96766358117263,
+      94.61156527201335,
+      93.9456323782603,
+      88.43496441841125,
+      109.7777175406615,
+      108.25963194171588,
+      111.03033212323983,
+      111.3684382289648,
+      109.89336172739665,
+      109.83825599153836,
+      117.88195682068665,
+      108.02816785871983,
+      124.42008468012015,
+      108.21957079072793,
+      114.11142411331336,
+      115.17418238023917,
+      111.49356948832671,
+      116.92001670598984,
+      114.39680246015389,
+      111.51849043865998,
+      104.13528916736443,
+      101.12323798239231,
+      98.7645722925663,
+      90.2978281180064,
+      88.82817253470421,
+      91.95116224388282,
+      112.5347161044677,
+      109.81678155561288,
+      109.32523260513942,
+      102.78458520770073,
+      92.04601620634396,
+      92.32734454174836,
+      122.57214138905208,
+      112.73550366361935,
+      103.11683019002278,
+      112.91138082742691,
+      120.71120676894982,
+      117.36025537053744,
+      118.37228449682395,
+      91.52140406270821,
+      85.9491266310215,
+      116.34216581781705,
+      114.38303689161937,
+      117.8942018498977,
+      91.30188884834449,
+      91.81112485627334,
+      117.06916304926078,
+      109.0476494282484,
+      109.19512808322906,
+      111.72337147096793,
+      112.86291976769765,
+      112.60940010348956,
+      110.01248533527057,
+      115.48808900018533,
+      110.40203087031841,
+      89.42860923707485,
+      94.38636526465416,
+      92.43672030667464,
+      89.29165887335937,
+      113.69917045036952,
+      90.66593584915002,
+      113.87800301114719,
+      116.73794997235139,
+      116.49857275187969,
+      106.4030583947897,
+      95.20777439077695,
+      88.7672125051419,
+      110.66204744080703,
+      105.77420393625896,
+      115.52451488872369,
+      108.49797911942005,
+      110.45894895990689,
+      92.62598492205143,
+      88.4818055977424,
+      121.7199768871069,
+      113.31867799162865,
+      113.84417675435543,
+      118.32888362308343,
+      125.162943576773,
+      116.48152644435565,
+      106.53808464606603,
+      112.85834697385629,
+      118.50727908313274,
+      109.90837402641773,
+      115.59367862840493,
+      116.72112345695496,
+      88.76965815822284,
+      89.25330887238185,
+      88.83776205281417,
+      109.91868500908215,
+      107.70657410224278,
+      108.7329164147377,
+      107.05225418011348
+    ],
+    "includes": "read raw image through final prediction file write; excludes model loading and warmup",
+    "actual_T4": false,
+    "total_model_file_bytes": 420523437
+  },
+  "loaded_model_code_license_bytes": 420608765,
+  "files": [
+    {
+      "path": "code/cost.py",
+      "bytes": 2462,
+      "sha256": "006b059c798c5da6c57a42685d1ea9bb21126dd15203db31e8a845ed758426b8"
+    },
+    {
+      "path": "code/model.py",
+      "bytes": 5206,
+      "sha256": "9adfddabeed7a28b8c15b37f372a175b016b0dd3866c9962f53e0c02279a9b6c"
+    },
+    {
+      "path": "code/predict.py",
+      "bytes": 5863,
+      "sha256": "6da3ef423c9027f38244de3540ac5cbaef727729a4813c857e77df2177b46b7f"
+    },
+    {
+      "path": "code/requirements.txt",
+      "bytes": 1175,
+      "sha256": "f7280eebdb6518b7827b50711d893b893af351f03db0703fdab9e232e54d990a"
+    },
+    {
+      "path": "code/utils.py",
+      "bytes": 24037,
+      "sha256": "3d376f2e05760d8f79dc2e654ae82dcf2e41acd949adcb02fba18b66e218ae82"
+    },
+    {
+      "path": "model/candidate.json",
+      "bytes": 3379,
+      "sha256": "35f45c8c944e7bfa61b85635149ec0b88a7c8b83e4cfbf87acbf1cbb538de0a6"
+    },
+    {
+      "path": "model/g04_densenet201_320_e10_s42_full.pth",
+      "bytes": 38018645,
+      "sha256": "aa3e82651be2439b6e7102697bea6b7a7de3521c55da4e953f2c917a20c66873"
+    },
+    {
+      "path": "model/i05_efficientnetv2s_full_e6_grouped_hflip_s7.pth",
+      "bytes": 41574023,
+      "sha256": "c7dd5f0db37a094bb55aa5edb852176d625d649e3cd9fbf8746baee1fa5735a8"
+    },
+    {
+      "path": "model/k01_convnext_t_320_e25_s7_full.pth",
+      "bytes": 55761527,
+      "sha256": "7de7d71f90d9fd4c569c552f15c316b03e17a8809500b12dbb5eb2c23fe99ffb"
+    },
+    {
+      "path": "model/k04_convnext_s_320_e25_s42_full.pth",
+      "bytes": 99125599,
+      "sha256": "c2f753a7ac3a71a91510f669c05168ec9862abf3509fbe98c4b4efaea770335d"
+    },
+    {
+      "path": "model/m02_convnext_t_ssl_320_e10_s42_full.pth",
+      "bytes": 55762467,
+      "sha256": "b531b0124b4d9ec7fbdd04597d5925a1355cc06787d05e7ed97d4786b2f80673"
+    },
+    {
+      "path": "model/t02_efficientnetv2s_full_e8_grouped_hflip_s7.pth",
+      "bytes": 41574023,
+      "sha256": "d4d8ac685a15c14b0d67e5fa5a720e4949e49f35d177195a98d79d0a392380bf"
+    },
+    {
+      "path": "model/w02_convnextbase_full_e10_grouped_hflip_s7.pth",
+      "bytes": 88703774,
+      "sha256": "f4b7f44917eecbbc27c5936e48b6a61efda104c288ebb0f3d6853d484ba417ae"
+    },
+    {
+      "path": "licenses/DINOv2_LICENSE.txt",
+      "bytes": 11359,
+      "sha256": "600cc67cc4cb2f5ea317dcfc687ad1c74dc4bec8782bbe9db0afd83513b935b7"
+    },
+    {
+      "path": "licenses/DINOv2_MODEL_CARD.md",
+      "bytes": 9152,
+      "sha256": "70ca59606bee0a5fbb1baec80e7e29a93cd7cfbe26ca1910c52a852c4aab09d0"
+    },
+    {
+      "path": "licenses/SigLIP2_MODEL_CARD.md",
+      "bytes": 3375,
+      "sha256": "3f093559c3a18d94d9336249cf2e4e42ec8752413f07eb6634e2820e4ea120ad"
+    },
+    {
+      "path": "licenses/SigLIP2_upstream_LICENSE.txt",
+      "bytes": 11356,
+      "sha256": "43070e2d4e532684de521b885f385d0841030efa2b1a20bafb76133a5e1379c1"
+    },
+    {
+      "path": "licenses/timm_LICENSE.txt",
+      "bytes": 11343,
+      "sha256": "71b111620fa32c17a80ccd6db2da759d31a591e497d8b5f382174f59d1b59d49"
+    }
+  ],
+  "source_git_head": "ea764c5c152769254a906b9c33d90df25bbce092",
+  "limitations": [
+    "No proved online improvement",
+    "Repeated validation is exploratory",
+    "RTX5090 timing does not establish T4 compliance"
+  ]
+}

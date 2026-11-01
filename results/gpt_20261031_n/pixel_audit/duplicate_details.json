@@ -1,0 +1,355 @@
+{
+  "duplicates": [
+    {
+      "pixel_sha256": "6bb98000204400ab90882aa43e617738acc1850597ce6b32d36f7461615ffdce",
+      "rows": [
+        {
+          "split": "train",
+          "study": "study_01995",
+          "dicom": "pic_003255",
+          "image_index": 2973,
+          "subject": "subject_01857",
+          "fold": 1
+        },
+        {
+          "split": "train",
+          "study": "study_01995",
+          "dicom": "pic_003256",
+          "image_index": 2974,
+          "subject": "subject_01857",
+          "fold": 1
+        }
+      ],
+      "label_conflicts": [],
+      "cross_patient": false,
+      "cross_train_fold": false,
+      "cross_train_valid": false
+    },
+    {
+      "pixel_sha256": "730c94ea8e294eb83b86bfb73faa9ac191b9c6041fbb6aa405a27f373e5d12b0",
+      "rows": [
+        {
+          "split": "train",
+          "study": "study_02652",
+          "dicom": "pic_004342",
+          "image_index": 3983,
+          "subject": "subject_02413",
+          "fold": 0
+        },
+        {
+          "split": "train",
+          "study": "study_02652",
+          "dicom": "pic_004343",
+          "image_index": 3984,
+          "subject": "subject_02413",
+          "fold": 0
+        }
+      ],
+      "label_conflicts": [],
+      "cross_patient": false,
+      "cross_train_fold": false,
+      "cross_train_valid": false
+    },
+    {
+      "pixel_sha256": "307c5e2428c695ee730986039d7cdbc765a9909f21a3122d49a62b6e773e4042",
+      "rows": [
+        {
+          "split": "train",
+          "study": "study_09506",
+          "dicom": "pic_015626",
+          "image_index": 14357,
+          "subject": "subject_00876",
+          "fold": 1
+        },
+        {
+          "split": "train",
+          "study": "study_09506",
+          "dicom": "pic_015629",
+          "image_index": 14360,
+          "subject": "subject_00876",
+          "fold": 1
+        }
+      ],
+      "label_conflicts": [],
+      "cross_patient": false,
+      "cross_train_fold": false,
+      "cross_train_valid": false
+    },
+    {
+      "pixel_sha256": "3b5165bae0d7b5553ed9cbdb02c124c1ded82366fe136c0a1ecaf78931224bb5",
+      "rows": [
+        {
+          "split": "train",
+          "study": "study_09506",
+          "dicom": "pic_015627",
+          "image_index": 14358,
+          "subject": "subject_00876",
+          "fold": 1
+        },
+        {
+          "split": "train",
+          "study": "study_09506",
+          "dicom": "pic_015628",
+          "image_index": 14359,
+          "subject": "subject_00876",
+          "fold": 1
+        }
+      ],
+      "label_conflicts": [],
+      "cross_patient": false,
+      "cross_train_fold": false,
+      "cross_train_valid": false
+    },
+    {
+      "pixel_sha256": "bae14b862def5cd2cdc212864f94361a8197f876efe521b07384d9882be59887",
+      "rows": [
+        {
+          "split": "train",
+          "study": "study_10687",
+          "dicom": "pic_017549",
+          "image_index": 16133,
+          "subject": "subject_07577",
+          "fold": 1
+        },
+        {
+          "split": "train",
+          "study": "study_10687",
+          "dicom": "pic_017552",
+          "image_index": 16136,
+          "subject": "subject_07577",
+          "fold": 1
+        }
+      ],
+      "label_conflicts": [],
+      "cross_patient": false,
+      "cross_train_fold": false,
+      "cross_train_valid": false
+    },
+    {
+      "pixel_sha256": "84c6cdce5e8ee07fd28c9264de557647de9e79f25a08e7d1f95a6ee8e257a9d5",
+      "rows": [
+        {
+          "split": "train",
+          "study": "study_10687",
+          "dicom": "pic_017550",
+          "image_index": 16134,
+          "subject": "subject_07577",
+          "fold": 1
+        },
+        {
+          "split": "train",
+          "study": "study_10687",
+          "dicom": "pic_017551",
+          "image_index": 16135,
+          "subject": "subject_07577",
+          "fold": 1
+        }
+      ],
+      "label_conflicts": [],
+      "cross_patient": false,
+      "cross_train_fold": false,
+      "cross_train_valid": false
+    },
+    {
+      "pixel_sha256": "949856723a8c23f39760df690a294edef2aeac9b6212d0b9c2b681a7299bc8f6",
+      "rows": [
+        {
+          "split": "train",
+          "study": "study_12442",
+          "dicom": "pic_020487",
+          "image_index": 18813,
+          "subject": "subject_08483",
+          "fold": 1
+        },
+        {
+          "split": "train",
+          "study": "study_12442",
+          "dicom": "pic_020488",
+          "image_index": 18814,
+          "subject": "subject_08483",
+          "fold": 1
+        }
+      ],
+      "label_conflicts": [],
+      "cross_patient": false,
+      "cross_train_fold": false,
+      "cross_train_valid": false
+    },
+    {
+      "pixel_sha256": "5424faf9a481ae0fee587f0bd9daf324e36c03f0067cbcc18b7b5630bd0d7136",
+      "rows": [
+        {
+          "split": "train",
+          "study": "study_12442",
+          "dicom": "pic_020489",
+          "image_index": 18815,
+          "subject": "subject_08483",
+          "fold": 1
+        },
+        {
+          "split": "train",
+          "study": "study_12442",
+          "dicom": "pic_020492",
+          "image_index": 18818,
+          "subject": "subject_08483",
+          "fold": 1
+        }
+      ],
+      "label_conflicts": [],
+      "cross_patient": false,
+      "cross_train_fold": false,
+      "cross_train_valid": false
+    },
+    {
+      "pixel_sha256": "fcddee96da17ed0ca97d6a6444eabd144ee049b6820cd741074f93a5a300659d",
+      "rows": [
+        {
+          "split": "train",
+          "study": "study_12442",
+          "dicom": "pic_020490",
+          "image_index": 18816,
+          "subject": "subject_08483",
+          "fold": 1
+        },
+        {
+          "split": "train",
+          "study": "study_12442",
+          "dicom": "pic_020491",
+          "image_index": 18817,
+          "subject": "subject_08483",
+          "fold": 1
+        }
+      ],
+      "label_conflicts": [],
+      "cross_patient": false,
+      "cross_train_fold": false,
+      "cross_train_valid": false
+    },
+    {
+      "pixel_sha256": "6079469a3e64485a115cbc351da8fac259a842b872371420a93bd3658e64ac7f",
+      "rows": [
+        {
+          "split": "train",
+          "study": "study_12540",
+          "dicom": "pic_020655",
+          "image_index": 18963,
+          "subject": "subject_05061",
+          "fold": 0
+        },
+        {
+          "split": "train",
+          "study": "study_12540",
+          "dicom": "pic_020656",
+          "image_index": 18964,
+          "subject": "subject_05061",
+          "fold": 0
+        }
+      ],
+      "label_conflicts": [],
+      "cross_patient": false,
+      "cross_train_fold": false,
+      "cross_train_valid": false
+    },
+    {
+      "pixel_sha256": "2886a9f029e3fb02c4857ec39d50d7cf5f00bf27ab03bcfb95cc911960970c65",
+      "rows": [
+        {
+          "split": "train",
+          "study": "study_12540",
+          "dicom": "pic_020657",
+          "image_index": 18965,
+          "subject": "subject_05061",
+          "fold": 0
+        },
+        {
+          "split": "train",
+          "study": "study_12540",
+          "dicom": "pic_020658",
+          "image_index": 18966,
+          "subject": "subject_05061",
+          "fold": 0
+        }
+      ],
+      "label_conflicts": [],
+      "cross_patient": false,
+      "cross_train_fold": false,
+      "cross_train_valid": false
+    },
+    {
+      "pixel_sha256": "7798987f99d4c1c57fffbc457bbc3c779f17f3e9b8e24fab8cb5e337445bbd7a",
+      "rows": [
+        {
+          "split": "train",
+          "study": "study_13719",
+          "dicom": "pic_022611",
+          "image_index": 20776,
+          "subject": "subject_00122",
+          "fold": 2
+        },
+        {
+          "split": "train",
+          "study": "study_13719",
+          "dicom": "pic_022613",
+          "image_index": 20778,
+          "subject": "subject_00122",
+          "fold": 2
+        }
+      ],
+      "label_conflicts": [],
+      "cross_patient": false,
+      "cross_train_fold": false,
+      "cross_train_valid": false
+    },
+    {
+      "pixel_sha256": "c755b39858e6b979f0f04c935ecd6dce2258c75bae6a99864e3abd103bdca900",
+      "rows": [
+        {
+          "split": "train",
+          "study": "study_14661",
+          "dicom": "pic_024191",
+          "image_index": 22227,
+          "subject": "subject_08483",
+          "fold": 1
+        },
+        {
+          "split": "train",
+          "study": "study_14661",
+          "dicom": "pic_024192",
+          "image_index": 22228,
+          "subject": "subject_08483",
+          "fold": 1
+        }
+      ],
+      "label_conflicts": [],
+      "cross_patient": false,
+      "cross_train_fold": false,
+      "cross_train_valid": false
+    },
+    {
+      "pixel_sha256": "0e5a53758166431520e2ca8916a0b7d73b0579b477f454a5a29dee1c5dfbdaed",
+      "rows": [
+        {
+          "split": "train",
+          "study": "study_16588",
+          "dicom": "pic_027376",
+          "image_index": 25168,
+          "subject": "subject_10387",
+          "fold": 0
+        },
+        {
+          "split": "train",
+          "study": "study_16588",
+          "dicom": "pic_027377",
+          "image_index": 25169,
+          "subject": "subject_10387",
+          "fold": 0
+        }
+      ],
+      "label_conflicts": [],
+      "cross_patient": false,
+      "cross_train_fold": false,
+      "cross_train_valid": false
+    }
+  ],
+  "constant_images": []
+}

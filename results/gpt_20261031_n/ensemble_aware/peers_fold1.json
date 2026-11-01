@@ -1,0 +1,40 @@
+{
+  "sources": [
+    {
+      "member": "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+      "checkpoint_sha256": "085299376d31eadb5da9ed99addb0c503ee8c65f32bca7d2369587f9b9293d41",
+      "fold": 1,
+      "patient_overlap": 0
+    },
+    {
+      "member": "k01_convnext_t_320_e25_s7_full",
+      "checkpoint_sha256": "85528326766be7b3639d162769820e6825d8681f5945ea6571a9f39e38814029",
+      "fold": 1,
+      "patient_overlap": 0
+    },
+    {
+      "member": "k04_convnext_s_320_e25_s42_full",
+      "checkpoint_sha256": "49aed2d5fdda38a65ad79b23f2879fd378ab7ecb98c53bfa055c2c3fda931f89",
+      "fold": 1,
+      "patient_overlap": 0
+    },
+    {
+      "member": "m02_convnext_t_ssl_320_e10_s42_full",
+      "checkpoint_sha256": "e998cf3648b0b132809068389c08fac52b27e32b536e674dd2ec814e4dce5aa8",
+      "fold": 1,
+      "patient_overlap": 0
+    },
+    {
+      "member": "w02_convnextbase_full_e10_grouped_hflip_s7",
+      "checkpoint_sha256": "f85901674fd87a7f87b822107b3231a8cdba59c21ae91b136e91f68427821597",
+      "fold": 1,
+      "patient_overlap": 0
+    }
+  ],
+  "sha256": "b7453e12fe903538673ccc6c13aa409e3a2407ae93381e569969bc63f3986382",
+  "train_images": 20392,
+  "train_studies": 12434,
+  "patient_overlap": 0,
+  "train_only": true,
+  "reused_verified_failed_job_peer_cache": false
+}

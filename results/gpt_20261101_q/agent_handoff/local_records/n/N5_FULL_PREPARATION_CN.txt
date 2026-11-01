@@ -1,0 +1,5 @@
+2026-10-31 23:19 CST，全量验证准备，尚未运行。
+新增独立gpt_n5_full_policy/full_train/full_run及4项无GPU门禁测试。四项本地测试通过；所有新源码静态编译通过。没有创建PRODUCTION_REVIEW批准，也没有提交全量作业。
+全量入口要求完整N5 FINISHED和summary同SHA、原融合逐元素一致、k04三折完整审计及预设全部收益门槛；单独SHA绑定approve_fixed_recipe_full30344=true。门禁失败即停止。
+原k04全量配置仅增加固定epoch7终点、保存各轮、无患者重加权和n5_lambda=.01，保持25轮学习率日程、原种子/初始化/训练设置。train30344/18513 study、valid1422/859 study硬断言，记录官方valid患者重叠，不假装官方valid患者隔离。
+重新推理同设备同公共归一化的原七成员及新k04，完整原表融合并比较患者敏感性，记录与N2原成员预测差异。此阶段无test读取或CSV，无提交推荐；FP32 tensor字节/完整checkpoint字节不等于最终部署文件体积。之后若生产验证支持，仍需原图部署复现、真实文件总字节和延迟核查，不能伪称T4通过。

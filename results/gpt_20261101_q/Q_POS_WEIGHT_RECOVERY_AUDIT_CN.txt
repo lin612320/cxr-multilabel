@@ -1,0 +1,38 @@
+Round Q：训练先验固定逆映射来源独立审阅
+
+结论
+当前已足以预注册并测试“TRAIN先验启发的固定分数变换”，不需要伪装成已经精确撤销历史训练加权。Production权重定义为当前官方TRAIN30344图级硬标签计数；H使用对应训练fold图级硬标签计数。不得用official valid/test标签、unique study频数、或看结果后更换位置/强度。旧原7各实际历史w未全部独立闭合，故不批准“精确恢复所有原模型未加权概率”的表述；此历史缺口不阻断上述明确定义的新干预。
+
+证据链与实际缺口
+1. H preflight读取了原7 checkpoint config，七个全部明确loss=bce、pos_weight=auto、valid_official=true；fold0存在但true分支不使用fold来选train。六个原metrics另明确train_images30344、val_studies859；t02的metrics为空。来源及完整config现已收入同名JSON，不能只看目录名称full。
+2. root当次远端检查N1 cached_audit确认：先验证M legacy_audit的source checkpoint SHA，再torch.load cfg；七个存储config亦bce/auto/valid_official=true。独立本地读N1源码确认此检查顺序。N1只挑选若干cfg字段，不单独证明不存在所有采样/截断；H preflight保存完整cfg可交叉核对。
+3. N2 runtime的f=-1路径直接设tr=alltr，因此其30344/重建steps不是独立的原训练子集证据。不得反过来引用这个假设证明full。
+4. t02旧证据 _b1123a_work/evidence/07_t02_v02_fallback.txt 明确没有train.log；yaml true和val_pred约38KB符合859study，但npz字节量级不构成训练子集的唯一证明。实际checkpointconfig是更强证据；历史训练时源码版本/labels/index完整hash若缺失，仍应保留缺口。
+5. M compact_pool/量化导出会移除训练config，恢复应指回M legacy_audit source的submit/model/*.pth，与original_meta.ckpt对应results/batch*/best.pth；须核验source字节SHA，不能把compact文件名当训练证据。
+
+标签和权重精确语义
+src/dataset.py load_label_map：CSV按Study_id分组，将该study各行Predict_class解析为1..10的多热并集；CXRDataset随后按实际cache.by_split['train']中的每一图索引展开对应study标签。因此须先study内并集，再按cache图数重复；不能直接按CSV逐行计标签，也不能unique study统计。
+valid_official默认False；train.py cfg.get('valid_official',False)再build_datasets。明确True分支选择cache train全部图，官方valid单独构造。False则fold文件train_studies过滤。原七cfg明确True；H专用cfg明确False且自己的训练fold。
+train.py先建tr，再max_train_images截断（如配置），随后构建sampler，再compute_pos_weight(tr)。grouped/drop_last/随机shuffle影响曝光，不改变这个权重计数源；compute_pos_weight用tr.labels，并不使用每epoch已抽样频数。原七完整cfg未见max_train_images/merge/resample/mixup/distill等键；m02仅SSL初始化，之后BCE监督。
+compute_pos_weight：pos=ds.labels.sum(axis=0)→torch double；neg=len(ds)-pos；w=neg/max(pos,1)→float32；再cap20。先转float32再cap，与全程double不同。前三类原始负正比大于20时必须cap20。
+
+来源版本复核
+本地gpt_code_20261029/src、gpt_delivery_20261030_e/src、gpt_delivery_20261101_o/src的train.py逐字节相同SHA62df035432d29ceaf32088f69525eb66abfe382d9c4651f15c105469f41aca29；dataset.py逐字节相同SHA023855afbc0366956d85b52d11e0a1c00a5f9f7a20be21fd480e41924eace78f。
+更早10.19作业/batch29_code_issues_for_lin/src/train.py整体不同，但compute_pos_weight的AST完全相同，AST SHA0a44c1758f7407bf460e7cd9da33545ea6d29801ce7e89a52349a7e2a130ce3e。
+这证明所读归档版本一致，不等于已经逐个git show原训练commit。H metrics原commits：g04 10ae0d6f3200beaa9280c81516c55ef8c308dfb8；i05 7538d108a50e5f1b52cf46655de98517b057d5c9；k01/k04 464292245f022ef44a2c0645020b62b4ac196360；m02 7e9ce417feb0830a98b663d9a424464def9abd9a；w02 fcc673adfe35b62b68d9c2966d1f795522e260ee。t02缺metrics commit。可在远端git show相应src/train.py和dataset.py做轻量AST比对补强，但启发式当前定义不因此阻断。
+
+当前TRAIN计数的交叉证据（不得当历史唯一证据）
+Q_PHASE_1627/w02_control/q_loss_audit.json实际记录当前train30344图的prior、hard_labels SHA及pos_weight；由其float32 prior×30344四舍五入得到的正例数交叉估计为894,1238,1265,2293,3220,5590,5649,6703,6637,12649（该JSON不直接存counts，仍须runner从原labels重算）。
+对应float32 cap20转float64存储：20,20,20,12.233318328857422,8.423602104187012,4.428264617919922,4.371570110321045,3.526928186416626,3.5719451904296875,1.3989248275756836。
+新runner仍必须从实际train labels/cache index独立重建、记录train_csv/index/split/ordered_ids/labels/counts/w SHA；不能仅把本段数组复制为凭空常量。H各fold必须各自重算且patient泄漏为0，不可把full权重套到所有Hfold。
+
+数学和可比性边界
+二元加权BCE总体最优输出p_w=w*q/(1-q+w*q)，代数逆为q=p_w/(p_w+w*(1-p_w))。有限训练、正则化、早停、augmentation和模型失配意味着模型输出不必等于该总体最优。studymean后非线性变换也不等于逐图逆映射后mean，不能声称精确恢复study后验。
+固定正w的变换在实数上严格递增，因此单成员每类AUC和ties必须不变；多个成员先分别非线性映射再均值可以改变融合排名。若只是最终融合之后同类单调变换，AUC应完全不变，不是本方案。
+数值策略：map全程float64，不clip p、无epsilon，p必须有限且[0,1]，w有限且>0。严格排序检查拒绝任何浮点碰撞造成的新ties或ties拆开。单成员AUC相同并不证明融合涨分。
+原N/H fuse最终castfloat32；新policy内部/返回float64。root已在看新结果前决定runner最终同原末端castfloat32，原baseline继续用原fuse精确复现；不计算另一精度候选、不结果后选64/32。policy(None).astype(float32)必须逐元素等原fuse。
+
+新增纯policy验证
+Q/tests/gpt_q_unweight_policy.py、test_gpt_q_unweight.py：7项本地纯NumPy测试PASS。覆盖端点/identity w1、严格单调与ties/ROC AUC不变、总体最优解析逆、非法输入拒绝无clip、数值排序碰撞失败、原float32计数权重语义、原77.71逐类表和先map后成员等权平均。没有GPU/训练/验证指标或新收益。本审阅不自动批准test导出或推荐提交。
+
+追加runner独立二审：已修首版测试文件名和伪Dataset缺__len__两处执行阻断。当前使用native CXRCache/CXRDataset读取真正tr.labels（images保持lazy），full hard-label字节SHA核对Q control；N/Q production成员+fusion以及H原fusion逐元素重现。独立本地H21 cfg/provenance/index/source断言21/21吻合，cache index SHA统一dd16b879846918d31c70aa227c70912725c82046c658022cacacc239392fba8e。仅静态/metadata审阅，无GPU计算或收益结论。

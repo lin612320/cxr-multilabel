@@ -1,0 +1,20 @@
+Round Q 固定 TRAIN 先验启发的原七成员 study-score 变换
+状态：预注册 / 未执行。须代码入库、SHA 固定后由主代理唯一 Slurm 提交。
+配方 ID：original7_studymean_train_prior_inverse_fixed_table。
+
+范围与权重定义：只使用原77.71七个成员和原逐类等权成员表。生产的 w 固定由当前官方 TRAIN 的30344张图级硬标签计算 neg/max(pos,1)，按原float32计算并cap20；H各fold的w仅用对应TRAIN图级标签，图数20022/20392/20274。保持同study多图重复计数，禁止改为study或patient频数。valid/test标签不拟合任何参数。当前TRAIN标签须逐元素与H全部18513 study硬标签一致，cache index须与H provenance SHA一致。
+
+历史来源边界：N1已逐源SHA读取过原生产checkpoint的bce/auto/valid_official配置，H preflight保存完整原config，M保存source与原run/epoch映射。原t02等旧档案不完整，不能唯一证明每个旧checkpoint实际历史pos_weight与本次重建值相同。因此在看任何新结果之前，将本项定义为TRAIN先验启发的固定score变换，不宣称精确撤销所有旧权重的训练风险。runner逐源重新hash七生产与21 H checkpoint、核对config/heldout/原run现有metadata并记录缺失。旧档案不完整本身不会使这个已明确重建定义的新实验无效；当前输入/配置/标签/患者边界无法核实则NOT_EVALUATED。
+
+唯一位置与公式：保留原image->study算术均值p；逐成员逐类 q=p/[p+w*(1-p)]；最后按原逐类成员表等权融合。逐成员逆映射和融合内部float64，无epsilon/clip，输入0/1保持；最终融合末尾同原N/H算子cast float32。部署同样最终cast32后再输出6位小数。此精度选择在未查看任何该候选结果之前固定，不同时评价float64最终分数。只此位置、此公式，无温度/强度/逐类选择、无image-level位置比较、不与Q LS或Lion混合。各Hfold使用自己的TRAIN w，然后组成完整OOF；不额外对拼接后OOF再施加全量w。成员rank/AUC恒等检查在最终融合前对float64变换结果进行。
+
+理论边界：weighted BCE理想最优映射a=w*eta/(1-eta+w*eta)可解析求逆；但本项目有限模型不保证loss-calibrated，study均值后变换与逐图逆映射后均值不相等，不能称恢复study后验。此变换对单成员单类严格单调，所以成员AUC不变；可能变化的仅完整融合排序。H的单成员不变性只在每个fold内验证，不能声称使用不同w拼接三折后的跨fold排序恒等。
+主要一手依据：https://arxiv.org/abs/2205.04613 （Caplin/Martin/Marx，二元胸片肺炎解析校准；不证明本项目七融合AUC提分）。详细动机与风险见Q_RISK_CORRECTION_RESEARCH_DRAFT_CN.txt；本正式协议中固定的重建权重定义覆盖该早期草案的“必须精确恢复所有旧w才执行”条件。
+
+历史新颖性：远端history_inverse_class_weight.txt共10匹配，均训练BCE/测试行，无推理逆校正。不能写零命中。旧rank/geometric/RMS/每类权重优化不重跑；若最终发现旧方案完全相同公式和位置则取消本项。
+
+执行：tests/gpt_q_unweight_run.py；必须Slurm、CPU<=4、mem<=16G，重用已核验NPZ、不训练、不开模型forward、不读图片。标签通过原load_label_map先按Study_id并集，再用CXRCache/CXRDataset对实际train图展开；不得直接计CSV行。全量图级硬标签SHA与Q已完成w02_control q_loss_audit独立交叉校验，Q的w不作为变换权重来源。使用N2 full_fp32_cache32与Q same-device原7成员逐元素核对，同时H原完整七融合逐元素再现；新policy未变换融合cast32须逐元素等旧N.fuse。所有输入NPZ/源码/config/checkpoint/训练标签/index保存SHA。before/after逐成员每类严格rank/ties及AUC恒等，浮点坍缩或错位即失败。拒绝覆盖results/gpt_20261101_q/train_prior_inverse。
+
+只有一次完整full+H评价：官方valid859study完整七融合的delta/等患者delta/配对患者95CI（1000bootstrap）；H18513study完整固定七融合的三折meanfold、每折delta、等患者delta、配对患者95CI（500bootstrap）。先完整结果再判断，不按单类、单成员或某折选择。源数据/源码未变复核通过才写FINISHED。失败保留NOT_EVALUATED与Q_UNWEIGHT_FAILURE，不盲重试，不把输入审计失败视为负面提分结果。
+
+计算硬截止2026-11-01 19:00 CST，预留至少35分钟部署至19:35；root再按20:00总截止交接。禁止在超时后换位置或补扫。默认no test/no CSV/recommend false；即使full/OOF正面仍须原图部署复现、真实总文件<=500MB、延迟风险与CSV结构/SHA审阅。旧5090测速不能证明T4<=100ms。用户要求两份探索提交候选不等于允许承诺突破77.71。

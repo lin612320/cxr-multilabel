@@ -1,0 +1,49 @@
+Round Q 16:27阶段真实证据独立审阅
+
+审阅对象：evidence/Q_PHASE_1627，包清单created=2026-11-01T16:27:35.517492+08:00，唯一作业125623。包内Git HEAD与origin均632332d5a4b163a808a7f673a8a7c44701b43a12，原训练provenance commit为3490cb4acc0ff036320ab888a7f13166dc14106a。新增预备文件后的HEAD变化不等于运行源码变化。
+
+结论：当前已完成w02控制臂的执行/配置/元数据证据一致，未发现使其与固定配方不可比的阻断。LS仅为运行中阶段，不能宣称其完成或提分；g04正式训练及最终四次/组合融合仍待后续真实结果。没有新线上分数或可直接推荐的交付包。
+
+完整性与来源：
+- 67个包manifest条目的bytes/SHA全部复核通过。
+- full_screen/source_manifest.json SHA为01d28888284b9f28f69293320371d8724eb4440685fedad8d6ee9a173ba8b2e4。22项源文件中11项就在此包，全部匹配；另11项已与本地历史副本逐字节SHA匹配（src/train、dataset、H/N/M辅助、原77.71表、患者划分、w02/g04原配置），共22/22来源复核。不是重新从远端读取大文件。
+- 原训练src/train SHA保持62df035432d29ceaf32088f69525eb66abfe382d9c4651f15c105469f41aca29。
+- 四个Q config均精确等于原yaml经冻结full_config生成值；不是近似对齐。
+- baseline_sources的7个原成员checkpoint路径/SHA与历史M legacy_audit完全一致；实际日志有七个Q_ORIGINAL_REPRODUCED，runner先assert逐元素等N2才输出这些行。包未含完整预测NPZ或大checkpoint，本审阅未重新计算这些大文件SHA/推理。
+
+真实单测与smoke：
+- full_125623.log明确Ran 7 tests / OK，非仅本地静态测试。
+- smoke.json四臂PASS：w02 control/prior_ls、g04 control/lion，均实际batch32/320、30344训练图、setup状态/RNG不变、inference maxdiff0、有限梯度/实际权重更新、真实GradScaler无穷跳步/optimizer状态不变。
+- 两个native control的输出、loss、全部参数梯度、AdamW更新和buffers、optimizer state、RNG均严格相同。
+- 正常实测每臂2组10步均10次真实成功更新；5步预热/3诊断不混入计时。较慢组秒每步分别.0777038563/.0776291832/.0854740027/.1078584436。最大smoke显存9800861184bytes。
+- Lion参数组已显示LR 1e-4/3与1e-3/3，WD3e-4，beta(.9,.99)，没有trainer再次缩放；原AdamW控制beta(.9,.999)。
+- smoke使用固定未增强真实batch与GradScaler init128作功能和正常循环计时；正式训练仍原grouped/augmentation及默认GradScaler。不能把smoke轨迹当正式训练轨迹。
+
+w02控制正式训练：
+- 30344 images/18513 studies，valid1422 images/859 studies，官方患者零交集；原ImageNet、seed7、grouped_batch与hflip.5保持。
+- 原schedule为10轮，固定训练终点是epoch6。metrics.json的epochs=10仅表示schedule配置，不能写成实际训练10轮。
+- 5777尝试=5773真实optimizer调用+4 AMP跳步；不是用名义batch数冒充成功步。grouped实际批次与原N2全量计数匹配。
+- q_setup的LR约1.05374078e-7/1.05374078e-6，是原LambdaLR在初始化后进入1/949的warmup值，非配方错误。正式配置base/head LR仍1e-4/1e-3；原schedule名义每轮949与grouped实际批次数不同是既有行为，未擅自修改。
+- 固定epoch06 checkpoint SHA d61e3d491413c00d40baafd5768be1e115fecdd7486de67982ac006b93fc695f；这是complete/provenance epoch6一致引用的对象。best.pth SHA baf1234ac76766485a384ec1d89f6994f7e258863ecf772ccfdf4c527056f248不同，不能用best.pth替换固定epoch06来导出。
+- val_pred SHA677a909db6bf1eda844f41d32ec97969f2fa3da994c06d9c239249ad0ea0b1a4；init ef300b125ffb0ec76428a43b7757d1a5a04fa75e4c11c5bf4188b6c5c1ed29a8，与原H fold0初始化一致；原H complete的记录SHA也在本地历史复核匹配。order d351339c396d6a310f134093d80741fa5e50333e0033af106fbee5fab9859ed3。
+- 完整训练耗时runner10.637376分钟；原trainer metrics10.53分钟，两者计入的外围操作不同，不矛盾。
+- cache索引SHA和meta有留证，images.npy明确未逐字节哈希，不能把完整cache字节重读写成通过。provenance的init_weights_sha256=null不代表未用ImageNet；真正状态摘要已由q_setup/H reference验证。
+
+训练先验与当前LS：
+- control与LS的hard_labels SHA d379764133c3d178804357a8648327da12213d67eb08dc93c75d6948035fa7fb、prior SHA18b4a67a00f813fd77a2058cb415d341f7d7c997c10da243a3e9e1dd94e60217相同，原auto pos_weight逐项相同。
+- prior可还原训练图计数[894,1238,1265,2293,3220,5590,5649,6703,6637,12649]，与30344分母/原cap20的pos_weight相符（float32舍入容差内）；没有用valid/test标签估计prior的迹象。
+- LS初始化/q_setup组参数与control相同，epsilon=.05；首个训练target最小.0014731084、最大.9708426595与q=.95y+.05pi一致。LS的order完整摘要/成功步/终点checkpoint尚未在此包完成，不能提前说完整顺序已经匹配。
+
+唯一已完成的完整七融合（仍是阶段结果）：
+原.8212525319350197 → w02控制替换.8213710849823238，delta+.00011855304730397087，eq+.00002460312575024437；患者CI[-.00015540707686962502,+.0004067447479042715]。
+这只是重训控制的小幅正向探索，CI跨零，远未证明突破77.71。单模型metrics .8034057448不是七融合收益。新增LS尚无完整结果；partial_reports.not_final=true必须保留。
+
+未来summary/OOF/交付契约检查：
+- fullrunner只在四臂结束、所有source重新匹配、原七N2复现及各配对init/order一致后写summary(status COMPLETE)+FINISHED绑定summary SHA。training键应严格是w02_control/w02_prior_ls/g04_control/g04_lion；不得用当前partial_reports代替。
+- 单机制应分别审vs_original和vs_control的完整delta/eq/患者CI；joint_candidate应审vs_original和joint_candidate_vs_control。组合已事前固定在runner中，不得把单臂delta相加。
+- 冻结evidence_grade的POSITIVE_EXPLORATORY粗标签没有检查vs_control.equal_patient_delta。不要改运行源码；最终选择直接审双比较的完整数值，不能仅依赖grade字符串。OOF require_positive_full已要求两个eq>=0，因此不会因为该粗标签误准入。
+- OOF固定w02e6/g04e4，继承H同fold norm/数据顺序与原架构；所有准入证据必须来自最终summary。新OOF路径/字段与当前complete、smoke、H/N/P1记录契合；未发现明确接续阻断。
+- 交付加固版已绑定summary/source manifest/FINISHED、selected complete与summary逐项相等、member/variant/config、匹配control init/order、epoch6/4及5777/3792。控制权重可按training_key显式选取，但须命名“重训控制探索”，不冒充LS/Lion机制收益。
+- 交付必须重新hash实际大checkpoint和原图valid；neww02量化影响、真实全部署文件500MB、CSV独立字节再现和硬件时延仍未在此阶段验证。5090不能替代T4<=100ms。
+
+本审阅未改任何运行源码、未提交作业、未访问远端GPU或test。后续两候选填写模板见TWO_CANDIDATE_SELECTION_REVIEW_TEMPLATE_CN.txt。

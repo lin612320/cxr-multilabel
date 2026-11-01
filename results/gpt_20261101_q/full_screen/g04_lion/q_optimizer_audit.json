@@ -1,0 +1,14 @@
+{
+  "attempted_batches": 3792,
+  "successful_optimizer_calls": 3788,
+  "amp_skipped_calls": 4,
+  "amp_skips": 4,
+  "zero_lr_calls": 0,
+  "nonzero_lr_calls": 3788,
+  "successful_lr_sum_by_group": [
+    0.1022966660661359,
+    1.0229666606613577
+  ],
+  "peak_cuda_bytes": 6986852352,
+  "audit_method": "Optimizer.register_step_post_hook; counts real GradScaler calls"
+}

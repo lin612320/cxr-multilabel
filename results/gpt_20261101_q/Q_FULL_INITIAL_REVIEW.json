@@ -1,0 +1,12 @@
+{
+  "reviewed": "2026-11-01T16:56:45.805073",
+  "summary_sha256": "20925edfcb0ea524b3789f17c3b35456c0a4d8da92214d9411a66f99aa50ca9b",
+  "all_four_complete": true,
+  "source_config_prediction_complete_metadata_audit_passed": true,
+  "checkpoint_sha_recorded_by_runner_not_reread_in_metadata_review": true,
+  "w02_prior_ls": "WEAK_EXPLORATORY_RAW_DEPLOYMENT_REVIEW",
+  "g04_lion": "HOLD_NEGATIVE",
+  "joint_candidate": "HOLD_NEGATIVE",
+  "oof_not_admitted_reason": "w02 prior LS equal-patient delta negative against both original and control; Lion/joint negative",
+  "no_online_gain_claim": true
+}

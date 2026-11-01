@@ -1,0 +1,82 @@
+{
+  "member": "g04_densenet201_320_e10_s42_full",
+  "short": "g04",
+  "variant": "lion",
+  "checkpoint": "results/gpt_20261101_q/full_screen/g04_lion/epoch_04.pth",
+  "checkpoint_sha256": "e66462492e5a0e548d5dfdf2132c99d30704533f12bc8e8ae3473acc7707783e",
+  "prediction_sha256": "930d6679a8377685d73e34c65a05bc7f5c8aee83dc22dc0b94172841f1465f61",
+  "config_sha256": "ce0e2a4d3e3eeff112fbe2a6d1b7541de10fe366e4a26920a3ce23c11c4c13a0",
+  "initial_sha256": "884a01b632d3a3b68ef4e9067df15df902c2693a6daa913b16bc8c22e95facb1",
+  "order_sha256": "038135225f430bdf819e9b63cbe70fb10848b4a4b7847773e4b3962e1224c94e",
+  "protocol": {
+    "train_images": 30344,
+    "train_studies": 18513,
+    "valid_images": 1422,
+    "valid_studies": 859,
+    "official_valid_patient_overlap": 0,
+    "patient_overlap": 0,
+    "schedule_epochs": 10,
+    "fixed_stop_epoch": 4,
+    "source_sha256": "62df035432d29ceaf32088f69525eb66abfe382d9c4651f15c105469f41aca29",
+    "initialization": "original ImageNet",
+    "seed": 42,
+    "q_member": "g04",
+    "q_variant": "lion",
+    "q_deadline": "2026-11-01T19:35:00+08:00",
+    "grouped_batch": false,
+    "job": "125623"
+  },
+  "optimizer_audit": {
+    "attempted_batches": 3792,
+    "successful_optimizer_calls": 3788,
+    "amp_skipped_calls": 4,
+    "amp_skips": 4,
+    "zero_lr_calls": 0,
+    "nonzero_lr_calls": 3788,
+    "successful_lr_sum_by_group": [
+      0.1022966660661359,
+      1.0229666606613577
+    ],
+    "peak_cuda_bytes": 6986852352,
+    "audit_method": "Optimizer.register_step_post_hook; counts real GradScaler calls"
+  },
+  "loss_audit": {
+    "q_member": "g04",
+    "q_variant": "lion",
+    "epsilon": 0.0,
+    "prior_source": "training image hard-label counts only",
+    "train_images": 30344,
+    "prior": [
+      0.029462167993187904,
+      0.040798839181661606,
+      0.04168863594532013,
+      0.0755668357014656,
+      0.10611653327941895,
+      0.18422093987464905,
+      0.18616530299186707,
+      0.22090034186840057,
+      0.2187252789735794,
+      0.4168534278869629
+    ],
+    "hard_labels_sha256": "d379764133c3d178804357a8648327da12213d67eb08dc93c75d6948035fa7fb",
+    "prior_sha256": "18b4a67a00f813fd77a2058cb415d341f7d7c997c10da243a3e9e1dd94e60217",
+    "pos_weight_source": "original compute_pos_weight on unchanged hard training labels",
+    "pos_weight": [
+      20.0,
+      20.0,
+      20.0,
+      12.233318328857422,
+      8.423602104187012,
+      4.428264617919922,
+      4.371570110321045,
+      3.526928186416626,
+      3.5719451904296875,
+      1.3989248275756836
+    ],
+    "control_returns_original_criterion": true,
+    "additional_forward": false,
+    "additional_rng": false
+  },
+  "minutes": 8.753870475292207,
+  "job": "125623"
+}

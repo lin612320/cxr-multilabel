@@ -1,0 +1,31 @@
+{
+  "initial_state_sha256": "884a01b632d3a3b68ef4e9067df15df902c2693a6daa913b16bc8c22e95facb1",
+  "original_H_initial_state_matched": true,
+  "initial_reference_path": "results/gpt_20261030_h/baseline/fold0/g04/complete.json",
+  "initial_reference_sha256": "570ed2094364ca368aaa7ea4d65a0995cffd67d80c332fbbc5cc108c2ded73a4",
+  "setup_state_rng_unchanged": true,
+  "all_original_parameters_trainable": true,
+  "optimizer": "Lion",
+  "parameter_groups": [
+    {
+      "lr": 3.5161744022503513e-08,
+      "weight_decay": 0.00030000000000000003,
+      "tensors": 602,
+      "betas": [
+        0.9,
+        0.99
+      ]
+    },
+    {
+      "lr": 3.5161744022503516e-07,
+      "weight_decay": 0.00030000000000000003,
+      "tensors": 2,
+      "betas": [
+        0.9,
+        0.99
+      ]
+    }
+  ],
+  "lr_and_wd_transformed_in_config_only": true,
+  "batchnorm_modules": 201
+}

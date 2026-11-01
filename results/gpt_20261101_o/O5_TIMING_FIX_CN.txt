@@ -1,0 +1,5 @@
+O5计时修复，2026-11-01 10:39 CST；不改变训练配方或门槛。
+作业125055四项测试和实际batch32 smoke PASS，但估时522.897分钟触发NOT_TRAINED_MEASURED_TIME。没有正式fold训练或权重。
+源码检查发现原三步计时区内包含all(p.grad is not None and torch.isfinite(p.grad).all() for p in net.parameters())，每个参数布尔转换导致GPU到CPU同步；正式训练不存在这组逐参数调试检查。计时还包含首次反向及优化器状态初始化。旧2.324秒/步不是可靠的正式训练吞吐估计；不能仅凭猜测忽略时间保护。
+保留原125055完整目录/日志/源码证据。唯一修复：原三个有限梯度诊断仍执行且单独记录耗时；追加5步正常训练循环预热，再测两组各10步正常forward/backward/unscale/clip/AdamW/GradScaler，取较慢组作准入估时。诊断PASS和计时结果均不算提分。
+所有原OOF训练、评估、配置、种子、日程、epoch7、p=0、三折/原表以及25分钟生产预留不变。不扫描参数，不放宽收益或时间门槛。新唯一重试只有旧作业结束、旧NOT_TRAINED目录已保全且无fold/权重后才登记；若修正实测仍不足则继续NOT_TRAINED，不强行运行。

@@ -1,0 +1,22 @@
+{
+  "job": "125055",
+  "command": [
+    "sbatch",
+    "--parsable",
+    "--dependency=afterok:125008",
+    "--partition=Students",
+    "--qos=qos_stu_default",
+    "--nodelist=anode09",
+    "--gres=gpu:1",
+    "--cpus-per-task=4",
+    "--mem=16G",
+    "--time=00:55:00",
+    "--job-name=gptO5_depth",
+    "--output=results/gpt_20261101_o/depth_%j.log",
+    "--wrap",
+    "export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4; /home/scc/pb24010438/projects/cxr-venv/bin/python -u tests/gpt_o5_run.py"
+  ],
+  "at": "2026-11-01T10:11:26.992300",
+  "source_commit": "b516766b08189584a491bea8634dc360a066f3e3",
+  "condition": "Only after complete negative O4 and enough time; otherwise defer"
+}

@@ -1,0 +1,22 @@
+{
+  "job": "125240",
+  "command": [
+    "sbatch",
+    "--parsable",
+    "--partition=Students",
+    "--qos=qos_stu_default",
+    "--nodelist=anode09",
+    "--gres=gpu:1",
+    "--cpus-per-task=4",
+    "--mem=16G",
+    "--time=02:30:00",
+    "--job-name=gptP1_manifold",
+    "--output=results/gpt_20261101_p/manifold_%j.log",
+    "--wrap",
+    "export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4; /home/scc/pb24010438/projects/cxr-venv/bin/python -u tests/gpt_p_run.py"
+  ],
+  "at": "2026-11-01T12:54:29.811154",
+  "source_commit": "c7b3975e116864e4a762af424d18b3c8113b62f4",
+  "recipe": "k04_features5_manifold_alpha2_p0.5_epoch7",
+  "status_at_registration": "SUBMITTED_NOT_COMPLETED"
+}

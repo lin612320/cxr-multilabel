@@ -1,0 +1,51 @@
+{
+  "status": "PASS",
+  "batch": 32,
+  "size": 320,
+  "control_training_maxdiff": 0.0,
+  "inference_maxdiff": 0.0,
+  "setup_state_rng_unchanged": true,
+  "finite_gradients": true,
+  "real_amp_inf_skipped": true,
+  "model_updated": true,
+  "seconds_per_step": {
+    "identity": 0.05685201194137335,
+    "manifold": 0.05912390593439341
+  },
+  "timings": {
+    "identity": {
+      "block_seconds": [
+        0.05675229635089636,
+        0.05685201194137335
+      ],
+      "seconds_per_step": 0.05685201194137335
+    },
+    "manifold": {
+      "block_seconds": [
+        0.05912390593439341,
+        0.057719798758625984
+      ],
+      "seconds_per_step": 0.05912390593439341
+    }
+  },
+  "timing_warmup_steps": 5,
+  "measured_steps_per_arm": 20,
+  "peak_bytes": 7147739136,
+  "mix": {
+    "recipe": "k04_features5_manifold_alpha2_p0.5_epoch7",
+    "enabled": true,
+    "layer": "features.5",
+    "alpha": 2.0,
+    "probability": 0.5,
+    "batches": 55,
+    "selected_batches": 24,
+    "mixed_batches": 14,
+    "mean_sampled_lambda": 0.46095221366905215,
+    "private_rng_event_sha256": "3a68a343af73e2379a818680fcc182c98d90eaa0bb0f2843961d317f54e77ce6",
+    "seed": 20261101,
+    "inference_identity": true,
+    "global_rng_not_used": true,
+    "labels": "same convex combination as features; original auto pos_weight retained"
+  },
+  "note": "Random-init smoke, unweighted BCE/AMP scale128. Actual runs retain original ImageNet/auto posweight/AMP defaults. Timing excludes diagnostic synchronization."
+}

@@ -1,0 +1,14 @@
+{
+  "torch": "2.10.0+cu128",
+  "cuda": "12.8",
+  "cudnn": 91002,
+  "device": "NVIDIA GeForce RTX 5090",
+  "cudnn_benchmark": false,
+  "cudnn_deterministic": false,
+  "matmul_allow_tf32": false,
+  "cudnn_allow_tf32": true,
+  "channels_last_enabled": false,
+  "torch_compile_used": false,
+  "job": "125646",
+  "start": "2026-11-01T16:52:03.632813+08:00"
+}

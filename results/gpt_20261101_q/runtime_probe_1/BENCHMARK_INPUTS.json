@@ -1,0 +1,430 @@
+{
+  "source_split": "official_valid",
+  "test_accessed": false,
+  "selection": "Sort unique full raw-valid image paths; first5 warmup, next100 timing",
+  "official_timing_sample": false,
+  "warmup": [
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11813/study_20000/pic_033055.jpg",
+      "sha256": "9164a4f24dc0fdb3ac859424bb7179a4e5b307783dc7d3d739144e93c356a620"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11813/study_20000/pic_033056.jpg",
+      "sha256": "9ebb7c87404f81918e996feb4befe6e51227de24e95bf3a72195114e9d9bd0db"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11813/study_20518/pic_033917.jpg",
+      "sha256": "baf20f8c4f5d4278fd9e07956a8c410d8e70ba78ea354848369a9c1cf642c88c"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11813/study_20518/pic_033918.jpg",
+      "sha256": "b20dbefbeccaadb0c1bf1cb18d239ea0906abf9bfd7c62ec767adffee122f9a4"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11814/study_20001/pic_033057.jpg",
+      "sha256": "e520fc7b7e7ed1bdba4f9befc59a71a5fd94f06d40eec3f2d190e59d3ff52eb7"
+    }
+  ],
+  "measured": [
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11814/study_20002/pic_033058.jpg",
+      "sha256": "1e7f22423fdae37b6207de54e7633117d1a1ff87c3ea769d1e775612e7bd4dbb"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11814/study_20002/pic_033059.jpg",
+      "sha256": "bf17da1ca85ff3e7cb3bc31a73791e4290d74de9c34d5d869678d0b82cbe81de"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11814/study_20002/pic_033060.jpg",
+      "sha256": "838909654f0dfa665a49a57c997d747f45d99db0556bddccb9d23564d37a440f"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11814/study_20175/pic_033347.jpg",
+      "sha256": "cd13d70456610b92f8f644d4c542fe1c10336f18efe0576d5539d3806c749283"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11814/study_20246/pic_033466.jpg",
+      "sha256": "e1a8ff50455bdddf3771891f89f1a39a1a6ef2ef4b02051612fe93b76a9cb9dd"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11814/study_20246/pic_033467.jpg",
+      "sha256": "06f3f7b87c5af5469b4ca0d7610667ade0648632cc9a32bb41e8701eaafafd9b"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11814/study_20327/pic_033599.jpg",
+      "sha256": "6969a5595170bde1ebcec45dffa1ac6235fca7452ebfedf725fc249c295552c3"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11814/study_20327/pic_033600.jpg",
+      "sha256": "36d4f42f10e5066b9d3749c8bce3ff825483897342156caefd0607111431e184"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11814/study_20363/pic_033656.jpg",
+      "sha256": "eeaac9b788e28b7126ac7c05ec6a549e3d448a8b1ad1eb9ead4b49dc636ac312"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11814/study_20363/pic_033657.jpg",
+      "sha256": "81a837b8e0b4206ca3e1306a0baa45eaf79cbf24f1964626ca89ca909e4b7809"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11814/study_20725/pic_034254.jpg",
+      "sha256": "91f5fe5e2f83b167fcf94cb80bded1016b9e96674512efdfb18173433cfa1d12"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11814/study_20725/pic_034255.jpg",
+      "sha256": "e73a83f93ae54b3eb0400a8fcd278a7a270759ff72064fa81479338f18168d8e"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11814/study_20725/pic_034256.jpg",
+      "sha256": "a6e2f875ddc8bf91015874b3f6a1e89ba10150c6bd7ee8cfbce086bfc3bde217"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11814/study_20734/pic_034266.jpg",
+      "sha256": "c5f27156aabebffdf74e9b2ebdfd73d1dd68cc5cdd9540f85bc3a619760f04df"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11814/study_20772/pic_034328.jpg",
+      "sha256": "7816c88cad7472f7f10356fdceac0ba88c185ef42b061afe5f3de59f95f9c8d7"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11814/study_20772/pic_034329.jpg",
+      "sha256": "adae004f83b6f03de2700e6e23830f2278ce828f44e246678ddc8940c10438e2"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11814/study_20772/pic_034330.jpg",
+      "sha256": "0e3f8edaee86665a74f0f6d5bab3956e751fbb1b7cafc55d0e7811a80e300970"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11814/study_20789/pic_034356.jpg",
+      "sha256": "e6c01c0462e53bfe7cce8423d6be0b98db858de582e5fc5e12eb90cfb0acca11"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11815/study_20003/pic_033061.jpg",
+      "sha256": "41980c5051a7f1e871779b6d51d5044d0324a90fd01ab98659fce0819d8fe68b"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11815/study_20003/pic_033062.jpg",
+      "sha256": "dcfa9e6be93f4aea333334c3cc47af16a93ab59f1919bdf59829e7c07d4ccf84"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11815/study_20003/pic_033063.jpg",
+      "sha256": "b2abfa3c91fca699ff96a5c116f986f034a55b660cb22e946f43796f4727a094"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11815/study_20551/pic_033967.jpg",
+      "sha256": "76ae1a62c5e6c63968f8c15c421d7cf2bb7bed512d42dcaa09399666a1aff425"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11815/study_20551/pic_033968.jpg",
+      "sha256": "c2ebe1bc292954b59319fcfa5720caa2badfbe8f61b1ea970e103612f8b6bb5f"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11815/study_20596/pic_034042.jpg",
+      "sha256": "7ff13d67fba2490f3c3ee3a98eb4c4ff519cba31bf7bd7f8f8699b53d840aa18"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11815/study_20596/pic_034043.jpg",
+      "sha256": "bf299b12d9c369294644a680bf1eaead6cf051453f00d9c0fb0fd4e20ada8d45"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11815/study_20705/pic_034224.jpg",
+      "sha256": "55d4c1df53b0ddf16fd9a02c5ebaddfde2bebc84e652ca46ebf82ea767c83562"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11815/study_20705/pic_034225.jpg",
+      "sha256": "b650ac953a309fed93928f859f5e22a69a39ca54c016cd8afe78f1b4b7f0645d"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11815/study_20728/pic_034259.jpg",
+      "sha256": "33cc2c3c1c55b1d112e1b611b2b4fc645e9ac50d4415b15f8f66e7b15a5c99a3"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11815/study_20735/pic_034267.jpg",
+      "sha256": "95204bd43161f15c8f39586cebdbc1bd104abcd026a4f481b76d7b8dca18b306"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11815/study_20735/pic_034268.jpg",
+      "sha256": "6b04d923d98f81a6556b11c3a1f5c6be7d012142c36eb0866674785cc8c16ef2"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11815/study_20735/pic_034269.jpg",
+      "sha256": "abc2aaf17e740f06995ea75b515a8a9586fe7dddedb3cba3fb9346bd61f06c64"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11815/study_20758/pic_034306.jpg",
+      "sha256": "b2f90200cfda5c6b6c81b71a9fbfe82b486d7dfacefc4fdd0ee326a9b9bd4f0b"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11815/study_20885/pic_034525.jpg",
+      "sha256": "9c773c04573beeb9aef474ce8b7ae5bbb2903c4acbb19e2743280169cada0187"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11815/study_20885/pic_034526.jpg",
+      "sha256": "b64fad42f1fc6d2788704eb49477357114956001f912b7e3bfde89026d25fc4f"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11815/study_20885/pic_034527.jpg",
+      "sha256": "e1c9f3779ee718a00da3b65579f8af4fa9b93c979e004e98e7bff68966e80d36"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11816/study_20004/pic_033064.jpg",
+      "sha256": "b5e104e335de9cc2548a5829bf6d5abdcf0eb9d79c1f6c72219343da2924fef0"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11816/study_20004/pic_033065.jpg",
+      "sha256": "7b736e2e6267bbf519f700366143443a7f7bb3c2f7e6a724407029a158930164"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11816/study_20024/pic_033091.jpg",
+      "sha256": "0d54f76087e64f47355907f7a2413741bbb405508fa5c69d46dd1c93fe02b28d"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11816/study_20024/pic_033092.jpg",
+      "sha256": "6f14de0e9ccddf382cd33af3a3e2a04f849d8c54df7cae037e393ec20c367e0f"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11816/study_20093/pic_033208.jpg",
+      "sha256": "a0b1e036467c59339a7b2c939ee5ac7b0f47b8e9202230deca9be87f770f35a4"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11816/study_20277/pic_033518.jpg",
+      "sha256": "8ec514a45b6d7be473c1c39c8c6d0369a63df745a7df7153884d476ce0daeb44"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11816/study_20305/pic_033566.jpg",
+      "sha256": "004ea8ff3442f9457cbdd10006f4a03267e47ec06e96195127822f8d72ac2cda"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11816/study_20366/pic_033662.jpg",
+      "sha256": "ae46ffdcf8d6e608b7531cc9f50b701d109bac5e406df8b5febd4d2ac265e653"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11816/study_20414/pic_033741.jpg",
+      "sha256": "1e487fdf117a672f4ec51c2800de1a51a5aa2854dcaf87b207b8bcf237e4ca0e"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11816/study_20418/pic_033747.jpg",
+      "sha256": "9bb43d31260ae516ca169bc72d9a58cde423ea607b26d481f38833b7070a1616"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11816/study_20542/pic_033952.jpg",
+      "sha256": "5aa5ddf6fdd76677b7493ec641557bd7ff27d5e2e9781abba8d6a4e1b5dea9e0"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11816/study_20542/pic_033953.jpg",
+      "sha256": "85bdadf89d3abff705fd44edb6a141aae16e37b2bba2a61ad5642acf43bb7f5e"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11816/study_20814/pic_034398.jpg",
+      "sha256": "56067d422a9a514dd15ceb935568073f71ccc1a2a07c588088b83c42dddebd0e"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11816/study_20937/pic_034616.jpg",
+      "sha256": "d59aa0267d29852c4d5932523a932c3614c4723ec9347c417fa57c814707b2c5"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11817/study_20005/pic_033066.jpg",
+      "sha256": "3c5ca1e71e97922127ef5f4cf6133f9272b976a99a4452a09baa1f09a0250c28"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11817/study_20006/pic_033067.jpg",
+      "sha256": "91e3fac777e999a6bb4a060468696d3d9b30e584ae0bf778c41ad0d98158adde"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11817/study_20048/pic_033133.jpg",
+      "sha256": "a959738328c7b6bc68486620a53f31ada088b04db58199e3698b0acee50ef513"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11817/study_20053/pic_033140.jpg",
+      "sha256": "0aadac5366fc2b57c24fa6614731f5966f302726aaebbb21bac51aaa70eb72aa"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11817/study_20059/pic_033149.jpg",
+      "sha256": "9ce7fce7cad44c81579564eeef34e9df86ce0343343de659560324886eaa2b5e"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11817/study_20141/pic_033291.jpg",
+      "sha256": "81a92226015ea607cc790e9dfca46a2178a32fd5580e1edaf251fcdc6f254002"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11817/study_20159/pic_033317.jpg",
+      "sha256": "547471d0d7260aafd237fbaba764975a897a280c6094923656300e7f29365b8b"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11817/study_20159/pic_033318.jpg",
+      "sha256": "acbd0c93e1d92b5d3ae8e9b8f9591d343265c416f09e3364e659cc78f505ec5c"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11817/study_20196/pic_033382.jpg",
+      "sha256": "80e42259027dbc8da62156fcaf7bb0666f7166c913f153ffab3e3f53533e552b"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11817/study_20206/pic_033401.jpg",
+      "sha256": "cc65d4c2dd30d607df9a693086c01356a8bf03fc2e90f3ddbec5cfd631b5c6ed"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11817/study_20247/pic_033468.jpg",
+      "sha256": "33c93df391de327ed4b8616ba0e8595a3dd599caaa06f9c7bce9c6d1e96b342b"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11817/study_20247/pic_033469.jpg",
+      "sha256": "2f39449147a257d0e6d2e5af73762cfe4eadb9e22fd94a04516cceea7f5018f7"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11817/study_20259/pic_033488.jpg",
+      "sha256": "303e450132970d7204840b3dd0da1d096f08c1776a7f557119a71546d541ffc4"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11817/study_20279/pic_033520.jpg",
+      "sha256": "278e0c47fd773c57ef70e32e365496fc5bcbb06cbe19bd5f6d4a990fad5bcfe4"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11817/study_20385/pic_033696.jpg",
+      "sha256": "a7d97f82b4cd95b769f7f37f51bb412f882875282ee60846dc1f7258293e97ab"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11817/study_20472/pic_033836.jpg",
+      "sha256": "1e1f821ed93ac42b103d215cad87bd8b142af1bd1dbbd712b2b5b61242b37c0a"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11817/study_20472/pic_033837.jpg",
+      "sha256": "489b52e212fe8cc35aefca85c87cfdb9a22c8371650fe721d90b32a61f489fb6"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11817/study_20486/pic_033861.jpg",
+      "sha256": "10f5170d4eb8edab6116dc9cda814c2cbb680a94484b08d50ca5c6210dc9b1df"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11817/study_20517/pic_033916.jpg",
+      "sha256": "9a81be2616a8b643b4bc054bd8b7c4c16ea06b390c322c23074c138abd38d2d3"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11817/study_20521/pic_033921.jpg",
+      "sha256": "f174986ca4dc5734455fbe599552e929b2ba04a272d405b5c3780a9dafb23c97"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11817/study_20550/pic_033966.jpg",
+      "sha256": "dd99ca48529376f527ee6daa381046fdc4543a3c457fee70fe9e35343291e622"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11817/study_20558/pic_033978.jpg",
+      "sha256": "756b8369209b977f18404825b1957e760d2bbe451de83ebce26afedc56c31c32"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11817/study_20559/pic_033979.jpg",
+      "sha256": "db8839edd8e02401f8c15561f8c8731c6f58d99eea59f49eb05d609da42e5e02"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11817/study_20611/pic_034068.jpg",
+      "sha256": "49b2786992498260a4cf4dbfa0589b28b994894325108ce89dfb3d930323cc2e"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11817/study_20678/pic_034177.jpg",
+      "sha256": "8b144f19837b17c79335774b603f12c5113b321389ba0775bb317b30a26bcab3"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11817/study_20702/pic_034221.jpg",
+      "sha256": "67f974aebf32f13cb2e7782157c2bfdfbef8c3df6a99bb9566346e1215e39a43"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11817/study_20731/pic_034262.jpg",
+      "sha256": "e50845e047b778ffec6ecdd831e120db46013204ece4a827dd6eabad922a9e65"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11817/study_20751/pic_034290.jpg",
+      "sha256": "a878019865da87a0684d77073bdc03de89d949575b8951089a078f3977cec99e"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11817/study_20751/pic_034291.jpg",
+      "sha256": "d3048d7bd15a04eb67643d620dbbfa941d8b94459e12ed0f091e9e1cbee28467"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11817/study_20875/pic_034510.jpg",
+      "sha256": "5b6b4f82e093e7fd3a506234e886af300bba57e9155d3a040a786a464430ec97"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11818/study_20007/pic_033068.jpg",
+      "sha256": "73c86cb4e841f0970c9ef793ae252b6801b52bb00d0c6c599753d8874d4c05ee"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11818/study_20222/pic_033428.jpg",
+      "sha256": "bfa62754a960411bfc726b4591cc5f4630b81cf011fad10f7d8ed1733d2ad822"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11818/study_20293/pic_033541.jpg",
+      "sha256": "be3e5fc25856bb62e53a4a3093a0951018889778815900b69e83bb95025aff33"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11818/study_20293/pic_033542.jpg",
+      "sha256": "de923e43155be86faa7cee1463c19f3d18ad308e3ee1112f6700f7f60f138708"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11818/study_20304/pic_033563.jpg",
+      "sha256": "e0d2a6bb0c84811b00f20bf37f4e50e7af69ad83f1184f7adc0ccc7460a0084d"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11818/study_20304/pic_033564.jpg",
+      "sha256": "5a1279dda9c6695b67be03066c8c7b067d743d5cda6a922d0c1d1d1c8d0db88e"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11818/study_20304/pic_033565.jpg",
+      "sha256": "f1832bfa3c765cd5201387113256ea7f3496f1a233a545d870ead180e2df805c"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11818/study_20323/pic_033591.jpg",
+      "sha256": "711093b85cda0199903cbcc3b7fba4bce475530dbc0c17b0eb435010d61ea711"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11818/study_20323/pic_033592.jpg",
+      "sha256": "a2ea77b4fda43a3de9a5cc846b0fcbe216b9b81a523afe0b21219e9e0b177045"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11818/study_20329/pic_033602.jpg",
+      "sha256": "3234602f9d2a0e2755faf74bb2f2142680f3e03e5a5f714d251bb993585a1067"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11818/study_20367/pic_033663.jpg",
+      "sha256": "fb08d2bbd4e77f5be796bde8eb6429f7e99db12832bf94e3e8b8c498c0f943f5"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11818/study_20367/pic_033664.jpg",
+      "sha256": "6007d20bff9284fe11618bb36d03acaeafa595babb6a4f394317bd0a9d6f3f3d"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11818/study_20367/pic_033665.jpg",
+      "sha256": "3f13720b504eafe140b19b4630c17f8a8230f23cb778f76bd96095c240f40c50"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11818/study_20478/pic_033846.jpg",
+      "sha256": "cc6298437cfd092a6b318a12c9d6884c11a7c34e511b367eefd738cc38160133"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11818/study_20689/pic_034197.jpg",
+      "sha256": "a636ec087c8640a604b85c73c875326876d74e02039d7ddfae9bbf72e524e94c"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11818/study_20689/pic_034198.jpg",
+      "sha256": "19d454ea0a7b24bf83e896091418ba3f1e73a3f704b409d0f0466210dd3a063b"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11818/study_20698/pic_034215.jpg",
+      "sha256": "9cc71f007bc5ba8866920e6485515a04c6ae7239362f542d15c003898989b546"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11818/study_20729/pic_034260.jpg",
+      "sha256": "85de40f90e871cec8b333990bb7717573bb708dd2f24f29872831bccf8c55523"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11819/study_20008/pic_033069.jpg",
+      "sha256": "242ddcda28a6b70e72b997bbe703640b9283787af199a41fbe6739061f4f44a6"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11819/study_20505/pic_033893.jpg",
+      "sha256": "6d72fa6993db061e7b8ceaba755f2d76fb39897a21b097d2cb5fbd0a2602b58c"
+    },
+    {
+      "path": "/home/scc/pb24010438/projects/cxr-data/extracted/cxr_first/valid/subject_11820/study_20009/pic_033070.jpg",
+      "sha256": "f3bf8ffc52a66be7d381c0491f268df50b029cb96797c47144c8ed6ce6a422c8"
+    }
+  ]
+}

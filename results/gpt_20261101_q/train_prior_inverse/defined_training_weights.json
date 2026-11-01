@@ -1,0 +1,188 @@
+{
+  "recipe": "original7_studymean_train_prior_inverse_fixed_table",
+  "production": {
+    "images": 30344,
+    "studies": 18513,
+    "positive_image_counts": [
+      894,
+      1238,
+      1265,
+      2293,
+      3220,
+      5590,
+      5649,
+      6703,
+      6637,
+      12649
+    ],
+    "negative_image_counts": [
+      29450,
+      29106,
+      29079,
+      28051,
+      27124,
+      24754,
+      24695,
+      23641,
+      23707,
+      17695
+    ],
+    "weights": [
+      20.0,
+      20.0,
+      20.0,
+      12.233318328857422,
+      8.423602104187012,
+      4.428264617919922,
+      4.371570110321045,
+      3.526928186416626,
+      3.5719451904296875,
+      1.3989248275756836
+    ],
+    "weight_fp32_bytes_sha256": "408a55c929519e2e9609b327c5f285f903846165bbbaf1088a14afdbd95a7a39",
+    "ordered_image_study_index_sha256": "9647c2547a82f868a21b4f42dc91a8b525ab559cfe0bf29e2453c5a14586c8f4",
+    "ordered_hard_labels_sha256": "d379764133c3d178804357a8648327da12213d67eb08dc93c75d6948035fa7fb",
+    "matches_current_native_compute_pos_weight_exact": true
+  },
+  "H_training_folds": {
+    "0": {
+      "images": 20022,
+      "studies": 12219,
+      "positive_image_counts": [
+        587,
+        836,
+        810,
+        1478,
+        2148,
+        3637,
+        3725,
+        4438,
+        4385,
+        8319
+      ],
+      "negative_image_counts": [
+        19435,
+        19186,
+        19212,
+        18544,
+        17874,
+        16385,
+        16297,
+        15584,
+        15637,
+        11703
+      ],
+      "weights": [
+        20.0,
+        20.0,
+        20.0,
+        12.546684265136719,
+        8.321228981018066,
+        4.505086421966553,
+        4.375033378601074,
+        3.5114917755126953,
+        3.5660204887390137,
+        1.4067796468734741
+      ],
+      "weight_fp32_bytes_sha256": "5af12e47010462050b460b80f66110d626b84ead400c05dac0122af89f747a7b",
+      "ordered_image_study_index_sha256": "5a15c4c4fd05dd9c47c66999ee3ae0e50cc6a012ece747d905f65210e943db91",
+      "ordered_hard_labels_sha256": "4f2de1a861f16d71a8d891de26c30939ee09f9023b2c1401e9d76428535d7350",
+      "matches_current_native_compute_pos_weight_exact": true
+    },
+    "1": {
+      "images": 20392,
+      "studies": 12434,
+      "positive_image_counts": [
+        602,
+        822,
+        889,
+        1538,
+        2209,
+        3846,
+        3771,
+        4508,
+        4440,
+        8502
+      ],
+      "negative_image_counts": [
+        19790,
+        19570,
+        19503,
+        18854,
+        18183,
+        16546,
+        16621,
+        15884,
+        15952,
+        11890
+      ],
+      "weights": [
+        20.0,
+        20.0,
+        20.0,
+        12.258777618408203,
+        8.23132610321045,
+        4.3021321296691895,
+        4.407584190368652,
+        3.5235137939453125,
+        3.5927927494049072,
+        1.3984944820404053
+      ],
+      "weight_fp32_bytes_sha256": "96d154e5423a0b669253fc2fd8f9dcc44ffb51224f4a44495dd08628c68f362e",
+      "ordered_image_study_index_sha256": "a8c87015c45fbc43e594159ec99bb4abe568e51485d14be50886abe5f4f1ab79",
+      "ordered_hard_labels_sha256": "6ec3fc462ac4114189ea20ef0a92486bf289aebecf3be1a353b40c5c2ab9c8b5",
+      "matches_current_native_compute_pos_weight_exact": true
+    },
+    "2": {
+      "images": 20274,
+      "studies": 12373,
+      "positive_image_counts": [
+        599,
+        818,
+        831,
+        1570,
+        2083,
+        3697,
+        3802,
+        4460,
+        4449,
+        8477
+      ],
+      "negative_image_counts": [
+        19675,
+        19456,
+        19443,
+        18704,
+        18191,
+        16577,
+        16472,
+        15814,
+        15825,
+        11797
+      ],
+      "weights": [
+        20.0,
+        20.0,
+        20.0,
+        11.913375854492188,
+        8.733077049255371,
+        4.483905792236328,
+        4.332456588745117,
+        3.5457398891448975,
+        3.556979179382324,
+        1.3916479349136353
+      ],
+      "weight_fp32_bytes_sha256": "83c729ff36fd3f5f005c8dc48184a76aff37cd00aa5cfa410e2d07ea463e164c",
+      "ordered_image_study_index_sha256": "9366b14a6e063894eb67cf3c3ce57b8d7ef4d4097b783b7a2c5ecf2c589210af",
+      "ordered_hard_labels_sha256": "dea368963cd06b932c2cd882b438ed869c01c0fe74200422d7ce456d61bee6a2",
+      "matches_current_native_compute_pos_weight_exact": true
+    }
+  },
+  "production_definition": "current official TRAIN image hard-label counts, float32 neg/max(pos,1), cap20",
+  "legacy_actual_weight_equivalence_claimed": false,
+  "current_train_labels_equal_all_H_heldout_labels_exact": true,
+  "train_csv_sha256": "3a07b4bb5c81758718d4ccb69885c9160103aeb55ab8206c71fef152de334f17",
+  "cache_index_sha256": "dd16b879846918d31c70aa227c70912725c82046c658022cacacc239392fba8e",
+  "Q_control_hard_labels_crosscheck_exact": true,
+  "no_validation_or_test_label_estimation": true
+}

@@ -1,0 +1,48 @@
+{
+  "status": "COMPLETE",
+  "source_manifest_sha256": "a2e9f5b47868120ff1e1a39a0d19df2bc4bf28ce3155efeb4edbe861a620bb7a",
+  "numerical_audit_sha256": "c57ad90776ac3b836d5b8eb54c899eae79d18302a8ab43109e16e80fee6f6eeb",
+  "latency_sha256": "f0d1ca5334a09c24bbaa3d7c4b60f34b6121c7323c48dd5b0d593ab96bb95065",
+  "graph_capture": {
+    "status": "CAPTURED",
+    "seconds": 8.381904695183039,
+    "side_stream_warmup_iterations": 5,
+    "static_shape": [
+      1,
+      3,
+      320,
+      320
+    ]
+  },
+  "exact_modes": [
+    "deferred_d2h",
+    "cuda_graph"
+  ],
+  "rng_unchanged": {
+    "cpu": true,
+    "cuda": true
+  },
+  "benchmark_exact_modes": [
+    "deferred_d2h",
+    "cuda_graph"
+  ],
+  "numerical_eligible_modes": [
+    "deferred_d2h",
+    "cuda_graph"
+  ],
+  "eligible_runtime_modes": [
+    "cuda_graph"
+  ],
+  "minimum_speed_improvement_fraction": 0.05,
+  "peak_cuda_allocated_bytes": 565237248,
+  "all_measured_output_files_exact": true,
+  "online_score_claim": false,
+  "deployed": false,
+  "test_accessed": false,
+  "benchmark_source_split": "official_valid",
+  "official_timing_sample": false,
+  "T4_compliance_proven": false,
+  "require_separate_candidate_runtime_validation": true,
+  "completed": "2026-11-01T16:58:42.515159+08:00",
+  "job": "125646"
+}

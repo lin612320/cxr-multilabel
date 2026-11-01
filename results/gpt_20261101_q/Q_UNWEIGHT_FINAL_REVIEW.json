@@ -1,0 +1,9 @@
+{
+  "reviewed": "2026-11-01T17:01:55.463789",
+  "summary_sha256": "9624c2cf62cb52213f6007be5982d599307326c7e70b960ec8b05dce5a0b54d4",
+  "decision": "HOLD_NEGATIVE_FULL_AND_OOF",
+  "full_delta": -0.0003758201130729222,
+  "oof_delta": -0.00012180639233339008,
+  "no_deployment": true,
+  "no_scan": true
+}

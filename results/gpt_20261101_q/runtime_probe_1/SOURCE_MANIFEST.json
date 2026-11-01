@@ -1,0 +1,18 @@
+{
+  "tests/gpt_q_runtime_probe.py": "89311517eaabb26fe0a7e062f34ff1ec3d8a82dcc3d26ea46051f760d88eb4e9",
+  "ops/perclass_w02.json": "7b8d66cb6bb9e477ae45a2d26d71f2f48e7b77d27bda5cb084789e7b1e8ff58a",
+  "results/gpt_20261031_m/deploy/raw_valid_resume_predictions.npz": "de54c445dc7f72e7eab667b6919fff5098d61bc7538472c85cc25b41f2ef17c9",
+  "results/gpt_20261031_m/deploy/seven_global_int8/model/candidate.json": "2d277f00480897f5fa39a98dbe534608cbf92b70572105682dd53ffbf9b9b208",
+  "results/gpt_20261031_m/deploy/seven_global_int8/code/predict.py": "6da3ef423c9027f38244de3540ac5cbaef727729a4813c857e77df2177b46b7f",
+  "results/gpt_20261031_m/deploy/seven_global_int8/code/model.py": "9adfddabeed7a28b8c15b37f372a175b016b0dd3866c9962f53e0c02279a9b6c",
+  "results/gpt_20261031_m/deploy/seven_global_int8/code/utils.py": "3d376f2e05760d8f79dc2e654ae82dcf2e41acd949adcb02fba18b66e218ae82",
+  "results/gpt_20261031_m/deploy/seven_global_int8/code/cost.py": "006b059c798c5da6c57a42685d1ea9bb21126dd15203db31e8a845ed758426b8",
+  "results/gpt_20261031_m/deploy/seven_global_int8/code/requirements.txt": "f7280eebdb6518b7827b50711d893b893af351f03db0703fdab9e232e54d990a",
+  "results/gpt_20261031_m/deploy/seven_global_int8/model/g04_densenet201_320_e10_s42_full.pth": "aa3e82651be2439b6e7102697bea6b7a7de3521c55da4e953f2c917a20c66873",
+  "results/gpt_20261031_m/deploy/seven_global_int8/model/i05_efficientnetv2s_full_e6_grouped_hflip_s7.pth": "c7dd5f0db37a094bb55aa5edb852176d625d649e3cd9fbf8746baee1fa5735a8",
+  "results/gpt_20261031_m/deploy/seven_global_int8/model/k01_convnext_t_320_e25_s7_full.pth": "7de7d71f90d9fd4c569c552f15c316b03e17a8809500b12dbb5eb2c23fe99ffb",
+  "results/gpt_20261031_m/deploy/seven_global_int8/model/k04_convnext_s_320_e25_s42_full.pth": "c2f753a7ac3a71a91510f669c05168ec9862abf3509fbe98c4b4efaea770335d",
+  "results/gpt_20261031_m/deploy/seven_global_int8/model/m02_convnext_t_ssl_320_e10_s42_full.pth": "b531b0124b4d9ec7fbdd04597d5925a1355cc06787d05e7ed97d4786b2f80673",
+  "results/gpt_20261031_m/deploy/seven_global_int8/model/t02_efficientnetv2s_full_e8_grouped_hflip_s7.pth": "d4d8ac685a15c14b0d67e5fa5a720e4949e49f35d177195a98d79d0a392380bf",
+  "results/gpt_20261031_m/deploy/seven_global_int8/model/w02_convnextbase_full_e10_grouped_hflip_s7.pth": "9e5b3c4c41209613a7e8eb18499119e3bc4a7aed01b761e10b9697b0f6a88517"
+}

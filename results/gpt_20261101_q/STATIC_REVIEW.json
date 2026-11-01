@@ -1,0 +1,9 @@
+{
+  "at": "2026-11-01T16:11:30.907062",
+  "status": "PASS",
+  "source_adapter_compile": true,
+  "configs_exact_delta": true,
+  "unit_tests": "PENDING_SLURM",
+  "gpu_smoke": "PENDING_SLURM",
+  "training": "NOT_STARTED"
+}

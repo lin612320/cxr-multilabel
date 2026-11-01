@@ -1,0 +1,7 @@
+Round Q ACTIVE，用户授权至2026-11-01 20:00，旧P已结束，新Q接续。
+16:01:01.763360实际server squeue为空，HEAD e94cec32dc0ba156fe9f5a3970532ec110ac19fc。未提交Q作业。
+正在实现预注册首批：w02先验label smoothing .05及匹配control；g04 Lion beta(.9,.99)/原LR除3、WD乘3及匹配control。先full30344，再有希望者补OOF。见ROUND_Q_PROTOCOL_CN.txt。
+三agent并行：research_candidates研究+smoke；audit_strategy训练机制和单测；delivery_pipeline独立Q部署。root唯一负责远端/Slurm、config、runner、评价与交接。
+新结果results/gpt_20261101_q；本地D:/Matchs/ncccu/gpt_work_20261101_q。尚无Q训练/收益/CSV。
+新自动续查round-q-20 ACTIVE，旧round-l-18已删除。19:35 guard/19:45 only-own stop/20:00交接并停止新自动续查，保留聊天。
+browser2/tab1终端当前input36需新AX确认；不SSH/隐藏API。tab2文件管理保留。

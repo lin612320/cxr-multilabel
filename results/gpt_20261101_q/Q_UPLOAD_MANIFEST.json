@@ -1,0 +1,17 @@
+{
+  "tests/gpt_q_policy.py": "0d54d03d4603ea2e6391cbc4b17c3c241f2117d210bb3f65935a3227677d7715",
+  "tests/gpt_q_train.py": "4b262358cc19f974a751609586ff4a17a5153369c580549f1f94f8ffba8fc948",
+  "tests/gpt_q_mechanisms.py": "da4414478f5460e8c722ac561b517ce1a46ca300012fa7e624177d698896abea",
+  "tests/test_gpt_q_mechanisms.py": "403dab79b41c987f39888f68fb44de35fee7fa6a39731604ceb07222bd081266",
+  "tests/gpt_q_smoke.py": "090077e7e2b76bd974f38d47b8a7c228bea3a9ee5d726ec16a88bae2c053a61c",
+  "tests/gpt_q_full_run.py": "57530bb6d1c2891135989b60c680b2381492c805bc9c2a9a734bb0ca53f515b9",
+  "tests/gpt_q_configs/g04_control.json": "e14a21a44adc3d8fe5c06d3083174462a2f487c0bb2f129ecf9a543d64198948",
+  "tests/gpt_q_configs/g04_lion.json": "ce0e2a4d3e3eeff112fbe2a6d1b7541de10fe366e4a26920a3ce23c11c4c13a0",
+  "tests/gpt_q_configs/w02_control.json": "1b1e4a50440f37cd5815077f17939f9858416c72c2f97ae0254abdbffec08b90",
+  "tests/gpt_q_configs/w02_prior_ls.json": "fd230e3d3a048b00938e4eb71bf8e20bd677c33a9b5c586364445c538385308e",
+  "results/gpt_20261101_q/ROUND_Q_PROTOCOL_CN.txt": "e9ee4453a9048757d9d33bd3a3231d658623c13f6fd2374e0fdc68fbff7880bc",
+  "results/gpt_20261101_q/CONTINUATION_STATE.txt": "3a4253ac5f635b079b1c719df7858c98e826e102f97b911dfce7a8cd43061e93",
+  "results/gpt_20261101_q/RESEARCH_CANDIDATES_CN.txt": "2c434c8131a18fbd0dbb711e0d14fae0d468c801c32206373d0a1d1b4dacc2ae",
+  "results/gpt_20261101_q/STRATEGY_AUDIT_CN.txt": "7f94dbb87632dbf303a1fd5c5e86a2441956bffcf324b697d2f91a575d77417a",
+  "results/gpt_20261101_q/DELIVERY_PLAN_CN.txt": "c86bfb2daa47908fc8df50961ce90ec6f3b2a71d77556d86fbc7d9830eb403f2"
+}

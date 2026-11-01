@@ -1,0 +1,18 @@
+Round Q 新授权与预注册，2026-11-01 16:06 CST；在任何 Q 训练结果之前冻结。
+用户目标：20:00前实际尝试最有理由的方向，交付两个值得线上检验的候选及全部其他方向。线上最好77.71，不能保证突破。
+旧P全部HOLD收尾，不改写旧结论。新Q不继承P的“不达.001就禁止任何探索CSV”政策：强证据与探索提交分开标注。不得把负面结果隐藏成收益。
+
+方法改变：不再连续只扰动k04；w02参与7类、g04参与6类，替换它们有更大融合影响。过去OOF正面多次在full30344反转，所以Q先做完整生产数据配对训练和完整原七成员融合，再给有希望者补患者三折证据。官方valid重复使用属于探索，不是独立测试。
+固定首批四次训练：w02/control -> w02/prior_ls；g04/control -> g04/lion。两候选不组合训练干预。
+Q1：w02 ConvNeXt-base原ImageNet seed7/grouped_batch/hflip.5/batch32/320/原10轮LR日程固定epoch6。仅训练BCE目标改q=.95*y+.05*pi，pi仅当前训练image-count硬标签先验，原auto pos_weight仍由硬标签计算。推理不变。保留原AdamW/global clip5/AMP/增强。平滑保留未加权目标先验，但加权BCE最优点会改变，不声称纯校准或已证实胸片收益。eps.05固定不扫。
+Q2：g04 DenseNet201原ImageNet seed42/batch32/320/原10轮日程固定epoch4。AdamW替换Lion，beta=(.9,.99)，所有参数组原LR曲线除3、非零weight_decay乘3，原head_lr_mult保留。与作者建议一致的联动配方，不声称只换优化器。保留AMP unscale/global clip5/GradScaler跳步；不扫LR/beta/WD。作者证据主要更大batch，batch32是外推风险。
+两个control均从原ImageNet完整30344训练、同原配方、同初始/图顺序；官方valid只评价，无checkpoint选择。每臂固定终点，不OOF续训、不test标签参与训练。
+原77.71逐类七成员表、study内概率均值、共同norm(.492905,.293502)不变；g04原cfg agg=max仅原训练日志用途，完整融合强制study mean。最终七成员替换而不新增第八个模型。
+
+证据：每臂source/config/checkpoint/heldout SHA、初始/数据顺序、30344图18513study、valid1422图859study、患者零交集、真实成功optimizer/AMP skip、训练先验、耗时。原七成员在同设备重新推理，并逐元素再现N2；配对控制初始/顺序相同。先看完整融合对原与配对control，不用单类/单模型/进度冒充收益。
+评价完整macro、每类差值、等患者macro、患者cluster bootstrap 95%CI。强证据仍要求对原delta>=.001、eq>=0、CI下界>0，且胜匹配control；探索候选如未达到必须明确。按完整融合收益、患者稳健性、机制差异、部署成本综合排序，不按某个单类峰值选表。
+允许的后续固定动作：若首批机制在full融合同时胜原与control、eq非负且剩余足够，可把同一固定机制迁移到另一成员（不改参数），并做其H三折固定终点评价；可评估两个各自独立训练替换同时部署的完整原表组合，不能推定收益相加。若两者皆无希望，可在研究/历史审计后另预注册一个不同机制，时间不足则不虚构尝试。禁止随意扫强度/层/LR/逐类成员表。
+两份提交候选都须实际原图valid/test推理、独立CSV字节再现、1414study*10=14140行、有限[0,1]值/唯一键/顺序/CRLF6小数、SHA；真实部署模型+配置<=500000000字节。w02 rowwise int8存储须重新审查误差。测5090不能声称T4<=100ms。实测不合格须明示，不偷偷删约束。
+至少保留45分钟部署交付。训练准入不得挤掉交付；19:35计算guard，19:45只停止本轮仍活自有作业，20:00前交接。截止时如有具体阻碍诚实写明，不造CSV/训练/收益。
+所有重计算Slurm，aggregate GPU1 CPU4 mem16G/anode09。远端浏览器终端实际命令echo/server prompt，不SSH/隐藏API。保护src/train.py/原77.71表及代码/他人l2_paths.env。失败保留先诊断，不覆盖半成品/重复sbatch。新code tests入库git ls-files确认push，每阶段交接。比赛仅队长提交。
+参考：Szegedy等Inception论文第7节允许固定prior平滑 https://arxiv.org/html/1512.00567v3 ；Chen等Lion作者 https://github.com/google/automl/tree/master/lion 。具体研究和风险见RESEARCH_CANDIDATES_CN.txt。

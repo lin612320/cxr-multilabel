@@ -1,0 +1,35 @@
+{
+  "member": "k04_convnext_s_320_e25_s42_full",
+  "short": "k04",
+  "fold": 0,
+  "arm": "pcgrad",
+  "checkpoint": "results/gpt_20261101_o/pcgrad/pcgrad/fold0/k04/epoch_07.pth",
+  "checkpoint_sha256": "08c5900bf46c37219d18a1a93947c372c357ffc01bbf5cc78ede7ca752ecbe16",
+  "prediction_sha256": "91edb33f3003ccfcfba79fff26c2fbffb8e110ea35a4708d043fed017c2158e6",
+  "config_sha256": "02cde914697520128bcf41c5689ec32a33259fbc44b3c6c18ae8bf9974812969",
+  "initial_state_sha256": "62ea705b8913f429f7820f017dbb33f03888cbf79d7c9f7c9532a5f546e12954",
+  "order_sha256": "ce21d1ea454d8a417e499af572f44fcce5fb430eed8593621336dc72bc9c04e4",
+  "train_images": 20022,
+  "patient_overlap": 0,
+  "gradient_audit": {
+    "attempted": 4375,
+    "successful_optimizer_calls": 4371,
+    "amp_skips": 4,
+    "zero_lr_calls": 0,
+    "successful_lr_sum": [
+      0.3630728945604888,
+      3.630728945604879
+    ],
+    "finite_shared_batches": 4371,
+    "conflicting_batches": 1503,
+    "projected_batches": 1503,
+    "mean_cosine": 0.1014441076462861,
+    "all_parameters_trainable": true,
+    "model_updated": true,
+    "head_excluded": true,
+    "peak_cuda_allocated_bytes": 7685516800
+  },
+  "minutes": 9.685190725326539,
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "job": "125008"
+}

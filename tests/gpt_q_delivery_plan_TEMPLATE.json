@@ -1,0 +1,51 @@
+{
+  "schema": "round_q_delivery_v1",
+  "table": "ops/perclass_w02.json",
+  "table_sha256": "7b8d66cb6bb9e477ae45a2d26d71f2f48e7b77d27bda5cb084789e7b1e8ff58a",
+  "fusion": "probability",
+  "batch_size": 1,
+  "norm": {"mean": 0.492905, "std": 0.293502},
+  "full_screen_summary": "results/gpt_20261101_q/full_screen/summary.json",
+  "full_screen_summary_sha256": "REPLACE_WITH_REAL_SHA256",
+  "full_screen_source_manifest": "results/gpt_20261101_q/full_screen/source_manifest.json",
+  "full_screen_source_manifest_sha256": "REPLACE_WITH_REAL_SHA256",
+  "runtime_source": "results/gpt_20261031_m/deploy/seven_global_int8",
+  "compact_pool": "results/gpt_20261031_m/legacy_audit/compact_pool",
+  "compact_audit": "results/gpt_20261031_m/legacy_audit/summary.json",
+  "compact_audit_sha256": "fca4ffc35407f37b7dd8a026faf57a572773b44617c857a738296340bab84968",
+  "raw_valid_reference": "results/gpt_20261031_m/deploy/raw_valid_resume_predictions.npz",
+  "raw_valid_reference_sha256": "de54c445dc7f72e7eab667b6919fff5098d61bc7538472c85cc25b41f2ef17c9",
+  "benchmark_inputs": "results/gpt_20261030_e/benchmark_inputs",
+  "candidates": [
+    {
+      "slug": "q_a",
+      "candidate_id": "Q_A_REPLACE_WITH_ACTUAL_NUMBER",
+      "rationale": "REPLACE_WITH_FROZEN_RECIPE_AND_FULL_FUSION_EVIDENCE",
+      "evidence_status": "EXPLORATORY_NOT_PROVEN_ONLINE",
+      "replacements": {
+        "w02": {
+          "training_key": "w02_prior_ls",
+          "checkpoint": "results/gpt_20261101_q/full_screen/w02_prior_ls/epoch_06.pth",
+          "checkpoint_sha256": "REPLACE_WITH_REAL_SHA256",
+          "complete_json": "results/gpt_20261101_q/full_screen/w02_prior_ls/complete.json",
+          "complete_sha256": "REPLACE_WITH_REAL_SHA256"
+        }
+      }
+    },
+    {
+      "slug": "q_b",
+      "candidate_id": "Q_B_REPLACE_WITH_ACTUAL_NUMBER",
+      "rationale": "REPLACE_WITH_FROZEN_RECIPE_AND_FULL_FUSION_EVIDENCE",
+      "evidence_status": "EXPLORATORY_NOT_PROVEN_ONLINE",
+      "replacements": {
+        "g04": {
+          "training_key": "g04_lion",
+          "checkpoint": "results/gpt_20261101_q/full_screen/g04_lion/epoch_04.pth",
+          "checkpoint_sha256": "REPLACE_WITH_REAL_SHA256",
+          "complete_json": "results/gpt_20261101_q/full_screen/g04_lion/complete.json",
+          "complete_sha256": "REPLACE_WITH_REAL_SHA256"
+        }
+      }
+    }
+  ]
+}

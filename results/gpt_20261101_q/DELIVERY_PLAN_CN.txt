@@ -122,3 +122,17 @@ python tests/gpt_q_delivery.py --phase release --plan results/gpt_20261101_q/DEL
 输出每份实际CSV、独立原图逐字节复现、真实cost时延、manifest、DEPLOY_q_a.zip/DEPLOY_q_b.zip，最后RELEASE_COMPLETE.json含CSV与包SHA。两份CSV相同则拒绝写完整交付标记。
 默认最晚计算2026-11-01 19:35+08:00，CLI只允许提前、不允许超过。失败留Q_DELIVERY_FAILURE_<phase>_<time>.txt，不覆盖旧输出、不盲重试。已完成prepare可另用--phase valid；失败validation目录不可覆盖，诊断后需新输出目录或明确保留移位。
 manifest的recommend默认false、online_score=null、status明确探索未线上测试；最终两个方案如何排序及是否建议队长承担探索风险由主代理依据完整证据撰写，不由脚本把负面结果自动包装成成功。
+
+新增w02量化隔离审计：对每个实际替换w02的候选，prepare同时从同一full checkpoint另导出FP16 compact诊断文件，放out/quantization_diagnostics/<slug>/，不进入candidate/model、不计作提交模型、不进入部署zip。valid在同raw图/同设备实际推理，保持其他成员及权重表不变，比较“新w02 int8存储完整融合”与“同一新w02 FP16完整融合”。raw_validation.json.new_w02_storage_quantization记录完整融合delta/患者CI、融合maxabs、成员study maxabs/meanabs、FP16候选对原始baseline，并保存raw_valid_quantization.npz。不得把新训练收益与新w02量化影响混为一项，也不得将该额外诊断权重装进提交包。
+
+九、独立审阅后新增的真实来源约束
+经audit_strategy与主代理审阅，当前runner收紧到本轮已预注册full_screen四臂，不能误把同架构旧权重/匹配control当成机制候选。plan新增full_screen_summary/source_manifest的路径和真实SHA；每个replacement新增training_key。当前合法key为w02_control、w02_prior_ls、g04_control、g04_lion，允许其中明确选定的1或2个成员替换组合，仍保持七成员。
+prepare、valid、release均重新hash full_screen源manifest中的全部源码/原配置/协议，baseline_sources原始checkpoint及selected新checkpoint。summary必须COMPLETE、FINISHED的summary SHA与job相同、原N2逐元素复现与初始/顺序配对为真；selected complete须与summary.training[training_key]整个对象相同，并校验member/short/variant、configSHA、原seed、原10epoch schedule、实际fixed epoch、尝试次数及与同成员control的初始/顺序SHA。
+固定端点w02=epoch06、5777尝试；g04=epoch04、3792尝试。模板已修正为实际目录及epoch06/04。此为真实来源绑定，不重新施加.001推荐门槛。9项纯policy测试PASS（新增拒绝同架构control冒充、旧checkpoint、错误端点）；尚未远端GPU执行。
+
+十、轻量阶段证据收集器
+新增tests/gpt_q_evidence.py，只用Python标准库，可在login轻量执行：
+python tests/gpt_q_evidence.py --phase Q_PHASE_1730
+默认扫描results/gpt_20261101_q的小metadata，以及tests/gpt_q*.py/test_gpt_q*.py、gpt_q*_configs、Q模板；包含stage协议、summary/complete/audit/review/回执/小日志。logs严格<2,000,000 bytes；其他metadata<4,000,000 bytes；整个捕获<=64,000,000 bytes。权重/图片/CSV/NPZ/ZIP不读取，model目录仅例外收candidate.json；旧evidence目录被剪枝，不递归打包历史包。
+输出results/gpt_20261101_q/evidence/<phase>.zip与<phase>.delivery.json。zip内MANIFEST_SHA256.json列每项repo相对路径/bytes/SHA/mtime、实际Git HEAD/branch/upstream、源码tracked状态和排除原因；打包后实际逐项回读核验。当前源码未tracked会明确标出，不把存在误报入库；主代理仍需git ls-files、commit、push确认。phase必须新名字，拒绝覆盖。
+已通过4个边界fixture（metadata、禁止读取CSV、超限日志不读取、模型仅candidate配置）和完整小fixture zip/manifest 3项回读核验。fixture的Git信息为模拟值，仅测试内部逻辑，未冒充远端真实阶段证据。没有运行真实远端collector，没有产生实际Q阶段包。

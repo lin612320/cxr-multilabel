@@ -1,0 +1,37 @@
+[
+  {
+    "member": "g04_densenet201_320_e10_s42_full",
+    "checkpoint": "submit/model/g04_densenet201_320_e10_s42_full.pth",
+    "sha256": "30ec181aefd2b558540557fd08c1e971e7be18cfb3e5dd320f120a59b3ee48df"
+  },
+  {
+    "member": "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+    "checkpoint": "submit/model/i05_efficientnetv2s_full_e6_grouped_hflip_s7.pth",
+    "sha256": "75e522aac3a8a7652201744a4f4d78d78441897b1830510302368ffbefdb7720"
+  },
+  {
+    "member": "k01_convnext_t_320_e25_s7_full",
+    "checkpoint": "submit/model/k01_convnext_t_320_e25_s7_full.pth",
+    "sha256": "31c94bae6887d06f15267ede402eb4e1868ae237027cf50a7855d2aec24a2040"
+  },
+  {
+    "member": "k04_convnext_s_320_e25_s42_full",
+    "checkpoint": "submit/model/k04_convnext_s_320_e25_s42_full.pth",
+    "sha256": "c73e626ffc5605841fac35ee4b4967baa1068ef3e06e8c7c42258886b5cfc08f"
+  },
+  {
+    "member": "m02_convnext_t_ssl_320_e10_s42_full",
+    "checkpoint": "submit/model/m02_convnext_t_ssl_320_e10_s42_full.pth",
+    "sha256": "c687f80b0feab25f0566e12c9810a5bbd53c34df97bc12811a5fa868f1d71044"
+  },
+  {
+    "member": "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+    "checkpoint": "submit/model/t02_efficientnetv2s_full_e8_grouped_hflip_s7.pth",
+    "sha256": "320a264c1b86d6045aa6dcf24d77fb5f88e8c60a98baf88e30dffed57dd94597"
+  },
+  {
+    "member": "w02_convnextbase_full_e10_grouped_hflip_s7",
+    "checkpoint": "submit/model/w02_convnextbase_full_e10_grouped_hflip_s7.pth",
+    "sha256": "4c5c90f8a8766258d89c5aa07bfdfbe522c38f42f98c08301c20d858733d84b8"
+  }
+]

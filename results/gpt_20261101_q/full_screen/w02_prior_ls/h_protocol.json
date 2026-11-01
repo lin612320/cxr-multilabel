@@ -1,0 +1,18 @@
+{
+  "train_images": 30344,
+  "train_studies": 18513,
+  "valid_images": 1422,
+  "valid_studies": 859,
+  "official_valid_patient_overlap": 0,
+  "patient_overlap": 0,
+  "schedule_epochs": 10,
+  "fixed_stop_epoch": 6,
+  "source_sha256": "62df035432d29ceaf32088f69525eb66abfe382d9c4651f15c105469f41aca29",
+  "initialization": "original ImageNet",
+  "seed": 7,
+  "q_member": "w02",
+  "q_variant": "prior_ls",
+  "q_deadline": "2026-11-01T19:35:00+08:00",
+  "grouped_batch": true,
+  "job": "125623"
+}

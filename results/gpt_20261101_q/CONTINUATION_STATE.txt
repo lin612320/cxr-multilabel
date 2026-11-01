@@ -5,3 +5,7 @@ Round Q ACTIVE，用户授权至2026-11-01 20:00，旧P已结束，新Q接续。
 新结果results/gpt_20261101_q；本地D:/Matchs/ncccu/gpt_work_20261101_q。尚无Q训练/收益/CSV。
 新自动续查round-q-20 ACTIVE，旧round-l-18已删除。19:35 guard/19:45 only-own stop/20:00交接并停止新自动续查，保留聊天。
 browser2/tab1终端当前input36需新AX确认；不SSH/隐藏API。tab2文件管理保留。
+
+16:14:42 actual: unique125623 RUNNING; 7 tests and four batch32 smoke PASS; original seven N2 exact reproduced; w02 control full training started. No completed full comparison or gain yet. See full_job.json/full_screen/smoke.json and Q_PHASE_1616.json. Do not resubmit.
+
+16:28 CST: unique Slurm125623 RUNNING. Seven tensor tests and four real batch32 GPU smokes PASS; original seven predictions exactly reproduce N2. w02_control full training complete 10.637376min, 5777 attempted/5773 successful/4 AMPskip, 30344 images and patient overlap zero, original H init matched. Prior-LS candidate running; no complete candidate comparison or CSV. Independent OOF/delivery preparation 19 files remotely static/exact-config validated; pure tests 6 and9 PASS, GPU UNEXECUTED. No changes to22 running-source manifest files.

@@ -1,0 +1,23 @@
+{
+  "job": "125623",
+  "submitted_at": "2026-11-01T16:12:07.641782",
+  "command": [
+    "sbatch",
+    "--parsable",
+    "--partition=Students",
+    "--qos=qos_stu_default",
+    "--nodelist=anode09",
+    "--gres=gpu:1",
+    "--cpus-per-task=4",
+    "--mem=16G",
+    "--time=02:00:00",
+    "--job-name=gptQ_full_pair",
+    "--output=results/gpt_20261101_q/full_%j.log",
+    "--wrap",
+    "export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4; /home/scc/pb24010438/projects/cxr-venv/bin/python -u tests/gpt_q_full_run.py"
+  ],
+  "git_head": "3490cb4acc0ff036320ab888a7f13166dc14106a",
+  "resource_limit": "GPU1 CPU4 mem16G",
+  "recipe": "w02 priorLS0.05 vs control; g04 Lion vs control",
+  "deadline": "2026-11-01T19:35:00+08:00"
+}

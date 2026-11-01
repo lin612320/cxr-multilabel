@@ -1,0 +1,41 @@
+{
+  "q_member": "w02",
+  "q_variant": "prior_ls",
+  "epsilon": 0.05,
+  "prior_source": "training image hard-label counts only",
+  "train_images": 30344,
+  "prior": [
+    0.029462167993187904,
+    0.040798839181661606,
+    0.04168863594532013,
+    0.0755668357014656,
+    0.10611653327941895,
+    0.18422093987464905,
+    0.18616530299186707,
+    0.22090034186840057,
+    0.2187252789735794,
+    0.4168534278869629
+  ],
+  "hard_labels_sha256": "d379764133c3d178804357a8648327da12213d67eb08dc93c75d6948035fa7fb",
+  "prior_sha256": "18b4a67a00f813fd77a2058cb415d341f7d7c997c10da243a3e9e1dd94e60217",
+  "pos_weight_source": "original compute_pos_weight on unchanged hard training labels",
+  "pos_weight": [
+    20.0,
+    20.0,
+    20.0,
+    12.233318328857422,
+    8.423602104187012,
+    4.428264617919922,
+    4.371570110321045,
+    3.526928186416626,
+    3.5719451904296875,
+    1.3989248275756836
+  ],
+  "control_returns_original_criterion": false,
+  "additional_forward": false,
+  "additional_rng": false,
+  "first_native_bce": 0.8631317019462585,
+  "first_training_loss": 0.8769197463989258,
+  "first_target_min": 0.0014731084229424596,
+  "first_target_max": 0.9708426594734192
+}

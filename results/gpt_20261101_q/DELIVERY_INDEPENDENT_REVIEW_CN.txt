@@ -1,0 +1,17 @@
+Round Q 交付链独立静态审阅（audit_strategy）
+
+范围：tests/gpt_q_delivery.py、gpt_q_delivery_policy.py、gpt_q_delivery_plan_TEMPLATE.json、test_gpt_q_delivery_policy.py；只审阅，不修改这些文件。训练源码保持冻结。
+
+已验证：
+1. 7 项本地纯 policy 测试通过。这不等于 GPU 原图推理、权重导出、CSV 复现或测速已经通过。
+2. 原 portable runtime 的 predict/model/utils/cost/requirements 五文件实际 SHA 与策略常量相符。canonical ops/perclass_w02.json 的 SHA 为 7b8d66cb6bb9e477ae45a2d26d71f2f48e7b77d27bda5cb084789e7b1e8ff58a；compact audit 为 fca4ffc35407f37b7dd8a026faf57a572773b44617c857a738296340bab84968；RAW reference 为 de54c445dc7f72e7eab667b6919fff5098d61bc7538472c85cc25b41f2ef17c9，均与模板一致。
+3. RAW reference 的成员预测生成路径是 float64 图像累加/图数平均，再 float32，再 float64 存档。新 infer_unique 使用相同转换。因此成员逐元素重现检查没有已知 dtype 路径矛盾；不能删掉这次 float32 舍入。
+4. runtime 通过 alias 加载 predict，model/utils 为通用模块名，但随后严格核验其所在 code 目录。当前 prepare-valid 只以第一个 candidate 的 runtime 载入一次，第二个 candidate 的代码为相同 SHA、模型路径显式传入；独立 valid/release CLI 从新进程开始。当前使用方式未发现模块绑定错误；若未来同进程切换不同 code 目录，会显式失败而不是静默复用错误模块。
+5. 固定原七成员、原逐类表、原 norm、probability fusion、batch1 都有校验。替换至多两个原成员，不引入第八个。新 w02 另导出同训练源的 FP16 诊断权重，并对完整融合隔离 int8 存储影响，诊断文件不进入部署包。
+6. release 需要 SHA 绑定的明确探索性审阅，校验 1414 studies/14140 rows、元数据顺序、概率范围、CRLF/六位小数；独立 portable 入口还要求 CSV 字节相同。模型/代码/licenses 实际字节及整个 ZIP 解压字节分别检查 500000000。RTX5090 测速明确不冒充 T4 证明。
+
+已通知作者和 root 的实质加固项（审阅当时尚未修复）：
+A. check_complete 只核对 checkpoint SHA、30344 图、患者零交集、init/order hash 格式和成功/跳步算术，没有把选择的 checkpoint 绑定到 Q 的 member/variant/fixed epoch/config SHA/source manifest/full_screen summary。错误的同架构 control 或旧 full checkpoint 仍可能通过结构检查。建议 plan 绑定已完成 full_screen summary/FINISHED/source manifest SHA；所选 complete 与 summary.training 对应记录一致，配置及源 manifest 逐项复核。w02 固定 epoch6/5777 attempts，g04 固定 epoch4/3792 attempts；相应匹配控制初始/顺序等值证据也应被引用。
+B. 模板 checkpoint 仍为 epoch_10.pth 占位，应分别改为 epoch_06.pth、epoch_04.pth，并使用实际 full_screen 目录，避免把 schedule 总10轮误作所选轮次。
+
+限度：本次是代码/元数据/本地纯测试审阅，没有访问远端、提交 Slurm、读取大权重、推理 valid/test、生成 CSV 或运行测速。所有候选训练效果、原图复现及部署体积/延迟仍以实际执行回执为准。

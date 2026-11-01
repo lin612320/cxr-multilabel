@@ -1,0 +1,11 @@
+{
+  "at": "2026-11-01T16:18:03.331704",
+  "queue": "125623 gptQ_full_pair RUNNING 5:55 anode09\n",
+  "job": "125623",
+  "git_head": "3490cb4acc0ff036320ab888a7f13166dc14106a",
+  "complete": [],
+  "failure": [],
+  "smoke_pass": true,
+  "w02_control_initial_H_matched": true,
+  "initial_sha": "ef300b125ffb0ec76428a43b7757d1a5a04fa75e4c11c5bf4188b6c5c1ed29a8"
+}

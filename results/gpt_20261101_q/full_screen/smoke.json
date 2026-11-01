@@ -1,0 +1,270 @@
+{
+  "status": "PASS",
+  "job": "125623",
+  "timing": {
+    "w02_control": {
+      "status": "PASS",
+      "model": "convnext_base",
+      "optimizer": "AdamW",
+      "batch": 32,
+      "size": 320,
+      "pretrained": true,
+      "training_images": 30344,
+      "setup_state_rng_unchanged": true,
+      "inference_maxdiff": 0.0,
+      "finite_gradients": true,
+      "model_updated": true,
+      "real_amp_inf_skipped": true,
+      "skipped_optimizer_state_unchanged": true,
+      "normal_successful_optimizer_calls": 28,
+      "timed_successful_calls": [
+        10,
+        10
+      ],
+      "seconds_per_step": 0.07770385630428792,
+      "timing_blocks": [
+        0.07770385630428792,
+        0.07766632549464703
+      ],
+      "warmup_steps": 5,
+      "measured_steps": 20,
+      "diagnostic_steps": 3,
+      "peak_bytes": 9800861184,
+      "pos_weight": [
+        20.0,
+        20.0,
+        20.0,
+        12.233318328857422,
+        8.423602104187012,
+        4.428264617919922,
+        4.371570110321045,
+        3.526928186416626,
+        3.5719451904296875,
+        1.3989248275756836
+      ],
+      "parameter_groups": [
+        {
+          "lr": 0.0001,
+          "weight_decay": 0.0001,
+          "betas": [
+            0.9,
+            0.999
+          ]
+        },
+        {
+          "lr": 0.001,
+          "weight_decay": 0.0001,
+          "betas": [
+            0.9,
+            0.999
+          ]
+        }
+      ],
+      "note": "Actual train images and full-train hard-label prior/auto pos_weight. Fixed nonaugmented batch; formal grouped loader/augmentation unchanged. Smoke GradScaler init128, formal default. Diagnostics and hashing excluded from timing.",
+      "config_sha256": "1b1e4a50440f37cd5815077f17939f9858416c72c2f97ae0254abdbffec08b90"
+    },
+    "w02_prior_ls": {
+      "status": "PASS",
+      "model": "convnext_base",
+      "optimizer": "AdamW",
+      "batch": 32,
+      "size": 320,
+      "pretrained": true,
+      "training_images": 30344,
+      "setup_state_rng_unchanged": true,
+      "inference_maxdiff": 0.0,
+      "finite_gradients": true,
+      "model_updated": true,
+      "real_amp_inf_skipped": true,
+      "skipped_optimizer_state_unchanged": true,
+      "normal_successful_optimizer_calls": 28,
+      "timed_successful_calls": [
+        10,
+        10
+      ],
+      "seconds_per_step": 0.07762918323278427,
+      "timing_blocks": [
+        0.07762918323278427,
+        0.07761529590934516
+      ],
+      "warmup_steps": 5,
+      "measured_steps": 20,
+      "diagnostic_steps": 3,
+      "peak_bytes": 9789327360,
+      "pos_weight": [
+        20.0,
+        20.0,
+        20.0,
+        12.233318328857422,
+        8.423602104187012,
+        4.428264617919922,
+        4.371570110321045,
+        3.526928186416626,
+        3.5719451904296875,
+        1.3989248275756836
+      ],
+      "parameter_groups": [
+        {
+          "lr": 0.0001,
+          "weight_decay": 0.0001,
+          "betas": [
+            0.9,
+            0.999
+          ]
+        },
+        {
+          "lr": 0.001,
+          "weight_decay": 0.0001,
+          "betas": [
+            0.9,
+            0.999
+          ]
+        }
+      ],
+      "note": "Actual train images and full-train hard-label prior/auto pos_weight. Fixed nonaugmented batch; formal grouped loader/augmentation unchanged. Smoke GradScaler init128, formal default. Diagnostics and hashing excluded from timing.",
+      "config_sha256": "fd230e3d3a048b00938e4eb71bf8e20bd677c33a9b5c586364445c538385308e"
+    },
+    "g04_control": {
+      "status": "PASS",
+      "model": "densenet201",
+      "optimizer": "AdamW",
+      "batch": 32,
+      "size": 320,
+      "pretrained": true,
+      "training_images": 30344,
+      "setup_state_rng_unchanged": true,
+      "inference_maxdiff": 0.0,
+      "finite_gradients": true,
+      "model_updated": true,
+      "real_amp_inf_skipped": true,
+      "skipped_optimizer_state_unchanged": true,
+      "normal_successful_optimizer_calls": 28,
+      "timed_successful_calls": [
+        10,
+        10
+      ],
+      "seconds_per_step": 0.08547400273382663,
+      "timing_blocks": [
+        0.08545540664345026,
+        0.08547400273382663
+      ],
+      "warmup_steps": 5,
+      "measured_steps": 20,
+      "diagnostic_steps": 3,
+      "peak_bytes": 7051572736,
+      "pos_weight": [
+        20.0,
+        20.0,
+        20.0,
+        12.233318328857422,
+        8.423602104187012,
+        4.428264617919922,
+        4.371570110321045,
+        3.526928186416626,
+        3.5719451904296875,
+        1.3989248275756836
+      ],
+      "parameter_groups": [
+        {
+          "lr": 0.0001,
+          "weight_decay": 0.0001,
+          "betas": [
+            0.9,
+            0.999
+          ]
+        },
+        {
+          "lr": 0.001,
+          "weight_decay": 0.0001,
+          "betas": [
+            0.9,
+            0.999
+          ]
+        }
+      ],
+      "note": "Actual train images and full-train hard-label prior/auto pos_weight. Fixed nonaugmented batch; formal grouped loader/augmentation unchanged. Smoke GradScaler init128, formal default. Diagnostics and hashing excluded from timing.",
+      "config_sha256": "e14a21a44adc3d8fe5c06d3083174462a2f487c0bb2f129ecf9a543d64198948"
+    },
+    "g04_lion": {
+      "status": "PASS",
+      "model": "densenet201",
+      "optimizer": "Lion",
+      "batch": 32,
+      "size": 320,
+      "pretrained": true,
+      "training_images": 30344,
+      "setup_state_rng_unchanged": true,
+      "inference_maxdiff": 0.0,
+      "finite_gradients": true,
+      "model_updated": true,
+      "real_amp_inf_skipped": true,
+      "skipped_optimizer_state_unchanged": true,
+      "normal_successful_optimizer_calls": 28,
+      "timed_successful_calls": [
+        10,
+        10
+      ],
+      "seconds_per_step": 0.1078584436327219,
+      "timing_blocks": [
+        0.1078274043276906,
+        0.1078584436327219
+      ],
+      "warmup_steps": 5,
+      "measured_steps": 20,
+      "diagnostic_steps": 3,
+      "peak_bytes": 6979699712,
+      "pos_weight": [
+        20.0,
+        20.0,
+        20.0,
+        12.233318328857422,
+        8.423602104187012,
+        4.428264617919922,
+        4.371570110321045,
+        3.526928186416626,
+        3.5719451904296875,
+        1.3989248275756836
+      ],
+      "parameter_groups": [
+        {
+          "lr": 3.3333333333333335e-05,
+          "weight_decay": 0.00030000000000000003,
+          "betas": [
+            0.9,
+            0.99
+          ]
+        },
+        {
+          "lr": 0.0003333333333333334,
+          "weight_decay": 0.00030000000000000003,
+          "betas": [
+            0.9,
+            0.99
+          ]
+        }
+      ],
+      "note": "Actual train images and full-train hard-label prior/auto pos_weight. Fixed nonaugmented batch; formal grouped loader/augmentation unchanged. Smoke GradScaler init128, formal default. Diagnostics and hashing excluded from timing.",
+      "config_sha256": "ce0e2a4d3e3eeff112fbe2a6d1b7541de10fe366e4a26920a3ce23c11c4c13a0"
+    }
+  },
+  "exact_control": {
+    "w02": {
+      "output_maxdiff": 0.0,
+      "loss_identical": true,
+      "all_parameter_gradients_identical": true,
+      "adamw_update_and_buffers_identical": true,
+      "optimizer_state_identical": true,
+      "rng_identical": true
+    },
+    "g04": {
+      "output_maxdiff": 0.0,
+      "loss_identical": true,
+      "all_parameter_gradients_identical": true,
+      "adamw_update_and_buffers_identical": true,
+      "optimizer_state_identical": true,
+      "rng_identical": true
+    }
+  },
+  "source_sha256": "090077e7e2b76bd974f38d47b8a7c228bea3a9ee5d726ec16a88bae2c053a61c",
+  "peak_bytes": 9800861184
+}

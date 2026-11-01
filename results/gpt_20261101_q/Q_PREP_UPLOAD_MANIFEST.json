@@ -1,0 +1,78 @@
+{
+  "tests/gpt_q_delivery.py": {
+    "sha256": "fb09e7e4180acc11ab38ad4086199331878422c6226fb729a7504ea83f7c6fc1",
+    "previous_sha256": null
+  },
+  "tests/gpt_q_delivery_policy.py": {
+    "sha256": "b231c70f13021c5c4c9a3b4d28541fa584447a8dd906899a534856229cfbce15",
+    "previous_sha256": null
+  },
+  "tests/test_gpt_q_delivery_policy.py": {
+    "sha256": "a1213f278ee619e0e3f38ed1335ea366e45981955bdc233a04a0c9e0167a76d4",
+    "previous_sha256": null
+  },
+  "tests/gpt_q_delivery_plan_TEMPLATE.json": {
+    "sha256": "6c6b7c4909d919d7721c08073ac510c2a038977a795f5d9b8cd8eb0b3046d441",
+    "previous_sha256": null
+  },
+  "tests/gpt_q_evidence.py": {
+    "sha256": "e05992f91d87bb2b824858fc7d0e37c24b18b861208711ed7ff80380346c4c0e",
+    "previous_sha256": null
+  },
+  "tests/gpt_q_oof_run.py": {
+    "sha256": "7285a2df0d3cd9964c0411c3f4c2cb1a5f2848fda0ed7187bf33df7c895cd733",
+    "previous_sha256": null
+  },
+  "tests/gpt_q_oof_evaluate.py": {
+    "sha256": "e047b15801b1298f6cd6c8d6ab6fa4dbd2e417173a93286683a6a3e9aff76612",
+    "previous_sha256": null
+  },
+  "tests/gpt_q_oof_policy.py": {
+    "sha256": "94f0216a6090d02f859456b8797a9eb24ba688b8fa4b55a18903754d45f314a0",
+    "previous_sha256": null
+  },
+  "tests/test_gpt_q_oof_policy.py": {
+    "sha256": "8e14a3f0b2f0f66052437c178945325bb6cdbe6e0d8632d4a4a98e57ca8f9a39",
+    "previous_sha256": null
+  },
+  "tests/gpt_q_oof_configs/g04_lion_f0.json": {
+    "sha256": "9a72de606587af0228e297b65400326e1a4f994daa0dd47a07932f2fd2746e54",
+    "previous_sha256": null
+  },
+  "tests/gpt_q_oof_configs/g04_lion_f1.json": {
+    "sha256": "bbd98bfd30bde2bdc46f498c23d0d27a3707f657daa18be43eda4857265db24d",
+    "previous_sha256": null
+  },
+  "tests/gpt_q_oof_configs/g04_lion_f2.json": {
+    "sha256": "02a0d187835f7429e6fa3ca2f6f5626f236fec220cba4fdf6495c81114eb992e",
+    "previous_sha256": null
+  },
+  "tests/gpt_q_oof_configs/w02_prior_ls_f0.json": {
+    "sha256": "bb7a3a0f10ca185f15c046c530e4f7031ba9366c43d028a4895e9dc33150dc8a",
+    "previous_sha256": null
+  },
+  "tests/gpt_q_oof_configs/w02_prior_ls_f1.json": {
+    "sha256": "d944cd7dea901b0e4201af2cf005a70a42838a693163d7ccb4060c86ed97b716",
+    "previous_sha256": null
+  },
+  "tests/gpt_q_oof_configs/w02_prior_ls_f2.json": {
+    "sha256": "a7ce38bdee3d02cd2b50508268ed35a9cbc3e6fb5c900342c87c5882133907cc",
+    "previous_sha256": null
+  },
+  "results/gpt_20261101_q/DELIVERY_PLAN_CN.txt": {
+    "sha256": "52c0ffd7262871607c559199698842e4d7593d3d287b272eec327d702fa79ed1",
+    "previous_sha256": "c86bfb2daa47908fc8df50961ce90ec6f3b2a71d77556d86fbc7d9830eb403f2"
+  },
+  "results/gpt_20261101_q/Q_OOF_PREPARATION_CN.txt": {
+    "sha256": "eb9a9c5e180ceab824d1f7749d8d2361dc4f28ad44489558101e681e1f48afb9",
+    "previous_sha256": null
+  },
+  "results/gpt_20261101_q/DELIVERY_INDEPENDENT_REVIEW_CN.txt": {
+    "sha256": "9075b667999279de453fcff0fc9b457639c7dcf7ddec5ed4b6d9922d707b3bcc",
+    "previous_sha256": null
+  },
+  "results/gpt_20261101_q/Q_RUNTIME_AUDIT_CN.txt": {
+    "sha256": "7a970e5959fd8664fd245e86ca71da397f1dae1a8c407026a202ccbf08260c16",
+    "previous_sha256": null
+  }
+}

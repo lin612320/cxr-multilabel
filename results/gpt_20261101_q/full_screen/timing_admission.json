@@ -1,0 +1,13 @@
+{
+  "estimated_train_and_validation_minutes": {
+    "w02_control": 13.100141502072104,
+    "w02_prior_ls": 13.090435309555382,
+    "g04_control": 10.292641913250089,
+    "g04_lion": 12.202482410743833
+  },
+  "additional_baseline_and_io_minutes": 8,
+  "deployment_reserve_minutes": 45,
+  "checked_epoch": 1793520817.9134893,
+  "train_cutoff_epoch": 1793529900.0,
+  "compute_guard_epoch": 1793532900.0
+}

@@ -1,0 +1,47 @@
+{
+  "checkpoint": "results/gpt_20261101_o/budget_full/align_lr/epoch_05.pth",
+  "checkpoint_sha256": "9806b9e9c24c7a47715a2b0ad0e71b55bdec12f13e7d1e7188bc4f545f47d50d",
+  "config_sha256": "1b3501d35466031f7c011709a0bbb99b156b7e4881b84a7cfe70f25b2726eecb",
+  "initial_sha256": "62ea705b8913f429f7820f017dbb33f03888cbf79d7c9f7c9532a5f546e12954",
+  "order_sha256": "21776dbae5b57664e2db7ad50b2d3eddbec9656ee26a7ce84a4ac1a23f8ecd83",
+  "protocol": {
+    "train_images": 30344,
+    "train_studies": 18513,
+    "valid_images": 1422,
+    "valid_studies": 859,
+    "patient_overlap": 0,
+    "schedule_epochs": 25,
+    "schedule_reference_steps": 633,
+    "attempted_step_endpoint": 4431,
+    "partial_final_epoch": 5,
+    "last_epoch_batches": 639,
+    "historical_h_successful_updates_unknown": true,
+    "source_sha256": "62df035432d29ceaf32088f69525eb66abfe382d9c4651f15c105469f41aca29",
+    "job": "124998"
+  },
+  "optimizer_audit": {
+    "attempted_batches": 4431,
+    "successful_optimizer_calls": 4427,
+    "amp_skipped_calls": 4,
+    "zero_lr_calls": 0,
+    "nonzero_lr_calls": 4427,
+    "successful_lr_sum_by_group": [
+      0.3677266343518552,
+      3.677266343518546
+    ],
+    "unique_train_images_seen": 30344,
+    "sample_visits": 141792,
+    "visit_count_histogram": {
+      "4": 9908,
+      "5": 20426,
+      "3": 10
+    },
+    "all_parameters_trainable": true,
+    "model_updated": true,
+    "native_batches_per_epoch": 948,
+    "schedule_reference_steps": 633,
+    "partial_final_epoch": 5,
+    "last_epoch_batches": 639
+  },
+  "minutes": 5.795364403724671
+}

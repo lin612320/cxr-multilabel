@@ -1,0 +1,21 @@
+{
+  "job": "125008",
+  "command": [
+    "sbatch",
+    "--parsable",
+    "--dependency=afterok:124998",
+    "--partition=Students",
+    "--qos=qos_stu_default",
+    "--nodelist=anode09",
+    "--gres=gpu:1",
+    "--cpus-per-task=4",
+    "--mem=16G",
+    "--time=01:55:00",
+    "--job-name=gptO4_pcgrad",
+    "--output=results/gpt_20261101_o/pcgrad_%j.log",
+    "--wrap",
+    "export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4; /home/scc/pb24010438/projects/cxr-venv/bin/python -u tests/gpt_o4_run.py"
+  ],
+  "at": "2026-11-01T09:34:33.482076",
+  "source_commit": "123c75fb0bb6e6d9cecbb3ec38516e0b1704ea4f"
+}

@@ -1,0 +1,15 @@
+{
+  "train_images": 30344,
+  "train_studies": 18513,
+  "valid_images": 1422,
+  "valid_studies": 859,
+  "patient_overlap": 0,
+  "schedule_epochs": 25,
+  "schedule_reference_steps": 633,
+  "attempted_step_endpoint": 4431,
+  "partial_final_epoch": 5,
+  "last_epoch_batches": 639,
+  "historical_h_successful_updates_unknown": true,
+  "source_sha256": "62df035432d29ceaf32088f69525eb66abfe382d9c4651f15c105469f41aca29",
+  "job": "124998"
+}

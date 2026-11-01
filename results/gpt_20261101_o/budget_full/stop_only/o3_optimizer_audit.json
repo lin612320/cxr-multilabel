@@ -1,0 +1,24 @@
+{
+  "attempted_batches": 4431,
+  "successful_optimizer_calls": 4427,
+  "amp_skipped_calls": 4,
+  "zero_lr_calls": 0,
+  "nonzero_lr_calls": 4427,
+  "successful_lr_sum_by_group": [
+    0.34550909687146114,
+    3.455090968714604
+  ],
+  "unique_train_images_seen": 30344,
+  "sample_visits": 141792,
+  "visit_count_histogram": {
+    "4": 9908,
+    "5": 20426,
+    "3": 10
+  },
+  "all_parameters_trainable": true,
+  "model_updated": true,
+  "native_batches_per_epoch": 948,
+  "schedule_reference_steps": 948,
+  "partial_final_epoch": 5,
+  "last_epoch_batches": 639
+}

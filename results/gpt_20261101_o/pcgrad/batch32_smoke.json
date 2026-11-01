@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "batch": 32,
+  "size": 320,
+  "split_gradient_relative_error": 0.0003223750973120332,
+  "unchanged_cuda_rng": true,
+  "finite_gradients": true,
+  "amp_infinity_skips_optimizer": true,
+  "seconds_per_step": {
+    "False": 0.12334728240966797,
+    "True": 0.12605273723602295
+  },
+  "peak_bytes": 7685858304,
+  "smoke_init_scale": 128,
+  "note": "Smoke uses ones posweight and no ImageNet init; training preserves original auto posweight/pretraining."
+}

@@ -1,0 +1,39 @@
+{
+  "checkpoint": "results/gpt_20261101_o/spectral_full/spectral/epoch_07.pth",
+  "checkpoint_sha256": "4f8c1cda08213467e83e1063c734a7c0a512e77fa757c7b6f0a84fa00d1bbe08",
+  "config_sha256": "913d5c4d9bef87eb2c5e74acc74b23dfaceb020d552d1961e3f467ac4ee8aa31",
+  "initial_sha256": "62ea705b8913f429f7820f017dbb33f03888cbf79d7c9f7c9532a5f546e12954",
+  "order_sha256": "fc9e0d14c5da9495fedfcb5fa5bb4e584377602c00634e678ab175a1d85cce3b",
+  "protocol": {
+    "train_images": 30344,
+    "train_studies": 18513,
+    "valid_images": 1422,
+    "valid_studies": 859,
+    "official_valid_patient_overlap": 0,
+    "schedule_epochs": 25,
+    "fixed_stop_epoch": 7,
+    "source_sha256": "62df035432d29ceaf32088f69525eb66abfe382d9c4651f15c105469f41aca29",
+    "initialization": "original ImageNet, original seed42",
+    "job": "124982"
+  },
+  "loss_audit": {
+    "coefficient": 0.01,
+    "first_bce": 1.5136018991470337,
+    "first_penalty": 0.00047278404235839844,
+    "original_weight_decay_retained": 0.0001,
+    "no_additional_rng": true,
+    "control_returns_original_loss": false
+  },
+  "optimizer_audit": {
+    "attempted_batches": 6636,
+    "successful_optimizer_calls": 6631,
+    "amp_skipped_calls": 5,
+    "zero_lr_calls": 0,
+    "nonzero_lr_calls": 6631,
+    "successful_lr_sum_by_group": [
+      0.550724085644694,
+      5.507240856446922
+    ]
+  },
+  "minutes": 8.653952582677205
+}

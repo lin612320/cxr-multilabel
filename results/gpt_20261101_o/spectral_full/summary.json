@@ -1,0 +1,436 @@
+{
+  "reports": {
+    "control_vs_original": {
+      "baseline_macro": 0.8212525319350197,
+      "candidate_macro": 0.8206993563636171,
+      "delta": -0.0005531755714025532,
+      "baseline_per_class": [
+        0.75124750499002,
+        0.8807457092128625,
+        0.8084924327504145,
+        0.7737320591953595,
+        0.8831404862085086,
+        0.790123763606541,
+        0.7983864693709253,
+        0.7306708686517425,
+        0.9130184923590601,
+        0.8829675330047633
+      ],
+      "candidate_per_class": [
+        0.75124750499002,
+        0.8807457092128625,
+        0.8069415476763463,
+        0.7700602364839741,
+        0.8831404862085086,
+        0.7899125205030072,
+        0.7983864693709253,
+        0.7305730638267043,
+        0.9130184923590601,
+        0.8829675330047633
+      ],
+      "per_class_delta": [
+        0.0,
+        0.0,
+        -0.0015508850740681979,
+        -0.003671822711385331,
+        0.0,
+        -0.00021124310353382025,
+        0.0,
+        -9.780482503818355e-05,
+        0.0,
+        0.0
+      ],
+      "equal_patient_delta": 9.588777105996593e-05,
+      "bootstrap": {
+        "requested": 1000,
+        "valid": 1000,
+        "unit": "paired patient clusters",
+        "macro_ci95": [
+          -0.001062041179336847,
+          0.0001151441027385355
+        ],
+        "per_class_ci95": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.0054880453851507,
+            0.002325772643818896
+          ],
+          [
+            -0.006868120643663486,
+            0.00033766442725849713
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.0014147290033123955,
+            0.0009994015751624173
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.0017034568898954049,
+            0.002435777319628026
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      "caveat": "Repeated official valid is exploratory; not independent online gain evidence"
+    },
+    "spectral_vs_original": {
+      "baseline_macro": 0.8212525319350197,
+      "candidate_macro": 0.8208563744532821,
+      "delta": -0.00039615748173760235,
+      "baseline_per_class": [
+        0.75124750499002,
+        0.8807457092128625,
+        0.8084924327504145,
+        0.7737320591953595,
+        0.8831404862085086,
+        0.790123763606541,
+        0.7983864693709253,
+        0.7306708686517425,
+        0.9130184923590601,
+        0.8829675330047633
+      ],
+      "candidate_per_class": [
+        0.75124750499002,
+        0.8807457092128625,
+        0.8088935237178458,
+        0.7711013608983417,
+        0.8831404862085086,
+        0.7902355981907649,
+        0.7983864693709253,
+        0.728827066579729,
+        0.9130184923590601,
+        0.8829675330047633
+      ],
+      "per_class_delta": [
+        0.0,
+        0.0,
+        0.0004010909674313501,
+        -0.002630698297017786,
+        0.0,
+        0.00011183458422392434,
+        0.0,
+        -0.0018438020720135118,
+        0.0,
+        0.0
+      ],
+      "equal_patient_delta": 0.0004413367179161076,
+      "bootstrap": {
+        "requested": 1000,
+        "valid": 1000,
+        "unit": "paired patient clusters",
+        "macro_ci95": [
+          -0.0019410036474960624,
+          0.0012769154259429565
+        ],
+        "per_class_ci95": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.00891463708606538,
+            0.010476436687274526
+          ],
+          [
+            -0.012814120040403592,
+            0.01018388856059313
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.0035068273145165917,
+            0.003449800616565662
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.005879194345509581,
+            0.0026239602042203215
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      "caveat": "Repeated official valid is exploratory; not independent online gain evidence"
+    },
+    "spectral_vs_control": {
+      "baseline_macro": 0.8206993563636171,
+      "candidate_macro": 0.8208563744532821,
+      "delta": 0.0001570180896649509,
+      "baseline_per_class": [
+        0.75124750499002,
+        0.8807457092128625,
+        0.8069415476763463,
+        0.7700602364839741,
+        0.8831404862085086,
+        0.7899125205030072,
+        0.7983864693709253,
+        0.7305730638267043,
+        0.9130184923590601,
+        0.8829675330047633
+      ],
+      "candidate_per_class": [
+        0.75124750499002,
+        0.8807457092128625,
+        0.8088935237178458,
+        0.7711013608983417,
+        0.8831404862085086,
+        0.7902355981907649,
+        0.7983864693709253,
+        0.728827066579729,
+        0.9130184923590601,
+        0.8829675330047633
+      ],
+      "per_class_delta": [
+        0.0,
+        0.0,
+        0.001951976041499548,
+        0.0010411244143675447,
+        0.0,
+        0.0003230776877577446,
+        0.0,
+        -0.0017459972469753282,
+        0.0,
+        0.0
+      ],
+      "equal_patient_delta": 0.0003454489468561417,
+      "bootstrap": {
+        "requested": 1000,
+        "valid": 1000,
+        "unit": "paired patient clusters",
+        "macro_ci95": [
+          -0.0013653990824238232,
+          0.0017254349664718777
+        ],
+        "per_class_ci95": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.008463048140414191,
+            0.013740966464419078
+          ],
+          [
+            -0.008653258811791048,
+            0.012892988672755712
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.0031443501182312067,
+            0.0037169119927882854
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.0051007952052717406,
+            0.0011320057404465619
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      "caveat": "Repeated official valid is exploratory; not independent online gain evidence"
+    }
+  },
+  "training": {
+    "control": {
+      "checkpoint": "results/gpt_20261101_o/spectral_full/control/epoch_07.pth",
+      "checkpoint_sha256": "5a056f8c587b0eb79cba8cab5e325a0b30b6c470aa7c949d7a6f0a4373df9364",
+      "config_sha256": "a4845963c46e1c1338411343c566ac70a3f20b1a955418f38c3d9f414848f39e",
+      "initial_sha256": "62ea705b8913f429f7820f017dbb33f03888cbf79d7c9f7c9532a5f546e12954",
+      "order_sha256": "fc9e0d14c5da9495fedfcb5fa5bb4e584377602c00634e678ab175a1d85cce3b",
+      "protocol": {
+        "train_images": 30344,
+        "train_studies": 18513,
+        "valid_images": 1422,
+        "valid_studies": 859,
+        "official_valid_patient_overlap": 0,
+        "schedule_epochs": 25,
+        "fixed_stop_epoch": 7,
+        "source_sha256": "62df035432d29ceaf32088f69525eb66abfe382d9c4651f15c105469f41aca29",
+        "initialization": "original ImageNet, original seed42",
+        "job": "124982"
+      },
+      "loss_audit": {
+        "coefficient": 0.0,
+        "first_bce": 1.5136018991470337,
+        "first_penalty": 0.0,
+        "original_weight_decay_retained": 0.0001,
+        "no_additional_rng": true,
+        "control_returns_original_loss": true
+      },
+      "optimizer_audit": {
+        "attempted_batches": 6636,
+        "successful_optimizer_calls": 6631,
+        "amp_skipped_calls": 5,
+        "zero_lr_calls": 0,
+        "nonzero_lr_calls": 6631,
+        "successful_lr_sum_by_group": [
+          0.550724085644694,
+          5.507240856446922
+        ]
+      },
+      "minutes": 8.593931869665782
+    },
+    "spectral": {
+      "checkpoint": "results/gpt_20261101_o/spectral_full/spectral/epoch_07.pth",
+      "checkpoint_sha256": "4f8c1cda08213467e83e1063c734a7c0a512e77fa757c7b6f0a84fa00d1bbe08",
+      "config_sha256": "913d5c4d9bef87eb2c5e74acc74b23dfaceb020d552d1961e3f467ac4ee8aa31",
+      "initial_sha256": "62ea705b8913f429f7820f017dbb33f03888cbf79d7c9f7c9532a5f546e12954",
+      "order_sha256": "fc9e0d14c5da9495fedfcb5fa5bb4e584377602c00634e678ab175a1d85cce3b",
+      "protocol": {
+        "train_images": 30344,
+        "train_studies": 18513,
+        "valid_images": 1422,
+        "valid_studies": 859,
+        "official_valid_patient_overlap": 0,
+        "schedule_epochs": 25,
+        "fixed_stop_epoch": 7,
+        "source_sha256": "62df035432d29ceaf32088f69525eb66abfe382d9c4651f15c105469f41aca29",
+        "initialization": "original ImageNet, original seed42",
+        "job": "124982"
+      },
+      "loss_audit": {
+        "coefficient": 0.01,
+        "first_bce": 1.5136018991470337,
+        "first_penalty": 0.00047278404235839844,
+        "original_weight_decay_retained": 0.0001,
+        "no_additional_rng": true,
+        "control_returns_original_loss": false
+      },
+      "optimizer_audit": {
+        "attempted_batches": 6636,
+        "successful_optimizer_calls": 6631,
+        "amp_skipped_calls": 5,
+        "zero_lr_calls": 0,
+        "nonzero_lr_calls": 6631,
+        "successful_lr_sum_by_group": [
+          0.550724085644694,
+          5.507240856446922
+        ]
+      },
+      "minutes": 8.653952582677205
+    }
+  },
+  "sources": [
+    {
+      "member": "g04_densenet201_320_e10_s42_full",
+      "checkpoint": "submit/model/g04_densenet201_320_e10_s42_full.pth",
+      "sha256": "30ec181aefd2b558540557fd08c1e971e7be18cfb3e5dd320f120a59b3ee48df"
+    },
+    {
+      "member": "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+      "checkpoint": "submit/model/i05_efficientnetv2s_full_e6_grouped_hflip_s7.pth",
+      "sha256": "75e522aac3a8a7652201744a4f4d78d78441897b1830510302368ffbefdb7720"
+    },
+    {
+      "member": "k01_convnext_t_320_e25_s7_full",
+      "checkpoint": "submit/model/k01_convnext_t_320_e25_s7_full.pth",
+      "sha256": "31c94bae6887d06f15267ede402eb4e1868ae237027cf50a7855d2aec24a2040"
+    },
+    {
+      "member": "k04_convnext_s_320_e25_s42_full",
+      "checkpoint": "submit/model/k04_convnext_s_320_e25_s42_full.pth",
+      "sha256": "c73e626ffc5605841fac35ee4b4967baa1068ef3e06e8c7c42258886b5cfc08f"
+    },
+    {
+      "member": "m02_convnext_t_ssl_320_e10_s42_full",
+      "checkpoint": "submit/model/m02_convnext_t_ssl_320_e10_s42_full.pth",
+      "sha256": "c687f80b0feab25f0566e12c9810a5bbd53c34df97bc12811a5fa868f1d71044"
+    },
+    {
+      "member": "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "checkpoint": "submit/model/t02_efficientnetv2s_full_e8_grouped_hflip_s7.pth",
+      "sha256": "320a264c1b86d6045aa6dcf24d77fb5f88e8c60a98baf88e30dffed57dd94597"
+    },
+    {
+      "member": "w02_convnextbase_full_e10_grouped_hflip_s7",
+      "checkpoint": "submit/model/w02_convnextbase_full_e10_grouped_hflip_s7.pth",
+      "sha256": "4c5c90f8a8766258d89c5aa07bfdfbe522c38f42f98c08301c20d858733d84b8"
+    },
+    {
+      "member": "control",
+      "checkpoint": "results/gpt_20261101_o/spectral_full/control/epoch_07.pth",
+      "sha256": "5a056f8c587b0eb79cba8cab5e325a0b30b6c470aa7c949d7a6f0a4373df9364"
+    },
+    {
+      "member": "spectral",
+      "checkpoint": "results/gpt_20261101_o/spectral_full/spectral/epoch_07.pth",
+      "sha256": "4f8c1cda08213467e83e1063c734a7c0a512e77fa757c7b6f0a84fa00d1bbe08"
+    }
+  ],
+  "source_manifest_verified": true,
+  "initialization_and_order_matched": true,
+  "common_norm": {
+    "mean": 0.492905,
+    "std": 0.293502
+  },
+  "batch_size": 32,
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "prior_N2_member_max_abs_diff": {
+    "g04_densenet201_320_e10_s42_full": 0.0,
+    "i05_efficientnetv2s_full_e6_grouped_hflip_s7": 0.0,
+    "k01_convnext_t_320_e25_s7_full": 0.0,
+    "k04_convnext_s_320_e25_s42_full": 0.0,
+    "m02_convnext_t_ssl_320_e10_s42_full": 0.0,
+    "t02_efficientnetv2s_full_e8_grouped_hflip_s7": 0.0,
+    "w02_convnextbase_full_e10_grouped_hflip_s7": 0.0
+  },
+  "prior_summary_sha256": "6736e6b6f698a1c6426462965fcc1c3a8b679e9ef9958e3f9770780285bf98ab",
+  "deployment_review_eligible": false,
+  "no_test_access": true,
+  "no_test_csv": true,
+  "recommend_submission": false,
+  "caveat": "Selected positive exploratory OOF branch; full valid repeatedly reused. Prior N4 gate unchanged/HOLD. This is new transfer evidence, not online proof."
+}

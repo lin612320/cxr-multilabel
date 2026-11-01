@@ -1,0 +1,8 @@
+{
+  "coefficient": 0.0,
+  "first_bce": 1.5136018991470337,
+  "first_penalty": 0.0,
+  "original_weight_decay_retained": 0.0001,
+  "no_additional_rng": true,
+  "control_returns_original_loss": true
+}

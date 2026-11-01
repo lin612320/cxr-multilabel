@@ -1,0 +1,10 @@
+{
+  "decision": "NOT_TRAINED_PIXEL_GATE",
+  "recommend_submission": false,
+  "pixel_audit_sha256": "8197eac36b3cbf723615a1cc164ea71874f2c3745b7c2a649f8a627d5311af3a",
+  "six_unit_tests_pass": true,
+  "gpu_smoke_executed": false,
+  "training_executed": false,
+  "reason": "Only0.16148percent training images have a strong window; fixed25percent applicability gate failed. Do not sweep percentiles.",
+  "at": "2026-11-01T09:16:22.578620"
+}

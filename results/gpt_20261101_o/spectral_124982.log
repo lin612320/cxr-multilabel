@@ -1,0 +1,19 @@
+......
+----------------------------------------------------------------------
+Ran 6 tests in 1.141s
+
+OK
+O_FULL_START control
+O_FULL_TRAIN_COMPLETE control 8.593931869665782
+O_FULL_START spectral
+O_FULL_TRAIN_COMPLETE spectral 8.653952582677205
+O_VALID_MEMBER_COMPLETE g04_densenet201_320_e10_s42_full
+O_VALID_MEMBER_COMPLETE i05_efficientnetv2s_full_e6_grouped_hflip_s7
+O_VALID_MEMBER_COMPLETE k01_convnext_t_320_e25_s7_full
+O_VALID_MEMBER_COMPLETE k04_convnext_s_320_e25_s42_full
+O_VALID_MEMBER_COMPLETE m02_convnext_t_ssl_320_e10_s42_full
+O_VALID_MEMBER_COMPLETE t02_efficientnetv2s_full_e8_grouped_hflip_s7
+O_VALID_MEMBER_COMPLETE w02_convnextbase_full_e10_grouped_hflip_s7
+O_VALID_MEMBER_COMPLETE control
+O_VALID_MEMBER_COMPLETE spectral
+O_FULL_FUSION_RESULT {"control_vs_original": {"delta": -0.0005531755714025532, "equal_patient_delta": 9.588777105996593e-05}, "spectral_vs_original": {"delta": -0.00039615748173760235, "equal_patient_delta": 0.0004413367179161076}, "spectral_vs_control": {"delta": 0.0001570180896649509, "equal_patient_delta": 0.0003454489468561417}}

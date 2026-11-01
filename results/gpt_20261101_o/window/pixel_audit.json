@@ -1,0 +1,32 @@
+{
+  "train": {
+    "images": 30344,
+    "fallback_fraction": 0.0,
+    "width_quantiles": [
+      73.0,
+      243.0,
+      246.0,
+      248.0,
+      249.0,
+      249.0,
+      251.0
+    ],
+    "strong_window_fraction": 0.001614816767730029
+  },
+  "valid": {
+    "images": 1422,
+    "fallback_fraction": 0.0,
+    "width_quantiles": [
+      195.0,
+      243.0,
+      246.0,
+      248.0,
+      249.0,
+      249.0,
+      251.0
+    ],
+    "strong_window_fraction": 0.0007032348804500703
+  },
+  "admitted": false,
+  "test_images_read": 0
+}

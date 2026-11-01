@@ -1,0 +1,16 @@
+{
+  "src/train.py": "62df035432d29ceaf32088f69525eb66abfe382d9c4651f15c105469f41aca29",
+  "src/dataset.py": "023855afbc0366956d85b52d11e0a1c00a5f9f7a20be21fd480e41924eace78f",
+  "tests/gpt_h_train.py": "56e891ee3b7a495105cd105d8716279abf9492754717fb5f33c4fc4344200bb3",
+  "tests/gpt_o_policy.py": "cd7a5ec4b3b3a3c9b1eb8d8d49b78d676c9805287859924e1833552b729a9525",
+  "tests/gpt_o2_window.py": "383002dbdd92f184ba019ddfe1ed5bb767d286a59e8a714fb41ec057b1e26b88",
+  "tests/gpt_o2_train.py": "7c0b830862e3bd35979212479ccb52ce520fbcabd2d5c5963917b9efe0a93f23",
+  "tests/gpt_o2_run.py": "5ea422fc93461bc2ee5658574aa0ecbf32e8cf9255f62b036e5a002c1496bf08",
+  "tests/gpt_o2_evaluate.py": "0f035412eeb0df2dec7f33619d1ff8e3ae39b4f86fcfa28524b8a93d00a3a9e0",
+  "tests/test_gpt_o2_protocol.py": "e7b422593e31916dd985ac2eacc537352c92bb92311f4239f16652691958c7a2",
+  "ops/perclass_w02.json": "7b8d66cb6bb9e477ae45a2d26d71f2f48e7b77d27bda5cb084789e7b1e8ff58a",
+  "tests/gpt_oof3_20261029.json": "232805ca902431ded3756410f351fef03cbba78a0455da857a675df2fb824084",
+  "tests/gpt_o2_configs/k04_f0.json": "368863915ec1d0c6626e53e30a9092d20aded6b691e11db83817c441ec8e8d57",
+  "tests/gpt_o2_configs/k04_f1.json": "171e656d922bf165679e1991d95fac4390f513f5674490563308ce87abc30ee9",
+  "tests/gpt_o2_configs/k04_f2.json": "d1b38a41bd287be656c3f3762ad7725c148eeeead01cfb45eef37c26492e7663"
+}

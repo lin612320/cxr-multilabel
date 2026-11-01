@@ -1,0 +1,2 @@
+2026-11-01T10:43:55.867030 CST:125103 sole RUNNING anode09 GPU1CPU4; fold0 epoch2 saved, no complete/FINISHED/READY/failure. Actual protocol36depth probabilities0, all trainable, setupstate/RNG/modes unchanged. No complete fusion/gain/approval; no duplicate job.
+2026-11-01T10:51:13.232604 CST: 125103 RUNNING 10:30 4 gres/gpu:1 anode09; fold0 complete 6.41446463267 min, initial/order/images match H, patient0, source/config/pred SHA PASS; checkpoint SHA recorded, not reread. Fold1 started; no full fusion/FINISHED/READY/failure; no duplicate/job approval/candidate.

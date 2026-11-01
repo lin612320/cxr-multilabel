@@ -1,0 +1,22 @@
+{
+  "approve_two_exploratory_csvs": true,
+  "plan_sha256": "ab696ea3c7a24b496745027195d0fe4f5fcc721776231f8b2c6319701853cb56",
+  "validation_sha256": "c4f8e903ba5449ba594dee5e53c6c7be44448b38c426c826e4cdc97c8a3bf29a",
+  "audited_candidates": [
+    "q_prior_ls",
+    "q_control_backup"
+  ],
+  "raw_baseline_reproduction_passed": true,
+  "source_and_full_training_audit_passed": true,
+  "acknowledge_repeated_validation_and_no_online_gain_guarantee": true,
+  "acknowledge_T4_unverified": true,
+  "precision_audit_sha256": "4ce1d5f1ead1e849de22ac224fe4019233a9eb8799bbf1803102a7992420af20",
+  "reviewed": "2026-11-01T17:08:35.084539",
+  "selection": "Provisional exploratory LS plus weak matched-native-control backup; Q4 may replace backup if stronger actual results",
+  "limitations": [
+    "LS equal-patient delta remains negative and CI crosses zero",
+    "Control gain small and CI crosses zero",
+    "No evidence of online77.71 breakthrough",
+    "This releases exploratory artifacts under explicit user instruction, not proved production gain"
+  ]
+}

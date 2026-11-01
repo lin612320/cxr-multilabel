@@ -1,0 +1,2108 @@
+{
+  "status": "COMPLETE_NUMERICAL_SERIALIZATION_AUDIT",
+  "candidates": {
+    "q_prior_ls": {
+      "status": "COMPLETE_NUMERICAL_SERIALIZATION_AUDIT",
+      "candidate": "q_prior_ls",
+      "fixed_format": "format(v, '.6f') -> float",
+      "precision_sweep": false,
+      "candidate_csv_vs_original_csv": {
+        "baseline_macro": 0.8212233158309227,
+        "candidate_macro": 0.8219591510355645,
+        "delta": 0.0007358352046419215,
+        "baseline_per_class": [
+          0.7512974051896207,
+          0.8806799500230157,
+          0.808372105460185,
+          0.7736391016583625,
+          0.8831638616175783,
+          0.7900906274334377,
+          0.7983864693709253,
+          0.730623777439687,
+          0.9130152818800565,
+          0.8829645782363579
+        ],
+        "candidate_per_class": [
+          0.7570109780439122,
+          0.8806799500230157,
+          0.808372105460185,
+          0.7741596638655462,
+          0.8834326788218794,
+          0.7903888529913681,
+          0.7980247086464703,
+          0.730623777439687,
+          0.9136830615127777,
+          0.8832157335508043
+        ],
+        "per_class_delta": [
+          0.0057135728542914155,
+          0.0,
+          0.0,
+          0.0005205622071837723,
+          0.0002688172043010528,
+          0.0002982255579303539,
+          -0.00036176072445492924,
+          0.0,
+          0.0006677796327211327,
+          0.00025115531444641626
+        ],
+        "baseline_equal_patient_macro": 0.8789836100533638,
+        "candidate_equal_patient_macro": 0.8789138438322233,
+        "equal_patient_delta": -6.976622114044373e-05,
+        "bootstrap": {
+          "requested": 1000,
+          "valid": 1000,
+          "seed": 20261031,
+          "unit": "paired patient clusters",
+          "macro_ci95": [
+            -0.0003589290292683933,
+            0.0018190283350992635
+          ],
+          "equal_patient_macro_ci95": [
+            -0.0013518585350523874,
+            0.0010698830845667878
+          ],
+          "per_class_ci95": [
+            [
+              -0.0023979538529983243,
+              0.01535675570523405
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              -0.0033753226963146726,
+              0.004536249367133007
+            ],
+            [
+              -0.0012162459791920238,
+              0.0017952226675865734
+            ],
+            [
+              -0.0015276820654743922,
+              0.001855813580308135
+            ],
+            [
+              -0.0025413480700237604,
+              0.0015159315537877937
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              -0.0005549906855091908,
+              0.002049235342546595
+            ],
+            [
+              -0.0011283857730107621,
+              0.0014009181940659752
+            ]
+          ]
+        }
+      },
+      "candidate_csv_vs_packed_original_csv": {
+        "baseline_macro": 0.8211958535498483,
+        "candidate_macro": 0.8219591510355645,
+        "delta": 0.0007632974857163966,
+        "baseline_per_class": [
+          0.7508483033932136,
+          0.8806799500230157,
+          0.808372105460185,
+          0.7737785379638581,
+          0.8832047685834502,
+          0.7899912189141276,
+          0.7984992764785511,
+          0.730623777439687,
+          0.9129960190060357,
+          0.8829645782363579
+        ],
+        "candidate_per_class": [
+          0.7570109780439122,
+          0.8806799500230157,
+          0.808372105460185,
+          0.7741596638655462,
+          0.8834326788218794,
+          0.7903888529913681,
+          0.7980247086464703,
+          0.730623777439687,
+          0.9136830615127777,
+          0.8832157335508043
+        ],
+        "per_class_delta": [
+          0.00616267465069853,
+          0.0,
+          0.0,
+          0.00038112590168815075,
+          0.00022791023842916314,
+          0.00039763407724047184,
+          -0.00047456783208077447,
+          0.0,
+          0.0006870425067420083,
+          0.00025115531444641626
+        ],
+        "baseline_equal_patient_macro": 0.8789847995153556,
+        "candidate_equal_patient_macro": 0.8789138438322233,
+        "equal_patient_delta": -7.095568313221223e-05,
+        "bootstrap": {
+          "requested": 1000,
+          "valid": 1000,
+          "seed": 20261031,
+          "unit": "paired patient clusters",
+          "macro_ci95": [
+            -0.00035235695446965117,
+            0.0018402246355066554
+          ],
+          "equal_patient_macro_ci95": [
+            -0.0013621276325311213,
+            0.0010617118069199158
+          ],
+          "per_class_ci95": [
+            [
+              -0.002021249634105704,
+              0.015962085645567333
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              -0.0036283640308359955,
+              0.004256913947269808
+            ],
+            [
+              -0.0014047987185181715,
+              0.0017506687965186858
+            ],
+            [
+              -0.001373670445486619,
+              0.001875931061324695
+            ],
+            [
+              -0.0027026602671544387,
+              0.001378865302017775
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              -0.000566839755499915,
+              0.0020864994688147205
+            ],
+            [
+              -0.0011146177727148377,
+              0.0013682434060293847
+            ]
+          ]
+        }
+      },
+      "candidate_rounding_vs_unrounded_candidate": {
+        "baseline_macro": 0.8219591510355645,
+        "candidate_macro": 0.8219591510355645,
+        "delta": 0.0,
+        "baseline_per_class": [
+          0.7570109780439122,
+          0.8806799500230157,
+          0.808372105460185,
+          0.7741596638655462,
+          0.8834326788218794,
+          0.7903888529913681,
+          0.7980247086464703,
+          0.730623777439687,
+          0.9136830615127777,
+          0.8832157335508043
+        ],
+        "candidate_per_class": [
+          0.7570109780439122,
+          0.8806799500230157,
+          0.808372105460185,
+          0.7741596638655462,
+          0.8834326788218794,
+          0.7903888529913681,
+          0.7980247086464703,
+          0.730623777439687,
+          0.9136830615127777,
+          0.8832157335508043
+        ],
+        "per_class_delta": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "baseline_equal_patient_macro": 0.8789140280467823,
+        "candidate_equal_patient_macro": 0.8789138438322233,
+        "equal_patient_delta": -1.8421455888484317e-07,
+        "bootstrap": {
+          "requested": 1000,
+          "valid": 1000,
+          "seed": 20261031,
+          "unit": "paired patient clusters",
+          "macro_ci95": [
+            -8.85082450441582e-06,
+            5.337447613588119e-06
+          ],
+          "equal_patient_macro_ci95": [
+            -1.1232615042253148e-06,
+            9.600963865791235e-08
+          ],
+          "per_class_ci95": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              -8.059370711661628e-05,
+              5.003434554921027e-05
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              -2.3916464471587794e-05,
+              2.1699525303583987e-05
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ]
+        }
+      },
+      "original_raw_comparison": {
+        "baseline_macro": 0.821223222317737,
+        "candidate_macro": 0.8219591510355645,
+        "delta": 0.0007359287178276719,
+        "baseline_per_class": [
+          0.7512974051896207,
+          0.8806799500230157,
+          0.808372105460185,
+          0.7736391016583625,
+          0.8831638616175783,
+          0.7900906274334378,
+          0.7983825794706625,
+          0.7306237774396871,
+          0.9130152818800565,
+          0.882967533004763
+        ],
+        "candidate_per_class": [
+          0.7570109780439122,
+          0.8806799500230157,
+          0.808372105460185,
+          0.7741596638655462,
+          0.8834326788218794,
+          0.7903888529913682,
+          0.7980247086464703,
+          0.7306237774396871,
+          0.9136830615127777,
+          0.8832157335508042
+        ],
+        "per_class_delta": [
+          0.0057135728542914155,
+          0.0,
+          0.0,
+          0.0005205622071837723,
+          0.0002688172043010528,
+          0.0002982255579303539,
+          -0.00035787082419214133,
+          0.0,
+          0.0006677796327211327,
+          0.00024820054604113295
+        ],
+        "equal_patient_delta": -7.34895855627582e-05,
+        "bootstrap": {
+          "requested": 1000,
+          "valid": 1000,
+          "unit": "paired patient clusters",
+          "macro_ci95": [
+            -0.000358944726475546,
+            0.0018190514981174973
+          ],
+          "per_class_ci95": [
+            [
+              -0.0023979538529983243,
+              0.01535675570523405
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              -0.0033753226963146726,
+              0.004536249367133007
+            ],
+            [
+              -0.0012162459791920238,
+              0.0017952226675865734
+            ],
+            [
+              -0.0015276820654743922,
+              0.001855813580308135
+            ],
+            [
+              -0.0025429324548000704,
+              0.0015296897372369333
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              -0.0005549906855091908,
+              0.002049235342546595
+            ],
+            [
+              -0.0011285004242006706,
+              0.0014008166398807227
+            ]
+          ]
+        },
+        "caveat": "Repeated official valid is exploratory; not independent online gain evidence"
+      },
+      "matched_packed_raw_comparison": {
+        "baseline_macro": 0.8211954645598218,
+        "candidate_macro": 0.8219591510355645,
+        "delta": 0.0007636864757427086,
+        "baseline_per_class": [
+          0.7508483033932135,
+          0.8806799500230157,
+          0.808372105460185,
+          0.7737785379638581,
+          0.8832047685834502,
+          0.7899912189141276,
+          0.7984953865782881,
+          0.7306237774396871,
+          0.9129960190060357,
+          0.8829645782363579
+        ],
+        "candidate_per_class": [
+          0.7570109780439122,
+          0.8806799500230157,
+          0.808372105460185,
+          0.7741596638655462,
+          0.8834326788218794,
+          0.7903888529913682,
+          0.7980247086464703,
+          0.7306237774396871,
+          0.9136830615127777,
+          0.8832157335508042
+        ],
+        "per_class_delta": [
+          0.006162674650698641,
+          0.0,
+          0.0,
+          0.00038112590168815075,
+          0.00022791023842916314,
+          0.00039763407724058286,
+          -0.0004706779318177645,
+          0.0,
+          0.0006870425067420083,
+          0.00025115531444630523
+        ],
+        "equal_patient_delta": -7.069162927731964e-05,
+        "bootstrap": {
+          "requested": 1000,
+          "valid": 1000,
+          "unit": "paired patient clusters",
+          "macro_ci95": [
+            -0.0003518976034972401,
+            0.001840658319405983
+          ],
+          "per_class_ci95": [
+            [
+              -0.002021249634105704,
+              0.015962085645567333
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              -0.0036283640308359955,
+              0.004256913947269808
+            ],
+            [
+              -0.0014047987185181715,
+              0.0017506687965186858
+            ],
+            [
+              -0.001373670445486619,
+              0.001875931061324695
+            ],
+            [
+              -0.0027119876935236984,
+              0.001378865302017775
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              -0.000566839755499915,
+              0.0020864994688147205
+            ],
+            [
+              -0.0011279162826550865,
+              0.001368163076105472
+            ]
+          ]
+        },
+        "caveat": "Repeated official valid is exploratory; not independent online gain evidence"
+      },
+      "change_in_candidate_vs_original_delta": -9.351318575046008e-08,
+      "change_in_candidate_vs_packed_delta": -3.8899002631205375e-07,
+      "per_class_ties": {
+        "original": [
+          {
+            "class_id": 1,
+            "before": {
+              "unique_scores": 855,
+              "tied_unordered_pairs": 4,
+              "positive_negative_tied_pairs": 0
+            },
+            "after": {
+              "unique_scores": 855,
+              "tied_unordered_pairs": 4,
+              "positive_negative_tied_pairs": 0
+            },
+            "added_tied_pairs": 0,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 859,
+            "max_abs_change": 4.985351562680762e-07
+          },
+          {
+            "class_id": 2,
+            "before": {
+              "unique_scores": 855,
+              "tied_unordered_pairs": 4,
+              "positive_negative_tied_pairs": 0
+            },
+            "after": {
+              "unique_scores": 854,
+              "tied_unordered_pairs": 5,
+              "positive_negative_tied_pairs": 0
+            },
+            "added_tied_pairs": 1,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 859,
+            "max_abs_change": 4.999999999866223e-07
+          },
+          {
+            "class_id": 3,
+            "before": {
+              "unique_scores": 856,
+              "tied_unordered_pairs": 3,
+              "positive_negative_tied_pairs": 1
+            },
+            "after": {
+              "unique_scores": 851,
+              "tied_unordered_pairs": 8,
+              "positive_negative_tied_pairs": 3
+            },
+            "added_tied_pairs": 5,
+            "added_positive_negative_tied_pairs": 2,
+            "changed_scores": 856,
+            "max_abs_change": 4.999999998478444e-07
+          },
+          {
+            "class_id": 4,
+            "before": {
+              "unique_scores": 850,
+              "tied_unordered_pairs": 9,
+              "positive_negative_tied_pairs": 1
+            },
+            "after": {
+              "unique_scores": 850,
+              "tied_unordered_pairs": 9,
+              "positive_negative_tied_pairs": 1
+            },
+            "added_tied_pairs": 0,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 857,
+            "max_abs_change": 5.000000000143778e-07
+          },
+          {
+            "class_id": 5,
+            "before": {
+              "unique_scores": 852,
+              "tied_unordered_pairs": 7,
+              "positive_negative_tied_pairs": 5
+            },
+            "after": {
+              "unique_scores": 849,
+              "tied_unordered_pairs": 10,
+              "positive_negative_tied_pairs": 5
+            },
+            "added_tied_pairs": 3,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 857,
+            "max_abs_change": 4.999999999588667e-07
+          },
+          {
+            "class_id": 6,
+            "before": {
+              "unique_scores": 841,
+              "tied_unordered_pairs": 21,
+              "positive_negative_tied_pairs": 10
+            },
+            "after": {
+              "unique_scores": 839,
+              "tied_unordered_pairs": 25,
+              "positive_negative_tied_pairs": 10
+            },
+            "added_tied_pairs": 4,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 856,
+            "max_abs_change": 4.96147155761538e-07
+          },
+          {
+            "class_id": 7,
+            "before": {
+              "unique_scores": 834,
+              "tied_unordered_pairs": 27,
+              "positive_negative_tied_pairs": 13
+            },
+            "after": {
+              "unique_scores": 828,
+              "tied_unordered_pairs": 33,
+              "positive_negative_tied_pairs": 14
+            },
+            "added_tied_pairs": 6,
+            "added_positive_negative_tied_pairs": 1,
+            "changed_scores": 853,
+            "max_abs_change": 4.999999999588667e-07
+          },
+          {
+            "class_id": 8,
+            "before": {
+              "unique_scores": 835,
+              "tied_unordered_pairs": 26,
+              "positive_negative_tied_pairs": 14
+            },
+            "after": {
+              "unique_scores": 835,
+              "tied_unordered_pairs": 26,
+              "positive_negative_tied_pairs": 14
+            },
+            "added_tied_pairs": 0,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 855,
+            "max_abs_change": 4.997558593622387e-07
+          },
+          {
+            "class_id": 9,
+            "before": {
+              "unique_scores": 831,
+              "tied_unordered_pairs": 32,
+              "positive_negative_tied_pairs": 14
+            },
+            "after": {
+              "unique_scores": 831,
+              "tied_unordered_pairs": 32,
+              "positive_negative_tied_pairs": 14
+            },
+            "added_tied_pairs": 0,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 850,
+            "max_abs_change": 4.999999999866223e-07
+          },
+          {
+            "class_id": 10,
+            "before": {
+              "unique_scores": 850,
+              "tied_unordered_pairs": 9,
+              "positive_negative_tied_pairs": 2
+            },
+            "after": {
+              "unique_scores": 843,
+              "tied_unordered_pairs": 16,
+              "positive_negative_tied_pairs": 3
+            },
+            "added_tied_pairs": 7,
+            "added_positive_negative_tied_pairs": 1,
+            "changed_scores": 859,
+            "max_abs_change": 5.000000000005e-07
+          }
+        ],
+        "packed_original": [
+          {
+            "class_id": 1,
+            "before": {
+              "unique_scores": 856,
+              "tied_unordered_pairs": 3,
+              "positive_negative_tied_pairs": 0
+            },
+            "after": {
+              "unique_scores": 854,
+              "tied_unordered_pairs": 5,
+              "positive_negative_tied_pairs": 0
+            },
+            "added_tied_pairs": 2,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 857,
+            "max_abs_change": 4.9964970350036e-07
+          },
+          {
+            "class_id": 2,
+            "before": {
+              "unique_scores": 855,
+              "tied_unordered_pairs": 4,
+              "positive_negative_tied_pairs": 0
+            },
+            "after": {
+              "unique_scores": 854,
+              "tied_unordered_pairs": 5,
+              "positive_negative_tied_pairs": 0
+            },
+            "added_tied_pairs": 1,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 859,
+            "max_abs_change": 4.999999999866223e-07
+          },
+          {
+            "class_id": 3,
+            "before": {
+              "unique_scores": 856,
+              "tied_unordered_pairs": 3,
+              "positive_negative_tied_pairs": 1
+            },
+            "after": {
+              "unique_scores": 851,
+              "tied_unordered_pairs": 8,
+              "positive_negative_tied_pairs": 3
+            },
+            "added_tied_pairs": 5,
+            "added_positive_negative_tied_pairs": 2,
+            "changed_scores": 856,
+            "max_abs_change": 4.999999998478444e-07
+          },
+          {
+            "class_id": 4,
+            "before": {
+              "unique_scores": 852,
+              "tied_unordered_pairs": 7,
+              "positive_negative_tied_pairs": 2
+            },
+            "after": {
+              "unique_scores": 852,
+              "tied_unordered_pairs": 7,
+              "positive_negative_tied_pairs": 2
+            },
+            "added_tied_pairs": 0,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 858,
+            "max_abs_change": 5.000000000143778e-07
+          },
+          {
+            "class_id": 5,
+            "before": {
+              "unique_scores": 853,
+              "tied_unordered_pairs": 6,
+              "positive_negative_tied_pairs": 2
+            },
+            "after": {
+              "unique_scores": 852,
+              "tied_unordered_pairs": 7,
+              "positive_negative_tied_pairs": 2
+            },
+            "added_tied_pairs": 1,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 854,
+            "max_abs_change": 4.999999999588667e-07
+          },
+          {
+            "class_id": 6,
+            "before": {
+              "unique_scores": 850,
+              "tied_unordered_pairs": 9,
+              "positive_negative_tied_pairs": 2
+            },
+            "after": {
+              "unique_scores": 850,
+              "tied_unordered_pairs": 9,
+              "positive_negative_tied_pairs": 2
+            },
+            "added_tied_pairs": 0,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 858,
+            "max_abs_change": 4.999999999588667e-07
+          },
+          {
+            "class_id": 7,
+            "before": {
+              "unique_scores": 839,
+              "tied_unordered_pairs": 21,
+              "positive_negative_tied_pairs": 10
+            },
+            "after": {
+              "unique_scores": 832,
+              "tied_unordered_pairs": 29,
+              "positive_negative_tied_pairs": 11
+            },
+            "added_tied_pairs": 8,
+            "added_positive_negative_tied_pairs": 1,
+            "changed_scores": 857,
+            "max_abs_change": 4.997558593761164e-07
+          },
+          {
+            "class_id": 8,
+            "before": {
+              "unique_scores": 835,
+              "tied_unordered_pairs": 26,
+              "positive_negative_tied_pairs": 14
+            },
+            "after": {
+              "unique_scores": 835,
+              "tied_unordered_pairs": 26,
+              "positive_negative_tied_pairs": 14
+            },
+            "added_tied_pairs": 0,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 855,
+            "max_abs_change": 4.997558593622387e-07
+          },
+          {
+            "class_id": 9,
+            "before": {
+              "unique_scores": 840,
+              "tied_unordered_pairs": 20,
+              "positive_negative_tied_pairs": 8
+            },
+            "after": {
+              "unique_scores": 840,
+              "tied_unordered_pairs": 20,
+              "positive_negative_tied_pairs": 8
+            },
+            "added_tied_pairs": 0,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 854,
+            "max_abs_change": 5.000000000143778e-07
+          },
+          {
+            "class_id": 10,
+            "before": {
+              "unique_scores": 854,
+              "tied_unordered_pairs": 5,
+              "positive_negative_tied_pairs": 1
+            },
+            "after": {
+              "unique_scores": 847,
+              "tied_unordered_pairs": 12,
+              "positive_negative_tied_pairs": 3
+            },
+            "added_tied_pairs": 7,
+            "added_positive_negative_tied_pairs": 2,
+            "changed_scores": 858,
+            "max_abs_change": 4.999999999588667e-07
+          }
+        ],
+        "candidate": [
+          {
+            "class_id": 1,
+            "before": {
+              "unique_scores": 856,
+              "tied_unordered_pairs": 3,
+              "positive_negative_tied_pairs": 1
+            },
+            "after": {
+              "unique_scores": 856,
+              "tied_unordered_pairs": 3,
+              "positive_negative_tied_pairs": 1
+            },
+            "added_tied_pairs": 0,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 858,
+            "max_abs_change": 5.000000000143778e-07
+          },
+          {
+            "class_id": 2,
+            "before": {
+              "unique_scores": 855,
+              "tied_unordered_pairs": 4,
+              "positive_negative_tied_pairs": 0
+            },
+            "after": {
+              "unique_scores": 854,
+              "tied_unordered_pairs": 5,
+              "positive_negative_tied_pairs": 0
+            },
+            "added_tied_pairs": 1,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 859,
+            "max_abs_change": 4.999999999866223e-07
+          },
+          {
+            "class_id": 3,
+            "before": {
+              "unique_scores": 856,
+              "tied_unordered_pairs": 3,
+              "positive_negative_tied_pairs": 1
+            },
+            "after": {
+              "unique_scores": 851,
+              "tied_unordered_pairs": 8,
+              "positive_negative_tied_pairs": 3
+            },
+            "added_tied_pairs": 5,
+            "added_positive_negative_tied_pairs": 2,
+            "changed_scores": 856,
+            "max_abs_change": 4.999999998478444e-07
+          },
+          {
+            "class_id": 4,
+            "before": {
+              "unique_scores": 851,
+              "tied_unordered_pairs": 8,
+              "positive_negative_tied_pairs": 3
+            },
+            "after": {
+              "unique_scores": 851,
+              "tied_unordered_pairs": 8,
+              "positive_negative_tied_pairs": 3
+            },
+            "added_tied_pairs": 0,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 859,
+            "max_abs_change": 4.993489582938437e-07
+          },
+          {
+            "class_id": 5,
+            "before": {
+              "unique_scores": 851,
+              "tied_unordered_pairs": 8,
+              "positive_negative_tied_pairs": 1
+            },
+            "after": {
+              "unique_scores": 851,
+              "tied_unordered_pairs": 8,
+              "positive_negative_tied_pairs": 1
+            },
+            "added_tied_pairs": 0,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 859,
+            "max_abs_change": 4.999999999588667e-07
+          },
+          {
+            "class_id": 6,
+            "before": {
+              "unique_scores": 845,
+              "tied_unordered_pairs": 15,
+              "positive_negative_tied_pairs": 6
+            },
+            "after": {
+              "unique_scores": 845,
+              "tied_unordered_pairs": 15,
+              "positive_negative_tied_pairs": 6
+            },
+            "added_tied_pairs": 0,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 851,
+            "max_abs_change": 4.996677190061138e-07
+          },
+          {
+            "class_id": 7,
+            "before": {
+              "unique_scores": 837,
+              "tied_unordered_pairs": 23,
+              "positive_negative_tied_pairs": 15
+            },
+            "after": {
+              "unique_scores": 831,
+              "tied_unordered_pairs": 29,
+              "positive_negative_tied_pairs": 19
+            },
+            "added_tied_pairs": 6,
+            "added_positive_negative_tied_pairs": 4,
+            "changed_scores": 849,
+            "max_abs_change": 4.999999999588667e-07
+          },
+          {
+            "class_id": 8,
+            "before": {
+              "unique_scores": 835,
+              "tied_unordered_pairs": 26,
+              "positive_negative_tied_pairs": 14
+            },
+            "after": {
+              "unique_scores": 835,
+              "tied_unordered_pairs": 26,
+              "positive_negative_tied_pairs": 14
+            },
+            "added_tied_pairs": 0,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 855,
+            "max_abs_change": 4.997558593622387e-07
+          },
+          {
+            "class_id": 9,
+            "before": {
+              "unique_scores": 835,
+              "tied_unordered_pairs": 26,
+              "positive_negative_tied_pairs": 10
+            },
+            "after": {
+              "unique_scores": 835,
+              "tied_unordered_pairs": 26,
+              "positive_negative_tied_pairs": 10
+            },
+            "added_tied_pairs": 0,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 855,
+            "max_abs_change": 5.000000000143778e-07
+          },
+          {
+            "class_id": 10,
+            "before": {
+              "unique_scores": 841,
+              "tied_unordered_pairs": 18,
+              "positive_negative_tied_pairs": 6
+            },
+            "after": {
+              "unique_scores": 837,
+              "tied_unordered_pairs": 22,
+              "positive_negative_tied_pairs": 6
+            },
+            "added_tied_pairs": 4,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 858,
+            "max_abs_change": 4.999999999588667e-07
+          }
+        ]
+      },
+      "source_and_input_sha256": {
+        "tests/gpt_q_csv_precision_audit.py": "693f0a940dbdf572ef8aa12f6f370064235694df2943cfe02758dbb1600df0d9",
+        "tests/test_gpt_q_csv_precision_audit.py": "f4a5be0158c7f614184d73bd247cbcdc3cd8aabc2287b19e942aadfc762cbbb6",
+        "results/gpt_20261101_q/deploy_v1/frozen_plan.json": "a151b668fa09c97e6a5781adccd1ece8b351a0a9efb7005ba81d38daad627645",
+        "results/gpt_20261101_q/deploy_v1/PREPARED.json": "c7a04a55ecaab23229cb81676d74db611a37fced2232361e9fc18b73562b5982",
+        "results/gpt_20261101_q/deploy_v1/evaluation/VALIDATION_COMPLETE.json": "c4f8e903ba5449ba594dee5e53c6c7be44448b38c426c826e4cdc97c8a3bf29a",
+        "results/gpt_20261101_q/deploy_v1/q_prior_ls/raw_valid.npz": "dbf0af39c00876d03681f6651e541c90687e3a044aac883ccbf742a5128d5f8f",
+        "results/gpt_20261101_q/deploy_v1/q_prior_ls/raw_validation.json": "398e462cd97ab7e9b590053dfd7908acbfa403aaa30eee8ff3e38e159661bc1e",
+        "results/gpt_20261101_q/deploy_v1/q_control_backup/raw_valid.npz": "763a9ee13908c0e969c28e2985f001b0644235c3d82e3a38a35936851f3b427d",
+        "results/gpt_20261101_q/deploy_v1/q_control_backup/raw_validation.json": "03f933810236481a3fc86a2f3d0728949a44036aa71d3b1448cf38802b4acc62"
+      },
+      "raw_npz_sha256": "dbf0af39c00876d03681f6651e541c90687e3a044aac883ccbf742a5128d5f8f",
+      "original_baseline_key": "original",
+      "original_and_packed_baselines_identical_between_candidates": true,
+      "studies": 859,
+      "patients": 228,
+      "job": "125679",
+      "audited_at": "2026-11-01T17:05:37.116612+08:00",
+      "no_test_access": true,
+      "no_image_access": true,
+      "raw_predictions_modified": false,
+      "submission_format_modified": false,
+      "csv_created": false,
+      "recommend_submission": false,
+      "caveat": "This audits the existing fixed six-decimal serialization only. It does not produce new predictions or improve a model. Repeated official-valid results and paired patient intervals do not prove an online gain."
+    },
+    "q_control_backup": {
+      "status": "COMPLETE_NUMERICAL_SERIALIZATION_AUDIT",
+      "candidate": "q_control_backup",
+      "fixed_format": "format(v, '.6f') -> float",
+      "precision_sweep": false,
+      "candidate_csv_vs_original_csv": {
+        "baseline_macro": 0.8212233158309227,
+        "candidate_macro": 0.8213256474949949,
+        "delta": 0.0001023316640723193,
+        "baseline_per_class": [
+          0.7512974051896207,
+          0.8806799500230157,
+          0.808372105460185,
+          0.7736391016583625,
+          0.8831638616175783,
+          0.7900906274334377,
+          0.7983864693709253,
+          0.730623777439687,
+          0.9130152818800565,
+          0.8829645782363579
+        ],
+        "candidate_per_class": [
+          0.7522704590818363,
+          0.8806799500230157,
+          0.808372105460185,
+          0.7731557224659775,
+          0.8832398316970547,
+          0.7898379641135246,
+          0.7987987987987988,
+          0.730623777439687,
+          0.913121227687171,
+          0.8831566381826993
+        ],
+        "per_class_delta": [
+          0.0009730538922155807,
+          0.0,
+          0.0,
+          -0.0004833791923849473,
+          7.59700794763507e-05,
+          -0.00025266331991313784,
+          0.00041232942787350346,
+          0.0,
+          0.00010594580711442703,
+          0.00019205994634141632
+        ],
+        "baseline_equal_patient_macro": 0.8789836100533638,
+        "candidate_equal_patient_macro": 0.8789746018283241,
+        "equal_patient_delta": -9.008225039708328e-06,
+        "bootstrap": {
+          "requested": 1000,
+          "valid": 1000,
+          "seed": 20261031,
+          "unit": "paired patient clusters",
+          "macro_ci95": [
+            -0.00017758926362594963,
+            0.000386829738058323
+          ],
+          "equal_patient_macro_ci95": [
+            -0.00042569613088219466,
+            0.0003595848403081591
+          ],
+          "per_class_ci95": [
+            [
+              -0.0006158005196466392,
+              0.003102729071776552
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              -0.0020091651014801175,
+              0.0010497827716335504
+            ],
+            [
+              -0.00038263790274883637,
+              0.0007254941841484172
+            ],
+            [
+              -0.001051323552817962,
+              0.00021041283872683385
+            ],
+            [
+              -0.00034142015193098786,
+              0.0011313311050877015
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              -0.0004227433462162117,
+              0.0005610450127804506
+            ],
+            [
+              -0.0001830146828942447,
+              0.0006075759357549447
+            ]
+          ]
+        }
+      },
+      "candidate_csv_vs_packed_original_csv": {
+        "baseline_macro": 0.8211958535498483,
+        "candidate_macro": 0.8213256474949949,
+        "delta": 0.00012979394514679444,
+        "baseline_per_class": [
+          0.7508483033932136,
+          0.8806799500230157,
+          0.808372105460185,
+          0.7737785379638581,
+          0.8832047685834502,
+          0.7899912189141276,
+          0.7984992764785511,
+          0.730623777439687,
+          0.9129960190060357,
+          0.8829645782363579
+        ],
+        "candidate_per_class": [
+          0.7522704590818363,
+          0.8806799500230157,
+          0.808372105460185,
+          0.7731557224659775,
+          0.8832398316970547,
+          0.7898379641135246,
+          0.7987987987987988,
+          0.730623777439687,
+          0.913121227687171,
+          0.8831566381826993
+        ],
+        "per_class_delta": [
+          0.001422155688622695,
+          0.0,
+          0.0,
+          -0.0006228154978805689,
+          3.5063113604461016e-05,
+          -0.00015325480060301988,
+          0.00029952232024765824,
+          0.0,
+          0.0001252086811353026,
+          0.00019205994634141632
+        ],
+        "baseline_equal_patient_macro": 0.8789847995153556,
+        "candidate_equal_patient_macro": 0.8789746018283241,
+        "equal_patient_delta": -1.0197687031476832e-05,
+        "bootstrap": {
+          "requested": 1000,
+          "valid": 1000,
+          "seed": 20261031,
+          "unit": "paired patient clusters",
+          "macro_ci95": [
+            -0.00020645507348251795,
+            0.000456090157956836
+          ],
+          "equal_patient_macro_ci95": [
+            -0.0004447444549044263,
+            0.00041620337034388433
+          ],
+          "per_class_ci95": [
+            [
+              -0.00047699748683164563,
+              0.0038332095928001186
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              -0.0023141520814741272,
+              0.0010345951734891574
+            ],
+            [
+              -0.00040845292856189763,
+              0.0005235160586616854
+            ],
+            [
+              -0.0009051619652673204,
+              0.000341161970334497
+            ],
+            [
+              -0.0004912237509853201,
+              0.0010487487110124427
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              -0.0004046781796945148,
+              0.0005936997804402127
+            ],
+            [
+              -0.00023904877551598203,
+              0.0006515534740343497
+            ]
+          ]
+        }
+      },
+      "candidate_rounding_vs_unrounded_candidate": {
+        "baseline_macro": 0.8213256474949949,
+        "candidate_macro": 0.8213256474949949,
+        "delta": 0.0,
+        "baseline_per_class": [
+          0.7522704590818363,
+          0.8806799500230157,
+          0.808372105460185,
+          0.7731557224659775,
+          0.8832398316970547,
+          0.7898379641135246,
+          0.7987987987987988,
+          0.730623777439687,
+          0.913121227687171,
+          0.8831566381826993
+        ],
+        "candidate_per_class": [
+          0.7522704590818363,
+          0.8806799500230157,
+          0.808372105460185,
+          0.7731557224659775,
+          0.8832398316970547,
+          0.7898379641135246,
+          0.7987987987987988,
+          0.730623777439687,
+          0.913121227687171,
+          0.8831566381826993
+        ],
+        "per_class_delta": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "baseline_equal_patient_macro": 0.8789747525676,
+        "candidate_equal_patient_macro": 0.8789746018283241,
+        "equal_patient_delta": -1.5073927600584014e-07,
+        "bootstrap": {
+          "requested": 1000,
+          "valid": 1000,
+          "seed": 20261031,
+          "unit": "paired patient clusters",
+          "macro_ci95": [
+            -8.059370711661628e-06,
+            5.003434554921026e-06
+          ],
+          "equal_patient_macro_ci95": [
+            -1.048721671321473e-06,
+            7.513171116579897e-08
+          ],
+          "per_class_ci95": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              -8.059370711661628e-05,
+              5.003434554921027e-05
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ]
+        }
+      },
+      "original_raw_comparison": {
+        "baseline_macro": 0.821223222317737,
+        "candidate_macro": 0.8213256474949949,
+        "delta": 0.00010242517725803646,
+        "baseline_per_class": [
+          0.7512974051896207,
+          0.8806799500230157,
+          0.808372105460185,
+          0.7736391016583625,
+          0.8831638616175783,
+          0.7900906274334378,
+          0.7983825794706625,
+          0.7306237774396871,
+          0.9130152818800565,
+          0.882967533004763
+        ],
+        "candidate_per_class": [
+          0.7522704590818363,
+          0.8806799500230157,
+          0.808372105460185,
+          0.7731557224659775,
+          0.8832398316970546,
+          0.7898379641135245,
+          0.7987987987987989,
+          0.7306237774396871,
+          0.9131212276871709,
+          0.8831566381826992
+        ],
+        "per_class_delta": [
+          0.0009730538922155807,
+          0.0,
+          0.0,
+          -0.0004833791923849473,
+          7.597007947623968e-05,
+          -0.0002526633199133599,
+          0.0004162193281364024,
+          0.0,
+          0.000105945807114316,
+          0.00018910517793613302
+        ],
+        "equal_patient_delta": -1.2765064744946208e-05,
+        "bootstrap": {
+          "requested": 1000,
+          "valid": 1000,
+          "unit": "paired patient clusters",
+          "macro_ci95": [
+            -0.00017863968379401685,
+            0.0003862644396074766
+          ],
+          "per_class_ci95": [
+            [
+              -0.0006158005196466392,
+              0.003102729071776552
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              -0.0020091651014801175,
+              0.0010497827716335504
+            ],
+            [
+              -0.00038263790274883637,
+              0.0007254941841484172
+            ],
+            [
+              -0.001051323552817962,
+              0.00021041283872683385
+            ],
+            [
+              -0.0003414038717644341,
+              0.0011315184889097326
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              -0.0004227433462162117,
+              0.0005610450127804506
+            ],
+            [
+              -0.00018880394746295935,
+              0.0006075352158449454
+            ]
+          ]
+        },
+        "caveat": "Repeated official valid is exploratory; not independent online gain evidence"
+      },
+      "matched_packed_raw_comparison": {
+        "baseline_macro": 0.8211954645598218,
+        "candidate_macro": 0.8213256474949949,
+        "delta": 0.0001301829351730732,
+        "baseline_per_class": [
+          0.7508483033932135,
+          0.8806799500230157,
+          0.808372105460185,
+          0.7737785379638581,
+          0.8832047685834502,
+          0.7899912189141276,
+          0.7984953865782881,
+          0.7306237774396871,
+          0.9129960190060357,
+          0.8829645782363579
+        ],
+        "candidate_per_class": [
+          0.7522704590818363,
+          0.8806799500230157,
+          0.808372105460185,
+          0.7731557224659775,
+          0.8832398316970546,
+          0.7898379641135245,
+          0.7987987987987989,
+          0.7306237774396871,
+          0.9131212276871709,
+          0.8831566381826992
+        ],
+        "per_class_delta": [
+          0.001422155688622806,
+          0.0,
+          0.0,
+          -0.0006228154978805689,
+          3.5063113604349994e-05,
+          -0.0001532548006031309,
+          0.0003034122205107792,
+          0.0,
+          0.00012520868113519157,
+          0.0001920599463413053
+        ],
+        "equal_patient_delta": -9.967108459507656e-06,
+        "bootstrap": {
+          "requested": 1000,
+          "valid": 1000,
+          "unit": "paired patient clusters",
+          "macro_ci95": [
+            -0.00020601693999335036,
+            0.00045607843498862596
+          ],
+          "per_class_ci95": [
+            [
+              -0.00047699748683164563,
+              0.0038332095928001186
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              -0.0023141520814741272,
+              0.0010345951734891574
+            ],
+            [
+              -0.00040845292856189763,
+              0.0005235160586616854
+            ],
+            [
+              -0.0009051619652673204,
+              0.000341161970334497
+            ],
+            [
+              -0.0004813152143999633,
+              0.0010487487110124427
+            ],
+            [
+              0.0,
+              0.0
+            ],
+            [
+              -0.0004046781796945148,
+              0.0005936997804402127
+            ],
+            [
+              -0.0002348032123981242,
+              0.0006573777182046297
+            ]
+          ]
+        },
+        "caveat": "Repeated official valid is exploratory; not independent online gain evidence"
+      },
+      "change_in_candidate_vs_original_delta": -9.351318571716152e-08,
+      "change_in_candidate_vs_packed_delta": -3.8899002627876874e-07,
+      "per_class_ties": {
+        "original": [
+          {
+            "class_id": 1,
+            "before": {
+              "unique_scores": 855,
+              "tied_unordered_pairs": 4,
+              "positive_negative_tied_pairs": 0
+            },
+            "after": {
+              "unique_scores": 855,
+              "tied_unordered_pairs": 4,
+              "positive_negative_tied_pairs": 0
+            },
+            "added_tied_pairs": 0,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 859,
+            "max_abs_change": 4.985351562680762e-07
+          },
+          {
+            "class_id": 2,
+            "before": {
+              "unique_scores": 855,
+              "tied_unordered_pairs": 4,
+              "positive_negative_tied_pairs": 0
+            },
+            "after": {
+              "unique_scores": 854,
+              "tied_unordered_pairs": 5,
+              "positive_negative_tied_pairs": 0
+            },
+            "added_tied_pairs": 1,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 859,
+            "max_abs_change": 4.999999999866223e-07
+          },
+          {
+            "class_id": 3,
+            "before": {
+              "unique_scores": 856,
+              "tied_unordered_pairs": 3,
+              "positive_negative_tied_pairs": 1
+            },
+            "after": {
+              "unique_scores": 851,
+              "tied_unordered_pairs": 8,
+              "positive_negative_tied_pairs": 3
+            },
+            "added_tied_pairs": 5,
+            "added_positive_negative_tied_pairs": 2,
+            "changed_scores": 856,
+            "max_abs_change": 4.999999998478444e-07
+          },
+          {
+            "class_id": 4,
+            "before": {
+              "unique_scores": 850,
+              "tied_unordered_pairs": 9,
+              "positive_negative_tied_pairs": 1
+            },
+            "after": {
+              "unique_scores": 850,
+              "tied_unordered_pairs": 9,
+              "positive_negative_tied_pairs": 1
+            },
+            "added_tied_pairs": 0,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 857,
+            "max_abs_change": 5.000000000143778e-07
+          },
+          {
+            "class_id": 5,
+            "before": {
+              "unique_scores": 852,
+              "tied_unordered_pairs": 7,
+              "positive_negative_tied_pairs": 5
+            },
+            "after": {
+              "unique_scores": 849,
+              "tied_unordered_pairs": 10,
+              "positive_negative_tied_pairs": 5
+            },
+            "added_tied_pairs": 3,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 857,
+            "max_abs_change": 4.999999999588667e-07
+          },
+          {
+            "class_id": 6,
+            "before": {
+              "unique_scores": 841,
+              "tied_unordered_pairs": 21,
+              "positive_negative_tied_pairs": 10
+            },
+            "after": {
+              "unique_scores": 839,
+              "tied_unordered_pairs": 25,
+              "positive_negative_tied_pairs": 10
+            },
+            "added_tied_pairs": 4,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 856,
+            "max_abs_change": 4.96147155761538e-07
+          },
+          {
+            "class_id": 7,
+            "before": {
+              "unique_scores": 834,
+              "tied_unordered_pairs": 27,
+              "positive_negative_tied_pairs": 13
+            },
+            "after": {
+              "unique_scores": 828,
+              "tied_unordered_pairs": 33,
+              "positive_negative_tied_pairs": 14
+            },
+            "added_tied_pairs": 6,
+            "added_positive_negative_tied_pairs": 1,
+            "changed_scores": 853,
+            "max_abs_change": 4.999999999588667e-07
+          },
+          {
+            "class_id": 8,
+            "before": {
+              "unique_scores": 835,
+              "tied_unordered_pairs": 26,
+              "positive_negative_tied_pairs": 14
+            },
+            "after": {
+              "unique_scores": 835,
+              "tied_unordered_pairs": 26,
+              "positive_negative_tied_pairs": 14
+            },
+            "added_tied_pairs": 0,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 855,
+            "max_abs_change": 4.997558593622387e-07
+          },
+          {
+            "class_id": 9,
+            "before": {
+              "unique_scores": 831,
+              "tied_unordered_pairs": 32,
+              "positive_negative_tied_pairs": 14
+            },
+            "after": {
+              "unique_scores": 831,
+              "tied_unordered_pairs": 32,
+              "positive_negative_tied_pairs": 14
+            },
+            "added_tied_pairs": 0,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 850,
+            "max_abs_change": 4.999999999866223e-07
+          },
+          {
+            "class_id": 10,
+            "before": {
+              "unique_scores": 850,
+              "tied_unordered_pairs": 9,
+              "positive_negative_tied_pairs": 2
+            },
+            "after": {
+              "unique_scores": 843,
+              "tied_unordered_pairs": 16,
+              "positive_negative_tied_pairs": 3
+            },
+            "added_tied_pairs": 7,
+            "added_positive_negative_tied_pairs": 1,
+            "changed_scores": 859,
+            "max_abs_change": 5.000000000005e-07
+          }
+        ],
+        "packed_original": [
+          {
+            "class_id": 1,
+            "before": {
+              "unique_scores": 856,
+              "tied_unordered_pairs": 3,
+              "positive_negative_tied_pairs": 0
+            },
+            "after": {
+              "unique_scores": 854,
+              "tied_unordered_pairs": 5,
+              "positive_negative_tied_pairs": 0
+            },
+            "added_tied_pairs": 2,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 857,
+            "max_abs_change": 4.9964970350036e-07
+          },
+          {
+            "class_id": 2,
+            "before": {
+              "unique_scores": 855,
+              "tied_unordered_pairs": 4,
+              "positive_negative_tied_pairs": 0
+            },
+            "after": {
+              "unique_scores": 854,
+              "tied_unordered_pairs": 5,
+              "positive_negative_tied_pairs": 0
+            },
+            "added_tied_pairs": 1,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 859,
+            "max_abs_change": 4.999999999866223e-07
+          },
+          {
+            "class_id": 3,
+            "before": {
+              "unique_scores": 856,
+              "tied_unordered_pairs": 3,
+              "positive_negative_tied_pairs": 1
+            },
+            "after": {
+              "unique_scores": 851,
+              "tied_unordered_pairs": 8,
+              "positive_negative_tied_pairs": 3
+            },
+            "added_tied_pairs": 5,
+            "added_positive_negative_tied_pairs": 2,
+            "changed_scores": 856,
+            "max_abs_change": 4.999999998478444e-07
+          },
+          {
+            "class_id": 4,
+            "before": {
+              "unique_scores": 852,
+              "tied_unordered_pairs": 7,
+              "positive_negative_tied_pairs": 2
+            },
+            "after": {
+              "unique_scores": 852,
+              "tied_unordered_pairs": 7,
+              "positive_negative_tied_pairs": 2
+            },
+            "added_tied_pairs": 0,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 858,
+            "max_abs_change": 5.000000000143778e-07
+          },
+          {
+            "class_id": 5,
+            "before": {
+              "unique_scores": 853,
+              "tied_unordered_pairs": 6,
+              "positive_negative_tied_pairs": 2
+            },
+            "after": {
+              "unique_scores": 852,
+              "tied_unordered_pairs": 7,
+              "positive_negative_tied_pairs": 2
+            },
+            "added_tied_pairs": 1,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 854,
+            "max_abs_change": 4.999999999588667e-07
+          },
+          {
+            "class_id": 6,
+            "before": {
+              "unique_scores": 850,
+              "tied_unordered_pairs": 9,
+              "positive_negative_tied_pairs": 2
+            },
+            "after": {
+              "unique_scores": 850,
+              "tied_unordered_pairs": 9,
+              "positive_negative_tied_pairs": 2
+            },
+            "added_tied_pairs": 0,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 858,
+            "max_abs_change": 4.999999999588667e-07
+          },
+          {
+            "class_id": 7,
+            "before": {
+              "unique_scores": 839,
+              "tied_unordered_pairs": 21,
+              "positive_negative_tied_pairs": 10
+            },
+            "after": {
+              "unique_scores": 832,
+              "tied_unordered_pairs": 29,
+              "positive_negative_tied_pairs": 11
+            },
+            "added_tied_pairs": 8,
+            "added_positive_negative_tied_pairs": 1,
+            "changed_scores": 857,
+            "max_abs_change": 4.997558593761164e-07
+          },
+          {
+            "class_id": 8,
+            "before": {
+              "unique_scores": 835,
+              "tied_unordered_pairs": 26,
+              "positive_negative_tied_pairs": 14
+            },
+            "after": {
+              "unique_scores": 835,
+              "tied_unordered_pairs": 26,
+              "positive_negative_tied_pairs": 14
+            },
+            "added_tied_pairs": 0,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 855,
+            "max_abs_change": 4.997558593622387e-07
+          },
+          {
+            "class_id": 9,
+            "before": {
+              "unique_scores": 840,
+              "tied_unordered_pairs": 20,
+              "positive_negative_tied_pairs": 8
+            },
+            "after": {
+              "unique_scores": 840,
+              "tied_unordered_pairs": 20,
+              "positive_negative_tied_pairs": 8
+            },
+            "added_tied_pairs": 0,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 854,
+            "max_abs_change": 5.000000000143778e-07
+          },
+          {
+            "class_id": 10,
+            "before": {
+              "unique_scores": 854,
+              "tied_unordered_pairs": 5,
+              "positive_negative_tied_pairs": 1
+            },
+            "after": {
+              "unique_scores": 847,
+              "tied_unordered_pairs": 12,
+              "positive_negative_tied_pairs": 3
+            },
+            "added_tied_pairs": 7,
+            "added_positive_negative_tied_pairs": 2,
+            "changed_scores": 858,
+            "max_abs_change": 4.999999999588667e-07
+          }
+        ],
+        "candidate": [
+          {
+            "class_id": 1,
+            "before": {
+              "unique_scores": 856,
+              "tied_unordered_pairs": 3,
+              "positive_negative_tied_pairs": 1
+            },
+            "after": {
+              "unique_scores": 854,
+              "tied_unordered_pairs": 5,
+              "positive_negative_tied_pairs": 1
+            },
+            "added_tied_pairs": 2,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 859,
+            "max_abs_change": 4.993489583354771e-07
+          },
+          {
+            "class_id": 2,
+            "before": {
+              "unique_scores": 855,
+              "tied_unordered_pairs": 4,
+              "positive_negative_tied_pairs": 0
+            },
+            "after": {
+              "unique_scores": 854,
+              "tied_unordered_pairs": 5,
+              "positive_negative_tied_pairs": 0
+            },
+            "added_tied_pairs": 1,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 859,
+            "max_abs_change": 4.999999999866223e-07
+          },
+          {
+            "class_id": 3,
+            "before": {
+              "unique_scores": 856,
+              "tied_unordered_pairs": 3,
+              "positive_negative_tied_pairs": 1
+            },
+            "after": {
+              "unique_scores": 851,
+              "tied_unordered_pairs": 8,
+              "positive_negative_tied_pairs": 3
+            },
+            "added_tied_pairs": 5,
+            "added_positive_negative_tied_pairs": 2,
+            "changed_scores": 856,
+            "max_abs_change": 4.999999998478444e-07
+          },
+          {
+            "class_id": 4,
+            "before": {
+              "unique_scores": 851,
+              "tied_unordered_pairs": 8,
+              "positive_negative_tied_pairs": 1
+            },
+            "after": {
+              "unique_scores": 850,
+              "tied_unordered_pairs": 9,
+              "positive_negative_tied_pairs": 1
+            },
+            "added_tied_pairs": 1,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 858,
+            "max_abs_change": 4.999999999588667e-07
+          },
+          {
+            "class_id": 5,
+            "before": {
+              "unique_scores": 851,
+              "tied_unordered_pairs": 8,
+              "positive_negative_tied_pairs": 0
+            },
+            "after": {
+              "unique_scores": 848,
+              "tied_unordered_pairs": 11,
+              "positive_negative_tied_pairs": 0
+            },
+            "added_tied_pairs": 3,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 856,
+            "max_abs_change": 5.000000000143778e-07
+          },
+          {
+            "class_id": 6,
+            "before": {
+              "unique_scores": 846,
+              "tied_unordered_pairs": 13,
+              "positive_negative_tied_pairs": 9
+            },
+            "after": {
+              "unique_scores": 846,
+              "tied_unordered_pairs": 13,
+              "positive_negative_tied_pairs": 9
+            },
+            "added_tied_pairs": 0,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 857,
+            "max_abs_change": 4.999999999996327e-07
+          },
+          {
+            "class_id": 7,
+            "before": {
+              "unique_scores": 842,
+              "tied_unordered_pairs": 17,
+              "positive_negative_tied_pairs": 8
+            },
+            "after": {
+              "unique_scores": 839,
+              "tied_unordered_pairs": 20,
+              "positive_negative_tied_pairs": 8
+            },
+            "added_tied_pairs": 3,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 856,
+            "max_abs_change": 4.999999999588667e-07
+          },
+          {
+            "class_id": 8,
+            "before": {
+              "unique_scores": 835,
+              "tied_unordered_pairs": 26,
+              "positive_negative_tied_pairs": 14
+            },
+            "after": {
+              "unique_scores": 835,
+              "tied_unordered_pairs": 26,
+              "positive_negative_tied_pairs": 14
+            },
+            "added_tied_pairs": 0,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 855,
+            "max_abs_change": 4.997558593622387e-07
+          },
+          {
+            "class_id": 9,
+            "before": {
+              "unique_scores": 831,
+              "tied_unordered_pairs": 30,
+              "positive_negative_tied_pairs": 11
+            },
+            "after": {
+              "unique_scores": 830,
+              "tied_unordered_pairs": 31,
+              "positive_negative_tied_pairs": 11
+            },
+            "added_tied_pairs": 1,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 857,
+            "max_abs_change": 4.999999999588667e-07
+          },
+          {
+            "class_id": 10,
+            "before": {
+              "unique_scores": 851,
+              "tied_unordered_pairs": 9,
+              "positive_negative_tied_pairs": 2
+            },
+            "after": {
+              "unique_scores": 850,
+              "tied_unordered_pairs": 10,
+              "positive_negative_tied_pairs": 2
+            },
+            "added_tied_pairs": 1,
+            "added_positive_negative_tied_pairs": 0,
+            "changed_scores": 858,
+            "max_abs_change": 5.000000000005e-07
+          }
+        ]
+      },
+      "source_and_input_sha256": {
+        "tests/gpt_q_csv_precision_audit.py": "693f0a940dbdf572ef8aa12f6f370064235694df2943cfe02758dbb1600df0d9",
+        "tests/test_gpt_q_csv_precision_audit.py": "f4a5be0158c7f614184d73bd247cbcdc3cd8aabc2287b19e942aadfc762cbbb6",
+        "results/gpt_20261101_q/deploy_v1/frozen_plan.json": "a151b668fa09c97e6a5781adccd1ece8b351a0a9efb7005ba81d38daad627645",
+        "results/gpt_20261101_q/deploy_v1/PREPARED.json": "c7a04a55ecaab23229cb81676d74db611a37fced2232361e9fc18b73562b5982",
+        "results/gpt_20261101_q/deploy_v1/evaluation/VALIDATION_COMPLETE.json": "c4f8e903ba5449ba594dee5e53c6c7be44448b38c426c826e4cdc97c8a3bf29a",
+        "results/gpt_20261101_q/deploy_v1/q_prior_ls/raw_valid.npz": "dbf0af39c00876d03681f6651e541c90687e3a044aac883ccbf742a5128d5f8f",
+        "results/gpt_20261101_q/deploy_v1/q_prior_ls/raw_validation.json": "398e462cd97ab7e9b590053dfd7908acbfa403aaa30eee8ff3e38e159661bc1e",
+        "results/gpt_20261101_q/deploy_v1/q_control_backup/raw_valid.npz": "763a9ee13908c0e969c28e2985f001b0644235c3d82e3a38a35936851f3b427d",
+        "results/gpt_20261101_q/deploy_v1/q_control_backup/raw_validation.json": "03f933810236481a3fc86a2f3d0728949a44036aa71d3b1448cf38802b4acc62"
+      },
+      "raw_npz_sha256": "763a9ee13908c0e969c28e2985f001b0644235c3d82e3a38a35936851f3b427d",
+      "original_baseline_key": "original",
+      "original_and_packed_baselines_identical_between_candidates": true,
+      "studies": 859,
+      "patients": 228,
+      "job": "125679",
+      "audited_at": "2026-11-01T17:05:41.047383+08:00",
+      "no_test_access": true,
+      "no_image_access": true,
+      "raw_predictions_modified": false,
+      "submission_format_modified": false,
+      "csv_created": false,
+      "recommend_submission": false,
+      "caveat": "This audits the existing fixed six-decimal serialization only. It does not produce new predictions or improve a model. Repeated official-valid results and paired patient intervals do not prove an online gain."
+    }
+  },
+  "evaluated_slugs": [
+    "q_prior_ls",
+    "q_control_backup"
+  ],
+  "planned_but_not_validated_slugs": [],
+  "frozen_plan_sha256": "a151b668fa09c97e6a5781adccd1ece8b351a0a9efb7005ba81d38daad627645",
+  "validation_complete_sha256": "c4f8e903ba5449ba594dee5e53c6c7be44448b38c426c826e4cdc97c8a3bf29a",
+  "source_and_input_sha256": {
+    "tests/gpt_q_csv_precision_audit.py": "693f0a940dbdf572ef8aa12f6f370064235694df2943cfe02758dbb1600df0d9",
+    "tests/test_gpt_q_csv_precision_audit.py": "f4a5be0158c7f614184d73bd247cbcdc3cd8aabc2287b19e942aadfc762cbbb6",
+    "results/gpt_20261101_q/deploy_v1/frozen_plan.json": "a151b668fa09c97e6a5781adccd1ece8b351a0a9efb7005ba81d38daad627645",
+    "results/gpt_20261101_q/deploy_v1/PREPARED.json": "c7a04a55ecaab23229cb81676d74db611a37fced2232361e9fc18b73562b5982",
+    "results/gpt_20261101_q/deploy_v1/evaluation/VALIDATION_COMPLETE.json": "c4f8e903ba5449ba594dee5e53c6c7be44448b38c426c826e4cdc97c8a3bf29a",
+    "results/gpt_20261101_q/deploy_v1/q_prior_ls/raw_valid.npz": "dbf0af39c00876d03681f6651e541c90687e3a044aac883ccbf742a5128d5f8f",
+    "results/gpt_20261101_q/deploy_v1/q_prior_ls/raw_validation.json": "398e462cd97ab7e9b590053dfd7908acbfa403aaa30eee8ff3e38e159661bc1e",
+    "results/gpt_20261101_q/deploy_v1/q_control_backup/raw_valid.npz": "763a9ee13908c0e969c28e2985f001b0644235c3d82e3a38a35936851f3b427d",
+    "results/gpt_20261101_q/deploy_v1/q_control_backup/raw_validation.json": "03f933810236481a3fc86a2f3d0728949a44036aa71d3b1448cf38802b4acc62"
+  },
+  "job": "125679",
+  "no_test_access": true,
+  "no_image_access": true,
+  "csv_created": false,
+  "raw_predictions_modified": false,
+  "submission_format_modified": false,
+  "recommend_submission": false
+}

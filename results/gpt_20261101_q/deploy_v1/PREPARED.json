@@ -1,0 +1,604 @@
+{
+  "plan_sha256": "ab696ea3c7a24b496745027195d0fe4f5fcc721776231f8b2c6319701853cb56",
+  "frozen_plan_sha256": "a151b668fa09c97e6a5781adccd1ece8b351a0a9efb7005ba81d38daad627645",
+  "table_sha256": "7b8d66cb6bb9e477ae45a2d26d71f2f48e7b77d27bda5cb084789e7b1e8ff58a",
+  "candidates": {
+    "q_prior_ls": {
+      "config_sha256": "35f45c8c944e7bfa61b85635149ec0b88a7c8b83e4cfbf87acbf1cbb538de0a6",
+      "provenance": {
+        "g04_densenet201_320_e10_s42_full": {
+          "source": "results/gpt_20261031_m/deploy/seven_global_int8/model/g04_densenet201_320_e10_s42_full.pth",
+          "source_sha256": "aa3e82651be2439b6e7102697bea6b7a7de3521c55da4e953f2c917a20c66873",
+          "exported_sha256": "aa3e82651be2439b6e7102697bea6b7a7de3521c55da4e953f2c917a20c66873",
+          "bytes": 38018645,
+          "reused_unchanged": true,
+          "original_provenance": {
+            "source": "submit/model/g04_densenet201_320_e10_s42_full.pth",
+            "source_sha256": "30ec181aefd2b558540557fd08c1e971e7be18cfb3e5dd320f120a59b3ee48df",
+            "exported_sha256": "aa3e82651be2439b6e7102697bea6b7a7de3521c55da4e953f2c917a20c66873",
+            "bytes": 38018645,
+            "stored_precision": "conv/linear FP16; other parameters and buffers unchanged",
+            "original_meta": {
+              "run_id": "g04_densenet201_320_e10_s42_full",
+              "ckpt": "results/batch_20261021_b/g04_densenet201_320_e10_s42_full/best.pth",
+              "model": "densenet201",
+              "size": 320,
+              "n_params": 18112138,
+              "fp32_mb": 69.09,
+              "fp16_mb": 34.55,
+              "epoch": 4,
+              "val_macro_auc": 0.7935077314852237,
+              "tta": "none"
+            }
+          }
+        },
+        "i05_efficientnetv2s_full_e6_grouped_hflip_s7": {
+          "source": "results/gpt_20261031_m/deploy/seven_global_int8/model/i05_efficientnetv2s_full_e6_grouped_hflip_s7.pth",
+          "source_sha256": "c7dd5f0db37a094bb55aa5edb852176d625d649e3cd9fbf8746baee1fa5735a8",
+          "exported_sha256": "c7dd5f0db37a094bb55aa5edb852176d625d649e3cd9fbf8746baee1fa5735a8",
+          "bytes": 41574023,
+          "reused_unchanged": true,
+          "original_provenance": {
+            "source": "submit/model/i05_efficientnetv2s_full_e6_grouped_hflip_s7.pth",
+            "source_sha256": "75e522aac3a8a7652201744a4f4d78d78441897b1830510302368ffbefdb7720",
+            "exported_sha256": "c7dd5f0db37a094bb55aa5edb852176d625d649e3cd9fbf8746baee1fa5735a8",
+            "bytes": 41574023,
+            "stored_precision": "conv/linear FP16; other parameters and buffers unchanged",
+            "original_meta": {
+              "run_id": "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+              "ckpt": "results/batch_20261105_a/i05_efficientnetv2s_full_e6_grouped_hflip_s7/best.pth",
+              "model": "efficientnet_v2_s",
+              "size": 320,
+              "n_params": 20190298,
+              "fp32_mb": 77.02,
+              "fp16_mb": 38.51,
+              "epoch": 6,
+              "val_macro_auc": 0.8038904133546483,
+              "tta": "none"
+            }
+          }
+        },
+        "k01_convnext_t_320_e25_s7_full": {
+          "source": "results/gpt_20261031_m/deploy/seven_global_int8/model/k01_convnext_t_320_e25_s7_full.pth",
+          "source_sha256": "7de7d71f90d9fd4c569c552f15c316b03e17a8809500b12dbb5eb2c23fe99ffb",
+          "exported_sha256": "7de7d71f90d9fd4c569c552f15c316b03e17a8809500b12dbb5eb2c23fe99ffb",
+          "bytes": 55761527,
+          "reused_unchanged": true,
+          "original_provenance": {
+            "source": "submit/model/k01_convnext_t_320_e25_s7_full.pth",
+            "source_sha256": "31c94bae6887d06f15267ede402eb4e1868ae237027cf50a7855d2aec24a2040",
+            "exported_sha256": "7de7d71f90d9fd4c569c552f15c316b03e17a8809500b12dbb5eb2c23fe99ffb",
+            "bytes": 55761527,
+            "stored_precision": "conv/linear FP16; other parameters and buffers unchanged",
+            "original_meta": {
+              "run_id": "k01_convnext_t_320_e25_s7_full",
+              "ckpt": "results/batch_20261024_b/k01_convnext_t_320_e25_s7_full/best.pth",
+              "model": "convnext_tiny",
+              "size": 320,
+              "n_params": 27827818,
+              "fp32_mb": 106.15,
+              "fp16_mb": 53.08,
+              "epoch": 7,
+              "val_macro_auc": 0.7915692537701181,
+              "tta": "none"
+            }
+          }
+        },
+        "k04_convnext_s_320_e25_s42_full": {
+          "source": "results/gpt_20261031_m/deploy/seven_global_int8/model/k04_convnext_s_320_e25_s42_full.pth",
+          "source_sha256": "c2f753a7ac3a71a91510f669c05168ec9862abf3509fbe98c4b4efaea770335d",
+          "exported_sha256": "c2f753a7ac3a71a91510f669c05168ec9862abf3509fbe98c4b4efaea770335d",
+          "bytes": 99125599,
+          "reused_unchanged": true,
+          "original_provenance": {
+            "source": "submit/model/k04_convnext_s_320_e25_s42_full.pth",
+            "source_sha256": "c73e626ffc5605841fac35ee4b4967baa1068ef3e06e8c7c42258886b5cfc08f",
+            "exported_sha256": "c2f753a7ac3a71a91510f669c05168ec9862abf3509fbe98c4b4efaea770335d",
+            "bytes": 99125599,
+            "stored_precision": "conv/linear FP16; other parameters and buffers unchanged",
+            "original_meta": {
+              "run_id": "k04_convnext_s_320_e25_s42_full",
+              "ckpt": "results/batch_20261024_b/k04_convnext_s_320_e25_s42_full/best.pth",
+              "model": "convnext_small",
+              "size": 320,
+              "n_params": 49462378,
+              "fp32_mb": 188.68,
+              "fp16_mb": 94.34,
+              "epoch": 7,
+              "val_macro_auc": 0.8010938524173662,
+              "tta": "none"
+            }
+          }
+        },
+        "m02_convnext_t_ssl_320_e10_s42_full": {
+          "source": "results/gpt_20261031_m/deploy/seven_global_int8/model/m02_convnext_t_ssl_320_e10_s42_full.pth",
+          "source_sha256": "b531b0124b4d9ec7fbdd04597d5925a1355cc06787d05e7ed97d4786b2f80673",
+          "exported_sha256": "b531b0124b4d9ec7fbdd04597d5925a1355cc06787d05e7ed97d4786b2f80673",
+          "bytes": 55762467,
+          "reused_unchanged": true,
+          "original_provenance": {
+            "source": "submit/model/m02_convnext_t_ssl_320_e10_s42_full.pth",
+            "source_sha256": "c687f80b0feab25f0566e12c9810a5bbd53c34df97bc12811a5fa868f1d71044",
+            "exported_sha256": "b531b0124b4d9ec7fbdd04597d5925a1355cc06787d05e7ed97d4786b2f80673",
+            "bytes": 55762467,
+            "stored_precision": "conv/linear FP16; other parameters and buffers unchanged",
+            "original_meta": {
+              "run_id": "m02_convnext_t_ssl_320_e10_s42_full",
+              "ckpt": "results/batch_20261025_b/m02_convnext_t_ssl_320_e10_s42_full/best.pth",
+              "model": "convnext_tiny",
+              "size": 320,
+              "n_params": 27827818,
+              "fp32_mb": 106.15,
+              "fp16_mb": 53.08,
+              "epoch": 5,
+              "val_macro_auc": 0.8002640523357097,
+              "tta": "none"
+            }
+          }
+        },
+        "t02_efficientnetv2s_full_e8_grouped_hflip_s7": {
+          "source": "results/gpt_20261031_m/deploy/seven_global_int8/model/t02_efficientnetv2s_full_e8_grouped_hflip_s7.pth",
+          "source_sha256": "d4d8ac685a15c14b0d67e5fa5a720e4949e49f35d177195a98d79d0a392380bf",
+          "exported_sha256": "d4d8ac685a15c14b0d67e5fa5a720e4949e49f35d177195a98d79d0a392380bf",
+          "bytes": 41574023,
+          "reused_unchanged": true,
+          "original_provenance": {
+            "source": "submit/model/t02_efficientnetv2s_full_e8_grouped_hflip_s7.pth",
+            "source_sha256": "320a264c1b86d6045aa6dcf24d77fb5f88e8c60a98baf88e30dffed57dd94597",
+            "exported_sha256": "d4d8ac685a15c14b0d67e5fa5a720e4949e49f35d177195a98d79d0a392380bf",
+            "bytes": 41574023,
+            "stored_precision": "conv/linear FP16; other parameters and buffers unchanged",
+            "original_meta": {
+              "run_id": "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+              "ckpt": "results/batch_20261106_a/t02_efficientnetv2s_full_e8_grouped_hflip_s7/best.pth",
+              "model": "efficientnet_v2_s",
+              "size": 320,
+              "n_params": 20190298,
+              "fp32_mb": 77.02,
+              "fp16_mb": 38.51,
+              "epoch": 6,
+              "val_macro_auc": 0.803948654547896,
+              "tta": "none"
+            }
+          }
+        },
+        "w02_convnextbase_full_e10_grouped_hflip_s7": {
+          "source": "results/gpt_20261101_q/full_screen/w02_prior_ls/epoch_06.pth",
+          "source_sha256": "3d2b283b63aa1ef1e446ae391cb512411ab258a8a2e9eaeb4c486631672d6024",
+          "exported_sha256": "f4b7f44917eecbbc27c5936e48b6a61efda104c288ebb0f3d6853d484ba417ae",
+          "bytes": 88703774,
+          "stored_precision": "rowwise int8 storage; float dequantization; no activation quantization",
+          "model_name": "convnext_base",
+          "epoch": 6,
+          "complete": "results/gpt_20261101_q/full_screen/w02_prior_ls/complete.json",
+          "complete_sha256": "ba25c26677d9f551b47387d29fe44763c1eac0ea8b0ca8edc56387555ea384bb",
+          "training_audit": {
+            "train_images": 30344,
+            "patient_overlap": 0,
+            "attempted": 5777,
+            "successful": 5773,
+            "amp_skipped": 4
+          },
+          "training_key": "w02_prior_ls",
+          "config": "tests/gpt_q_configs/w02_prior_ls.json",
+          "config_sha256": "fd230e3d3a048b00938e4eb71bf8e20bd677c33a9b5c586364445c538385308e",
+          "full_screen_summary_sha256": "20925edfcb0ea524b3789f17c3b35456c0a4d8da92214d9411a66f99aa50ca9b",
+          "full_screen_source_manifest_sha256": "01d28888284b9f28f69293320371d8724eb4440685fedad8d6ee9a173ba8b2e4"
+        }
+      },
+      "files": [
+        {
+          "path": "code/cost.py",
+          "bytes": 2462,
+          "sha256": "006b059c798c5da6c57a42685d1ea9bb21126dd15203db31e8a845ed758426b8"
+        },
+        {
+          "path": "code/model.py",
+          "bytes": 5206,
+          "sha256": "9adfddabeed7a28b8c15b37f372a175b016b0dd3866c9962f53e0c02279a9b6c"
+        },
+        {
+          "path": "code/predict.py",
+          "bytes": 5863,
+          "sha256": "6da3ef423c9027f38244de3540ac5cbaef727729a4813c857e77df2177b46b7f"
+        },
+        {
+          "path": "code/requirements.txt",
+          "bytes": 1175,
+          "sha256": "f7280eebdb6518b7827b50711d893b893af351f03db0703fdab9e232e54d990a"
+        },
+        {
+          "path": "code/utils.py",
+          "bytes": 24037,
+          "sha256": "3d376f2e05760d8f79dc2e654ae82dcf2e41acd949adcb02fba18b66e218ae82"
+        },
+        {
+          "path": "model/candidate.json",
+          "bytes": 3379,
+          "sha256": "35f45c8c944e7bfa61b85635149ec0b88a7c8b83e4cfbf87acbf1cbb538de0a6"
+        },
+        {
+          "path": "model/g04_densenet201_320_e10_s42_full.pth",
+          "bytes": 38018645,
+          "sha256": "aa3e82651be2439b6e7102697bea6b7a7de3521c55da4e953f2c917a20c66873"
+        },
+        {
+          "path": "model/i05_efficientnetv2s_full_e6_grouped_hflip_s7.pth",
+          "bytes": 41574023,
+          "sha256": "c7dd5f0db37a094bb55aa5edb852176d625d649e3cd9fbf8746baee1fa5735a8"
+        },
+        {
+          "path": "model/k01_convnext_t_320_e25_s7_full.pth",
+          "bytes": 55761527,
+          "sha256": "7de7d71f90d9fd4c569c552f15c316b03e17a8809500b12dbb5eb2c23fe99ffb"
+        },
+        {
+          "path": "model/k04_convnext_s_320_e25_s42_full.pth",
+          "bytes": 99125599,
+          "sha256": "c2f753a7ac3a71a91510f669c05168ec9862abf3509fbe98c4b4efaea770335d"
+        },
+        {
+          "path": "model/m02_convnext_t_ssl_320_e10_s42_full.pth",
+          "bytes": 55762467,
+          "sha256": "b531b0124b4d9ec7fbdd04597d5925a1355cc06787d05e7ed97d4786b2f80673"
+        },
+        {
+          "path": "model/t02_efficientnetv2s_full_e8_grouped_hflip_s7.pth",
+          "bytes": 41574023,
+          "sha256": "d4d8ac685a15c14b0d67e5fa5a720e4949e49f35d177195a98d79d0a392380bf"
+        },
+        {
+          "path": "model/w02_convnextbase_full_e10_grouped_hflip_s7.pth",
+          "bytes": 88703774,
+          "sha256": "f4b7f44917eecbbc27c5936e48b6a61efda104c288ebb0f3d6853d484ba417ae"
+        },
+        {
+          "path": "licenses/DINOv2_LICENSE.txt",
+          "bytes": 11359,
+          "sha256": "600cc67cc4cb2f5ea317dcfc687ad1c74dc4bec8782bbe9db0afd83513b935b7"
+        },
+        {
+          "path": "licenses/DINOv2_MODEL_CARD.md",
+          "bytes": 9152,
+          "sha256": "70ca59606bee0a5fbb1baec80e7e29a93cd7cfbe26ca1910c52a852c4aab09d0"
+        },
+        {
+          "path": "licenses/SigLIP2_MODEL_CARD.md",
+          "bytes": 3375,
+          "sha256": "3f093559c3a18d94d9336249cf2e4e42ec8752413f07eb6634e2820e4ea120ad"
+        },
+        {
+          "path": "licenses/SigLIP2_upstream_LICENSE.txt",
+          "bytes": 11356,
+          "sha256": "43070e2d4e532684de521b885f385d0841030efa2b1a20bafb76133a5e1379c1"
+        },
+        {
+          "path": "licenses/timm_LICENSE.txt",
+          "bytes": 11343,
+          "sha256": "71b111620fa32c17a80ccd6db2da759d31a591e497d8b5f382174f59d1b59d49"
+        }
+      ],
+      "loaded_model_code_license_bytes": 420608765
+    },
+    "q_control_backup": {
+      "config_sha256": "cd475ab18b9a859f364575537baac39b6d93afa9758cbb90cb7bde6656f339aa",
+      "provenance": {
+        "g04_densenet201_320_e10_s42_full": {
+          "source": "results/gpt_20261031_m/deploy/seven_global_int8/model/g04_densenet201_320_e10_s42_full.pth",
+          "source_sha256": "aa3e82651be2439b6e7102697bea6b7a7de3521c55da4e953f2c917a20c66873",
+          "exported_sha256": "aa3e82651be2439b6e7102697bea6b7a7de3521c55da4e953f2c917a20c66873",
+          "bytes": 38018645,
+          "reused_unchanged": true,
+          "original_provenance": {
+            "source": "submit/model/g04_densenet201_320_e10_s42_full.pth",
+            "source_sha256": "30ec181aefd2b558540557fd08c1e971e7be18cfb3e5dd320f120a59b3ee48df",
+            "exported_sha256": "aa3e82651be2439b6e7102697bea6b7a7de3521c55da4e953f2c917a20c66873",
+            "bytes": 38018645,
+            "stored_precision": "conv/linear FP16; other parameters and buffers unchanged",
+            "original_meta": {
+              "run_id": "g04_densenet201_320_e10_s42_full",
+              "ckpt": "results/batch_20261021_b/g04_densenet201_320_e10_s42_full/best.pth",
+              "model": "densenet201",
+              "size": 320,
+              "n_params": 18112138,
+              "fp32_mb": 69.09,
+              "fp16_mb": 34.55,
+              "epoch": 4,
+              "val_macro_auc": 0.7935077314852237,
+              "tta": "none"
+            }
+          }
+        },
+        "i05_efficientnetv2s_full_e6_grouped_hflip_s7": {
+          "source": "results/gpt_20261031_m/deploy/seven_global_int8/model/i05_efficientnetv2s_full_e6_grouped_hflip_s7.pth",
+          "source_sha256": "c7dd5f0db37a094bb55aa5edb852176d625d649e3cd9fbf8746baee1fa5735a8",
+          "exported_sha256": "c7dd5f0db37a094bb55aa5edb852176d625d649e3cd9fbf8746baee1fa5735a8",
+          "bytes": 41574023,
+          "reused_unchanged": true,
+          "original_provenance": {
+            "source": "submit/model/i05_efficientnetv2s_full_e6_grouped_hflip_s7.pth",
+            "source_sha256": "75e522aac3a8a7652201744a4f4d78d78441897b1830510302368ffbefdb7720",
+            "exported_sha256": "c7dd5f0db37a094bb55aa5edb852176d625d649e3cd9fbf8746baee1fa5735a8",
+            "bytes": 41574023,
+            "stored_precision": "conv/linear FP16; other parameters and buffers unchanged",
+            "original_meta": {
+              "run_id": "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+              "ckpt": "results/batch_20261105_a/i05_efficientnetv2s_full_e6_grouped_hflip_s7/best.pth",
+              "model": "efficientnet_v2_s",
+              "size": 320,
+              "n_params": 20190298,
+              "fp32_mb": 77.02,
+              "fp16_mb": 38.51,
+              "epoch": 6,
+              "val_macro_auc": 0.8038904133546483,
+              "tta": "none"
+            }
+          }
+        },
+        "k01_convnext_t_320_e25_s7_full": {
+          "source": "results/gpt_20261031_m/deploy/seven_global_int8/model/k01_convnext_t_320_e25_s7_full.pth",
+          "source_sha256": "7de7d71f90d9fd4c569c552f15c316b03e17a8809500b12dbb5eb2c23fe99ffb",
+          "exported_sha256": "7de7d71f90d9fd4c569c552f15c316b03e17a8809500b12dbb5eb2c23fe99ffb",
+          "bytes": 55761527,
+          "reused_unchanged": true,
+          "original_provenance": {
+            "source": "submit/model/k01_convnext_t_320_e25_s7_full.pth",
+            "source_sha256": "31c94bae6887d06f15267ede402eb4e1868ae237027cf50a7855d2aec24a2040",
+            "exported_sha256": "7de7d71f90d9fd4c569c552f15c316b03e17a8809500b12dbb5eb2c23fe99ffb",
+            "bytes": 55761527,
+            "stored_precision": "conv/linear FP16; other parameters and buffers unchanged",
+            "original_meta": {
+              "run_id": "k01_convnext_t_320_e25_s7_full",
+              "ckpt": "results/batch_20261024_b/k01_convnext_t_320_e25_s7_full/best.pth",
+              "model": "convnext_tiny",
+              "size": 320,
+              "n_params": 27827818,
+              "fp32_mb": 106.15,
+              "fp16_mb": 53.08,
+              "epoch": 7,
+              "val_macro_auc": 0.7915692537701181,
+              "tta": "none"
+            }
+          }
+        },
+        "k04_convnext_s_320_e25_s42_full": {
+          "source": "results/gpt_20261031_m/deploy/seven_global_int8/model/k04_convnext_s_320_e25_s42_full.pth",
+          "source_sha256": "c2f753a7ac3a71a91510f669c05168ec9862abf3509fbe98c4b4efaea770335d",
+          "exported_sha256": "c2f753a7ac3a71a91510f669c05168ec9862abf3509fbe98c4b4efaea770335d",
+          "bytes": 99125599,
+          "reused_unchanged": true,
+          "original_provenance": {
+            "source": "submit/model/k04_convnext_s_320_e25_s42_full.pth",
+            "source_sha256": "c73e626ffc5605841fac35ee4b4967baa1068ef3e06e8c7c42258886b5cfc08f",
+            "exported_sha256": "c2f753a7ac3a71a91510f669c05168ec9862abf3509fbe98c4b4efaea770335d",
+            "bytes": 99125599,
+            "stored_precision": "conv/linear FP16; other parameters and buffers unchanged",
+            "original_meta": {
+              "run_id": "k04_convnext_s_320_e25_s42_full",
+              "ckpt": "results/batch_20261024_b/k04_convnext_s_320_e25_s42_full/best.pth",
+              "model": "convnext_small",
+              "size": 320,
+              "n_params": 49462378,
+              "fp32_mb": 188.68,
+              "fp16_mb": 94.34,
+              "epoch": 7,
+              "val_macro_auc": 0.8010938524173662,
+              "tta": "none"
+            }
+          }
+        },
+        "m02_convnext_t_ssl_320_e10_s42_full": {
+          "source": "results/gpt_20261031_m/deploy/seven_global_int8/model/m02_convnext_t_ssl_320_e10_s42_full.pth",
+          "source_sha256": "b531b0124b4d9ec7fbdd04597d5925a1355cc06787d05e7ed97d4786b2f80673",
+          "exported_sha256": "b531b0124b4d9ec7fbdd04597d5925a1355cc06787d05e7ed97d4786b2f80673",
+          "bytes": 55762467,
+          "reused_unchanged": true,
+          "original_provenance": {
+            "source": "submit/model/m02_convnext_t_ssl_320_e10_s42_full.pth",
+            "source_sha256": "c687f80b0feab25f0566e12c9810a5bbd53c34df97bc12811a5fa868f1d71044",
+            "exported_sha256": "b531b0124b4d9ec7fbdd04597d5925a1355cc06787d05e7ed97d4786b2f80673",
+            "bytes": 55762467,
+            "stored_precision": "conv/linear FP16; other parameters and buffers unchanged",
+            "original_meta": {
+              "run_id": "m02_convnext_t_ssl_320_e10_s42_full",
+              "ckpt": "results/batch_20261025_b/m02_convnext_t_ssl_320_e10_s42_full/best.pth",
+              "model": "convnext_tiny",
+              "size": 320,
+              "n_params": 27827818,
+              "fp32_mb": 106.15,
+              "fp16_mb": 53.08,
+              "epoch": 5,
+              "val_macro_auc": 0.8002640523357097,
+              "tta": "none"
+            }
+          }
+        },
+        "t02_efficientnetv2s_full_e8_grouped_hflip_s7": {
+          "source": "results/gpt_20261031_m/deploy/seven_global_int8/model/t02_efficientnetv2s_full_e8_grouped_hflip_s7.pth",
+          "source_sha256": "d4d8ac685a15c14b0d67e5fa5a720e4949e49f35d177195a98d79d0a392380bf",
+          "exported_sha256": "d4d8ac685a15c14b0d67e5fa5a720e4949e49f35d177195a98d79d0a392380bf",
+          "bytes": 41574023,
+          "reused_unchanged": true,
+          "original_provenance": {
+            "source": "submit/model/t02_efficientnetv2s_full_e8_grouped_hflip_s7.pth",
+            "source_sha256": "320a264c1b86d6045aa6dcf24d77fb5f88e8c60a98baf88e30dffed57dd94597",
+            "exported_sha256": "d4d8ac685a15c14b0d67e5fa5a720e4949e49f35d177195a98d79d0a392380bf",
+            "bytes": 41574023,
+            "stored_precision": "conv/linear FP16; other parameters and buffers unchanged",
+            "original_meta": {
+              "run_id": "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+              "ckpt": "results/batch_20261106_a/t02_efficientnetv2s_full_e8_grouped_hflip_s7/best.pth",
+              "model": "efficientnet_v2_s",
+              "size": 320,
+              "n_params": 20190298,
+              "fp32_mb": 77.02,
+              "fp16_mb": 38.51,
+              "epoch": 6,
+              "val_macro_auc": 0.803948654547896,
+              "tta": "none"
+            }
+          }
+        },
+        "w02_convnextbase_full_e10_grouped_hflip_s7": {
+          "source": "results/gpt_20261101_q/full_screen/w02_control/epoch_06.pth",
+          "source_sha256": "d61e3d491413c00d40baafd5768be1e115fecdd7486de67982ac006b93fc695f",
+          "exported_sha256": "9dbd443f281834fd38dd9c505085e507c2dc7c0b552ff87c2c5299434b9e2c30",
+          "bytes": 88703774,
+          "stored_precision": "rowwise int8 storage; float dequantization; no activation quantization",
+          "model_name": "convnext_base",
+          "epoch": 6,
+          "complete": "results/gpt_20261101_q/full_screen/w02_control/complete.json",
+          "complete_sha256": "e4df418daf5c83ddbc637a7ba670faac935c354bbffca46da00b2f1c08a07049",
+          "training_audit": {
+            "train_images": 30344,
+            "patient_overlap": 0,
+            "attempted": 5777,
+            "successful": 5773,
+            "amp_skipped": 4
+          },
+          "training_key": "w02_control",
+          "config": "tests/gpt_q_configs/w02_control.json",
+          "config_sha256": "1b1e4a50440f37cd5815077f17939f9858416c72c2f97ae0254abdbffec08b90",
+          "full_screen_summary_sha256": "20925edfcb0ea524b3789f17c3b35456c0a4d8da92214d9411a66f99aa50ca9b",
+          "full_screen_source_manifest_sha256": "01d28888284b9f28f69293320371d8724eb4440685fedad8d6ee9a173ba8b2e4"
+        }
+      },
+      "files": [
+        {
+          "path": "code/cost.py",
+          "bytes": 2462,
+          "sha256": "006b059c798c5da6c57a42685d1ea9bb21126dd15203db31e8a845ed758426b8"
+        },
+        {
+          "path": "code/model.py",
+          "bytes": 5206,
+          "sha256": "9adfddabeed7a28b8c15b37f372a175b016b0dd3866c9962f53e0c02279a9b6c"
+        },
+        {
+          "path": "code/predict.py",
+          "bytes": 5863,
+          "sha256": "6da3ef423c9027f38244de3540ac5cbaef727729a4813c857e77df2177b46b7f"
+        },
+        {
+          "path": "code/requirements.txt",
+          "bytes": 1175,
+          "sha256": "f7280eebdb6518b7827b50711d893b893af351f03db0703fdab9e232e54d990a"
+        },
+        {
+          "path": "code/utils.py",
+          "bytes": 24037,
+          "sha256": "3d376f2e05760d8f79dc2e654ae82dcf2e41acd949adcb02fba18b66e218ae82"
+        },
+        {
+          "path": "model/candidate.json",
+          "bytes": 3403,
+          "sha256": "cd475ab18b9a859f364575537baac39b6d93afa9758cbb90cb7bde6656f339aa"
+        },
+        {
+          "path": "model/g04_densenet201_320_e10_s42_full.pth",
+          "bytes": 38018645,
+          "sha256": "aa3e82651be2439b6e7102697bea6b7a7de3521c55da4e953f2c917a20c66873"
+        },
+        {
+          "path": "model/i05_efficientnetv2s_full_e6_grouped_hflip_s7.pth",
+          "bytes": 41574023,
+          "sha256": "c7dd5f0db37a094bb55aa5edb852176d625d649e3cd9fbf8746baee1fa5735a8"
+        },
+        {
+          "path": "model/k01_convnext_t_320_e25_s7_full.pth",
+          "bytes": 55761527,
+          "sha256": "7de7d71f90d9fd4c569c552f15c316b03e17a8809500b12dbb5eb2c23fe99ffb"
+        },
+        {
+          "path": "model/k04_convnext_s_320_e25_s42_full.pth",
+          "bytes": 99125599,
+          "sha256": "c2f753a7ac3a71a91510f669c05168ec9862abf3509fbe98c4b4efaea770335d"
+        },
+        {
+          "path": "model/m02_convnext_t_ssl_320_e10_s42_full.pth",
+          "bytes": 55762467,
+          "sha256": "b531b0124b4d9ec7fbdd04597d5925a1355cc06787d05e7ed97d4786b2f80673"
+        },
+        {
+          "path": "model/t02_efficientnetv2s_full_e8_grouped_hflip_s7.pth",
+          "bytes": 41574023,
+          "sha256": "d4d8ac685a15c14b0d67e5fa5a720e4949e49f35d177195a98d79d0a392380bf"
+        },
+        {
+          "path": "model/w02_convnextbase_full_e10_grouped_hflip_s7.pth",
+          "bytes": 88703774,
+          "sha256": "9dbd443f281834fd38dd9c505085e507c2dc7c0b552ff87c2c5299434b9e2c30"
+        },
+        {
+          "path": "licenses/DINOv2_LICENSE.txt",
+          "bytes": 11359,
+          "sha256": "600cc67cc4cb2f5ea317dcfc687ad1c74dc4bec8782bbe9db0afd83513b935b7"
+        },
+        {
+          "path": "licenses/DINOv2_MODEL_CARD.md",
+          "bytes": 9152,
+          "sha256": "70ca59606bee0a5fbb1baec80e7e29a93cd7cfbe26ca1910c52a852c4aab09d0"
+        },
+        {
+          "path": "licenses/SigLIP2_MODEL_CARD.md",
+          "bytes": 3375,
+          "sha256": "3f093559c3a18d94d9336249cf2e4e42ec8752413f07eb6634e2820e4ea120ad"
+        },
+        {
+          "path": "licenses/SigLIP2_upstream_LICENSE.txt",
+          "bytes": 11356,
+          "sha256": "43070e2d4e532684de521b885f385d0841030efa2b1a20bafb76133a5e1379c1"
+        },
+        {
+          "path": "licenses/timm_LICENSE.txt",
+          "bytes": 11343,
+          "sha256": "71b111620fa32c17a80ccd6db2da759d31a591e497d8b5f382174f59d1b59d49"
+        }
+      ],
+      "loaded_model_code_license_bytes": 420608789
+    }
+  },
+  "created": "2026-11-01T17:01:30.621376+08:00",
+  "quantization_diagnostics": {
+    "q_prior_ls": {
+      "member": "w02_convnextbase_full_e10_grouped_hflip_s7",
+      "path": "results/gpt_20261101_q/deploy_v1/quantization_diagnostics/q_prior_ls/w02_convnextbase_full_e10_grouped_hflip_s7.pth",
+      "sha256": "3e834eaee6c87a7a5908da290e0dfac041b3c855a2389da79d8a856d1f443870",
+      "export": {
+        "source": "results/gpt_20261101_q/full_screen/w02_prior_ls/epoch_06.pth",
+        "source_sha256": "3d2b283b63aa1ef1e446ae391cb512411ab258a8a2e9eaeb4c486631672d6024",
+        "exported_sha256": "3e834eaee6c87a7a5908da290e0dfac041b3c855a2389da79d8a856d1f443870",
+        "bytes": 175387305,
+        "stored_precision": "Conv2d/Linear parameters FP16; other parameters and buffers unchanged",
+        "model_name": "convnext_base",
+        "epoch": 6
+      },
+      "deployment_file": false,
+      "purpose": "Same new w02 FP16 compact reference; isolate int8 storage effect"
+    },
+    "q_control_backup": {
+      "member": "w02_convnextbase_full_e10_grouped_hflip_s7",
+      "path": "results/gpt_20261101_q/deploy_v1/quantization_diagnostics/q_control_backup/w02_convnextbase_full_e10_grouped_hflip_s7.pth",
+      "sha256": "ad82f79600dc18ad131d21d3b0edb58464d7088db63ed4fc8b7a27f9c8c78c06",
+      "export": {
+        "source": "results/gpt_20261101_q/full_screen/w02_control/epoch_06.pth",
+        "source_sha256": "d61e3d491413c00d40baafd5768be1e115fecdd7486de67982ac006b93fc695f",
+        "exported_sha256": "ad82f79600dc18ad131d21d3b0edb58464d7088db63ed4fc8b7a27f9c8c78c06",
+        "bytes": 175387305,
+        "stored_precision": "Conv2d/Linear parameters FP16; other parameters and buffers unchanged",
+        "model_name": "convnext_base",
+        "epoch": 6
+      },
+      "deployment_file": false,
+      "purpose": "Same new w02 FP16 compact reference; isolate int8 storage effect"
+    }
+  },
+  "job": "125679",
+  "helper_sha256": {
+    "tests/gpt_q_delivery.py": "fb09e7e4180acc11ab38ad4086199331878422c6226fb729a7504ea83f7c6fc1",
+    "tests/gpt_q_delivery_policy.py": "b231c70f13021c5c4c9a3b4d28541fa584447a8dd906899a534856229cfbce15",
+    "tests/gpt_m_valid_metrics.py": "0c1b7d2d2152aed87b6b3258dcf90999d1dbac566fbad9ceb8c39dabaaf72313",
+    "tests/gpt_h_evaluate.py": "6de01924dd1cc119770e4086f80aedfaa03212c73e5e5f2d597a4035d9f62fa1",
+    "src/dataset.py": "023855afbc0366956d85b52d11e0a1c00a5f9f7a20be21fd480e41924eace78f"
+  }
+}

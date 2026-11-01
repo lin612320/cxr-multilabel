@@ -1,0 +1,14 @@
+Round Q 固定6位小数CSV数值审计（独立预备，未执行）
+
+目的：phase2 deploy_v1 每个实际候选已有 raw_valid.npz 后，检查原交付格式 format(v,'.6f') 是否保留完整官方valid融合的排序与差值。只固定6位格式，不扫描精度、不改既有代码/模型/CSV/预测、不读取test或原图。
+
+执行入口：tests/gpt_q_csv_precision_audit.py --deployment-root results/gpt_20261101_q/deploy_v1
+只允许Slurm、CPU<=4，19:35 CST硬截止；从evaluation/VALIDATION_COMPLETE.json枚举已完成slug（不强制恰好2），核对它们属于frozen_plan.json且PREPARED/plan/validation的SHA链一致，读取各slug/raw_valid.npz与raw_validation.json。可在prepare-valid同一Slurm命令结束后顺序调用；若raw验证尚未完整，拒绝执行，保持预备状态。
+
+原数据键是original（原七成员真实raw基线）、packed_original（匹配打包基线）、candidate、y、groups、study_ids。要求859study/228patient；两候选原基线与样本对齐逐元素一致。输入/脚本SHA开始与结束核验，NumPy独立tie-aware weighted AUC与原raw_validation的macro/delta交叉验证。
+
+精确使用Python实际format(v,'.6f')再float解析，不以np.round近似。候选与原/匹配打包基线均按同一6dp序列化后比较完整macro、等患者macro与delta、1000次配对患者95CI；另报告候选自身舍入前后变化，逐类新增所有tie pairs与正负tie pairs。只判断实际序列化影响，不能把它写成新的训练收益。
+
+输出deployment-root/precision_audit.json（按slug列出各报告），拒绝覆盖。无test、无模型forward、无图片、无CSV生成、recommend=false。父交付包是否纳入该审计由主代理审阅；脚本不修改原validation、交付manifest或归档。
+
+本地5项数学helper测试覆盖真实format阈值/端点、舍入消灭正负排序、非整数权重tie AUC对独立逐pair枚举、排除既有ties、同预测配对patient CI恒零。通过本地测试不代表已经完成实际raw-valid审计。

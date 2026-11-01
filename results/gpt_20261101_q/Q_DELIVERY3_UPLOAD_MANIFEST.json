@@ -1,0 +1,19 @@
+{
+  "tests/gpt_q_runtime_delivery.py": "a96017b7074f4f2492d351ad3223388ad5f0badd9a9900d1829dbafd3e2a611a",
+  "tests/gpt_q_runtime_delivery_policy.py": "3f5a9ff14e4986430798d7b51469ebc772f4fffe8b38bf9e5ec426c30b9f673c",
+  "tests/test_gpt_q_runtime_delivery_policy.py": "6484a40980ec859ec11114005d6c517480a3b9d9dcb01a7f2d50dcacc9e8cfed",
+  "tests/gpt_q_runtime_delivery_review_TEMPLATE.json": "a6b9a54046100db5e7a70bf2a1a9a33c738d6446379178e89e03205e5d779824",
+  "tests/gpt_q_csv_precision_audit.py": "693f0a940dbdf572ef8aa12f6f370064235694df2943cfe02758dbb1600df0d9",
+  "tests/test_gpt_q_csv_precision_audit.py": "f4a5be0158c7f614184d73bd247cbcdc3cd8aabc2287b19e942aadfc762cbbb6",
+  "tests/gpt_q_unweight_delivery.py": "eb638d0e88a771385d233b51b60f5713d949607b303f27f54dd35bf3962dbb61",
+  "tests/gpt_q_unweight_delivery_policy.py": "738242af256d465a5de698895529cc2970ba4f7af3748aae67529e339fce2d9c",
+  "tests/test_gpt_q_unweight_delivery.py": "f03090b4e463e67c303be42de41ae6ec9bf8b807b967f9f85bfe206779eb9955",
+  "tests/gpt_q_unweight_delivery_review_TEMPLATE.json": "961ab89b5c43b2acd9d060db0504ac3a15e6d31e7d0647c4ce0c9b13b3ab667f",
+  "tests/gpt_q_unweight_release_review_TEMPLATE.json": "a214a3a14456821cdf9430bd39f437d90c919b61dc7ca23f52f14ae5243bc07a",
+  "results/gpt_20261101_q/Q_RUNTIME_DELIVERY_PREPARATION_CN.txt": "92cba7caa700efd0ff1e64ec9f8b1b089739469080340e2a3ad886938b2c440c",
+  "results/gpt_20261101_q/Q_RUNTIME_INTEGRATION_PLAN_CN.txt": "ecac2421aaaa04124aff8cf7bb9b1e437f402cc00f63ea83b2c0127d2321069c",
+  "results/gpt_20261101_q/Q_CSV_PRECISION_AUDIT_PREPARATION_CN.txt": "7829fae84a6c7728a577fa4935a67021b0e79579559f633ee9b63e51808c4292",
+  "results/gpt_20261101_q/Q_UNWEIGHT_DELIVERY_PREPARATION_CN.txt": "fcce626b5ca762a2838787b6c8a66589203f9e373c90ced000ccf3c450fa0394",
+  "results/gpt_20261101_q/Q_DELIVERY_SELECTION_CODE_AUDIT_CN.txt": "252eddc18d5e7aa819b7b1b3299b6dff43465b7743a0177cbfc2f90452de4bb2",
+  "results/gpt_20261101_q/DELIVERY_PLAN_REVIEW1.json": "ab696ea3c7a24b496745027195d0fe4f5fcc721776231f8b2c6319701853cb56"
+}

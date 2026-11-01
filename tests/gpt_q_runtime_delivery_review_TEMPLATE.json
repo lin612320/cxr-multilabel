@@ -1,0 +1,39 @@
+{
+  "schema": "round_q_same_predictions_runtime_review_v1",
+  "approve_same_predictions_runtime_variant": false,
+  "probe_root": "results/gpt_20261101_q/runtime_probe_1",
+  "probe_files_sha256": {
+    "SUMMARY.json": "REPLACE_WITH_ACTUAL_SHA256",
+    "FINISHED.json": "REPLACE_WITH_ACTUAL_SHA256",
+    "SOURCE_MANIFEST.json": "REPLACE_WITH_ACTUAL_SHA256",
+    "NUMERICAL_AUDIT.json": "REPLACE_WITH_ACTUAL_SHA256",
+    "LATENCY.json": "REPLACE_WITH_ACTUAL_SHA256",
+    "BENCHMARK_INPUTS.json": "REPLACE_WITH_ACTUAL_SHA256",
+    "GRAPH_CAPTURE.json": "REPLACE_WITH_ACTUAL_SHA256",
+    "ENVIRONMENT.json": "REPLACE_WITH_ACTUAL_SHA256",
+    "EFFECTIVE_CONFIG.json": "REPLACE_WITH_ACTUAL_SHA256",
+    "SOURCE_CONFIG.json": "REPLACE_WITH_ACTUAL_SHA256"
+  },
+  "probe_source_numerical_latency_hash_audit_passed": false,
+  "selected_mode": "REPLACE_WITH_FASTEST_ELIGIBLE_MODE",
+  "parent_release_complete": "results/gpt_20261101_q/deploy_v1/RELEASE_COMPLETE.json",
+  "parent_release_complete_sha256": "REPLACE_WITH_ACTUAL_SHA256",
+  "parent_two_packages_and_csvs_audited": false,
+  "audited_parent_candidates": ["q_a", "q_b"],
+  "parents": {
+    "q_a": {
+      "manifest_sha256": "REPLACE_WITH_ACTUAL_SHA256",
+      "raw_valid_sha256": "REPLACE_WITH_ACTUAL_SHA256",
+      "csv_sha256": "REPLACE_WITH_ACTUAL_SHA256",
+      "config_sha256": "REPLACE_WITH_ACTUAL_SHA256"
+    },
+    "q_b": {
+      "manifest_sha256": "REPLACE_WITH_ACTUAL_SHA256",
+      "raw_valid_sha256": "REPLACE_WITH_ACTUAL_SHA256",
+      "csv_sha256": "REPLACE_WITH_ACTUAL_SHA256",
+      "config_sha256": "REPLACE_WITH_ACTUAL_SHA256"
+    }
+  },
+  "acknowledge_T4_not_proven": false,
+  "acknowledge_same_predictions_not_additional_accuracy_candidate": false
+}

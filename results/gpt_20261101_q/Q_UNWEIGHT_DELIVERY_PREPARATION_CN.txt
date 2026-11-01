@@ -1,0 +1,56 @@
+Round Q 固定训练先验变换：独立单候选真实交付预备
+当前仅本地代码/纯测试准备；无批准、无 Slurm 提交、无 GPU、无新 CSV 或部署完成声明。
+
+入口与不可混用范围
+tests/gpt_q_unweight_delivery.py
+tests/gpt_q_unweight_delivery_policy.py
+tests/test_gpt_q_unweight_delivery.py
+tests/gpt_q_unweight_delivery_review_TEMPLATE.json
+tests/gpt_q_unweight_release_review_TEMPLATE.json
+已锁 phase2 的替换训练条件不适用于本候选；不调用其 prepare/valid/release，仅复用已锁的通用 raw_set/infer_unique/run_child/files_record 和 CSV/SHA 函数。
+不改 tests/gpt_q_delivery.py（fb09e7e4180acc11ab38ad4086199331878422c6226fb729a7504ea83f7c6fc1），也不改已准备的 runtime 派生代码。
+
+锁定新实验来源
+run 50d8c72e6877194047a8894f918288ba70b4bfdcfb866d4526ecae103ed84a40
+policy 49f978ac16c9cfe75968d32118c56e4f9bb19c20ecb74d745b90c9d029570468
+test afb52ba035c64dc569b5e612b2855e27cf96759df0f2fec801860d97813cc2cb
+protocol 430f81de9771865c627b8bb8b254628f6476deef1e851afe3c28c633764eab20
+summary/input_manifest/source_manifest/defined_training_weights/FINISHED/两个完整预测 NPZ/legacy_source_audit 的真实 SHA 均需进入初次 review。
+重新 hash 全部 input/source 记录（包括原训练检查点和 H 检查点）；定义权重从 production 图像阳性计数重新算并逐项等原生 float32 auto/cap20，核对其字节 SHA。
+full 和完整三折 OOF 必须同时 delta>0、equal_patient_delta>=0；不加旧 .001 或 CI下界门槛，也不放宽上述门槛。
+保留原七成员、原 ops/perclass_w02.json 原行顺序和权重；不重训练、不组合新 replacement。
+这一定义是 current TRAIN 先验启发的固定变换，不声称每个历史 checkpoint 实际 loss weight 已恢复，也不声称校准后真实 study posterior。
+
+两阶段接口（尚未执行）
+阶段1，root 审完整实验与 SHA 后，独立 Slurm：
+python -u tests/gpt_q_unweight_delivery.py --phase prepare-valid --review results/gpt_20261101_q/UNWEIGHT_DELIVERY_REVIEW.json --output results/gpt_20261101_q/unweight_deploy_v1
+阶段2，root 再审真实 raw、int8 与固定6dp影响后，独立 Slurm：
+python -u tests/gpt_q_unweight_delivery.py --phase release --review results/gpt_20261101_q/UNWEIGHT_DELIVERY_REVIEW.json --release-review results/gpt_20261101_q/UNWEIGHT_RELEASE_REVIEW.json --output results/gpt_20261101_q/unweight_deploy_v1
+两个模板均 false/占位；不能把准备模板当实际批准。阶段1无 test/no提交CSV。阶段2不自动按缓存正面覆盖打包负面，需要新的显式审阅。
+
+数值和包装链
+1. N2 full_fp32_cache32 原7逐成员输入，重新计算原 baseline 和固定 f_w 候选（内部 float64、最终 float32），逐字节等新实验 official_valid.npz；完整 score/eq/CI 报告严格重现 summary.full_report。
+2. 导出只复用原7 compact模型，w02为原已验证int8存储，其余原compact FP16；模型文件不变。另用原compact_pool中未量化w02做诊断，不放交付模型目录。
+3. 原图 rawvalid 1422图/859study/228患者实际推理，七成员 packed 和未量化参考各自逐位再现 M raw参考 quant_*/original_*；不以cache数组冒充raw。
+4. 原 predict.py 仅替换 fuse 及增加冻结 NumPy helper；AST保证读图、预处理、model加载、推理、原study均值和CSV顺序保持。
+5. 原study均值仍float64累加→float32→float64；之后每成员 f_w=p/(p+w*(1-p))，固定原逐类表 np.mean(float64)，只最终融合cast float32，CSV固定6位。不得改成image-wise f_w再平均。
+6. 分别报告 cache FP32→raw compact FP16、raw未量化→packed int8w02 的 baseline/candidate AUC/eq/CI与maxdiff，绝不强制隐藏这些差异。
+7. 额外完整859study actual float(format(v,'.6f')) 审计：候选对同6dp原raw基线、同6dp匹配packed基线 Macro AUC/eq/患者CI；候选舍入相对未round损失；两种基线自身舍入损失；逐类原unique、CSVunique和新增ties。
+8. 固定6位不扫描 precision/epsilon/temperature。压缩分数导致的新ties是结果的一部分，须审阅。
+
+实际交付验证
+第二阶段先独立分成员重算2218test图→1414study→14140行CSV，再运行包内 predict.py 全链路从原图独立复现；结构/顺序/范围/六位/CRLF与SHA及字节一致均须通过。
+100×3串行测速使用valid按完整路径排序前5 warm、后100 measured（有图像SHA和symlink记录），含原图到预测文件写出；非比赛官方测速集合。
+不直接访问比赛、提交或给队长发消息；只生成可转发单候选包。
+manifest包含缓存/full/OOF、真实raw、量化与6dp影响、CSV/源码/配置/模型/归档SHA、实测GPU设备和真实解包体积，整包保守<=500000000字节。
+仅原运行时；graph_enabled=false。即使原7probe graph通过，本变换包也不能继承那个数值证明，未来若做图优化必须另行逐图数值和CSV复现。
+5090测速不证明T4<=100ms；固定valid样本也不是官方时延认证。无线上提分保证。
+
+截止/保全
+GPU固定19:25停止，至少10分钟打包到19:35；阶段1开头预留10分钟，阶段2预留15分钟准入，不能后移。所有重计算Slurm GPU1/CPU4/mem16G，不在本地或login运行。
+output必须新的Q目录；任何失败留带阶段/真实时间的Q_UNWEIGHT_DELIVERY_FAILURE，半成品不覆盖，不自动重试或改配方。
+原phase2两份候选和原77.71资产保持；最终只由root挑两种值得尝试的准确率方案，runtime变体不算额外方案。
+
+本地验证
+7项纯测试PASS：完整full+OOF正delta/nonnegative eq门槛、拒绝未审/错人口/错fold/错历史解释、二次raw与6dp SHA审阅、仅fuse AST变化且冻结公式逐位最终float32、study先聚合与image-wise不同、固定6dp新增ties/0与1端点无epsilon。
+静态语法和JSON模板加载通过。未执行真实数据、GPU、test、CSV、测速或打包。

@@ -1,0 +1,19 @@
+{
+  "schema": "round_q_train_prior_delivery_review_v1",
+  "approve_fixed_original7_train_prior_raw_validation": false,
+  "experiment_root": "results/gpt_20261101_q/train_prior_inverse",
+  "candidate_id": "q_train_prior_inverse",
+  "experiment_files_sha256": {
+    "summary.json": "REPLACE_WITH_ACTUAL_SHA256",
+    "FINISHED.json": "REPLACE_WITH_ACTUAL_SHA256",
+    "source_manifest.json": "REPLACE_WITH_ACTUAL_SHA256",
+    "input_manifest.json": "REPLACE_WITH_ACTUAL_SHA256",
+    "defined_training_weights.json": "REPLACE_WITH_ACTUAL_SHA256",
+    "official_valid.npz": "REPLACE_WITH_ACTUAL_SHA256",
+    "full_fusion_oof.npz": "REPLACE_WITH_ACTUAL_SHA256",
+    "legacy_source_audit.json": "REPLACE_WITH_ACTUAL_SHA256"
+  },
+  "source_input_training_weight_and_patient_audit_passed": false,
+  "acknowledge_defined_prior_not_exact_historical_loss_inverse": false,
+  "acknowledge_repeated_validation_no_online_guarantee": false
+}

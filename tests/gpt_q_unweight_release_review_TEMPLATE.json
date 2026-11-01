@@ -1,0 +1,11 @@
+{
+  "approve_one_exploratory_train_prior_csv": false,
+  "initial_review_sha256": "REPLACE_WITH_ACTUAL_SHA256",
+  "raw_validation_sha256": "REPLACE_WITH_ACTUAL_SHA256",
+  "config_sha256": "REPLACE_WITH_ACTUAL_SHA256",
+  "cache_reference_and_raw_member_reproduction_passed": false,
+  "packed_and_fixed_six_decimal_effects_reviewed": false,
+  "acknowledge_T4_unverified": false,
+  "acknowledge_defined_prior_not_exact_posterior_recovery": false,
+  "acknowledge_repeated_validation_no_online_gain_guarantee": false
+}

@@ -1,0 +1,1240 @@
+{
+  "status": "COMPLETE",
+  "reports": {
+    "w02_control_vs_original": {
+      "baseline_macro": 0.8212525319350197,
+      "candidate_macro": 0.8213710849823238,
+      "delta": 0.00011855304730397087,
+      "baseline_per_class": [
+        0.75124750499002,
+        0.8807457092128625,
+        0.8084924327504145,
+        0.7737320591953595,
+        0.8831404862085086,
+        0.790123763606541,
+        0.7983864693709253,
+        0.7306708686517425,
+        0.9130184923590601,
+        0.8829675330047633
+      ],
+      "candidate_per_class": [
+        0.7522455089820359,
+        0.8807457092128625,
+        0.8084924327504145,
+        0.7731464267122778,
+        0.8832515194015895,
+        0.7898379641135246,
+        0.7990010736124726,
+        0.7306708686517425,
+        0.9131597534352125,
+        0.8831595929511045
+      ],
+      "per_class_delta": [
+        0.0009980039920158834,
+        0.0,
+        0.0,
+        -0.0005856324830816328,
+        0.00011103319308092274,
+        -0.0002857994930164365,
+        0.0006146042415473563,
+        0.0,
+        0.00014126107615242134,
+        0.00019205994634119428
+      ],
+      "equal_patient_delta": 2.460312575024437e-05,
+      "bootstrap": {
+        "requested": 1000,
+        "valid": 1000,
+        "unit": "paired patient clusters",
+        "macro_ci95": [
+          -0.00015540707686962502,
+          0.0004067447479042715
+        ],
+        "per_class_ci95": [
+          [
+            -0.0006327036017401865,
+            0.003229605576156497
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.0020436599590921284,
+            0.0008157902422234457
+          ],
+          [
+            -0.0003221968216981258,
+            0.0007345119397980934
+          ],
+          [
+            -0.00101334473112909,
+            0.0001508480655381975
+          ],
+          [
+            -0.00019193467837384237,
+            0.0014132090737830531
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.0003964132179963942,
+            0.0006390701552519306
+          ],
+          [
+            -0.0001939628382163938,
+            0.0006573601369004172
+          ]
+        ]
+      },
+      "caveat": "Repeated official valid is exploratory; not independent online gain evidence"
+    },
+    "w02_prior_ls_vs_original": {
+      "baseline_macro": 0.8212525319350197,
+      "candidate_macro": 0.8219377570073061,
+      "delta": 0.000685225072286344,
+      "baseline_per_class": [
+        0.75124750499002,
+        0.8807457092128625,
+        0.8084924327504145,
+        0.7737320591953595,
+        0.8831404862085086,
+        0.790123763606541,
+        0.7983864693709253,
+        0.7306708686517425,
+        0.9130184923590601,
+        0.8829675330047633
+      ],
+      "candidate_per_class": [
+        0.7563872255489023,
+        0.8807457092128625,
+        0.8084924327504145,
+        0.7742340298951439,
+        0.883456054230949,
+        0.7903722849048164,
+        0.7980713874496258,
+        0.7306708686517425,
+        0.9137761654038784,
+        0.8831714120247255
+      ],
+      "per_class_delta": [
+        0.0051397205588822326,
+        0.0,
+        0.0,
+        0.0005019706997844153,
+        0.0003155680224403712,
+        0.0002485212982753504,
+        -0.000315081921299476,
+        0.0,
+        0.00075767304481833,
+        0.00020387901996221647
+      ],
+      "equal_patient_delta": -0.00012990253659658224,
+      "bootstrap": {
+        "requested": 1000,
+        "valid": 1000,
+        "unit": "paired patient clusters",
+        "macro_ci95": [
+          -0.0004314289141516803,
+          0.0017809253347979034
+        ],
+        "per_class_ci95": [
+          [
+            -0.003057621630459445,
+            0.015175077225570793
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.0035208992924370295,
+            0.004493622774021471
+          ],
+          [
+            -0.001078310840103247,
+            0.0018019107991241888
+          ],
+          [
+            -0.0015323800659615943,
+            0.0017971856056040235
+          ],
+          [
+            -0.0025375259856555586,
+            0.0015981918494491678
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.0005049663489324618,
+            0.0021686192916020998
+          ],
+          [
+            -0.0011396694024376265,
+            0.001351458439866604
+          ]
+        ]
+      },
+      "caveat": "Repeated official valid is exploratory; not independent online gain evidence"
+    },
+    "w02_prior_ls_vs_control": {
+      "baseline_macro": 0.8213710849823238,
+      "candidate_macro": 0.8219377570073061,
+      "delta": 0.0005666720249823731,
+      "baseline_per_class": [
+        0.7522455089820359,
+        0.8807457092128625,
+        0.8084924327504145,
+        0.7731464267122778,
+        0.8832515194015895,
+        0.7898379641135246,
+        0.7990010736124726,
+        0.7306708686517425,
+        0.9131597534352125,
+        0.8831595929511045
+      ],
+      "candidate_per_class": [
+        0.7563872255489023,
+        0.8807457092128625,
+        0.8084924327504145,
+        0.7742340298951439,
+        0.883456054230949,
+        0.7903722849048164,
+        0.7980713874496258,
+        0.7306708686517425,
+        0.9137761654038784,
+        0.8831714120247255
+      ],
+      "per_class_delta": [
+        0.004141716566866349,
+        0.0,
+        0.0,
+        0.0010876031828660482,
+        0.00020453482935944844,
+        0.0005343207912917869,
+        -0.0009296861628468323,
+        0.0,
+        0.0006164119686659086,
+        1.1819073621022191e-05
+      ],
+      "equal_patient_delta": -0.00015450566234682662,
+      "bootstrap": {
+        "requested": 1000,
+        "valid": 1000,
+        "unit": "paired patient clusters",
+        "macro_ci95": [
+          -0.0004543828190454002,
+          0.001628512727323862
+        ],
+        "per_class_ci95": [
+          [
+            -0.0034402351251959034,
+            0.013512229810882539
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.002942777613557976,
+            0.00524945476646803
+          ],
+          [
+            -0.0014452843238971058,
+            0.0017687376378664685
+          ],
+          [
+            -0.0009918949706931384,
+            0.001957254581204443
+          ],
+          [
+            -0.0034268767944452827,
+            0.0011052421887921824
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.0005906446338888622,
+            0.0018498490388742927
+          ],
+          [
+            -0.0013672165080615695,
+            0.0010773745113627435
+          ]
+        ]
+      },
+      "caveat": "Repeated official valid is exploratory; not independent online gain evidence"
+    },
+    "g04_control_vs_original": {
+      "baseline_macro": 0.8212525319350197,
+      "candidate_macro": 0.8194381672080709,
+      "delta": -0.0018143647269488138,
+      "baseline_per_class": [
+        0.75124750499002,
+        0.8807457092128625,
+        0.8084924327504145,
+        0.7737320591953595,
+        0.8831404862085086,
+        0.790123763606541,
+        0.7983864693709253,
+        0.7306708686517425,
+        0.9130184923590601,
+        0.8829675330047633
+      ],
+      "candidate_per_class": [
+        0.75124750499002,
+        0.8667061221805747,
+        0.804682068559816,
+        0.7737320591953595,
+        0.8828249181860682,
+        0.790123763606541,
+        0.7988960463053728,
+        0.7306708686517425,
+        0.9137954282778991,
+        0.8817028921273152
+      ],
+      "per_class_delta": [
+        0.0,
+        -0.014039587032287804,
+        -0.0038103641905984365,
+        0.0,
+        -0.0003155680224403712,
+        0.0,
+        0.0005095769344475309,
+        0.0,
+        0.0007769359188389835,
+        -0.0012646408774480422
+      ],
+      "equal_patient_delta": -0.0023887871952727345,
+      "bootstrap": {
+        "requested": 1000,
+        "valid": 1000,
+        "unit": "paired patient clusters",
+        "macro_ci95": [
+          -0.004120732100798194,
+          0.000964664419731232
+        ],
+        "per_class_ci95": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.03014298289447018,
+            0.007560966056083414
+          ],
+          [
+            -0.012237337123681608,
+            0.002677717270208484
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.0034068172028064504,
+            0.003066589826033683
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.003596728778551145,
+            0.003928706465804418
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.002322576381561095,
+            0.004104092496879598
+          ],
+          [
+            -0.004986263633205196,
+            0.0017634395776061041
+          ]
+        ]
+      },
+      "caveat": "Repeated official valid is exploratory; not independent online gain evidence"
+    },
+    "g04_lion_vs_original": {
+      "baseline_macro": 0.8212525319350197,
+      "candidate_macro": 0.8175532528592496,
+      "delta": -0.003699279075770068,
+      "baseline_per_class": [
+        0.75124750499002,
+        0.8807457092128625,
+        0.8084924327504145,
+        0.7737320591953595,
+        0.8831404862085086,
+        0.790123763606541,
+        0.7983864693709253,
+        0.7306708686517425,
+        0.9130184923590601,
+        0.8829675330047633
+      ],
+      "candidate_per_class": [
+        0.75124750499002,
+        0.8674787926612745,
+        0.7959382854698112,
+        0.7737320591953595,
+        0.8834911173445535,
+        0.790123763606541,
+        0.7938158365619505,
+        0.7306708686517425,
+        0.9104693720303069,
+        0.878564928080937
+      ],
+      "per_class_delta": [
+        0.0,
+        -0.01326691655158807,
+        -0.012554147280603334,
+        0.0,
+        0.0003506311360449432,
+        0.0,
+        -0.0045706328089747394,
+        0.0,
+        -0.002549120328753207,
+        -0.00440260492382627
+      ],
+      "equal_patient_delta": -0.0027767445417517743,
+      "bootstrap": {
+        "requested": 1000,
+        "valid": 1000,
+        "unit": "paired patient clusters",
+        "macro_ci95": [
+          -0.006715603809078068,
+          0.00024962147124106136
+        ],
+        "per_class_ci95": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.03570442389814304,
+            0.016063309618825895
+          ],
+          [
+            -0.02603524876150721,
+            0.003513523245942927
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.002938552055738708,
+            0.00412608314140492
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.008841129957853616,
+            0.00011497247575388569
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.007889025218753625,
+            0.0024683136846715328
+          ],
+          [
+            -0.010257213362161652,
+            0.0006049099401766258
+          ]
+        ]
+      },
+      "caveat": "Repeated official valid is exploratory; not independent online gain evidence"
+    },
+    "g04_lion_vs_control": {
+      "baseline_macro": 0.8194381672080709,
+      "candidate_macro": 0.8175532528592496,
+      "delta": -0.001884914348821254,
+      "baseline_per_class": [
+        0.75124750499002,
+        0.8667061221805747,
+        0.804682068559816,
+        0.7737320591953595,
+        0.8828249181860682,
+        0.790123763606541,
+        0.7988960463053728,
+        0.7306708686517425,
+        0.9137954282778991,
+        0.8817028921273152
+      ],
+      "candidate_per_class": [
+        0.75124750499002,
+        0.8674787926612745,
+        0.7959382854698112,
+        0.7737320591953595,
+        0.8834911173445535,
+        0.790123763606541,
+        0.7938158365619505,
+        0.7306708686517425,
+        0.9104693720303069,
+        0.878564928080937
+      ],
+      "per_class_delta": [
+        0.0,
+        0.0007726704806997331,
+        -0.008743783090004897,
+        0.0,
+        0.0006661991584853144,
+        0.0,
+        -0.00508020974342227,
+        0.0,
+        -0.0033260562475921907,
+        -0.0031379640463782277
+      ],
+      "equal_patient_delta": -0.00038795734647903977,
+      "bootstrap": {
+        "requested": 1000,
+        "valid": 1000,
+        "unit": "paired patient clusters",
+        "macro_ci95": [
+          -0.004467309409912426,
+          0.0009666864690128915
+        ],
+        "per_class_ci95": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.015581513593322605,
+            0.017804103051565028
+          ],
+          [
+            -0.020862056194014884,
+            0.006869908705099001
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.0020964691181431768,
+            0.0032504663090145492
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.010110482461427215,
+            0.0006339418949800583
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.008529385269096407,
+            0.001414075565253869
+          ],
+          [
+            -0.007159907838286533,
+            0.0010690254386695824
+          ]
+        ]
+      },
+      "caveat": "Repeated official valid is exploratory; not independent online gain evidence"
+    },
+    "joint_candidate_vs_original": {
+      "baseline_macro": 0.8212525319350197,
+      "candidate_macro": 0.8182360777795887,
+      "delta": -0.003016454155430981,
+      "baseline_per_class": [
+        0.75124750499002,
+        0.8807457092128625,
+        0.8084924327504145,
+        0.7737320591953595,
+        0.8831404862085086,
+        0.790123763606541,
+        0.7983864693709253,
+        0.7306708686517425,
+        0.9130184923590601,
+        0.8829675330047633
+      ],
+      "candidate_per_class": [
+        0.7563872255489023,
+        0.8674787926612745,
+        0.7959382854698112,
+        0.7742340298951439,
+        0.8837833099579243,
+        0.7903722849048164,
+        0.7931856727193514,
+        0.7306708686517425,
+        0.9113169384872224,
+        0.8789933694996988
+      ],
+      "per_class_delta": [
+        0.0051397205588822326,
+        -0.01326691655158807,
+        -0.012554147280603334,
+        0.0005019706997844153,
+        0.0006428237494157107,
+        0.0002485212982753504,
+        -0.0052007966515739135,
+        0.0,
+        -0.00170155387183768,
+        -0.003974163505064521
+      ],
+      "equal_patient_delta": -0.002626609850565842,
+      "bootstrap": {
+        "requested": 1000,
+        "valid": 1000,
+        "unit": "paired patient clusters",
+        "macro_ci95": [
+          -0.006312595585829177,
+          0.001314182166797893
+        ],
+        "per_class_ci95": [
+          [
+            -0.003057621630459445,
+            0.015175077225570793
+          ],
+          [
+            -0.03570442389814304,
+            0.016063309618825895
+          ],
+          [
+            -0.02603524876150721,
+            0.003513523245942927
+          ],
+          [
+            -0.0035208992924370295,
+            0.004493622774021471
+          ],
+          [
+            -0.002753146069683929,
+            0.004112369437530552
+          ],
+          [
+            -0.0015323800659615943,
+            0.0017971856056040235
+          ],
+          [
+            -0.009987926642709925,
+            -0.00013964433332685862
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.006430971084247383,
+            0.002654008611204609
+          ],
+          [
+            -0.009490863955080652,
+            0.0009388864962601575
+          ]
+        ]
+      },
+      "caveat": "Repeated official valid is exploratory; not independent online gain evidence"
+    },
+    "joint_control_vs_original": {
+      "baseline_macro": 0.8212525319350197,
+      "candidate_macro": 0.8194515309741466,
+      "delta": -0.001801000960873278,
+      "baseline_per_class": [
+        0.75124750499002,
+        0.8807457092128625,
+        0.8084924327504145,
+        0.7737320591953595,
+        0.8831404862085086,
+        0.790123763606541,
+        0.7983864693709253,
+        0.7306708686517425,
+        0.9130184923590601,
+        0.8829675330047633
+      ],
+      "candidate_per_class": [
+        0.7522455089820359,
+        0.8667061221805747,
+        0.804682068559816,
+        0.7731464267122778,
+        0.8825327255726975,
+        0.7898379641135246,
+        0.7988921564051097,
+        0.7306708686517425,
+        0.9138917426480031,
+        0.8819097259156826
+      ],
+      "per_class_delta": [
+        0.0009980039920158834,
+        -0.014039587032287804,
+        -0.0038103641905984365,
+        -0.0005856324830816328,
+        -0.0006077606358111387,
+        -0.0002857994930164365,
+        0.00050568703418441,
+        0.0,
+        0.0008732502889430283,
+        -0.0010578070890806535
+      ],
+      "equal_patient_delta": -0.0023726798625033907,
+      "bootstrap": {
+        "requested": 1000,
+        "valid": 1000,
+        "unit": "paired patient clusters",
+        "macro_ci95": [
+          -0.004179332823484993,
+          0.0009464477534719735
+        ],
+        "per_class_ci95": [
+          [
+            -0.0006327036017401865,
+            0.003229605576156497
+          ],
+          [
+            -0.03014298289447018,
+            0.007560966056083414
+          ],
+          [
+            -0.012237337123681608,
+            0.002677717270208484
+          ],
+          [
+            -0.0020436599590921284,
+            0.0008157902422234457
+          ],
+          [
+            -0.0036827011678074923,
+            0.0029783230745745125
+          ],
+          [
+            -0.00101334473112909,
+            0.0001508480655381975
+          ],
+          [
+            -0.00358758908147285,
+            0.004032461138418933
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.002319417331628043,
+            0.004120771657628138
+          ],
+          [
+            -0.004924161713303477,
+            0.002303232726718592
+          ]
+        ]
+      },
+      "caveat": "Repeated official valid is exploratory; not independent online gain evidence"
+    },
+    "joint_candidate_vs_control": {
+      "baseline_macro": 0.8194515309741466,
+      "candidate_macro": 0.8182360777795887,
+      "delta": -0.0012154531945577029,
+      "baseline_per_class": [
+        0.7522455089820359,
+        0.8667061221805747,
+        0.804682068559816,
+        0.7731464267122778,
+        0.8825327255726975,
+        0.7898379641135246,
+        0.7988921564051097,
+        0.7306708686517425,
+        0.9138917426480031,
+        0.8819097259156826
+      ],
+      "candidate_per_class": [
+        0.7563872255489023,
+        0.8674787926612745,
+        0.7959382854698112,
+        0.7742340298951439,
+        0.8837833099579243,
+        0.7903722849048164,
+        0.7931856727193514,
+        0.7306708686517425,
+        0.9113169384872224,
+        0.8789933694996988
+      ],
+      "per_class_delta": [
+        0.004141716566866349,
+        0.0007726704806997331,
+        -0.008743783090004897,
+        0.0010876031828660482,
+        0.0012505843852268494,
+        0.0005343207912917869,
+        -0.005706483685758323,
+        0.0,
+        -0.002574804160780708,
+        -0.0029163564159838673
+      ],
+      "equal_patient_delta": -0.00025392998806245126,
+      "bootstrap": {
+        "requested": 1000,
+        "valid": 1000,
+        "unit": "paired patient clusters",
+        "macro_ci95": [
+          -0.004150350317424057,
+          0.0019048144886911703
+        ],
+        "per_class_ci95": [
+          [
+            -0.0034402351251959034,
+            0.013512229810882539
+          ],
+          [
+            -0.015581513593322605,
+            0.017804103051565028
+          ],
+          [
+            -0.020862056194014884,
+            0.006869908705099001
+          ],
+          [
+            -0.002942777613557976,
+            0.00524945476646803
+          ],
+          [
+            -0.001742159387701503,
+            0.004365907616965084
+          ],
+          [
+            -0.0009918949706931384,
+            0.001957254581204443
+          ],
+          [
+            -0.01094480041488,
+            0.0001869577752429294
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.007155786957368984,
+            0.0016021774248531646
+          ],
+          [
+            -0.007090661686695946,
+            0.0016009001280689501
+          ]
+        ]
+      },
+      "caveat": "Repeated official valid is exploratory; not independent online gain evidence"
+    }
+  },
+  "evidence_grades": {
+    "w02_prior_ls": "WEAK_OR_NEGATIVE_EXPLORATORY",
+    "g04_lion": "WEAK_OR_NEGATIVE_EXPLORATORY",
+    "joint_candidate": "WEAK_OR_NEGATIVE_EXPLORATORY"
+  },
+  "training": {
+    "w02_control": {
+      "member": "w02_convnextbase_full_e10_grouped_hflip_s7",
+      "short": "w02",
+      "variant": "control",
+      "checkpoint": "results/gpt_20261101_q/full_screen/w02_control/epoch_06.pth",
+      "checkpoint_sha256": "d61e3d491413c00d40baafd5768be1e115fecdd7486de67982ac006b93fc695f",
+      "prediction_sha256": "677a909db6bf1eda844f41d32ec97969f2fa3da994c06d9c239249ad0ea0b1a4",
+      "config_sha256": "1b1e4a50440f37cd5815077f17939f9858416c72c2f97ae0254abdbffec08b90",
+      "initial_sha256": "ef300b125ffb0ec76428a43b7757d1a5a04fa75e4c11c5bf4188b6c5c1ed29a8",
+      "order_sha256": "d351339c396d6a310f134093d80741fa5e50333e0033af106fbee5fab9859ed3",
+      "protocol": {
+        "train_images": 30344,
+        "train_studies": 18513,
+        "valid_images": 1422,
+        "valid_studies": 859,
+        "official_valid_patient_overlap": 0,
+        "patient_overlap": 0,
+        "schedule_epochs": 10,
+        "fixed_stop_epoch": 6,
+        "source_sha256": "62df035432d29ceaf32088f69525eb66abfe382d9c4651f15c105469f41aca29",
+        "initialization": "original ImageNet",
+        "seed": 7,
+        "q_member": "w02",
+        "q_variant": "control",
+        "q_deadline": "2026-11-01T19:35:00+08:00",
+        "grouped_batch": true,
+        "job": "125623"
+      },
+      "optimizer_audit": {
+        "attempted_batches": 5777,
+        "successful_optimizer_calls": 5773,
+        "amp_skipped_calls": 4,
+        "amp_skips": 4,
+        "zero_lr_calls": 0,
+        "nonzero_lr_calls": 5773,
+        "successful_lr_sum_by_group": [
+          0.4218645162603375,
+          4.21864516260337
+        ],
+        "peak_cuda_bytes": 9791629824,
+        "audit_method": "Optimizer.register_step_post_hook; counts real GradScaler calls"
+      },
+      "loss_audit": {
+        "q_member": "w02",
+        "q_variant": "control",
+        "epsilon": 0.0,
+        "prior_source": "training image hard-label counts only",
+        "train_images": 30344,
+        "prior": [
+          0.029462167993187904,
+          0.040798839181661606,
+          0.04168863594532013,
+          0.0755668357014656,
+          0.10611653327941895,
+          0.18422093987464905,
+          0.18616530299186707,
+          0.22090034186840057,
+          0.2187252789735794,
+          0.4168534278869629
+        ],
+        "hard_labels_sha256": "d379764133c3d178804357a8648327da12213d67eb08dc93c75d6948035fa7fb",
+        "prior_sha256": "18b4a67a00f813fd77a2058cb415d341f7d7c997c10da243a3e9e1dd94e60217",
+        "pos_weight_source": "original compute_pos_weight on unchanged hard training labels",
+        "pos_weight": [
+          20.0,
+          20.0,
+          20.0,
+          12.233318328857422,
+          8.423602104187012,
+          4.428264617919922,
+          4.371570110321045,
+          3.526928186416626,
+          3.5719451904296875,
+          1.3989248275756836
+        ],
+        "control_returns_original_criterion": true,
+        "additional_forward": false,
+        "additional_rng": false
+      },
+      "minutes": 10.637376336256663,
+      "job": "125623"
+    },
+    "w02_prior_ls": {
+      "member": "w02_convnextbase_full_e10_grouped_hflip_s7",
+      "short": "w02",
+      "variant": "prior_ls",
+      "checkpoint": "results/gpt_20261101_q/full_screen/w02_prior_ls/epoch_06.pth",
+      "checkpoint_sha256": "3d2b283b63aa1ef1e446ae391cb512411ab258a8a2e9eaeb4c486631672d6024",
+      "prediction_sha256": "ff6edc1d8108399e2f341bcfee5176ac27362a37b82fd41693e84a5850498735",
+      "config_sha256": "fd230e3d3a048b00938e4eb71bf8e20bd677c33a9b5c586364445c538385308e",
+      "initial_sha256": "ef300b125ffb0ec76428a43b7757d1a5a04fa75e4c11c5bf4188b6c5c1ed29a8",
+      "order_sha256": "d351339c396d6a310f134093d80741fa5e50333e0033af106fbee5fab9859ed3",
+      "protocol": {
+        "train_images": 30344,
+        "train_studies": 18513,
+        "valid_images": 1422,
+        "valid_studies": 859,
+        "official_valid_patient_overlap": 0,
+        "patient_overlap": 0,
+        "schedule_epochs": 10,
+        "fixed_stop_epoch": 6,
+        "source_sha256": "62df035432d29ceaf32088f69525eb66abfe382d9c4651f15c105469f41aca29",
+        "initialization": "original ImageNet",
+        "seed": 7,
+        "q_member": "w02",
+        "q_variant": "prior_ls",
+        "q_deadline": "2026-11-01T19:35:00+08:00",
+        "grouped_batch": true,
+        "job": "125623"
+      },
+      "optimizer_audit": {
+        "attempted_batches": 5777,
+        "successful_optimizer_calls": 5773,
+        "amp_skipped_calls": 4,
+        "amp_skips": 4,
+        "zero_lr_calls": 0,
+        "nonzero_lr_calls": 5773,
+        "successful_lr_sum_by_group": [
+          0.4218095660875616,
+          4.218095660875612
+        ],
+        "peak_cuda_bytes": 9791630336,
+        "audit_method": "Optimizer.register_step_post_hook; counts real GradScaler calls"
+      },
+      "loss_audit": {
+        "q_member": "w02",
+        "q_variant": "prior_ls",
+        "epsilon": 0.05,
+        "prior_source": "training image hard-label counts only",
+        "train_images": 30344,
+        "prior": [
+          0.029462167993187904,
+          0.040798839181661606,
+          0.04168863594532013,
+          0.0755668357014656,
+          0.10611653327941895,
+          0.18422093987464905,
+          0.18616530299186707,
+          0.22090034186840057,
+          0.2187252789735794,
+          0.4168534278869629
+        ],
+        "hard_labels_sha256": "d379764133c3d178804357a8648327da12213d67eb08dc93c75d6948035fa7fb",
+        "prior_sha256": "18b4a67a00f813fd77a2058cb415d341f7d7c997c10da243a3e9e1dd94e60217",
+        "pos_weight_source": "original compute_pos_weight on unchanged hard training labels",
+        "pos_weight": [
+          20.0,
+          20.0,
+          20.0,
+          12.233318328857422,
+          8.423602104187012,
+          4.428264617919922,
+          4.371570110321045,
+          3.526928186416626,
+          3.5719451904296875,
+          1.3989248275756836
+        ],
+        "control_returns_original_criterion": false,
+        "additional_forward": false,
+        "additional_rng": false,
+        "first_native_bce": 0.8631317019462585,
+        "first_training_loss": 0.8769197463989258,
+        "first_target_min": 0.0014731084229424596,
+        "first_target_max": 0.9708426594734192
+      },
+      "minutes": 10.643141877651214,
+      "job": "125623"
+    },
+    "g04_control": {
+      "member": "g04_densenet201_320_e10_s42_full",
+      "short": "g04",
+      "variant": "control",
+      "checkpoint": "results/gpt_20261101_q/full_screen/g04_control/epoch_04.pth",
+      "checkpoint_sha256": "54cd4361bcf8ed4fa31a3bbd3be6446f704657d61c1a95522180c3f35da85696",
+      "prediction_sha256": "12d4f3423d5f00a4106cc111608e15e1900569fdeb45aa735459d8b579a6d781",
+      "config_sha256": "e14a21a44adc3d8fe5c06d3083174462a2f487c0bb2f129ecf9a543d64198948",
+      "initial_sha256": "884a01b632d3a3b68ef4e9067df15df902c2693a6daa913b16bc8c22e95facb1",
+      "order_sha256": "038135225f430bdf819e9b63cbe70fb10848b4a4b7847773e4b3962e1224c94e",
+      "protocol": {
+        "train_images": 30344,
+        "train_studies": 18513,
+        "valid_images": 1422,
+        "valid_studies": 859,
+        "official_valid_patient_overlap": 0,
+        "patient_overlap": 0,
+        "schedule_epochs": 10,
+        "fixed_stop_epoch": 4,
+        "source_sha256": "62df035432d29ceaf32088f69525eb66abfe382d9c4651f15c105469f41aca29",
+        "initialization": "original ImageNet",
+        "seed": 42,
+        "q_member": "g04",
+        "q_variant": "control",
+        "q_deadline": "2026-11-01T19:35:00+08:00",
+        "grouped_batch": false,
+        "job": "125623"
+      },
+      "optimizer_audit": {
+        "attempted_batches": 3792,
+        "successful_optimizer_calls": 3790,
+        "amp_skipped_calls": 2,
+        "amp_skips": 2,
+        "zero_lr_calls": 0,
+        "nonzero_lr_calls": 3790,
+        "successful_lr_sum_by_group": [
+          0.3071414459367311,
+          3.071414459367317
+        ],
+        "peak_cuda_bytes": 7059216896,
+        "audit_method": "Optimizer.register_step_post_hook; counts real GradScaler calls"
+      },
+      "loss_audit": {
+        "q_member": "g04",
+        "q_variant": "control",
+        "epsilon": 0.0,
+        "prior_source": "training image hard-label counts only",
+        "train_images": 30344,
+        "prior": [
+          0.029462167993187904,
+          0.040798839181661606,
+          0.04168863594532013,
+          0.0755668357014656,
+          0.10611653327941895,
+          0.18422093987464905,
+          0.18616530299186707,
+          0.22090034186840057,
+          0.2187252789735794,
+          0.4168534278869629
+        ],
+        "hard_labels_sha256": "d379764133c3d178804357a8648327da12213d67eb08dc93c75d6948035fa7fb",
+        "prior_sha256": "18b4a67a00f813fd77a2058cb415d341f7d7c997c10da243a3e9e1dd94e60217",
+        "pos_weight_source": "original compute_pos_weight on unchanged hard training labels",
+        "pos_weight": [
+          20.0,
+          20.0,
+          20.0,
+          12.233318328857422,
+          8.423602104187012,
+          4.428264617919922,
+          4.371570110321045,
+          3.526928186416626,
+          3.5719451904296875,
+          1.3989248275756836
+        ],
+        "control_returns_original_criterion": true,
+        "additional_forward": false,
+        "additional_rng": false
+      },
+      "minutes": 7.32929368019104,
+      "job": "125623"
+    },
+    "g04_lion": {
+      "member": "g04_densenet201_320_e10_s42_full",
+      "short": "g04",
+      "variant": "lion",
+      "checkpoint": "results/gpt_20261101_q/full_screen/g04_lion/epoch_04.pth",
+      "checkpoint_sha256": "e66462492e5a0e548d5dfdf2132c99d30704533f12bc8e8ae3473acc7707783e",
+      "prediction_sha256": "930d6679a8377685d73e34c65a05bc7f5c8aee83dc22dc0b94172841f1465f61",
+      "config_sha256": "ce0e2a4d3e3eeff112fbe2a6d1b7541de10fe366e4a26920a3ce23c11c4c13a0",
+      "initial_sha256": "884a01b632d3a3b68ef4e9067df15df902c2693a6daa913b16bc8c22e95facb1",
+      "order_sha256": "038135225f430bdf819e9b63cbe70fb10848b4a4b7847773e4b3962e1224c94e",
+      "protocol": {
+        "train_images": 30344,
+        "train_studies": 18513,
+        "valid_images": 1422,
+        "valid_studies": 859,
+        "official_valid_patient_overlap": 0,
+        "patient_overlap": 0,
+        "schedule_epochs": 10,
+        "fixed_stop_epoch": 4,
+        "source_sha256": "62df035432d29ceaf32088f69525eb66abfe382d9c4651f15c105469f41aca29",
+        "initialization": "original ImageNet",
+        "seed": 42,
+        "q_member": "g04",
+        "q_variant": "lion",
+        "q_deadline": "2026-11-01T19:35:00+08:00",
+        "grouped_batch": false,
+        "job": "125623"
+      },
+      "optimizer_audit": {
+        "attempted_batches": 3792,
+        "successful_optimizer_calls": 3788,
+        "amp_skipped_calls": 4,
+        "amp_skips": 4,
+        "zero_lr_calls": 0,
+        "nonzero_lr_calls": 3788,
+        "successful_lr_sum_by_group": [
+          0.1022966660661359,
+          1.0229666606613577
+        ],
+        "peak_cuda_bytes": 6986852352,
+        "audit_method": "Optimizer.register_step_post_hook; counts real GradScaler calls"
+      },
+      "loss_audit": {
+        "q_member": "g04",
+        "q_variant": "lion",
+        "epsilon": 0.0,
+        "prior_source": "training image hard-label counts only",
+        "train_images": 30344,
+        "prior": [
+          0.029462167993187904,
+          0.040798839181661606,
+          0.04168863594532013,
+          0.0755668357014656,
+          0.10611653327941895,
+          0.18422093987464905,
+          0.18616530299186707,
+          0.22090034186840057,
+          0.2187252789735794,
+          0.4168534278869629
+        ],
+        "hard_labels_sha256": "d379764133c3d178804357a8648327da12213d67eb08dc93c75d6948035fa7fb",
+        "prior_sha256": "18b4a67a00f813fd77a2058cb415d341f7d7c997c10da243a3e9e1dd94e60217",
+        "pos_weight_source": "original compute_pos_weight on unchanged hard training labels",
+        "pos_weight": [
+          20.0,
+          20.0,
+          20.0,
+          12.233318328857422,
+          8.423602104187012,
+          4.428264617919922,
+          4.371570110321045,
+          3.526928186416626,
+          3.5719451904296875,
+          1.3989248275756836
+        ],
+        "control_returns_original_criterion": true,
+        "additional_forward": false,
+        "additional_rng": false
+      },
+      "minutes": 8.753870475292207,
+      "job": "125623"
+    }
+  },
+  "baseline_sources": [
+    {
+      "member": "g04_densenet201_320_e10_s42_full",
+      "checkpoint": "submit/model/g04_densenet201_320_e10_s42_full.pth",
+      "sha256": "30ec181aefd2b558540557fd08c1e971e7be18cfb3e5dd320f120a59b3ee48df"
+    },
+    {
+      "member": "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+      "checkpoint": "submit/model/i05_efficientnetv2s_full_e6_grouped_hflip_s7.pth",
+      "sha256": "75e522aac3a8a7652201744a4f4d78d78441897b1830510302368ffbefdb7720"
+    },
+    {
+      "member": "k01_convnext_t_320_e25_s7_full",
+      "checkpoint": "submit/model/k01_convnext_t_320_e25_s7_full.pth",
+      "sha256": "31c94bae6887d06f15267ede402eb4e1868ae237027cf50a7855d2aec24a2040"
+    },
+    {
+      "member": "k04_convnext_s_320_e25_s42_full",
+      "checkpoint": "submit/model/k04_convnext_s_320_e25_s42_full.pth",
+      "sha256": "c73e626ffc5605841fac35ee4b4967baa1068ef3e06e8c7c42258886b5cfc08f"
+    },
+    {
+      "member": "m02_convnext_t_ssl_320_e10_s42_full",
+      "checkpoint": "submit/model/m02_convnext_t_ssl_320_e10_s42_full.pth",
+      "sha256": "c687f80b0feab25f0566e12c9810a5bbd53c34df97bc12811a5fa868f1d71044"
+    },
+    {
+      "member": "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "checkpoint": "submit/model/t02_efficientnetv2s_full_e8_grouped_hflip_s7.pth",
+      "sha256": "320a264c1b86d6045aa6dcf24d77fb5f88e8c60a98baf88e30dffed57dd94597"
+    },
+    {
+      "member": "w02_convnextbase_full_e10_grouped_hflip_s7",
+      "checkpoint": "submit/model/w02_convnextbase_full_e10_grouped_hflip_s7.pth",
+      "sha256": "4c5c90f8a8766258d89c5aa07bfdfbe522c38f42f98c08301c20d858733d84b8"
+    }
+  ],
+  "original_N2_reproduction_exact": true,
+  "source_manifest_sha256": "01d28888284b9f28f69293320371d8724eb4440685fedad8d6ee9a173ba8b2e4",
+  "initialization_and_order_matched": true,
+  "common_norm": {
+    "mean": 0.492905,
+    "std": 0.293502
+  },
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "job": "125623",
+  "no_test_access": true,
+  "no_csv": true,
+  "requires_separate_deployment_validation": true,
+  "caveat": "Predeclared full-data exploratory screen; repeated official valid, no online claim. Controls and candidate mechanisms have not yet been independently confirmed in patient OOF."
+}

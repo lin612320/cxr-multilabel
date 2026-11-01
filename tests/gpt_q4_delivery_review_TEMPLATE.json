@@ -1,0 +1,28 @@
+{
+  "schema": "round_q4_single_delivery_review_v1",
+  "approve_fixed_q4_raw_validation": false,
+  "candidate_id": "q_w02_head_dropout",
+  "artifacts_sha256": {
+    "summary.json": "REPLACE_WITH_ACTUAL_SHA256",
+    "FINISHED.json": "REPLACE_WITH_ACTUAL_SHA256",
+    "source_manifest.json": "REPLACE_WITH_ACTUAL_SHA256",
+    "control_reference.json": "REPLACE_WITH_ACTUAL_SHA256",
+    "full_fusion_valid.npz": "REPLACE_WITH_ACTUAL_SHA256",
+    "train/complete.json": "REPLACE_WITH_ACTUAL_SHA256",
+    "smoke.json": "REPLACE_WITH_ACTUAL_SHA256"
+  },
+  "control_predictions_sha256": "SHA256_OF_full_screen/full_fusion_valid.npz",
+  "source_control_initial_order_patient_mask_audit_passed": false,
+  "acknowledge_full_validation_only_and_no_online_guarantee": false,
+  "weak_exploration_review": null,
+  "reuse_raw_cache": {
+    "root": "results/gpt_20261101_q/deploy_v1",
+    "prepared_sha256": "REPLACE_WITH_ACTUAL_SHA256",
+    "validation_sha256": "SHA256_OF_evaluation/VALIDATION_COMPLETE.json",
+    "identity_npz": "q_a/raw_valid.npz",
+    "identity_npz_sha256": "REPLACE_WITH_ACTUAL_SHA256",
+    "member_predictions_sha256": {
+      "REPLACE_WITH_CHECKPOINT_DIGEST_FILENAME_STEM": "REPLACE_WITH_NPZ_FILE_SHA256"
+    }
+  }
+}

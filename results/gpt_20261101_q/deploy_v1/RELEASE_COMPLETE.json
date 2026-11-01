@@ -1,0 +1,26 @@
+{
+  "deliveries": [
+    {
+      "candidate": "q_prior_ls",
+      "archive": "results/gpt_20261101_q/deploy_v1/DEPLOY_q_prior_ls.zip",
+      "bytes": 386750748,
+      "unpacked_bytes": 421182037,
+      "sha256": "c8ebae587c6176d5ad44529270d9821ef398b2e3d766e2cd61740448836ccc9d",
+      "csv_sha256": "70148f50b9094fe9d7f99d219995028fa3d0286ff1dcdfb065703ba83e37390d",
+      "manifest_sha256": "6b6b5415369f90c25be87825bb426135af7faac1e038a5b4087f04c7c99efdc9"
+    },
+    {
+      "candidate": "q_control_backup",
+      "archive": "results/gpt_20261101_q/deploy_v1/DEPLOY_q_control_backup.zip",
+      "bytes": 386749425,
+      "unpacked_bytes": 421182120,
+      "sha256": "d43b08c3d631a7728d7a50336417d4346a78a9b3b02ba58e8d9798f409fa2438",
+      "csv_sha256": "fb74c4f086137cd40977078712a6e58c0aebb856f26b7ea4a8321c6ee88065c8",
+      "manifest_sha256": "f7a3ef7378d17722b4f2cf7bf3ed8d74ca6fae15300b0d55f6575062900a253c"
+    }
+  ],
+  "job": "125689",
+  "completed": "2026-11-01T17:25:55.676799+08:00",
+  "online_submission_performed": false,
+  "recommend": false
+}

@@ -1,0 +1,150 @@
+{
+  "candidate_id": "q_prior_ls",
+  "form": "q_prior_ls",
+  "batch_size": 1,
+  "fusion": "probability",
+  "norm": {
+    "mean": 0.492905,
+    "std": 0.293502
+  },
+  "members": [
+    {
+      "id": "g04_densenet201_320_e10_s42_full",
+      "file": "g04_densenet201_320_e10_s42_full.pth",
+      "kind": "standard",
+      "sha256": "aa3e82651be2439b6e7102697bea6b7a7de3521c55da4e953f2c917a20c66873"
+    },
+    {
+      "id": "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+      "file": "i05_efficientnetv2s_full_e6_grouped_hflip_s7.pth",
+      "kind": "standard",
+      "sha256": "c7dd5f0db37a094bb55aa5edb852176d625d649e3cd9fbf8746baee1fa5735a8"
+    },
+    {
+      "id": "k01_convnext_t_320_e25_s7_full",
+      "file": "k01_convnext_t_320_e25_s7_full.pth",
+      "kind": "standard",
+      "sha256": "7de7d71f90d9fd4c569c552f15c316b03e17a8809500b12dbb5eb2c23fe99ffb"
+    },
+    {
+      "id": "k04_convnext_s_320_e25_s42_full",
+      "file": "k04_convnext_s_320_e25_s42_full.pth",
+      "kind": "standard",
+      "sha256": "c2f753a7ac3a71a91510f669c05168ec9862abf3509fbe98c4b4efaea770335d"
+    },
+    {
+      "id": "m02_convnext_t_ssl_320_e10_s42_full",
+      "file": "m02_convnext_t_ssl_320_e10_s42_full.pth",
+      "kind": "standard",
+      "sha256": "b531b0124b4d9ec7fbdd04597d5925a1355cc06787d05e7ed97d4786b2f80673"
+    },
+    {
+      "id": "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "file": "t02_efficientnetv2s_full_e8_grouped_hflip_s7.pth",
+      "kind": "standard",
+      "sha256": "d4d8ac685a15c14b0d67e5fa5a720e4949e49f35d177195a98d79d0a392380bf"
+    },
+    {
+      "id": "w02_convnextbase_full_e10_grouped_hflip_s7",
+      "file": "w02_convnextbase_full_e10_grouped_hflip_s7.pth",
+      "kind": "standard",
+      "sha256": "f4b7f44917eecbbc27c5936e48b6a61efda104c288ebb0f3d6853d484ba417ae"
+    }
+  ],
+  "weights": [
+    [
+      0.0,
+      0.0,
+      0.3333333333333333,
+      0.0,
+      0.0,
+      0.3333333333333333,
+      0.3333333333333333
+    ],
+    [
+      0.5,
+      0.5,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.3333333333333333,
+      0.0,
+      0.3333333333333333,
+      0.3333333333333333,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.3333333333333333,
+      0.0,
+      0.3333333333333333,
+      0.3333333333333333
+    ],
+    [
+      0.25,
+      0.0,
+      0.25,
+      0.0,
+      0.25,
+      0.0,
+      0.25
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    [
+      0.3333333333333333,
+      0.0,
+      0.0,
+      0.0,
+      0.3333333333333333,
+      0.0,
+      0.3333333333333333
+    ],
+    [
+      0.0,
+      0.25,
+      0.0,
+      0.25,
+      0.25,
+      0.25,
+      0.0
+    ],
+    [
+      0.5,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.5
+    ],
+    [
+      0.3333333333333333,
+      0.0,
+      0.3333333333333333,
+      0.0,
+      0.0,
+      0.0,
+      0.3333333333333333
+    ]
+  ],
+  "frozen_before_test": true,
+  "original_table_sha256": "7b8d66cb6bb9e477ae45a2d26d71f2f48e7b77d27bda5cb084789e7b1e8ff58a",
+  "rationale": "Fixed TRAIN-prior label smoothing .05; full seven +0.000685225 vs original and +0.000566672 vs matched control; patient-equal deltas negative and CIs cross zero. OOF not admitted. Raw/quantized/CSV validation pending.",
+  "evidence_status": "EXPLORATORY_NOT_PROVEN_ONLINE"
+}

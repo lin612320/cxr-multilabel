@@ -1,0 +1,45 @@
+Q4 独立单候选原图交付准备（未执行、未批准）
+
+新增：tests/gpt_q4_delivery.py、gpt_q4_delivery_policy.py、test_gpt_q4_delivery.py、两份review模板。
+冻结 Q、Q4训练和 phase2 均未修改；只有此新增交付路径支持新的 head_dropout_full 单 record schema。
+本包只替换原7中的w02为固定p=.2训练所得新权重，原ops逐类表、概率融合、norm、架构和原runtime五文件完全保持。
+无反先验变换、无推理dropout/hook、无新增推理参数；不重跑LS；FP16量化诊断在候选目录外，不计入7个部署模型。
+
+初次门槛与出处
+绑定head_dropout_full的summary/FINISHED/source_manifest/control_reference/full_fusion_valid/train complete/smoke全部实际SHA。
+source中所有文件重hash；Q4机制2c812f...和训练4a173f...强绑定，原control fullsummary固定20925edfcb0ea524b3789f17c3b35456c0a4d8da92214d9411a66f99aa50ca9b。
+summary.training是单record；与train/complete完全相等，原control record、checkpoint及heldout SHA核对；Q4 checkpoint重新hash。
+Q4 config必须原Qw02control精确添加q4_recipe/dropout/private_seed并把deadline设18:15，不能混LS或Lion。
+初始/order与control相等、loss_audit全等、30344患者零交集、epoch6/原10schedule、5777真实attempt/成功+skip、5777私有mask、hook已卸、setup global RNG不变均需通过。
+默认full对原和对匹配control同时delta>0且equal_patient_delta>=0才准入prepare-valid；不强求.001或CI下界。
+在Q4结果出现前按root明确授权冻结弱探索例外：仅两个macro delta仍严格>0、但equal_patient_delta负时，初次review须显式包含weak_exploration_review对象。其approve_macro_positive_weak_raw_exploration、acknowledge_negative_equal_patient_or_crossing_CI、no_oof_authorized、do_not_label_as_positive_or_strong均为true，且full_reports_disclosed_verbatim逐项完整等于summary.reports，包含实际eq与患者CI。不允许任一macro delta<=0。原始summary和OOF门槛不修改；该路径标为WEAK_FULL_EXPLORATORY_NO_OOF，不写成正面或强证据，不授权OOF。实际raw/6dp审阅仍必须单独完成才能release。
+缓存原FP32 N2/fullcontrol baseline、candidate融合及完整score报告重现head_dropout_full NPZ/summary。
+
+可复用已完成phase2原图缓存（建议使用，以免重跑12模型）
+review.reuse_raw_cache.root指实际deploy目录，提供PREPARED/evaluation VALIDATION_COMPLETE及一个raw_valid.npz身份文件SHA。
+member_predictions_sha256可直接由evaluation/member_predictions/*.npz生成：键是文件stem（模型SHA），值是该NPZ实际SHA；不只填一个占位键。
+核对PREPARED和VALIDATION间SHA、frozen_plan、helper源码SHA、原raw reference/tableSHA、fullsummary绑定，以及study_ids/groups/y等M原参考及Q4 full NPZ。
+从frozen_plan自动定位w02_control候选（不强制q_b），确认export provenance source checkpoint=原control；其int8和FP16诊断两个缓存也按对应模型SHA核验。
+全部原7未量化及packed预测逐位等M original_*/quant_*，不是仅检查均值。新Q4 int8和FP16始终实际raw预测，不从旧候选冒用。
+若reuse_raw_cache为null，显式从原图补算原/控制；若提供的缓存缺失/不匹配则失败，不静默fallback重算。
+
+阶段1（真实review后独立Slurm；尚未执行）
+python -u tests/gpt_q4_delivery.py --phase prepare-valid --review results/gpt_20261101_q/Q4_DELIVERY_REVIEW.json --output results/gpt_20261101_q/q4_deploy_v1
+原图1422/859/228、IDS检查、新w02 rowwise int8存储和独立FP16，原7/packed7 Mref逐元素核对。
+报告实际完整7融合对原raw、匹配packed原方案、匹配w02control；FP16对FP16控制；neww02 int8-vs-FP16；cacheFP32→rawFP16差异。
+追加固定6dp实际格式化后候选对同6dp原raw、同6dp packed原方案、同6dp control的Macro/eq/患者CI；候选/原/control舍入损失和逐类新增ties。
+不扫描精度、温度或系数。阶段1不访问test、不产提交CSV。
+
+阶段2（root审真实raw和6dp后，独立绑定二次review；允许如实weak探索）
+python -u tests/gpt_q4_delivery.py --phase release --review results/gpt_20261101_q/Q4_DELIVERY_REVIEW.json --release-review results/gpt_20261101_q/Q4_RELEASE_REVIEW.json --output results/gpt_20261101_q/q4_deploy_v1
+只对本新候选完整2218test图→1414study→14140行，随后包内predict.py从原图独立重算并逐字节等CSV，结构/顺序/6位/CRLF/SHA齐验。
+每套真实7模型+code/licenses+JSON保守总解包<=500000000字节，额外FP16诊断不进入归档。
+原runtime100×3测速用valid固定路径前5warm/后100，含原图到写文件，记录输入SHA；不是比赛官方测速样本，5090不证明T4<=100ms。
+输出单候选DEPLOY_q_w02_head_dropout.zip/manifest/SHA/README/RELEASE_COMPLETE。队长提交，不访问比赛或发消息。
+用户最终只选两种准确率方案；若Q4值得选可替换control备选，不必重训或重算LS。
+
+时间/限制
+GPU截止19:25，留10分钟打包到19:35；阶段1初始至少10分钟，cache明确可用时后续保留4分钟，否则8分钟；release保留15分钟。
+失败留证、不覆盖、不自动重试；release拒绝输出目录已有任何Q4_DELIVERY_FAILURE_*标记，先诊断并使用新目录。所有GPU/数据计算只Slurm，GPU1 CPU4 mem16G；此处仅静态/纯policy测试。
+暂未加入CUDAgraph；原7probe或LS graph通过不能继承到Q4新权重，未来graph派生必须另外做逐位/CSV/真实时间验证。
+目前7项纯policy测试PASS，含弱路径正macro/完整披露/noOOF及负macro拒绝测试，静态编译/JSON通过；无实际审批、GPU、数据预测、CSV或打包。

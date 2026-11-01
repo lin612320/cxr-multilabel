@@ -1,0 +1,11 @@
+{
+  "approve_one_exploratory_q4_csv": false,
+  "initial_review_sha256": "REPLACE_WITH_ACTUAL_SHA256",
+  "raw_validation_sha256": "REPLACE_WITH_ACTUAL_SHA256",
+  "config_sha256": "REPLACE_WITH_ACTUAL_SHA256",
+  "source_and_actual_new_raw_predictions_audited": false,
+  "cache_ids_hashes_and_original_reference_exact": false,
+  "packed_and_fixed_six_decimal_effects_reviewed": false,
+  "acknowledge_T4_unverified": false,
+  "acknowledge_repeated_validation_no_online_guarantee": false
+}

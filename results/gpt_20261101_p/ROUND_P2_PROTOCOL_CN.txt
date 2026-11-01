@@ -1,0 +1,14 @@
+Round P2 固定梯度中心化预注册，2026-11-01 13:45 CST
+截止16:00；计算guard15:35，15:45仅停止本轮自有剩余作业。单GPU1CPU4mem16G。
+
+P1完整三折七成员融合+0.000293899201508907，负一折、患者CI跨零、低于.001，HOLD；不扫描alpha/p/layer。P1恒等控制与H完整融合逐元素相同。
+历史审计：tracked git grep gradient.?central|梯度中心|gradient.?standardiz，在tests/experiments/results/src零匹配；随机擦除117行已有实验，未选。标签平滑仅一条禁止配置，不因缺少标签噪声证据而优先；RSC需额外梯度/前向，剩余时间优先低开销GC。此次选择不是已证实最优，只是现有约束下的固定机制假设。
+依据：Yong等ECCV2020 https://www.ecva.net/papers/eccv_2020/papers_ECCV/papers/123460613.pdf 及作者 https://github.com/Yonghongwei/Gradient-Centralization 。论文有预训练微调和AdamW实验，未给本胸片数据/ConvNeXt收益保证。
+
+唯一改动：原反向、AMP unscale之后、原clip5和AdamW之前，对所有Conv2d及Linear的weight.grad按维度1..N减去每个输出通道/单元均值。包含新10类Linear头的weight；不动bias、LayerNorm、LayerScale参数。只原始loss梯度投影；不投影AdamW自适应预条件后的更新，不改decoupled weight decay。因此不声称权重均值严格保持，也不直接复制作者带后投影的GCC2优化器。
+不改BCE(auto pos_weight)、原ImageNet初始化seed42、所有参数可训、原36层随机深度、原batch32输入320增强/归一化/数据顺序、原AdamW/moments/LR、原25轮schedule、固定epoch7、患者三折、原77.71逐类7成员表。没有额外RNG、forward、teacher、label修正、类别分组、额外系数；不扫层/LR/投影强度。
+只k04三折，复用审计过的H21固定基线，并复核P1identity的完整预测逐元素等H；不重训同一恒等控制。CPU单测与真实batch32 GPU smoke先在唯一Slurm内，验证投影公式/参数选择/零操作恒等/原代码SHA/AMP inf真实跳步/finite gradients/设置RNG与state不变；正常预热5步后两组10步实测，较慢组估时，保留30分钟全量复核时间。诊断有限性循环不计入正常循环估时。
+逐折校验initial/order/images等H、患者零交集、source/config/pred/ckpt SHA、真实optimizer成功/AMP跳步、实际非零梯度均值移除、投影后的均值残差、参数清单。只全部三折七成员融合算结果，H必须逐元素重现；新候选同原逐类表替换k04。
+必要全量门槛meanfold增量>=.001、三折全正、患者bootstrap95CI下界>0、等患者增量>=0。反复OOF探索、不换算线上分数、不保证78。未通过则HOLD，不扫参数。
+只有完整证据和SHA审阅通过，才准备/执行对应全30344原ImageNet固定配方epoch7，至少max(30,最大折分钟*1.6*1.1+15)且不越15:35。必须同设备重算原7/O1已有原生BCE控制/P2的官方valid完整融合；复核O1配置/源/初始化/顺序SHA且重现原预测。对原增量>=.001、eq>=0、CI下界>0；对O1控制增量>0、eq>=0、CI下界>0。正OOF不能覆盖负全量。
+全量代码尚未准备/执行。通过后还需原图重现、真实部署模型总文件<=500MB、T4延迟风险、CSV结构及SHA，才可推荐。没有测试集访问/CSV/比赛提交；队长提交。训练与准备不是提分证据。

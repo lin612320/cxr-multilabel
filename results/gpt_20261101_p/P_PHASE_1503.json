@@ -1,0 +1,78 @@
+{
+  "checked_at": "2026-11-01T15:03:40.300659",
+  "git_head": "45ac40545ccb93e9ed7275a43a2806ec02d91004",
+  "queue": "",
+  "records": [
+    {
+      "label": "P1",
+      "mechanism": "Manifold Mixup",
+      "summary_sha256": "68803fae2d6b33753fa20991acd34557f1bfbedd54ea5688de939db12dead0a3",
+      "delta": 0.000293899201508907,
+      "fold_deltas": [
+        0.0002833590858188906,
+        -0.00019969986167289733,
+        0.0007980383803807278
+      ],
+      "equal_patient_delta": 0.0003242653633633852,
+      "patient_ci95": [
+        -6.948428149541384e-05,
+        0.0006955352840939257
+      ],
+      "decision": "HOLD"
+    },
+    {
+      "label": "P2",
+      "mechanism": "梯度中心化",
+      "summary_sha256": "7619ed2a5b16cdd579b293961c8297bdbbf8f40e4e71c332269fb4b54f530448",
+      "delta": -0.0003541785381045992,
+      "fold_deltas": [
+        -0.0002518348120581493,
+        -0.000424871615511746,
+        -0.0003858291867437913
+      ],
+      "equal_patient_delta": -0.000398481957202379,
+      "patient_ci95": [
+        -0.0007456700943192241,
+        7.783332210608086e-06
+      ],
+      "decision": "HOLD"
+    },
+    {
+      "label": "P3",
+      "mechanism": "通道特征自挑战",
+      "summary_sha256": "1482a44779ce8cc8b9176d0a69e2c76edce4fc1f752f3d8c3589fb8a4fc29c65",
+      "delta": 0.00012442385175270854,
+      "fold_deltas": [
+        -0.0001337131194618646,
+        0.0002804879669803251,
+        0.00022649670773977615
+      ],
+      "equal_patient_delta": -0.00016141662719049155,
+      "patient_ci95": [
+        -0.00017142485967168973,
+        0.0004333490265022948
+      ],
+      "decision": "HOLD"
+    },
+    {
+      "label": "P4",
+      "mechanism": "骨干 AGC",
+      "summary_sha256": "ed58dacfb98eb6aaa299165ed78c0b48652abde4790187d7b5c5dd7e56c82247",
+      "delta": -0.0006855365148936698,
+      "fold_deltas": [
+        -0.0009149319280861157,
+        -0.000743013845858842,
+        -0.0003986637707358298
+      ],
+      "equal_patient_delta": -0.0004465986375742359,
+      "patient_ci95": [
+        -0.0011071204624705643,
+        -0.00025235627101500175
+      ],
+      "decision": "HOLD"
+    }
+  ],
+  "all_full_preparations_unexecuted": true,
+  "no_new_training_admitted_after_P4": true,
+  "final_queue_stop_and_automation_pause_pending": true
+}

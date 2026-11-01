@@ -1,0 +1,113 @@
+{
+  "decision": "HOLD",
+  "reviewed_at": "2026-11-01T14:35:34.373916",
+  "job": "125348",
+  "summary_sha256": "1482a44779ce8cc8b9176d0a69e2c76edce4fc1f752f3d8c3589fb8a4fc29c65",
+  "report": {
+    "delta": 0.00012442385175270854,
+    "fold_deltas": [
+      -0.0001337131194618646,
+      0.0002804879669803251,
+      0.00022649670773977615
+    ],
+    "equal_patient_delta": -0.00016141662719049155,
+    "bootstrap": {
+      "replicates": 500,
+      "unit": "patient within each fixed fold; paired",
+      "mean_fold_macro_ci95": [
+        -0.00017142485967168973,
+        0.0004333490265022948
+      ],
+      "per_class_ci95": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -0.0014267525320157523,
+          0.0022035587383505816
+        ],
+        [
+          -0.002016102669545101,
+          0.0016865004194978588
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -0.000377241591730465,
+          0.0008901645027610853
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.00013724545864178815,
+          0.0013413735799532903
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "caveat": "Exploratory: folds reused in earlier rounds, no correction for repeated research or recipe comparisons"
+    }
+  },
+  "baseline": 0.8047248188719781,
+  "candidate": 0.8048492427237308,
+  "audited_complete_folds": [
+    0,
+    1,
+    2
+  ],
+  "source_file_count": 21,
+  "source_init_order_patient_hash_audit_passed": true,
+  "full_baseline_exact": true,
+  "p1_identity_member_exact": true,
+  "source_config_heldout_rehashed": true,
+  "checkpoint_sha256": "Recorded and computed by completion runner; this metadata review did not reread large checkpoint files",
+  "folds": [
+    {
+      "fold": 0,
+      "minutes": 6.818839915593466,
+      "attempts": 4375,
+      "successful": 4371,
+      "amp_skips": 4,
+      "muted_elements": 633088,
+      "positive_drop_sum": 54.50461523397826,
+      "checkpoint_sha256": "f19462fa6ef93acaa62e0ad88132ee555ccd515a1dcb06c5b596301234bed05a"
+    },
+    {
+      "fold": 1,
+      "minutes": 6.862180344263712,
+      "attempts": 4459,
+      "successful": 4455,
+      "amp_skips": 4,
+      "muted_elements": 684288,
+      "positive_drop_sum": 61.5693428455852,
+      "checkpoint_sha256": "dbf946ecdb3a0a7d936215ba35a839b90d1e817277b3f380fcf9dacf6162def5"
+    },
+    {
+      "fold": 2,
+      "minutes": 6.765220681826274,
+      "attempts": 4431,
+      "successful": 4427,
+      "amp_skips": 4,
+      "muted_elements": 668928,
+      "positive_drop_sum": 59.79560188425239,
+      "checkpoint_sha256": "38262ed5d84523de077b83cec428281e86d3b98bc2ce2faedc306d1341991129"
+    }
+  ],
+  "production_executed": false,
+  "recipe_closed_no_sweep": true
+}

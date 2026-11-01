@@ -1,0 +1,7 @@
+P3 complete fixed seven-member threefold fusion: HOLD.
+H 0.8047248188719781 -> self-challenge 0.8048492427237308
+Delta 0.00012442385175270854; folds [-0.0001337131194618646, 0.0002804879669803251, 0.00022649670773977615]
+Equal-patient -0.00016141662719049155; patient95CI [-0.00017142485967168973, 0.0004333490265022948]
+Below .001, one negative fold, negative equal-patient, CI crosses zero. No full production or fraction/layer/LR sweep.
+Summary SHA 1482a44779ce8cc8b9176d0a69e2c76edce4fc1f752f3d8c3589fb8a4fc29c65
+Source/config/heldout/init/order/images/patient audits passed; checkpoint hashes recorded at completion, not reread in metadata review.

@@ -1,0 +1,23 @@
+{
+  "initial_state_sha256": "62ea705b8913f429f7820f017dbb33f03888cbf79d7c9f7c9532a5f546e12954",
+  "setup_state_rng_unchanged": true,
+  "recipe": "k04_multilabel_channel_self_challenge_third_epoch7",
+  "enabled": true,
+  "attempted_mask_calls": 0,
+  "feature_fraction": 0.3333333333333333,
+  "batch_fraction_maximum": 0.3333333333333333,
+  "layer": "avgpool output before original classifier LayerNorm",
+  "saliency": "signed gradient of negative original per-image pos-weighted BCE",
+  "selection": "stable top ceil(C/3) channels; top ceil(B/3) positive measured confidence drops",
+  "candidate_selected_samples": 0,
+  "candidate_muted_elements": 0,
+  "finite_probe_samples": 0,
+  "selected_confidence_drop_sum": 0.0,
+  "first": null,
+  "one_backbone_pass": true,
+  "detached_fp32_head_probes": true,
+  "no_parameter_grad_accumulation_by_probe": true,
+  "no_extra_rng": true,
+  "evaluation_identity": true,
+  "all_original_parameters_trainable": true
+}

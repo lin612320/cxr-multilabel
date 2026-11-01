@@ -1,0 +1,23 @@
+{
+  "job_id": "125695",
+  "submitted": "2026-11-01T17:18:00.219595",
+  "command": [
+    "sbatch",
+    "--parsable",
+    "--partition=Students",
+    "--qos=qos_stu_default",
+    "--nodelist=anode09",
+    "--gres=gpu:1",
+    "--cpus-per-task=4",
+    "--mem=16G",
+    "--time=00:40:00",
+    "--dependency=afterany:125689",
+    "--job-name=gptQ4_head",
+    "--output=results/gpt_20261101_q/head_dropout_%j.log",
+    "--wrap",
+    "export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4\n/home/scc/pb24010438/projects/cxr-venv/bin/python -u tests/gpt_q4_full_run.py"
+  ],
+  "recipe": "w02_classifier_input_dropout_p0.2_epoch6",
+  "source_commit": "d3db2df2a9ead6a29485a7d45bcdddb0f8a9ec51",
+  "dependency_reason": "Serialize single user GPU after provisional release; not a science dependency"
+}

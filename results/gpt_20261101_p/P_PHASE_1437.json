@@ -1,0 +1,21 @@
+{
+  "checked_at": "2026-11-01T14:38:42.633061",
+  "job": "125413",
+  "queue": "125413 gptP4_AGC RUNNING 2:41 anode09\n",
+  "unit_tests": "7 PASS",
+  "batch32_smoke": "PASS",
+  "seconds_per_step": 0.07072991114109754,
+  "timing_blocks": [
+    0.07072991114109754,
+    0.07066199425607919
+  ],
+  "peak_bytes": 7147737088,
+  "weight_count": 112,
+  "head_excluded": true,
+  "fold_complete_count": 0,
+  "finished": false,
+  "failures": [],
+  "p3_decision": "HOLD",
+  "p4_result": "NOT_YET_COMPLETE_FUSION",
+  "full_production_executed": false
+}

@@ -1,0 +1,23 @@
+{
+  "src/train.py": "62df035432d29ceaf32088f69525eb66abfe382d9c4651f15c105469f41aca29",
+  "src/dataset.py": "023855afbc0366956d85b52d11e0a1c00a5f9f7a20be21fd480e41924eace78f",
+  "tests/gpt_h_train.py": "56e891ee3b7a495105cd105d8716279abf9492754717fb5f33c4fc4344200bb3",
+  "tests/gpt_n4_train.py": "4c433293589d11e4e6c35d45cda013cf31fc9fcff6a411276086145894516ee5",
+  "tests/gpt_o_train.py": "5e2889fb890462cba7992087e57091453a621a22fb6c3a92e56c74792d42dbff",
+  "tests/gpt_o_policy.py": "cd7a5ec4b3b3a3c9b1eb8d8d49b78d676c9805287859924e1833552b729a9525",
+  "tests/gpt_h_evaluate.py": "6de01924dd1cc119770e4086f80aedfaa03212c73e5e5f2d597a4035d9f62fa1",
+  "tests/gpt_n_cached_audit.py": "2f4d5b3263c0fe1f61e94eefcc8278b1d41050b173e486cd69d23d91bc456444",
+  "tests/gpt_p4_agc.py": "97da491cce0bb512e04e95fc9bc7f9defa4e59486e2a095ce90f0f56eaa0b1ea",
+  "tests/gpt_p4_policy.py": "faa141cbe0a2a3a7117fbac73b9d453ff7fc9166e08cea42957a0b3d5cd4d0b1",
+  "tests/gpt_p4_train.py": "e510967b6bbb6eae509c0269ed1a212817df29872741e126c6b63c373040c619",
+  "tests/gpt_p4_smoke.py": "90df95fcf356e1fd8e921ae161953916d1aba5186e00bb64c29d9d5fd6dddf39",
+  "tests/gpt_p4_run.py": "3013346590934a0996123099cb8759a9b6ec18015433fd8e3d47ea14a16899ce",
+  "tests/gpt_p4_evaluate.py": "72422cc5873b7534fa9f5d79a8ba9032073f6b2c64215143e697d2787174212f",
+  "tests/test_gpt_p4_protocol.py": "151a2bc3ab8dcceac60512fd40c530df722ad51ba52240ca66343ac1ba554777",
+  "ops/perclass_w02.json": "7b8d66cb6bb9e477ae45a2d26d71f2f48e7b77d27bda5cb084789e7b1e8ff58a",
+  "tests/gpt_oof3_20261029.json": "232805ca902431ded3756410f351fef03cbba78a0455da857a675df2fb824084",
+  "results/gpt_20261101_p/ROUND_P4_PROTOCOL_CN.txt": "f50c0cb7d18b0c45311a28d1d1f4fe3354187cba6b147944b96bc40f765dcd0a",
+  "tests/gpt_p4_configs/k04_f0.json": "db8006498fe03c64661e817216537221b8263463f522ea3a1b712aef346f1238",
+  "tests/gpt_p4_configs/k04_f1.json": "8b21cbb6791c42918b194a0cc5ce164fac561c6a231bd50fb1999805caac7976",
+  "tests/gpt_p4_configs/k04_f2.json": "a5eb38402c42669990e8316d09009bdfe096996bd9912c9b0f3affcc32fa0b70"
+}

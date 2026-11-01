@@ -1,0 +1,24 @@
+{
+  "job": "125413",
+  "submitted_at": "2026-11-01T14:36:00.931948",
+  "command": [
+    "sbatch",
+    "--parsable",
+    "--partition=Students",
+    "--qos=qos_stu_default",
+    "--nodelist=anode09",
+    "--gres=gpu:1",
+    "--cpus-per-task=4",
+    "--mem=16G",
+    "--time=01:00:00",
+    "--job-name=gptP4_AGC",
+    "--output=results/gpt_20261101_p/agc_%j.log",
+    "--wrap",
+    "export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4; /home/scc/pb24010438/projects/cxr-venv/bin/python -u tests/gpt_p4_run.py"
+  ],
+  "git_head": "060f1d7b40bb27b0e78bde42f721091692e6201d",
+  "prior_job": "125348",
+  "prior_decision": "HOLD",
+  "estimate_plus_production_reserve_minutes": 54.820265564918515,
+  "resource_limit": "GPU1 CPU4 mem16G"
+}

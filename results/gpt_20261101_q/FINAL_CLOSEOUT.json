@@ -1,0 +1,41 @@
+{
+  "closed_at": "2026-11-01T17:44:44.184697",
+  "user_requested_early_finish": true,
+  "queue": "",
+  "own_jobs_live": [],
+  "cancellation_required": false,
+  "q4_status": "COMPLETE_HOLD_NEGATIVE",
+  "q4_summary_sha256": "e7d49f5c6cabc6d838fff87bb0b3fc4607873d88811aa786804a9e69c6559f72",
+  "q4_reports": {
+    "candidate_vs_original": {
+      "baseline_macro": 0.8212525319350197,
+      "candidate_macro": 0.8206019786271618,
+      "delta": -0.0006505533078577375,
+      "equal_patient_delta": -0.0015826306748757512,
+      "ci95": [
+        -0.0017950224959989354,
+        0.0004416118127306343
+      ]
+    },
+    "candidate_vs_control": {
+      "baseline_macro": 0.8213710849823238,
+      "candidate_macro": 0.8206019786271618,
+      "delta": -0.0007691063551617083,
+      "equal_patient_delta": -0.0016072338006259956,
+      "ci95": [
+        -0.0019493721822307335,
+        0.00037591653819573517
+      ]
+    }
+  },
+  "q4_no_oof_or_deployment": true,
+  "selected": [
+    "q_prior_ls",
+    "q_control_backup"
+  ],
+  "release_sha256": "cf8ab3f1c7aebbab46b34b051bc1bc5863baeb5877c1df661103f7adf5576cdd",
+  "online_gain_proven": false,
+  "T4_latency_proven": false,
+  "runtime_derivatives": "NOT_EXECUTED",
+  "automation": "PAUSED via actual tool; local verified separately"
+}

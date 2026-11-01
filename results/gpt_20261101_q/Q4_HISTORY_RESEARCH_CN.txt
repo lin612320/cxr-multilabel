@@ -1,0 +1,34 @@
+Q4 历史精确文本检索与机制判断，2026-11-01；真实冻结时间由root提交前记录
+状态：本地只读历史；远端 tracked Git 尚待 root 复核。本文件是研究审计，不是训练结果。
+检索范围：D:/Matchs/ncccu/gpt_work_*（不含本轮 Q），txt/py/json/md，排除 evidence 重复副本。大小写不敏感正则：dropout|drop\.path|DropBlock|Bernoulli|随机失活|随机丢弃|classifier.*drop。
+命中不能一概当已跑同机制。人工分类：L2 Bernoulli 是输出 KL 或 toy Dropout；E DINO/SigLIP 新结构头自带 p=.1；F 特征 MLP p=.3；O5 是关原骨干随机深度。P3原源码断言classifier无Dropout，实际avgpool前梯度定向mask，无RNG/重缩放。未找到 w02 原 classifier.2 之前新增随机p=.2的既有训练配对；不声称任何Dropout从未使用。
+远端建议先执行 git grep -I -n -i -E 'dropout|drop[._ -]?path|dropblock|随机失活|随机丢弃' -- tests results，再逐项区分toy/研究/执行。若发现实际同固定干预已训练关闭，Q4须停止不重复。不得只报零命中而隐去已知DINO/MLP使用。
+Primary依据与风险详见 Q_HEAD_DROPOUT_RESEARCH_CN.txt：JMLR2014隐藏保留率常用.5-.8，选保留.8是短6epoch下较温和先验；ICML2023明确标准持续dropout可使欠拟合变差。p=.2不是胸片最优文献值，未诊断共适应或过拟合。仅一次固定独立实验。
+
+精确命中列表（路径:行号:原文）：
+gpt_work_20261030_e\gpt_e_sam.py:35:     toy=torch.nn.Sequential(torch.nn.Flatten(),torch.nn.Dropout(.1),torch.nn.Linear(4,10)).cuda().train(); x=torch.ones(4,1,2,2,device='cuda'); y=torch.zeros(4,10,device='cuda'); pw=torch.ones(10,device='cuda'); before=[p.detach().clone() for p in toy.parameters()]; opt=torch.optim.AdamW(toy.parameters(),lr=0.)
+gpt_work_20261030_e\gpt_e_sam.py:42:     replacements={"dest=O/'dino'/stage":"dest=O/'dino_sam'/stage", "config=dict(stage=stage,":"config=dict(optimizer_variant='SAM rho=.05 after head probe; AdamW base; same dropout masks for both passes',stage=stage,",
+gpt_work_20261030_e\gpt_e_siglip_portable.py:22:         b,n,c=x.shape; q=self.q(self.latent.expand(b,-1,-1)).reshape(b,1,12,64).transpose(1,2); k,v=self.kv(x).reshape(b,n,2,12,64).permute(2,0,3,1,4).unbind(0); x=F.scaled_dot_product_attention(q,k,v,dropout_p=0.).transpose(1,2).reshape(b,1,c); x=self.proj(x); x=x+self.mlp(self.norm(x)); return x[:,0]
+gpt_work_20261030_e\gpt_e_siglip_portable.py:30:     def __init__(self): super().__init__(); self.encoder=Encoder(); self.head=nn.Sequential(nn.Dropout(.1),nn.Linear(768,10))
+gpt_work_20261030_e\RESEARCH_NOTES_CN.txt:45: SAM follow-up: https://arxiv.org/abs/2010.01412 and official https://github.com/google-research/sam . Fixed rho=.05; same five epochs as initial DINO, epoch1 ordinary head probe, epochs2-5 two-pass SAM with AdamW. Same dropout mask for both passes; exact parameter restoration; RNG restored to single-pass progression. Assertions: only optimizer_variant differs in config, identical sample order and update count. Extra forward/backward compute, NOT equal compute. Three patient folds, fixed final epoch, production FP16, 500 patient bootstrap; exploratory multiple-direction selection. No inference architecture/size increase. See sam_comparison.json.
+gpt_work_20261030_f\tests\gpt_f_features.py:31:         self.net=torch.nn.Sequential(torch.nn.Linear(dim,128),torch.nn.GELU(),torch.nn.Dropout(.3),torch.nn.Linear(128,10)) if hidden else torch.nn.Linear(dim,10)
+gpt_work_20261030_f\tests\gpt_f_soup.py:31:     # BatchNorm calibration uses training images only; dropout remains disabled.
+gpt_work_20261030_i\tests\test_gpt_i_protocol.py:9:         super().__init__();self.features=nn.Sequential(nn.Linear(3,4),nn.BatchNorm1d(4),nn.ReLU(),nn.Dropout(.2));self.classifier=nn.Linear(4,2)
+gpt_work_20261031_l\CONTINUATION_STATE.txt:15: 计算guard17:20，17:40检查并停止本轮自有作业，18:00交接。当前仍有充足时间，若MixStyle负向，可研究并预先固定另一个未尝试机制再测试，不应以此早停整个授权窗口。备选已读R-Drop原论文https://arxiv.org/abs/2106.14448和作者github.com/dropreg/R-Drop；它是两次随机网络输出的对称KL一致性。本项目多标签要Bernoulli而非十类softmax；ConvNeXt随机深度可产生两路输出，但要同预算双前向BCE控制，不能把2倍计算增益归因KL。尚未决定/实现/提交R-Drop，不自动启动，需考虑显存、控制成本、生产时间。风格法本身可能毁掉真实病灶对比度，完整融合失败就如实否定此固定配方。
+gpt_work_20261031_l\RESEARCH_DECISIONS_CN.txt:3: 2. R-Drop：原论文https://arxiv.org/abs/2106.14448及https://github.com/dropreg/R-Drop已阅读；以两次随机前向的预测一致性约束网络。本项目是十类独立Bernoulli，不能照搬十类softmax代码；使用双前向BCE同计算预算控制。论文视觉实验主要ViT，迁移到ConvNeXt随机深度是待检验推断。固定alpha1，不做寻找最好验证分的alpha搜索。
+gpt_work_20261031_l\ROUND_L2_PROTOCOL_CN.txt:4: 假设：ConvNeXt的随机深度会让同图在不同子网络间预测不一致；在两个独立随机前向之间增加输出一致性约束，可能改善泛化。根据R-Drop (NeurIPS2021) https://arxiv.org/abs/2106.14448 及作者github.com/dropreg/R-Drop；将原分类softmax KL明确改为十个独立Bernoulli分布，适配多标签。论文未直接证明该配方对本比赛有用。
+gpt_work_20261031_l\ROUND_L2_PROTOCOL_CN.txt:6: 只测k04，原初始化、原数据顺序、原25轮LR日程、7轮固定终点、全部参数训练、不改随机深度强度。每批同一个已增强输入做两次前向，两路BCE取平均。双前向BCE(alpha0)为同计算预算对照；R-Drop(alpha1)增加十类平均对称Bernoulli KL，固定alpha=1，不扫参。对称KL采用等价稳定公式0.5*(sigmoid(z1)-sigmoid(z2))*(z1-z2)，双侧梯度均保留。
+gpt_work_20261031_l\tests\gpt_l2_train.py:1: """Two stochastic forwards: matched BCE control vs Bernoulli R-Drop.
+gpt_work_20261031_l\tests\gpt_l2_train.py:19: def bernoulli_symmetric_kl(a, b):
+gpt_work_20261031_l\tests\gpt_l2_train.py:44:     return .5 * (criterion(a, labels) + criterion(b, labels)) + alpha * bernoulli_symmetric_kl(a, b)
+gpt_work_20261031_l\tests\test_gpt_l2_protocol.py:8: from gpt_l2_train import bernoulli_symmetric_kl, second_forward, paired_loss, adapted_source
+gpt_work_20261031_l\tests\test_gpt_l2_protocol.py:12:     def test_kl_matches_independent_bernoulli_definition(self):
+gpt_work_20261031_l\tests\test_gpt_l2_protocol.py:18:         k=bernoulli_symmetric_kl(a,b)
+gpt_work_20261031_l\tests\test_gpt_l2_protocol.py:20:         torch.testing.assert_close(k,bernoulli_symmetric_kl(b,a),rtol=0,atol=0)
+gpt_work_20261031_l\tests\test_gpt_l2_protocol.py:22:         self.assertEqual(float(bernoulli_symmetric_kl(a,a)),0)
+gpt_work_20261031_l\tests\test_gpt_l2_protocol.py:27:         k=bernoulli_symmetric_kl(a,b);self.assertTrue(torch.isfinite(k));k.backward()
+gpt_work_20261031_l\tests\test_gpt_l2_protocol.py:35:         model=torch.nn.Sequential(torch.nn.Dropout(.5),torch.nn.Linear(10,3)).train()
+gpt_work_20261101_o\ROUND_O5_PROTOCOL_CN.txt:5: 实际已入库L2协议记录k04有36个StochasticDepth，概率按层由0线性增加到0.4。Torchvision官方源代码也明确ConvNeXt-small默认最大概率0.4。浅层到深层的残差随机丢弃适用于原预训练配方，但在本任务固定7轮短微调中，可能使少数标签的特征适配受干扰。关闭它也改变随机梯度的重缩放和正则化，不可把任何收益只归因于减少方差；也有过拟合风险。
+gpt_work_20261101_p\tests\gpt_p3_rsc.py:28:         assert not any(isinstance(m,(torch.nn.Dropout,torch.nn.modules.batchnorm._BatchNorm)) for m in model.classifier.modules())
+
+root后续报告已保存远端 results/gpt_20261101_q/history_head_dropout.txt，精确head-dropout文本正则为0匹配。本代理未直接操作远端，较宽本地24条命中仍完整保留；两者检索口径不同，不将精确0写成任何Dropout历史为0。

@@ -1,0 +1,21 @@
+Round Q4：w02 原分类器前固定随机 Dropout
+提交前由root记录真实冻结时间；本文件在任何Q4结果出现前冻结。无训练/收益完成声明。
+
+1. 只运行一个新固定机制：convnext_base 原 classifier.2 Linear 输入 B×1024，LayerNorm及Flatten之后，训练时逐图逐通道独立Bernoulli保留概率.8，乘1/.8；即丢弃p=.2。私有CUDA Generator seed20261101，不占用原全局CPU/CUDA RNG；mask每次训练forward抽取，包括后来因AMP溢出跳步的forward。eval恒等且不抽mask。不增参数、state_dict键或推理开销。
+2. 原w02配置与本轮已完成native control保持：ImageNet预训练seed7、完整TRAIN30344图/18513study、320/batch32/grouped_batch/hflip.5/原增强归一化、hard BCE(auto硬标签计数pos_weight)、AdamW、AMP、unscale后global clip5、原10轮schedule固定epoch6、原七成员逐类表。全参数可训。不是从control或OOF权重续训，不组合priorLS/Lion/Q3，不加teacher/KL/第二骨干forward，不改变随机深度概率。不扫p、层、seed、LR、训练轮次或mask日程。
+3. 假设：1024个末级特征可能对有限样本共适应，随机mask或能改善原7固定融合泛化；尚无诊断证明本数据确有该问题。p=.2取JMLR2014隐藏单元常用保留率.5-.8中较温和的.8端；相较p=.5，乘性噪声方差.25而非1，选择是短6轮风险控制推断，不是胸片最优证据。持续dropout也可能损害欠拟合，负结果立即关闭、不换强度补救。
+4. 历史：本地未发现原w02原头同干预配对；已存在DINO/SigLIP新头Dropout、特征MLP、toy测试，不能说从未用Dropout。P3是标签梯度定向avgpool前mask且只选部分样本、无重缩放，和本实验随机、全部样本、LayerNorm后运算不同。详细精确命中见Q4_HISTORY_RESEARCH_CN.txt；远端tracked历史由root复核后执行。
+5. 执行前独立数值单测及真实Slurm GPU smoke：设置state/globalRNG不变、p0与原输出/loss/全部参数grad/AdamW更新和moment/globalRNG严格相同、p0不抽私有mask；p.2私有mask复现/独立样本/0或1.25缩放，eval原模型maxdiff0/无RNG推进/不变statekeys；真实batch32/320有限梯度、参数确有更新、单骨干forward；真实GradScaler inf跳步保留参数与optimizer moment。正常5步预热、2组各10步取较慢组，只计正常训练循环，不含逐参数finiteCPU同步。smoke低init_scale128须披露，正式保持默认。
+6. 资源仅一个Slurm GPU1 CPU4 mem16G，root唯一提交。full训练和同设备完整融合评价必须在18:15前完成，整体计算guard19:35/19:45检查停止本轮自有作业/20:00交付。先真实smoke估时+训练/完整融合/交付预留，不放宽；输出独立head_dropout_full/拒绝覆盖，任何失败原样留证、诊断后才考虑是否可修复，不重提同作业。
+7. 复用已完成w02_control作匹配比较，不重训control。绑定其source/config/initial/order/hardlabel/checkpoint/summary/prediction SHA；新Q4初始化和顺序SHA、30344图及患者零交集、实际5777尝试/真实optimizer成功/AMPskip须审计，不能用名义batch替代。统计mask次数对应尝试forward，不是成功更新数。
+8. 全量后重算/复用经同设备SHA核实的原7、control及Q4官方valid1422图859study/228患者。原7融合须逐元素重现N2；control旧预测也须严格重现或来自已绑定同设备预测。按原固定表替换w02全部出现位置，只评价完整7融合。报告Q4-original、Q4-control的macro delta/逐类/等患者差及配对患者1000次bootstrap95CI，不挑单类/单模。完整融合相对原和control两个delta均正且两个eq均非负才称正探索信号、可考虑OOF；eq退化（如LS）或CI跨零须突出为弱探索，eq负不得进入OOF。强离线探索信号还要求相对原delta>=.001、两项患者CI下界均>0且两个eq均非负。负面关闭，不拿其它指标或OOF覆盖。
+9. 仅当第8条两个delta>0且两个eq>=0、剩余时间足，才可另预注册补完整患者3折OOF；本文件不授权擅自假称OOF已完成。重复officialvalid/OOF属探索，有选择偏差。用户要求两个值得尝试提交方案不等于可把负面说成提升；最终候选选择如实比较，不能保证突破77.71。
+10. 全量权重通过后仍需原图部署复现、导出/量化影响、实际6位小数CSV排序及SHA、总模型文件<=500MB、CSV格式、延迟风险和可复现包。5090不证明T4<=100ms。默认训练runner不访问test、不产CSV/recommendfalse；原77.71方案保护，只有root完成审阅后才由独立交付路径做探索包，队长提交。
+
+Primary sources:
+https://jmlr.org/papers/v15/srivastava14a.html
+https://jmlr.org/papers/volume15/srivastava14a/srivastava14a.pdf
+https://proceedings.mlr.press/v202/liu23aq.html
+https://proceedings.mlr.press/v202/liu23aq/liu23aq.pdf
+https://github.com/facebookresearch/ConvNeXt/blob/main/models/convnext.py
+论文支持机制/风险，不证明该胸片固定配方会提分。

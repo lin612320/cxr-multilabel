@@ -1,0 +1,20 @@
+{
+  "job_id": "125689",
+  "submitted": "2026-11-01T17:08:42.068590",
+  "command": [
+    "sbatch",
+    "--parsable",
+    "--partition=Students",
+    "--qos=qos_stu_default",
+    "--nodelist=anode09",
+    "--gres=gpu:1",
+    "--cpus-per-task=4",
+    "--mem=16G",
+    "--time=00:35:00",
+    "--job-name=gptQ_release",
+    "--output=results/gpt_20261101_q/delivery_release_%j.log",
+    "--wrap",
+    "export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4\n/home/scc/pb24010438/projects/cxr-venv/bin/python -u tests/gpt_q_delivery.py --phase release --plan results/gpt_20261101_q/DELIVERY_PLAN_REVIEW1.json --output results/gpt_20261101_q/deploy_v1 --review results/gpt_20261101_q/deploy_v1/DELIVERY_REVIEW.json"
+  ],
+  "review_sha256": "45f255335d028f86399f9165cb6e46cdd677a74c78ce6973ce8a549f01c37fc5"
+}

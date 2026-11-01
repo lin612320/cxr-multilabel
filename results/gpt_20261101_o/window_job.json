@@ -1,0 +1,21 @@
+{
+  "job": "124987",
+  "command": [
+    "sbatch",
+    "--parsable",
+    "--dependency=afterok:124982",
+    "--partition=Students",
+    "--qos=qos_stu_default",
+    "--nodelist=anode09",
+    "--gres=gpu:1",
+    "--cpus-per-task=4",
+    "--mem=16G",
+    "--time=01:30:00",
+    "--job-name=gptO2_window",
+    "--output=results/gpt_20261101_o/window_%j.log",
+    "--wrap",
+    "export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4; /home/scc/pb24010438/projects/cxr-venv/bin/python -u tests/gpt_o2_run.py"
+  ],
+  "at": "2026-11-01T09:03:00.157405",
+  "source_commit": "d17176322737a8395f1c6b4231a4fd871c828f83"
+}

@@ -1,0 +1,25 @@
+{
+  "recipe": "k04_features5_manifold_alpha2_p0.5_epoch7",
+  "enabled": false,
+  "layer": "features.5",
+  "alpha": 2.0,
+  "probability": 0.5,
+  "batches": 4431,
+  "selected_batches": 2222,
+  "mixed_batches": 0,
+  "mean_sampled_lambda": 0.49898619320001825,
+  "private_rng_event_sha256": "5ffbb6b0c5c7edbd237267a00483c94d0d706b3e72418d16e0c170769257931c",
+  "seed": 20261101,
+  "inference_identity": true,
+  "global_rng_not_used": true,
+  "labels": "same convex combination as features; original auto pos_weight retained",
+  "attempted_batches": 4431,
+  "successful_optimizer_calls": 4427,
+  "amp_skips": 4,
+  "zero_lr_calls": 0,
+  "successful_lr_sum": [
+    0.36772414170307127,
+    3.677241417030707
+  ],
+  "peak_cuda_bytes": 7150472704
+}

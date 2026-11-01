@@ -5,3 +5,5 @@ Round O最终证据17f5e0505f0abb6c5b965e486bc5473d56319712已推送，交接包
 P1固定中层Manifold Mixup已预注册，读ROUND_P1_PROTOCOL_CN.txt；7个新脚本、6个配置已本地编译，6项训练单测与GPU smoke尚未执行。对照identity/候选manifold各3折k04，features.5 alpha2 p.5，原7轮/25schedule与原表；保留原随机深度。暂无新作业/收益。正在上传与Git入库，唯一作业回执后续登记manifold_job.json。
 
 Actual 12:57:30 CST: sole job125240 RUNNING anode09. Six tests PASS; batch32 smoke PASS (control/inference maxdiff0, finite gradients, real AMP skip, peak7147739136bytes). Identity fold0 training; no complete fusion/result. manifold_job.json is sole receipt; never duplicate. Full P preparation added separately; four LOCAL pure policy tests PASS, remote syntax/numeric/full original config exact delta PASS; NOT executed, no approval or full job. Read P1_PRODUCTION_PREPARATION_CN.txt. Original OOF source manifest remains unchanged. Deadline16:00/guard15:35/stopown15:45.
+
+2026-11-01T13:39:18.119013 P1 COMPLETE/HOLD. Read P1_RESULT_CN.txt and P1_FINAL_REVIEW.json. No production or parameter sweep.

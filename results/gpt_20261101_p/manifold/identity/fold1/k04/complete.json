@@ -1,0 +1,42 @@
+{
+  "member": "k04_convnext_s_320_e25_s42_full",
+  "short": "k04",
+  "fold": 1,
+  "arm": "identity",
+  "checkpoint": "results/gpt_20261101_p/manifold/identity/fold1/k04/epoch_07.pth",
+  "checkpoint_sha256": "03f6fa4532e2dc8b46eeaaa36b6799fd1b8e224d699d31e8399249930624bcb3",
+  "prediction_sha256": "13326135bb94de7abb9fa077910339f3d91bfa7c13f2d44060580e7ac0a919e3",
+  "config_sha256": "f8cf158e21ed66a206b9455e89fafde2993b244e84f46f7ecfbbae0bfdb6e74a",
+  "initial_state_sha256": "62ea705b8913f429f7820f017dbb33f03888cbf79d7c9f7c9532a5f546e12954",
+  "order_sha256": "4687779a722f6d80929f84233c7e808101511bcd979619cc98131f23057b89fb",
+  "train_images": 20392,
+  "patient_overlap": 0,
+  "training_audit": {
+    "recipe": "k04_features5_manifold_alpha2_p0.5_epoch7",
+    "enabled": false,
+    "layer": "features.5",
+    "alpha": 2.0,
+    "probability": 0.5,
+    "batches": 4459,
+    "selected_batches": 2236,
+    "mixed_batches": 0,
+    "mean_sampled_lambda": 0.4989980936358879,
+    "private_rng_event_sha256": "587b99bf67e0a5ecdc6cb363b184ccd3627fed9ca187c493089c7ffba3cdbed9",
+    "seed": 20261101,
+    "inference_identity": true,
+    "global_rng_not_used": true,
+    "labels": "same convex combination as features; original auto pos_weight retained",
+    "attempted_batches": 4459,
+    "successful_optimizer_calls": 4455,
+    "amp_skips": 4,
+    "zero_lr_calls": 0,
+    "successful_lr_sum": [
+      0.3700414154794956,
+      3.7004141547949554
+    ],
+    "peak_cuda_bytes": 7150473216
+  },
+  "minutes": 6.926949683825175,
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "job": "125240"
+}

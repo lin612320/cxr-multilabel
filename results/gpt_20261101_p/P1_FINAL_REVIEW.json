@@ -1,0 +1,146 @@
+{
+  "reviewed_at_cst": "2026-11-01T13:38:39.258043",
+  "decision": "HOLD",
+  "job": "125240",
+  "summary_sha256": "68803fae2d6b33753fa20991acd34557f1bfbedd54ea5688de939db12dead0a3",
+  "source_manifest_files": 24,
+  "source_manifest_current": true,
+  "complete_runs": [
+    {
+      "arm": "identity",
+      "fold": 0,
+      "minutes": 6.792253959178924,
+      "attempts": 4375,
+      "successful": 4371,
+      "amp_skips": 4,
+      "mixed_batches": 0,
+      "checkpoint_sha256": "756d1570e55a14945450cf8d5c8efe6cff4001ca4e6ce434b1d6f48b491cb63c",
+      "config_sha256": "137ca43a3b11513f5ece5002e749821bb00b80c0fa7bf822a3bd7698a88a46d5",
+      "prediction_sha256": "578ac5cd6b9bc7eb525cf29119205fb6bdfd7c4783132d36145e0b03599d1873",
+      "source_init_order_images_patient_audit": true,
+      "paired_private_event_sha_equal": true
+    },
+    {
+      "arm": "identity",
+      "fold": 1,
+      "minutes": 6.926949683825175,
+      "attempts": 4459,
+      "successful": 4455,
+      "amp_skips": 4,
+      "mixed_batches": 0,
+      "checkpoint_sha256": "03f6fa4532e2dc8b46eeaaa36b6799fd1b8e224d699d31e8399249930624bcb3",
+      "config_sha256": "f8cf158e21ed66a206b9455e89fafde2993b244e84f46f7ecfbbae0bfdb6e74a",
+      "prediction_sha256": "13326135bb94de7abb9fa077910339f3d91bfa7c13f2d44060580e7ac0a919e3",
+      "source_init_order_images_patient_audit": true,
+      "paired_private_event_sha_equal": true
+    },
+    {
+      "arm": "identity",
+      "fold": 2,
+      "minutes": 6.964350994427999,
+      "attempts": 4431,
+      "successful": 4427,
+      "amp_skips": 4,
+      "mixed_batches": 0,
+      "checkpoint_sha256": "a5bc5bc3f0d71c69e229e0634624397448fc446c14fc0434eea6ee7446472cab",
+      "config_sha256": "f83bf976fc908eea3d5f5eac5c158fbdefe810a2b42da0e2624cdb2ba4088fc7",
+      "prediction_sha256": "3679be8488a11c1ebd26cb8ef7d0fec9e07929b7d31a32a2971f7f0e0f14fe9d",
+      "source_init_order_images_patient_audit": true,
+      "paired_private_event_sha_equal": true
+    },
+    {
+      "arm": "manifold",
+      "fold": 0,
+      "minutes": 6.734992607434591,
+      "attempts": 4375,
+      "successful": 4372,
+      "amp_skips": 3,
+      "mixed_batches": 2194,
+      "checkpoint_sha256": "a00f001eda96459766855c41050c2f151ad20fd37b59f52ceb0ea28df2815edb",
+      "config_sha256": "3d50435889ef4949e77887a70408d9e37821f375014252bc7d7c71ae96625a93",
+      "prediction_sha256": "268808d746f1a3f7ec763f7aaa362a523985d739b30692ad39ee5f087b8bf551",
+      "source_init_order_images_patient_audit": true,
+      "paired_private_event_sha_equal": true
+    },
+    {
+      "arm": "manifold",
+      "fold": 1,
+      "minutes": 6.634265871842702,
+      "attempts": 4459,
+      "successful": 4455,
+      "amp_skips": 4,
+      "mixed_batches": 2236,
+      "checkpoint_sha256": "73b3b007798b61ef4adfded291ed1cde0eb6dbfee6b0d5f4a6457e77116e8315",
+      "config_sha256": "de2389edf1ed728693abe0b2d5a36721e107eedcbd01649d6a1797cfad25ac67",
+      "prediction_sha256": "4c086c7865c0b5ad5b8c8cd497df87c62aed44c821cdaf24fdf864db98eb5446",
+      "source_init_order_images_patient_audit": true,
+      "paired_private_event_sha_equal": true
+    },
+    {
+      "arm": "manifold",
+      "fold": 2,
+      "minutes": 6.850903387864431,
+      "attempts": 4431,
+      "successful": 4427,
+      "amp_skips": 4,
+      "mixed_batches": 2222,
+      "checkpoint_sha256": "1fa4dc5e404b106b2a400265cc674bb1117221dedcdf80c1e9bb1b9d5d3e230d",
+      "config_sha256": "423a7e5806ed773b43cf38b12f46627121467c84418d5434f739bcb724cfb0d4",
+      "prediction_sha256": "6668ce8427e7a3043dd972b0b7bae21a1e84c2aa5f8be49e94cf83a411149d6a",
+      "source_init_order_images_patient_audit": true,
+      "paired_private_event_sha_equal": true
+    }
+  ],
+  "full_baseline_exact": true,
+  "identity_fusion_exact_H": true,
+  "reports": {
+    "identity_vs_H": {
+      "delta": 0.0,
+      "fold_deltas": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "equal_patient_delta": 0.0,
+      "patient_ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "manifold_vs_H": {
+      "delta": 0.000293899201508907,
+      "fold_deltas": [
+        0.0002833590858188906,
+        -0.00019969986167289733,
+        0.0007980383803807278
+      ],
+      "equal_patient_delta": 0.0003242653633633852,
+      "patient_ci95": [
+        -6.948428149541384e-05,
+        0.0006955352840939257
+      ]
+    },
+    "manifold_vs_identity": {
+      "delta": 0.000293899201508907,
+      "fold_deltas": [
+        0.0002833590858188906,
+        -0.00019969986167289733,
+        0.0007980383803807278
+      ],
+      "equal_patient_delta": 0.0003242653633633852,
+      "patient_ci95": [
+        -6.948428149541384e-05,
+        0.0006955352840939257
+      ]
+    }
+  },
+  "reason": [
+    "mean fold delta below preregistered 0.001",
+    "one negative fold",
+    "patient confidence interval crosses zero"
+  ],
+  "checkpoint_hash_scope": "Recorded by completed Slurm run; metadata review did not reread large checkpoint files.",
+  "production_approved": false,
+  "recommend_submission": false,
+  "recipe_closed_no_parameter_sweep": true
+}

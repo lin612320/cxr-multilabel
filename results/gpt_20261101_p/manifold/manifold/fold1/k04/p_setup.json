@@ -1,0 +1,10 @@
+{
+  "recipe": "k04_features5_manifold_alpha2_p0.5_epoch7",
+  "layer": "features.5",
+  "alpha": 2.0,
+  "probability": 0.5,
+  "enabled": true,
+  "setup_state_rng_unchanged": true,
+  "all_original_parameters_trainable": true,
+  "setup_initial_sha256": "62ea705b8913f429f7820f017dbb33f03888cbf79d7c9f7c9532a5f546e12954"
+}

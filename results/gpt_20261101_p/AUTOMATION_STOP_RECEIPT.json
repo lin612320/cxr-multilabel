@@ -1,0 +1,9 @@
+{
+  "automation_id": "round-l-18",
+  "paused_toml_verified": true,
+  "paused_confirmed_at": "2026-11-01T15:48:19.784076+08:00",
+  "delete_tool_result": "Deleted automation in the app. deleteStatus=deleted",
+  "status": "DELETED_AFTER_CONFIRMED_PAUSED",
+  "chat_preserved": true,
+  "chat_archived": false
+}

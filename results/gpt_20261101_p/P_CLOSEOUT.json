@@ -1,0 +1,41 @@
+{
+  "final_queue_checked_at": "2026-11-01T15:46:50.293316",
+  "closed_at": "2026-11-01T15:47:41.335878",
+  "decision": "ALL_FOUR_FIXED_RECIPES_HOLD",
+  "goal_achieved": false,
+  "best_known_online": 77.71,
+  "queue_empty": true,
+  "own_live_jobs": [],
+  "canceled_jobs": [],
+  "cancellation_reason": "no live jobs; no cancellation required",
+  "accounting_note": "sacct returned0 with empty stdout/stderr; completion based on receipts/FINISHED/reviews and verified summary hashes",
+  "complete_jobs": [
+    "125240",
+    "125314",
+    "125348",
+    "125413"
+  ],
+  "summary_hashes": {
+    "manifold": "68803fae2d6b33753fa20991acd34557f1bfbedd54ea5688de939db12dead0a3",
+    "gradient_centralization": "7619ed2a5b16cdd579b293961c8297bdbbf8f40e4e71c332269fb4b54f530448",
+    "self_challenge": "1482a44779ce8cc8b9176d0a69e2c76edce4fc1f752f3d8c3589fb8a4fc29c65",
+    "adaptive_clipping": "ed58dacfb98eb6aaa299165ed78c0b48652abde4790187d7b5c5dd7e56c82247"
+  },
+  "all_full_preparations_unexecuted": true,
+  "production_approvals": false,
+  "new_csv": false,
+  "recommend_submission": false,
+  "protected_file_sha256": {
+    "src/train.py": "62df035432d29ceaf32088f69525eb66abfe382d9c4651f15c105469f41aca29",
+    "ops/perclass_w02.json": "7b8d66cb6bb9e477ae45a2d26d71f2f48e7b77d27bda5cb084789e7b1e8ff58a",
+    "submit/code/predict.py": "b6da8924dad1b8a7c54726fa2536ac66b3a472e7cf585f0e74d0e1ab4724a78c",
+    "submit/code/utils.py": "3d376f2e05760d8f79dc2e654ae82dcf2e41acd949adcb02fba18b66e218ae82"
+  },
+  "checkpoint_audit_scope": "completion runner SHA recorded; large checkpoint files not reread during metadata review",
+  "git_before_closeout": "73ded44b952b60cc1be9aa675f37c4da08ecab61",
+  "automation_stop_pending": false,
+  "chat_preserved": true,
+  "automation_status": "DELETED_AFTER_CONFIRMED_PAUSED",
+  "automation_paused_confirmed_at": "2026-11-01T15:48:19.784076+08:00",
+  "automation_deleted_tool_confirmed": true
+}

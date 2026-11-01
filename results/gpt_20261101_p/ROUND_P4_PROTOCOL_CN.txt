@@ -1,0 +1,13 @@
+Round P4 固定骨干 Adaptive Gradient Clipping，预注册2026-11-01 14:32 CST，尚无P3完整结果。
+只在P3完整HOLD、无生产优先候选且剩余时间够时执行；P3正面优先，不抢占。15:35计算guard、15:45停止本轮自有作业、16:00交接不变。
+历史排查14:29:55 tracked git grep AGC/adaptive gradient clip/unitwise clip/自适应梯度裁剪仅2个二进制误命中，无文本记录；执行前-I复核。P2梯度中心化已负面关闭，本机制不减梯度均值、不改变每个单元的梯度方向；不扫裁剪比例/层/LR。
+理由：原全局clip5统一缩放不能专门限制某个输出单元相对权重尺度过大的梯度；auto pos_weight和随机深度下这类局部梯度可能影响预训练表征。此为待验证假设，尚无局部梯度导致反转的因果证据。不会把AGC解释为AdamW真实更新严格有界。
+依据Brock等ICML2021 https://proceedings.mlr.press/v139/brock21a/brock21a.pdf ，原文AGC按单元梯度/权重范数裁剪，epsilon=.001，最终Linear排除；选唯一lambda=.01。原文主要NFNet/SGD/大batch，较小batch收益更小且阈值依赖优化器；这里batch32/ConvNeXt/AdamW是明确改编，不是论文复刻或胸片提分保证。
+唯一固定干预：反向与原AMP unscale之后、原全局clip5和AdamW之前，对骨干Conv2d/Linear weight按dim1..N定义每输出单元；cap=.01*max(norm(weight_unit),.001)；若有限norm(grad_unit)>cap，则乘cap/max(norm(grad_unit),1e-6)，否则恒等。排除新10类classifier.2.weight及全部bias/LayerNorm/LayerScale。非有限单元不改，原GradScaler已记录inf并跳步；不以裁剪掩盖AMP失败。
+原ImageNet/seed42/H初始化/患者三折/数据顺序/训练样本/36层随机深度/320batch32增强归一化/BCE(auto)/AdamW含decoupled weight_decay/AMP/global clip5/原25轮LR日程固定epoch7/原77.71逐类七成员表全部保持。无额外RNG/forward/teacher/损失或标签变更，推理恒等无新参数。不组合P1/P2/P3。
+复用H21及已验证P1identity：关闭适配器应精确恒等且AdamW更新严格相同；训练审计源manifest/config/initial/order/images/patient0/heldout/ckptSHA、真实optimizer成功/AMPskip、选中参数清单、有限单元访问/实际裁剪次数/首个有限梯度cap误差。裁剪统计是尝试次数含AMP跳步，不能称为成功更新次数。
+所有重计算Slurm合计GPU1CPU4mem16G，先7单测与真实batch32/320 GPU smoke。smoke保留3诊断步，另5正常预热+两组10正常步测时取较慢组，不把逐参数CPU同步计入正式步。只完整三折七融合评价；H全融合和P1identity成员逐元素重现。
+时间准入max(原P1identity三折时间*1.2,13265*smoke正常每步秒/60+9)+30分钟全量预留，不能越15:35。否则NOT_STARTED/NOT_TRAINED，不降低门槛强行训练。
+唯一生产必要门槛meanfold delta>=.001、三折全正、患者95CI下界>0、等患者非负。重复OOF/官方valid是探索，不将delta乘100、不承诺78。负面固定配方关闭、不扫描。
+只有全部证据过门槛且时间够才准备/审阅/执行同固定配方完整30344原ImageNet原25schedule/epoch7，不能OOF续训；与同设备原完整7和已完成O1原生BCE匹配控制比较，O1只能比较不能初始化。原7严格重现N2、O1严格重现旧预测。全量对原delta>=.001/eq>=0/患者CI下界>0，且对O1delta>0/eq>=0/CI下界>0；正OOF不覆盖负全量。之后再原图/真实总文件<=500MB/T4延迟风险/CSV结构SHA审阅，默认无test/CSV/推荐。
+保护src/train.py、原77.71表和提交代码、他人l2_paths.env。失败留证不覆盖不盲重试，tests入库push，队长提交。

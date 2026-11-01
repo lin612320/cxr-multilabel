@@ -53,7 +53,8 @@ def main():
         print('O_FULL_START',arm,flush=True)
         with (d/'driver.log').open('w') as log:
             subprocess.run([sys.executable,'-u','tests/gpt_o_train.py','--config',str(cfgpath),
-                            '--out',str(d),'--run-id','O_'+arm,'--data-dir',
+                            '--out',str(d),'--run-id','O_'+arm,'--data-split',
+                            str(R/'tests/gpt_oof3_20261029.json'),'--data-dir',
                             str(Path.home()/'projects/cxr-data/extracted'),'--cache-dir',
                             str(Path.home()/'projects/cxr-cache/v1_320')],
                            stdout=log,stderr=subprocess.STDOUT,check=True)

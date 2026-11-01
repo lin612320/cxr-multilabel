@@ -1,0 +1,4 @@
+usage: gpt_o_train.py [-h] --config CONFIG --out OUT --run-id RUN_ID
+                      --data-split DATA_SPLIT [--data-dir DATA_DIR]
+                      [--cache-dir CACHE_DIR]
+gpt_o_train.py: error: the following arguments are required: --data-split

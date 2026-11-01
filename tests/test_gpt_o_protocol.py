@@ -1,10 +1,27 @@
+import ast
 import unittest
+from pathlib import Path
 import torch
 from gpt_o_train import N, H, objective, StepAudit, adapted_source
 from gpt_o_policy import DEADLINE, full_config, worth_deployment_review
 
 
 class Protocol(unittest.TestCase):
+    def test_orchestrator_supplies_all_required_training_arguments(self):
+        source = ast.parse(adapted_source())
+        required = set()
+        for node in ast.walk(source):
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == 'add_argument':
+                if any(k.arg == 'required' and isinstance(k.value, ast.Constant) and k.value.value is True for k in node.keywords):
+                    required.add(node.args[0].value)
+        run = ast.parse((Path(__file__).parent/'gpt_o_run.py').read_text())
+        calls = [n for n in ast.walk(run) if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == 'run' and n.args and isinstance(n.args[0], ast.List)]
+        commands = [[e.value for e in n.args[0].elts if isinstance(e, ast.Constant)] for n in calls]
+        training = [c for c in commands if 'tests/gpt_o_train.py' in c]
+        self.assertEqual(len(training), 1)
+        self.assertTrue(required <= set(training[0]), required-set(training[0]))
+        self.assertIn('--data-split', required)
+
     def test_zero_exact_identity_and_rng(self):
         z = torch.tensor([[-1., 2.]], requires_grad=True)
         b = z.square().mean(); rng = torch.get_rng_state().clone()

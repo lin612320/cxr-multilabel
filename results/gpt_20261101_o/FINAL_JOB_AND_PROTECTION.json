@@ -1,0 +1,95 @@
+{
+  "at": "2026-11-01T11:07:49.835292",
+  "decision": "HOLD_NO_NEW_SUBMISSION",
+  "all_round_o_own_job_ids": [
+    124973,
+    124979,
+    124982,
+    124987,
+    124998,
+    125008,
+    125055,
+    125103
+  ],
+  "user_queue": "",
+  "own_live_jobs": [],
+  "cancellation_needed": false,
+  "scontrol": {
+    "124973": {
+      "JobState": null,
+      "ExitCode": null,
+      "StartTime": null,
+      "EndTime": null,
+      "record_available": false
+    },
+    "124979": {
+      "JobState": null,
+      "ExitCode": null,
+      "StartTime": null,
+      "EndTime": null,
+      "record_available": false
+    },
+    "124982": {
+      "JobState": null,
+      "ExitCode": null,
+      "StartTime": null,
+      "EndTime": null,
+      "record_available": false
+    },
+    "124987": {
+      "JobState": null,
+      "ExitCode": null,
+      "StartTime": null,
+      "EndTime": null,
+      "record_available": false
+    },
+    "124998": {
+      "JobState": null,
+      "ExitCode": null,
+      "StartTime": null,
+      "EndTime": null,
+      "record_available": false
+    },
+    "125008": {
+      "JobState": null,
+      "ExitCode": null,
+      "StartTime": null,
+      "EndTime": null,
+      "record_available": false
+    },
+    "125055": {
+      "JobState": null,
+      "ExitCode": null,
+      "StartTime": null,
+      "EndTime": null,
+      "record_available": false
+    },
+    "125103": {
+      "JobState": null,
+      "ExitCode": null,
+      "StartTime": null,
+      "EndTime": null,
+      "record_available": false
+    }
+  },
+  "missing_slurm_record_is_not_completion": true,
+  "protected_sha256": {
+    "src/train.py": "62df035432d29ceaf32088f69525eb66abfe382d9c4651f15c105469f41aca29",
+    "ops/perclass_w02.json": "7b8d66cb6bb9e477ae45a2d26d71f2f48e7b77d27bda5cb084789e7b1e8ff58a",
+    "submit/code/utils.py": "3d376f2e05760d8f79dc2e654ae82dcf2e41acd949adcb02fba18b66e218ae82",
+    "submit/code/predict.py": "b6da8924dad1b8a7c54726fa2536ac66b3a472e7cf585f0e74d0e1ab4724a78c"
+  },
+  "protected_hashes_match": true,
+  "others_env_status": "M experiments/batch_20261019_a/l2_paths.env",
+  "others_env": "Pre-existing user change preserved; not read or modified",
+  "unexecuted_full_and_review_paths_absent": {
+    "pcgrad_full": true,
+    "depth_off_full": true,
+    "pcgrad/PRODUCTION_REVIEW.json": true,
+    "depth_off/PRODUCTION_REVIEW.json": true
+  },
+  "no_new_test_csv": true,
+  "guard": "2026-11-01 11:35 Asia/Shanghai",
+  "handoff_deadline": "2026-11-01 12:00 Asia/Shanghai",
+  "scope": "No further computation or job submission after final handoff. This is a real pre-handoff check, not a claim to have checked at future 11:45."
+}

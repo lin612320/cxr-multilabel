@@ -1,0 +1,13 @@
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.061s
+
+OK
+O5_BATCH32_SMOKE_PASS 0.05521280262619257
+O5_START 0
+O5_COMPLETE 0 6.414464632670085
+O5_START 1
+O5_COMPLETE 1 6.521151999632518
+O5_START 2
+O5_COMPLETE 2 6.571682743231455
+O5_FULL_FUSION_RESULT {"delta": -0.0010462979005305684, "fold_deltas": [-0.0008639817671443062, -0.0008639583744045609, -0.001410953560042616], "equal_patient_delta": -0.0008546114537821836, "bootstrap": {"replicates": 500, "unit": "patient within each fixed fold; paired", "mean_fold_macro_ci95": [-0.0015843162268598333, -0.0004377283870932781], "per_class_ci95": [[0.0, 0.0], [0.0, 0.0], [-0.009135013449439627, -0.002454397607398717], [-0.00772460555373747, -0.00028633871751566263], [0.0, 0.0], [-0.001986412299998719, 0.0006851441371807854], [0.0, 0.0], [-0.0009637849135154086, 0.0019086991563394059], [0.0, 0.0], [0.0, 0.0]], "caveat": "Exploratory: folds reused in earlier rounds, no correction for repeated research or recipe comparisons"}}

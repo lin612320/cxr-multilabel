@@ -1,0 +1,354 @@
+{
+  "round": "O5",
+  "decision": "HOLD",
+  "approve_fixed_recipe_full30344": false,
+  "recommend_submission": false,
+  "at": "2026-11-01T11:04:34.424027",
+  "completed_job": "125103",
+  "summary_sha256": "940f88d2bb833435532be3fbc66d761dfa69c375265822104d62771526ee5ced",
+  "report": {
+    "baseline": {
+      "pooled_macro": 0.8035647675409022,
+      "pooled_per_class": [
+        0.6708660572480621,
+        0.8387401982121792,
+        0.7932414271682217,
+        0.7172999634785453,
+        0.8758925519771762,
+        0.8009462732391363,
+        0.8062760939353952,
+        0.7453835966809927,
+        0.9066062017632119,
+        0.8803953117061003
+      ],
+      "folds": [
+        {
+          "fold": 0,
+          "macro": 0.8053206185895927,
+          "per_class": [
+            0.6755702779144122,
+            0.846296315801436,
+            0.7964359044852124,
+            0.7321470384037676,
+            0.8800169503094285,
+            0.7970871663059163,
+            0.8025620464502783,
+            0.737727475179067,
+            0.9021313906921324,
+            0.8832316203542753
+          ],
+          "studies": 6294,
+          "patients": 3685
+        },
+        {
+          "fold": 1,
+          "macro": 0.8042609271524039,
+          "per_class": [
+            0.6599417025835222,
+            0.84585016599796,
+            0.8114345296341066,
+            0.7068221105823986,
+            0.8711438700982803,
+            0.8016014872440987,
+            0.8068075312753427,
+            0.7487683836739933,
+            0.9112027445845353,
+            0.8790367458498005
+          ],
+          "studies": 6079,
+          "patients": 3685
+        },
+        {
+          "fold": 2,
+          "macro": 0.8045929108739378,
+          "per_class": [
+            0.6786454819944392,
+            0.82627134221295,
+            0.7929264936303564,
+            0.7143781553674461,
+            0.8769480744153173,
+            0.8059291666686521,
+            0.810058581133109,
+            0.7521173388017772,
+            0.9086162867106978,
+            0.8800381878046326
+          ],
+          "studies": 6140,
+          "patients": 3685
+        }
+      ],
+      "mean_fold_macro": 0.8047248188719781,
+      "mean_fold_per_class": [
+        0.6713858208307911,
+        0.8394726080041153,
+        0.800265642583225,
+        0.7177824347845374,
+        0.8760362982743422,
+        0.8015392734062224,
+        0.80647605295291,
+        0.7462043992182791,
+        0.9073168073291219,
+        0.8807688513362361
+      ],
+      "equal_patient_pooled_macro": 0.8218887975579957,
+      "equal_patient_per_class": [
+        0.6774092076077893,
+        0.8507741769240995,
+        0.8169765010586925,
+        0.7365429004235353,
+        0.9020252249872102,
+        0.8254646189473938,
+        0.8311731634925827,
+        0.763527934341379,
+        0.925645941633202,
+        0.8893483061640723
+      ]
+    },
+    "candidate": {
+      "pooled_macro": 0.802591021327617,
+      "pooled_per_class": [
+        0.6708660572480621,
+        0.8387401982121792,
+        0.7868556880722084,
+        0.7139680332063049,
+        0.8758925519771762,
+        0.8000256819575934,
+        0.8062760939353952,
+        0.7462843951979375,
+        0.9066062017632119,
+        0.8803953117061003
+      ],
+      "folds": [
+        {
+          "fold": 0,
+          "macro": 0.8044566368224484,
+          "per_class": [
+            0.6755702779144122,
+            0.846296315801436,
+            0.792041094838625,
+            0.7285250317909727,
+            0.8800169503094285,
+            0.7975422378547379,
+            0.8025620464502783,
+            0.7366494022181853,
+            0.9021313906921324,
+            0.8832316203542753
+          ],
+          "studies": 6294,
+          "patients": 3685
+        },
+        {
+          "fold": 1,
+          "macro": 0.8033969687779994,
+          "per_class": [
+            0.6599417025835222,
+            0.84585016599796,
+            0.8044229311767302,
+            0.7037077649469792,
+            0.8711438700982803,
+            0.8015349079055256,
+            0.8068075312753427,
+            0.7503213233613174,
+            0.9112027445845353,
+            0.8790367458498005
+          ],
+          "studies": 6079,
+          "patients": 3685
+        },
+        {
+          "fold": 2,
+          "macro": 0.8031819573138952,
+          "per_class": [
+            0.6786454819944392,
+            0.82627134221295,
+            0.7860799782001497,
+            0.7088598210218645,
+            0.8769480744153173,
+            0.8034736183827945,
+            0.810058581133109,
+            0.7528282012629969,
+            0.9086162867106978,
+            0.8800381878046326
+          ],
+          "studies": 6140,
+          "patients": 3685
+        }
+      ],
+      "mean_fold_macro": 0.8036785209714475,
+      "mean_fold_per_class": [
+        0.6713858208307911,
+        0.8394726080041153,
+        0.7941813347385017,
+        0.7136975392532722,
+        0.8760362982743422,
+        0.8008502547143527,
+        0.80647605295291,
+        0.7465996422808332,
+        0.9073168073291219,
+        0.8807688513362361
+      ],
+      "equal_patient_pooled_macro": 0.8210341861042135,
+      "equal_patient_per_class": [
+        0.6774092076077893,
+        0.8507741769240995,
+        0.8109853895589187,
+        0.7333444433244735,
+        0.9020252249872102,
+        0.8249972745754024,
+        0.8311731634925827,
+        0.7646387327743839,
+        0.925645941633202,
+        0.8893483061640723
+      ]
+    },
+    "delta": -0.0010462979005305684,
+    "fold_deltas": [
+      -0.0008639817671443062,
+      -0.0008639583744045609,
+      -0.001410953560042616
+    ],
+    "equal_patient_delta": -0.0008546114537821836,
+    "per_class_delta": [
+      0.0,
+      0.0,
+      -0.006084307844723247,
+      -0.004084895531265231,
+      0.0,
+      -0.0006890186918697694,
+      0.0,
+      0.0003952430625541181,
+      0.0,
+      0.0
+    ],
+    "bootstrap": {
+      "replicates": 500,
+      "unit": "patient within each fixed fold; paired",
+      "mean_fold_macro_ci95": [
+        -0.0015843162268598333,
+        -0.0004377283870932781
+      ],
+      "per_class_ci95": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -0.009135013449439627,
+          -0.002454397607398717
+        ],
+        [
+          -0.00772460555373747,
+          -0.00028633871751566263
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -0.001986412299998719,
+          0.0006851441371807854
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -0.0009637849135154086,
+          0.0019086991563394059
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "caveat": "Exploratory: folds reused in earlier rounds, no correction for repeated research or recipe comparisons"
+    }
+  },
+  "full_baseline_exact": true,
+  "audited_complete_folds": [
+    {
+      "fold": 0,
+      "minutes": 6.414464632670085,
+      "train_images": 20022,
+      "patient_overlap": 0,
+      "initial_order_images_match_H": true,
+      "config_and_prediction_sha_verified": true,
+      "checkpoint_sha256_recorded": "c280c5c6f4cac997ff55b888493a594656fcfd52dd47c4e95d1a59898fc86eb0",
+      "optimizer_audit": {
+        "attempted_batches": 4375,
+        "successful_optimizer_calls": 4371,
+        "amp_skips": 4,
+        "zero_lr_calls": 0,
+        "successful_lr_sum": [
+          0.3630673910018154,
+          3.630673910018144
+        ],
+        "all_depth_probabilities_zero": true,
+        "all_parameters_trainable": true,
+        "model_updated": true,
+        "peak_cuda_allocated_bytes": 7150650880
+      }
+    },
+    {
+      "fold": 1,
+      "minutes": 6.521151999632518,
+      "train_images": 20392,
+      "patient_overlap": 0,
+      "initial_order_images_match_H": true,
+      "config_and_prediction_sha_verified": true,
+      "checkpoint_sha256_recorded": "85fd6bcb7ec55f293fbebff095ca53102bbbbca7d304069bb412dde7ff4b887b",
+      "optimizer_audit": {
+        "attempted_batches": 4459,
+        "successful_optimizer_calls": 4454,
+        "amp_skips": 5,
+        "zero_lr_calls": 0,
+        "successful_lr_sum": [
+          0.3699480410508494,
+          3.699480410508493
+        ],
+        "all_depth_probabilities_zero": true,
+        "all_parameters_trainable": true,
+        "model_updated": true,
+        "peak_cuda_allocated_bytes": 7151372800
+      }
+    },
+    {
+      "fold": 2,
+      "minutes": 6.571682743231455,
+      "train_images": 20274,
+      "patient_overlap": 0,
+      "initial_order_images_match_H": true,
+      "config_and_prediction_sha_verified": true,
+      "checkpoint_sha256_recorded": "11bc3ac0bcc56b5e3c4f5e2505892550dccec481f47334c9bfe27be64a2ad6e3",
+      "optimizer_audit": {
+        "attempted_batches": 4431,
+        "successful_optimizer_calls": 4426,
+        "amp_skips": 5,
+        "zero_lr_calls": 0,
+        "successful_lr_sum": [
+          0.3676336051988011,
+          3.6763360519880046
+        ],
+        "all_depth_probabilities_zero": true,
+        "all_parameters_trainable": true,
+        "model_updated": true,
+        "peak_cuda_allocated_bytes": 7150651392
+      }
+    }
+  ],
+  "source_manifest_files": 21,
+  "source_manifest_sha256": "71c4a5d1ffac2f71943ce06b61367358a49192fbcd5fce9ce97b1f076941d28a",
+  "source_manifest_rehashed": true,
+  "checkpoint_verification": "SHA recorded and hashed by Slurm completion; not reread in this metadata review",
+  "closure": "All three full seven-member fold deltas and patient CI are negative. Do not produce, rerun or sweep depth probabilities.",
+  "old_untrained_attempt": "125055 debug-inclusive timing guard; preserved, not a negative training result",
+  "caveat": "Repeated exploratory OOF. Original full production and current O1 full BCE must also be beaten before deployment review."
+}

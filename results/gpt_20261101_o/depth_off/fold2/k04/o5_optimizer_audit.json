@@ -1,0 +1,14 @@
+{
+  "attempted_batches": 4431,
+  "successful_optimizer_calls": 4426,
+  "amp_skips": 5,
+  "zero_lr_calls": 0,
+  "successful_lr_sum": [
+    0.3676336051988011,
+    3.6763360519880046
+  ],
+  "all_depth_probabilities_zero": true,
+  "all_parameters_trainable": true,
+  "model_updated": true,
+  "peak_cuda_allocated_bytes": 7150651392
+}

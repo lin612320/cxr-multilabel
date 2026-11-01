@@ -1,0 +1,23 @@
+{
+  "job": "125103",
+  "command": [
+    "sbatch",
+    "--parsable",
+    "--partition=Students",
+    "--qos=qos_stu_default",
+    "--nodelist=anode09",
+    "--gres=gpu:1",
+    "--cpus-per-task=4",
+    "--mem=16G",
+    "--time=00:50:00",
+    "--job-name=gptO5_timingfix",
+    "--output=results/gpt_20261101_o/depth_%j.log",
+    "--wrap",
+    "export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4; /home/scc/pb24010438/projects/cxr-venv/bin/python -u tests/gpt_o5_run.py"
+  ],
+  "at": "2026-11-01T10:40:42.994233",
+  "source_commit": "1fbf6ade415b68c0eb4c86b06e703c01a4ab4c3b",
+  "replaces_untrained_job": "125055",
+  "reason": "Correct debug-inclusive smoke timing; training recipe and gates unchanged",
+  "prior_evidence": "failures/job125055"
+}

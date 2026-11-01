@@ -1,0 +1,23 @@
+{
+  "at": "2026-11-01T10:42:38.674059",
+  "prior_job": "125055",
+  "retry_job": "125103",
+  "prior_status": "NOT_TRAINED_MEASURED_TIME",
+  "prior_formal_training": false,
+  "prior_seconds_per_step": 2.324451446533203,
+  "diagnostic_seconds_per_step": 2.3354180653889975,
+  "normal_loop_seconds_per_step": 0.05521280262619257,
+  "normal_loop_blocks": [
+    0.05521280262619257,
+    0.05520376097410917
+  ],
+  "warmup_steps": 5,
+  "measured_steps": 20,
+  "training_source_config_recipe_unchanged": true,
+  "source_manifest_verified": true,
+  "resource_limit": "Slurm GPU1 CPU4 mem16G",
+  "gates_and_reserve_unchanged": true,
+  "old_evidence_preserved": "results/gpt_20261101_o/failures/job125055/depth_off",
+  "gain_evidence": false,
+  "interpretation": "Original debug-inclusive cold loop is not formal training throughput. New warmed loop excludes per-parameter synchronization checks; checks remain in diagnostics. No isolated attribution of all timing difference to a single cause."
+}

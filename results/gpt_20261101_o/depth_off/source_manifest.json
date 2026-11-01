@@ -1,0 +1,23 @@
+{
+  "src/train.py": "62df035432d29ceaf32088f69525eb66abfe382d9c4651f15c105469f41aca29",
+  "src/dataset.py": "023855afbc0366956d85b52d11e0a1c00a5f9f7a20be21fd480e41924eace78f",
+  "tests/gpt_h_train.py": "56e891ee3b7a495105cd105d8716279abf9492754717fb5f33c4fc4344200bb3",
+  "tests/gpt_n4_train.py": "4c433293589d11e4e6c35d45cda013cf31fc9fcff6a411276086145894516ee5",
+  "tests/gpt_o_train.py": "5e2889fb890462cba7992087e57091453a621a22fb6c3a92e56c74792d42dbff",
+  "tests/gpt_o_policy.py": "cd7a5ec4b3b3a3c9b1eb8d8d49b78d676c9805287859924e1833552b729a9525",
+  "tests/gpt_h_evaluate.py": "6de01924dd1cc119770e4086f80aedfaa03212c73e5e5f2d597a4035d9f62fa1",
+  "tests/gpt_n_cached_audit.py": "2f4d5b3263c0fe1f61e94eefcc8278b1d41050b173e486cd69d23d91bc456444",
+  "tests/gpt_o5_depth.py": "45d455b28637d55ff826007a6e824fabfc3f53bac3036d0c7d5d70035efc31dd",
+  "tests/gpt_o5_policy.py": "9e5b7fbbfdc14663a27eead5fe193e2b135452daaddab32c226915aebf19f0a7",
+  "tests/gpt_o5_train.py": "1d1bfdafe1792460e5687e0b4d9b158d750bb9b9428298bb8188abd0fb4e56cf",
+  "tests/gpt_o5_smoke.py": "16dfebf17c523431738d86a5ff82c1d1d391950a67e52bb430699aa4f5484c77",
+  "tests/gpt_o5_run.py": "b5c25d00d4bbc90410096b3063348c75b5372867cac266415f5328dd5614179a",
+  "tests/gpt_o5_evaluate.py": "6e2463c364778d571d5486e398c4b30a52394400c9faf4d8d032ecffd928906a",
+  "tests/test_gpt_o5_protocol.py": "c4e136ea94dc848073b81a90d4b77c7e506c7351cf7e123168337ed8192cc8bb",
+  "ops/perclass_w02.json": "7b8d66cb6bb9e477ae45a2d26d71f2f48e7b77d27bda5cb084789e7b1e8ff58a",
+  "tests/gpt_oof3_20261029.json": "232805ca902431ded3756410f351fef03cbba78a0455da857a675df2fb824084",
+  "results/gpt_20261101_o/ROUND_O5_PROTOCOL_CN.txt": "273129090fe30763f2317407803fa42c6199a4a40985816e8a6c7a96e110fa71",
+  "tests/gpt_o5_configs/k04_f0.json": "2898d34e6be042a6b7598ff01aa5efb0ae96f2158671512a42671cb7881d93d7",
+  "tests/gpt_o5_configs/k04_f1.json": "b36f9dd2ca26056f1e6773299a08e45f6e70e76d6d8393b371becaedc7e68e6e",
+  "tests/gpt_o5_configs/k04_f2.json": "f5b4695c1fbfb0db4c5290781ccf9ff7b09ae37f160124b8494980d35755be16"
+}

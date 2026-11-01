@@ -1,0 +1,8 @@
+O4全量生产预备代码，尚未执行，不是已完成或已批准训练。
+tests/gpt_o4_full_policy.py/full_train.py/full_run.py/test_gpt_o4_full_policy.py及两份独立full配置。
+仅在O4完整六次训练/三折固定七成员融合通过既定门槛、全部初始化/顺序/患者/源文件/预测/检查点审阅后，才写pcgrad/PRODUCTION_REVIEW.json绑定summary SHA，recipe=k04_c8_vs_rest_pcgrad_epoch7，approve_fixed_recipe_full30344=true，audited_complete_runs为split_bce_f0/f1/f2及pcgrad_f0/f1/f2，source_init_order_patient_hash_audit_passed=true。
+不得把人工审阅JSON的存在或本地4项policy单测通过当作提分。当前没有批准JSON、全量作业、全量结果或CSV。
+若审阅通过，新唯一Slurm作业重新从ImageNet/原seed42在全30344训练匹配split_bce和pcgrad各7轮，原25轮日程、原表不变；重新hash六个OOF checkpoint和完整source manifest，预留maxfold_minutes*2*1.6*1.1+15分钟且不越11:35。
+两份全量必须初始/样本顺序SHA相同且训练实际6636批，审计成功optimizer/AMP跳步；同设备重算原7成员、两份替换完整官方valid1422图/859study，患者零交集，复现N2原始7成员预测。
+后续部署审阅必要门槛：pcgrad相对原完整融合delta>=.001、等患者非负、患者95CI下界>0；且相对同预算split_bce的delta>0、等患者非负、患者95CI下界>0。这些仍是反复使用valid的探索证据，不是线上保证。负面全量不能被正面OOF覆盖。
+该runner默认不访问test、不产CSV、recommend_submission恒false；即使有DEPLOYMENT_REVIEW_READY，也必须另外完成原图部署复现、实际模型总文件字节<=500MB和延迟风险审阅，才决定候选。不得把现GPU5090测速当T4达标。

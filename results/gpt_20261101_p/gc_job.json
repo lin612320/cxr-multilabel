@@ -1,0 +1,22 @@
+{
+  "job": "125314",
+  "command": [
+    "sbatch",
+    "--parsable",
+    "--partition=Students",
+    "--qos=qos_stu_default",
+    "--nodelist=anode09",
+    "--gres=gpu:1",
+    "--cpus-per-task=4",
+    "--mem=16G",
+    "--time=01:45:00",
+    "--job-name=gptP2_GC",
+    "--output=results/gpt_20261101_p/gc_%j.log",
+    "--wrap",
+    "export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4; /home/scc/pb24010438/projects/cxr-venv/bin/python -u tests/gpt_p2_run.py"
+  ],
+  "at": "2026-11-01T13:46:23.113581",
+  "source_commit": "998b07dfb4da4a4eb50bc8babeb5f3afe149c13f",
+  "recipe": "k04_conv_linear_gradient_centralization_epoch7",
+  "status_at_registration": "SUBMITTED_NOT_COMPLETED"
+}

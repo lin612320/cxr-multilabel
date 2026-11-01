@@ -1,0 +1,8 @@
+P2全量预备，2026-11-01。仅代码准备，不是训练完成或收益。
+独立tests/gpt_p2_full_policy.py/full_train.py/full_run.py/test_gpt_p2_full_policy.py和gpt_p2_full_configs/k04_full.json。4项本地纯policy测试通过，静态语法通过；全量尚未执行，无批准JSON、全量作业或CSV。
+只在P2三折七成员完整融合达到原门槛且审阅source/config/pred/checkpoint SHA、initial/order/images/H患者隔离证据后，写gradient_centralization/PRODUCTION_REVIEW.json：approve_fixed_recipe_full30344=true，recipe=k04_conv_linear_gradient_centralization_epoch7，summary_sha256=真实汇总SHA，audited_complete_folds=[0,1,2]，source_init_order_patient_hash_audit_passed=true，o1_control_summary_sha256=57cf01475493a6270b1a9851eee4de4e7c6f34569b703560e2372aebd71a3e26。
+等唯一OOF作业125314结束，确认队列无其他本账户资源占用且剩余max(30,最大折分钟*1.6*1.1+15)不越15:35，才用新唯一Slurm执行tests/gpt_p2_full_run.py。其重新hash三折checkpoint、heldout、配置、源manifest，复核P1恒等基线标记及OOF收益门槛；不接受半成品。
+全30344原ImageNet初始化原seed42，原25schedule/fixed epoch7，只固定Conv2d/Linear weight梯度中心化；原AdamW/AMP/clip/损失/数据顺序/随机深度保持。6636次尝试并记录真实成功/AMP跳步，初始化/顺序匹配O1原生BCE全量。输出gradient_centralization_full/，拒绝覆盖。
+O1原生BCE仅作为既有匹配比较，不用于初始化。先审其原配置/源/ckpt/summarySHA，然后同设备FP32缓存重算原完整7、O1control和P2完整官方valid1422图859study；原7逐元素再现N2、O1逐元素再现旧预测。未通过即失败，不放宽误差。
+P2对原增量>=.001、等患者>=0、患者95CI下界>0；对O1control增量>0、等患者>=0、患者95CI下界>0；同时严格复现，才写DEPLOYMENT_REVIEW_READY。正OOF不得覆盖负全量。
+runner仍不读test、不产CSV、recommend_submission=false。checkpoint/tensor字节不等部署总文件；即使全量通过，还要原图部署复现、真实总文件<=500MB、T4延迟风险、CSV结构及SHA，之后才可推荐。5090实测不能声称T4<=100ms。

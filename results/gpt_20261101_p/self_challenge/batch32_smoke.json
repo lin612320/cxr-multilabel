@@ -1,0 +1,50 @@
+{
+  "status": "PASS",
+  "batch": 32,
+  "size": 320,
+  "disabled_forward_maxdiff": 0.0,
+  "disabled_gradient_maxdiff": 0.0,
+  "inference_maxdiff": 0.0,
+  "probe_did_not_accumulate_parameter_grad": true,
+  "setup_state_rng_unchanged": true,
+  "disabled_training_rng_exact": true,
+  "one_backbone_pass_verified": true,
+  "finite_gradients": true,
+  "real_amp_inf_skipped": true,
+  "model_updated": true,
+  "seconds_per_step": 0.0578018294647336,
+  "timing_blocks": [
+    0.0578018294647336,
+    0.05776037275791168
+  ],
+  "peak_bytes": 7149245440,
+  "rsc": {
+    "recipe": "k04_multilabel_channel_self_challenge_third_epoch7",
+    "enabled": true,
+    "attempted_mask_calls": 30,
+    "feature_fraction": 0.3333333333333333,
+    "batch_fraction_maximum": 0.3333333333333333,
+    "layer": "avgpool output before original classifier LayerNorm",
+    "saliency": "signed gradient of negative original per-image pos-weighted BCE",
+    "selection": "stable top ceil(C/3) channels; top ceil(B/3) positive measured confidence drops",
+    "candidate_selected_samples": 210,
+    "candidate_muted_elements": 53760,
+    "finite_probe_samples": 960,
+    "selected_confidence_drop_sum": 3.5549234710633755,
+    "first": {
+      "batch": 32,
+      "channels": 768,
+      "selected": 11,
+      "muted": 2816,
+      "finite_samples": 32,
+      "selected_confidence_drop_sum": 0.924528181552887
+    },
+    "one_backbone_pass": true,
+    "detached_fp32_head_probes": true,
+    "no_parameter_grad_accumulation_by_probe": true,
+    "no_extra_rng": true,
+    "evaluation_identity": true,
+    "all_original_parameters_trainable": true
+  },
+  "note": "Random-init smoke with fixed synthetic posweights/scale128; formal ImageNet/auto-posweight/AMP defaults unchanged."
+}

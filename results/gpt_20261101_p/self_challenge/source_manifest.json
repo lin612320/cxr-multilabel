@@ -1,0 +1,23 @@
+{
+  "src/train.py": "62df035432d29ceaf32088f69525eb66abfe382d9c4651f15c105469f41aca29",
+  "src/dataset.py": "023855afbc0366956d85b52d11e0a1c00a5f9f7a20be21fd480e41924eace78f",
+  "tests/gpt_h_train.py": "56e891ee3b7a495105cd105d8716279abf9492754717fb5f33c4fc4344200bb3",
+  "tests/gpt_n4_train.py": "4c433293589d11e4e6c35d45cda013cf31fc9fcff6a411276086145894516ee5",
+  "tests/gpt_o_train.py": "5e2889fb890462cba7992087e57091453a621a22fb6c3a92e56c74792d42dbff",
+  "tests/gpt_o_policy.py": "cd7a5ec4b3b3a3c9b1eb8d8d49b78d676c9805287859924e1833552b729a9525",
+  "tests/gpt_h_evaluate.py": "6de01924dd1cc119770e4086f80aedfaa03212c73e5e5f2d597a4035d9f62fa1",
+  "tests/gpt_n_cached_audit.py": "2f4d5b3263c0fe1f61e94eefcc8278b1d41050b173e486cd69d23d91bc456444",
+  "tests/gpt_p3_rsc.py": "8b7c26be97dbe499009718f246fe2d5fc1b58b8cf1e893c5004cfb3c7cedb486",
+  "tests/gpt_p3_policy.py": "ff42b293203a1fbec81d57e8ac6077fd295739f8c27272fd474d2ae84f3a691e",
+  "tests/gpt_p3_train.py": "4c784192e83efafefaec3a77fff086feeb390fc52af6450ce7fb0bfa90299f3a",
+  "tests/gpt_p3_smoke.py": "e81183e21dc534bd1d14c36cb4cf7cf1afaf856a1ee0f3dbb71164033c9f6472",
+  "tests/gpt_p3_run.py": "05260d594114265441a09064e4896205e0438aab29412394516d9aff8d0ae8e5",
+  "tests/gpt_p3_evaluate.py": "47c848cb6333bf89091501b0d535b775cde4074db5fcfe7f30c2e21815cabb78",
+  "tests/test_gpt_p3_protocol.py": "05e9d09d3e98e3ebe9f11ee1ee068e7ebf5ffa173857e21c8e6a02ebaabe91f6",
+  "ops/perclass_w02.json": "7b8d66cb6bb9e477ae45a2d26d71f2f48e7b77d27bda5cb084789e7b1e8ff58a",
+  "tests/gpt_oof3_20261029.json": "232805ca902431ded3756410f351fef03cbba78a0455da857a675df2fb824084",
+  "results/gpt_20261101_p/ROUND_P3_PROTOCOL_CN.txt": "ee15cc556c4c856573f900a7e517df0fe8cf42fd777ce07e704af3bbfe6f3fd4",
+  "tests/gpt_p3_configs/k04_f0.json": "724168e6403c0130e3c2868d478f3ecad626e6416332f8c136b3b2a7d42bf4a5",
+  "tests/gpt_p3_configs/k04_f1.json": "95743e6b5d836486a2cc252ffd016a5a2d0aa7fb9cfb096225955bb8451a3bd0",
+  "tests/gpt_p3_configs/k04_f2.json": "73cb924de28a9c6765c10b3752dfa04adf179a19020b05b41ce27c9f5d119f68"
+}

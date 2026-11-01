@@ -1,0 +1,21 @@
+{
+  "job": "125348",
+  "submitted": "2026-11-01T14:13:22.045487",
+  "command": [
+    "sbatch",
+    "--parsable",
+    "--partition=Students",
+    "--qos=qos_stu_default",
+    "--nodelist=anode09",
+    "--gres=gpu:1",
+    "--cpus-per-task=4",
+    "--mem=16G",
+    "--time=01:20:00",
+    "--job-name=gptP3_RSC",
+    "--output=results/gpt_20261101_p/rsc_%j.log",
+    "--wrap",
+    "export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4; /home/scc/pb24010438/projects/cxr-venv/bin/python -u tests/gpt_p3_run.py"
+  ],
+  "source_commit": "2027231853f7ef81ea453f76d0bb178ca0695e01",
+  "recipe": "k04_multilabel_channel_self_challenge_third_epoch7"
+}

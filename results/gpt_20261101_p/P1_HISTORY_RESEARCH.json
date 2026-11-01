@@ -1,0 +1,39 @@
+{
+  "time_cst": "2026-11-01T12:50:28.525083",
+  "source_head": "17f5e0505f0abb6c5b965e486bc5473d56319712",
+  "history": {
+    "manifold": {
+      "matches": 4,
+      "returncode": 0
+    },
+    "projection_adversary": {
+      "matches": 0,
+      "returncode": 1
+    }
+  },
+  "view_metadata": {
+    "train": {
+      "rows": 30344,
+      "counts": {
+        "AP": 12152,
+        "LATERAL": 6554,
+        "LL": 2831,
+        "": 1202,
+        "PA": 7604,
+        "PA LLD": 1
+      }
+    },
+    "valid": {
+      "rows": 1422,
+      "counts": {
+        "AP": 584,
+        "LATERAL": 284,
+        "PA": 364,
+        "LL": 151,
+        "": 39
+      }
+    }
+  },
+  "test_accessed": false,
+  "decision": "P1 fixed hidden-feature Mixup; AP/PA adversarial direction researched only and not selected"
+}

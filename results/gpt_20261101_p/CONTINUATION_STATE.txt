@@ -1,0 +1,5 @@
+Round P已由用户新授权至2026-11-01 16:00 CST，compute15:35/stopown15:45。先读ROUND_P_PROTOCOL_CN.txt。
+Round O最终证据17f5e0505f0abb6c5b965e486bc5473d56319712已推送，交接包在gpt_delivery_20261101_o。旧方案全部关闭。
+当前12:42研究/历史排查阶段，尚未注册新机制/提交新作业；先检查真实队列。107browser2/tab1，stale时reset再getTab相同tab，不换SSH。新结果目录results/gpt_20261101_p，所有重计算Slurm GPU1CPU4mem16G。
+
+P1固定中层Manifold Mixup已预注册，读ROUND_P1_PROTOCOL_CN.txt；7个新脚本、6个配置已本地编译，6项训练单测与GPU smoke尚未执行。对照identity/候选manifold各3折k04，features.5 alpha2 p.5，原7轮/25schedule与原表；保留原随机深度。暂无新作业/收益。正在上传与Git入库，唯一作业回执后续登记manifold_job.json。

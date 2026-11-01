@@ -1,0 +1,6 @@
+Round O authorized until 2026-11-01 12:00 CST; compute guard11:35, stop own jobs11:45.
+Read ROUND_O_PROTOCOL_CN.txt. Regression124973 PASS. InitialGPU124979 failed argparse before model/update, no checkpoints; preserved failures/job124979. Fixed --data-split and required argument test; source07e21117b373e5d26e6b68134ed62f410d6d5ece.
+Sole retry124982 RUNNING anode09 at08:55:13; six tests PASS; full30344/18513 asserted. Read spectral_124982.log, spectral_full/summary.json and FINISHED.json. This is execution evidence, no improvement yet.
+N4 small positive follow-up full paired BCE0 and SD.01, originalImageNet/25schedule/fixed7. Fixedtable complete7member officialvalid comparison versus original and paired control required. Check init/order/source/actual successful steps, patient sensitivity. No CSV until raw reproduction/size/latency review. Old N4 .001 gate remains HOLD; new budget choice documented.
+Do not resubmit, do not alter src/train.py, original77.71table/code or others l2_paths.env. AggregateGPU1CPU4mem16G. No captain messages or competition submission.
+History git grep for clahe/equalizeHist/equalize_adapthist/autocontrast/dynamic.window/histogram.equal and Chinese terms returned no tracked match; research only, not an experiment.

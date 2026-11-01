@@ -1,0 +1,20 @@
+{
+  "job": "124998",
+  "command": [
+    "sbatch",
+    "--parsable",
+    "--partition=Students",
+    "--qos=qos_stu_default",
+    "--nodelist=anode09",
+    "--gres=gpu:1",
+    "--cpus-per-task=4",
+    "--mem=16G",
+    "--time=01:20:00",
+    "--job-name=gptO3_budget",
+    "--output=results/gpt_20261101_o/budget_%j.log",
+    "--wrap",
+    "export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4; /home/scc/pb24010438/projects/cxr-venv/bin/python -u tests/gpt_o3_run.py"
+  ],
+  "at": "2026-11-01T09:23:25.496481",
+  "source_commit": "f41752bbc58aab3566ed2eff860ac5cfdfb8d896"
+}

@@ -1,0 +1,71 @@
+{
+  "decision": "HOLD",
+  "reviewed_at": "2026-11-01T14:08:32.536720",
+  "job": 125314,
+  "summary_sha256": "7619ed2a5b16cdd579b293961c8297bdbbf8f40e4e71c332269fb4b54f530448",
+  "full_baseline_exact": true,
+  "p1_identity_member_exact": true,
+  "delta": -0.0003541785381045992,
+  "fold_deltas": [
+    -0.0002518348120581493,
+    -0.000424871615511746,
+    -0.0003858291867437913
+  ],
+  "equal_patient_delta": -0.000398481957202379,
+  "patient_ci95": [
+    -0.0007456700943192241,
+    7.783332210608086e-06
+  ],
+  "reason": "All three folds negative; below prespecified gate; no full training or layer/strength/LR sweep",
+  "source_files_current": 21,
+  "initial_order_images_patient_config_prediction_audit_passed": true,
+  "checkpoint_sha_note": "Recorded and computed at completion; large checkpoint files not reread during this metadata review",
+  "runs": [
+    {
+      "fold": 0,
+      "minutes": 6.574799406528473,
+      "attempts": 4375,
+      "success": 4370,
+      "amp_skips": 5,
+      "checkpoint_sha256_recorded": "ae91e10e74186644ce2e428dabd179aa5581e591290cb24cd193d145d2d55f81",
+      "first_finite": {
+        "attempt": 1,
+        "original_gradient_squared_norm": 15.045693397521973,
+        "removed_squared_norm": 4.370702743530273,
+        "max_residual_slice_mean": 3.801316594831405e-09,
+        "removed_energy_fraction": 0.2904952685165131
+      }
+    },
+    {
+      "fold": 1,
+      "minutes": 6.6315610607465105,
+      "attempts": 4459,
+      "success": 4454,
+      "amp_skips": 5,
+      "checkpoint_sha256_recorded": "c344fc8828202f3b914546182d8f36c7423c7b5789f355a8c41fa5954b9b7648",
+      "first_finite": {
+        "attempt": 1,
+        "original_gradient_squared_norm": 10.798670768737793,
+        "removed_squared_norm": 4.936605930328369,
+        "max_residual_slice_mean": 3.6492640020924227e-09,
+        "removed_energy_fraction": 0.4571494062602472
+      }
+    },
+    {
+      "fold": 2,
+      "minutes": 6.758612672487895,
+      "attempts": 4431,
+      "success": 4426,
+      "amp_skips": 5,
+      "checkpoint_sha256_recorded": "f2f3ec19693b426da11e42f65145c2536e3772a66df986295d021caff50dda52",
+      "first_finite": {
+        "attempt": 1,
+        "original_gradient_squared_norm": 18.931087493896484,
+        "removed_squared_norm": 7.545253753662109,
+        "max_residual_slice_mean": 2.3568162976772555e-09,
+        "removed_energy_fraction": 0.39856420060890596
+      }
+    }
+  ],
+  "recommend_submission": false
+}

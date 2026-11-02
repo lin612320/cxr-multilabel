@@ -91,11 +91,25 @@ for f in ops/agg_diagnose.py ops/force_swap.py "$PERCLASS" "$VALID_LABELS" "$POO
   [ -s "$f" ] || { echo "[FAIL] 缺 $f"; exit 4; }
 done
 
-# 本批依赖前两批的修复，缺一个就跑不出正确结论
-grep -qF -- '--class-replace' ops/force_swap.py || { echo "[FAIL] force_swap 没有 --class-replace，是旧版"; exit 4; }
-grep -qF 'per_class_sweep'    ops/agg_diagnose.py || { echo "[FAIL] agg_diagnose 没有 per-class-sweep，是旧版"; exit 4; }
-grep -qF '体积读不到'          ops/force_swap.py || { echo "[FAIL] force_swap 的体积门卫还是旧版（会静默放行）"; exit 4; }
-echo "[OK] 两个修复都在"
+# 本批依赖前面几批的修复，缺一个就跑不出正确结论。
+# 2026-11-02 20:48 那次就是这里漏了一条：对方 checkout 到 f7e7160（还没有
+# --class-add 的那个提交），脚本自己能过门卫，但任务 2 根本不会枚举 add、
+# 任务 3 也导不出 add 的 CSV —— 白占一次队列还得出错结论。
+# 所以门卫必须**把这一批用到的每个开关都查一遍**，宁可开跑前就红。
+need_flag () {   # $1=文件  $2=必须出现的字符串  $3=说明
+  grep -qF -- "$2" "$1" || { echo "[FAIL] $1 里找不到「$3」，是旧版，先 git pull 到最新"; exit 4; }
+  echo "  [OK] $1 含「$3」"
+}
+need_flag ops/force_swap.py    '--class-replace'      '--class-replace'
+need_flag ops/force_swap.py    '--class-add'          '--class-add'
+need_flag ops/force_swap.py    '体积读不到'            '体积门卫硬失败'
+need_flag ops/agg_diagnose.py  'per_class_sweep'      '--per-class-sweep'
+need_flag ops/agg_diagnose.py  '"kind": "add"'        'sweep 枚举 add 方案'
+need_flag scripts/collect_member_probs.py '{run_id}/best.pth' 'find_ckpt 认 <root>/<run_id> 布局'
+# 这条查的是**本脚本自己**：`flag_of` 里那句 `--class-add c` 只有按 kind 分派的
+# 新版才有，旧版（f7e7160）整份都不含它 —— 拿它当版本戳，别用会被自己满足的串。
+need_flag "$0"                 '--class-add c'        '本脚本按 kind 分派 --class-add'
+echo "[OK] 依赖的修复全在（7 条）"
 
 BASE_CSV=""
 for c in "11.01作业/提交_20261101/submission.csv" \

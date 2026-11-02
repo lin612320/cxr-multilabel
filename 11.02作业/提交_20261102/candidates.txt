@@ -1,0 +1,2 @@
+rt_g04	results/batch_20261101_a/cand_rt_g04.csv	expect=微正或不变（等价重训替换）	换掉 g04_densenet201_320_e10_s42_full
+rt_m02	results/batch_20261101_a/cand_rt_m02.csv	expect=微正或不变（等价重训替换）	换掉 m02_convnext_t_ssl_320_e10_s42_full

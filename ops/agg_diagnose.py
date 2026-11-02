@@ -52,6 +52,22 @@ def die(msg: str):
 
 
 # ---------------------------------------------------------------- 标签
+def load_subject_map(path: Path) -> dict[str, str]:
+    """study_id -> subject_id。患者分组用（折划分要按患者切，避免同一患者跨折泄漏）。"""
+    m: dict[str, str] = {}
+    with path.open(encoding="utf-8-sig", newline="") as f:
+        rd = csv.reader(f)
+        head = [h.strip().lower() for h in next(rd)]
+        if "study_id" not in head or "subject_id" not in head:
+            return {}
+        i_s, i_j = head.index("study_id"), head.index("subject_id")
+        for r in rd:
+            if len(r) <= max(i_s, i_j):
+                continue
+            m.setdefault(r[i_s].strip(), r[i_j].strip())
+    return m
+
+
 def load_labels(path: Path) -> dict[str, np.ndarray]:
     """官方标签 CSV -> {study_id: 10 维 0/1}。
 
@@ -128,6 +144,125 @@ def fuse(per_member: dict[str, np.ndarray], per_class: dict[int, list[str]],
     return out
 
 
+# ---------------------------------------------------------------- 逐类聚合
+def per_class_agg_analysis(rid_img, sidx, study_ids, labels, per_class,
+                           keep, subject_of, folds: int, min_pos: int) -> dict:
+    """**逐类**比较聚合方式 —— 直接对应评测结构。
+
+    评测是「10 个独立的逐类 AUC 再等权平均」，所以「study 内怎么聚合」也不该全局统一：
+    弥漫性病变（多张图都该高）适合 mean，局灶性病变（只要一张图拍到）适合 max。
+    全局选一种 = 强迫 10 个结构不同的类用同一个函数。
+
+    过拟合风险与对策：每类在 {mean, max} 里选，10 类就是 2^10 种组合。直接在 valid 上
+    选会过拟合，所以做**按患者分组的 K 折折外验证**：在 K-1 折上选每类最优聚合，
+    在留出的那一折上评，汇总得到 OOF macro。in-sample 的「逐类最优」只作上界参考。
+
+    返回 {per_class: [...], insample_macro, oof_macro, folds: [...]}
+    """
+    from sklearn.metrics import roc_auc_score
+
+    n_study = len(study_ids)
+    S = {how: {rid: agg_study(rid_img[rid], sidx, n_study, how) for rid in rid_img}
+         for how in ("mean", "max")}
+    hows = ("mean", "max")
+
+    # 每类融合后的 study 级概率（按各聚合方式），形状 (n_study,)
+    col = {how: {} for how in hows}
+    for c in range(1, NUM_CLASSES + 1):
+        ms = [m for m in per_class[c] if m in rid_img]
+        if not ms:
+            continue
+        for how in hows:
+            col[how][c] = np.mean([S[how][m][:, c - 1] for m in ms], axis=0)
+
+    Y = np.asarray([labels[study_ids[i]] for i in keep])
+    rows, insample_best = [], []
+    for c in range(1, NUM_CLASSES + 1):
+        if c not in col["mean"]:
+            continue
+        y = Y[:, c - 1]
+        pos = int(y.sum())
+        rec = {"class": c, "positives": pos}
+        for how in hows:
+            p = col[how][c][keep]
+            rec[how] = (float(roc_auc_score(y, p)) if 0 < pos < len(y) else float("nan"))
+        ok = [rec[h] for h in hows if rec[h] == rec[h]]
+        rec["best"] = max(hows, key=lambda h: rec[h] if rec[h] == rec[h] else -9) if ok else "-"
+        rec["gain_vs_mean"] = (rec[rec["best"]] - rec["mean"]) if rec["best"] in hows else 0.0
+        rec["usable"] = pos >= int(min_pos)
+        rows.append(rec)
+        # 只有「阳性数够 + 该类的 AUC 可算」才进入 in-sample 上界统计；
+        # 否则 nan 会被算进均值，把整个上界变成 nan。
+        if rec["usable"] and rec["best"] in hows:
+            insample_best.append(rec[rec["best"]])
+        elif rec["mean"] == rec["mean"]:
+            insample_best.append(rec["mean"])
+
+    insample_macro = float(np.mean(insample_best)) if insample_best else float("nan")
+
+    # ---- 按患者分组的 K 折折外验证 ----
+    subj = [subject_of.get(study_ids[i], study_ids[i]) for i in keep]
+    uniq = sorted(set(subj))
+    rng = np.random.default_rng(20261102)
+    order = rng.permutation(len(uniq))
+    fold_of_subj = {uniq[k]: int(idx % folds) for idx, k in enumerate(order)}
+
+    fold_rows = []
+    oof_correct_choices = []
+    for f in range(folds):
+        te = [j for j, s in enumerate(subj) if fold_of_subj[s] == f]
+        tr = [j for j, s in enumerate(subj) if fold_of_subj[s] != f]
+        if len(te) < 5 or len(tr) < 20:
+            continue
+        chosen, fold_macro = {}, []
+        for c in range(1, NUM_CLASSES + 1):
+            if c not in col["mean"]:
+                continue
+            y_tr = Y[tr, c - 1]
+            pos_tr = int(y_tr.sum())
+            how = "mean"
+            if pos_tr >= int(min_pos) and 0 < pos_tr < len(y_tr):
+                best, best_auc = "mean", -9.0
+                for h in hows:
+                    v = roc_auc_score(y_tr, col[h][c][keep][tr])
+                    if v > best_auc:
+                        best, best_auc = h, v
+                how = best
+            chosen[c] = how
+            y_te = Y[te, c - 1]
+            if 0 < y_te.sum() < len(y_te):
+                fold_macro.append(float(roc_auc_score(y_te, col[how][c][keep][te])))
+        if fold_macro:
+            fold_rows.append({"fold": f, "n_test": len(te),
+                              "macro": float(np.mean(fold_macro)), "chosen": chosen})
+        oof_correct_choices.append(chosen)
+
+    # 基线：全部 mean 的折外 macro
+    base_rows = []
+    for f in range(folds):
+        te = [j for j, s in enumerate(subj) if fold_of_subj[s] == f]
+        if len(te) < 5:
+            continue
+        vals = []
+        for c in range(1, NUM_CLASSES + 1):
+            if c not in col["mean"]:
+                continue
+            y_te = Y[te, c - 1]
+            if 0 < y_te.sum() < len(y_te):
+                vals.append(float(roc_auc_score(y_te, col["mean"][c][keep][te])))
+        if vals:
+            base_rows.append(float(np.mean(vals)))
+
+    oof_macro = float(np.mean([r["macro"] for r in fold_rows])) if fold_rows else float("nan")
+    base_macro = float(np.mean(base_rows)) if base_rows else float("nan")
+    return {"per_class": rows,
+            "insample_macro_best_per_class": insample_macro,
+            "oof_macro": oof_macro,
+            "oof_control_all_mean": base_macro,
+            "oof_gain": (oof_macro - base_macro) if (oof_macro == oof_macro and base_macro == base_macro) else float("nan"),
+            "folds": fold_rows}
+
+
 # ---------------------------------------------------------------- 主流程
 def main() -> int:
     ap = argparse.ArgumentParser()
@@ -141,6 +276,12 @@ def main() -> int:
     ap.add_argument("--agg-map", default="",
                     help="手工指定训练口径，格式 g04=max,k01=max,i05=mean；"
                          "不给则优先读 npz 里的 agg_trained")
+    ap.add_argument("--per-class-agg", action="store_true",
+                    help="逐类比较聚合方式（对应评测的「10 个独立逐类 AUC 再平均」结构）。"
+                         "带按患者分组的 K 折折外验证，防止 2^10 种组合过拟合。")
+    ap.add_argument("--cv-folds", type=int, default=5)
+    ap.add_argument("--min-pos", type=int, default=30,
+                    help="某类阳性 study 少于这个数就不给它单独选聚合（噪声大），退回 mean")
     ap.add_argument("--out", default=None, help="写 report.json")
     args = ap.parse_args()
 
@@ -278,11 +419,57 @@ def main() -> int:
             print(f"  {tag} 相对现状 = {frows[tag] - cur:+.6f}")
         fused = {"current": cur, "image_upper": a_up, **{k: v for k, v in frows.items()}}
 
+    pcres = None
+    if args.per_class_agg:
+        if not args.per_class_json:
+            return fail("--per-class-agg 需要同时给 --per-class-json")
+        pj = json.loads(Path(args.per_class_json).read_text(encoding="utf-8"))
+        pcj = pj.get("per_class_members") or pj.get("perclass", {}).get("per_class_members")
+        per_class = {}
+        for k, v in pcj.items():
+            ks = str(k).strip().lstrip("cC")
+            if ks.isdigit():
+                per_class[int(ks)] = list(v)
+        subject_of = load_subject_map(Path(args.labels_csv))
+        pcres = per_class_agg_analysis(
+            rid_img, sidx, study_ids, labels, per_class, keep,
+            subject_of, args.cv_folds, args.min_pos)
+
+        print("")
+        print("  逐类聚合分析：每类在 {mean, max} 间选，按患者分组 "
+              f"{args.cv_folds} 折折外验证")
+        print(f"  {'类':>4}{'阳性数':>8}{'mean':>10}{'max':>10}{'选':>7}{'该类增益':>11}")
+        print("  " + "-" * 52)
+        for r in pcres["per_class"]:
+            mark = "" if r["usable"] else "  (阳性少，不选)"
+            print(f"  c{r['class']:<3}{r['positives']:>8}{r['mean']:>10.6f}"
+                  f"{r['max']:>10.6f}{str(r['best']):>7}{r['gain_vs_mean']:>+11.6f}{mark}")
+        print("")
+        print(f"  in-sample 逐类最优（上界，不可采信）  {pcres['insample_macro_best_per_class']:.6f}")
+        print(f"  折外 OOF（逐类选聚合）              {pcres['oof_macro']:.6f}")
+        print(f"  折外基线（全 mean）                 {pcres['oof_control_all_mean']:.6f}")
+        print(f"  OOF 增益                            {pcres['oof_gain']:+.6f}")
+        for fr in pcres["folds"]:
+            print(f"    折{fr['fold']} n={fr['n_test']:<4} macro={fr['macro']:.6f}  "
+                  f"选择={{{', '.join(f'c{k}:{v}' for k, v in sorted(fr['chosen'].items()))}}}")
+        # 选 max 的类占多少比例 —— 如果全折都选 mean，说明这道题上聚合方式改不动
+        n_max = sum(1 for fr in pcres["folds"] for v in fr["chosen"].values() if v == "max")
+        n_all = sum(len(fr["chosen"]) for fr in pcres["folds"])
+        print(f"  折叠中选择 max 的比例：{n_max}/{n_all}"
+              f"（{'逐类选择没起作用，全选 mean' if n_max == 0 else '有类偏好 max'}）")
+        print("")
+        if pcres["oof_gain"] != pcres["oof_gain"]:
+            print("  → OOF 无法计算，结论不可用")
+        elif pcres["oof_gain"] >= 0.002:
+            print(f"  → OOF 增益 {pcres['oof_gain']:+.6f} ≥ +0.002，逐类聚合值得改提交管线")
+        else:
+            print(f"  → OOF 增益 {pcres['oof_gain']:+.6f} < +0.002，逐类聚合不成立")
+
     if args.out:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)
         Path(args.out).write_text(json.dumps(
             {"npz": str(args.npz), "n_img": int(n_img), "n_study": int(n_study),
-             "members": rows, "fused": fused,
+             "members": rows, "fused": fused, "per_class_agg": pcres,
              "agg_of": agg_of}, ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"\n  报告 {args.out}")
     return 0

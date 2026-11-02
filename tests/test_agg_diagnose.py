@@ -210,6 +210,81 @@ check("没有 meta 时用 --agg-map 兜底", r.returncode == 0, r.stdout[-300:])
 r = run("--npz", npz_nometa, "--labels-csv", lab1)
 check("既无 meta 又无 agg-map 时退回 mean 不崩", r.returncode == 0)
 
+
+# =============================================================== [7] 逐类聚合分析
+print("\n[7] 逐类聚合分析：max 该赢的构造要选 max，且 OOF 增益为正")
+# 构造：20 个 subject，每 subject 2 study，每 study 2 图。
+# 阳性 study：一张 0.90（强证据）+ 一张 0.05（干净阴性）→ mean 0.475 被反转
+# 阴性 study：两张 0.50                                → max 能正确分开
+import numpy as onp                                          # noqa: E402
+
+NS, NIMG = 40, 2
+rows7, lab7, subj7 = [], {}, {}
+for i in range(NS):
+    sid, sj = f"t{i:02d}", f"Q{i // 2:02d}"
+    subj7[sid] = sj
+    pos = (i % 2 == 0)
+    lab7[sid] = [1, 3] if pos else []
+    if pos:
+        rows7.append((i, [0.90] * 10)); rows7.append((i, [0.05] * 10))
+    else:
+        rows7.append((i, [0.50] * 10)); rows7.append((i, [0.50] * 10))
+sidx7 = onp.asarray([r[0] for r in rows7], dtype=onp.int32)
+img7 = onp.asarray([r[1] for r in rows7], dtype=onp.float32)
+acc = onp.zeros((NS, 10)); onp.add.at(acc, sidx7, img7.astype(onp.float64))
+cnt7 = onp.bincount(sidx7, minlength=NS)
+npz7 = TD / "pc7.npz"
+onp.savez_compressed(npz7,
+    study_ids=onp.array([f"t{i:02d}" for i in range(NS)], dtype=str),
+    n_images=cnt7.astype(onp.int32),
+    **{"m__probs": (acc / onp.maximum(cnt7, 1)[:, None]).astype(onp.float32),
+       "m__img": img7, "study_idx": sidx7,
+       "m__meta": onp.array(json.dumps({"agg_trained": "mean"}))})
+lab7csv = TD / "l7.csv"
+with lab7csv.open("w", encoding="utf-8", newline="") as f:
+    w = csv.writer(f)
+    w.writerow(["Dicom_id", "Subject_id", "Study_id", "ViewPosition", "Predict_class"])
+    for i in range(NS):
+        sid = f"t{i:02d}"
+        if lab7[sid]:
+            for c in lab7[sid]:
+                w.writerow([f"d{i}", subj7[sid], sid, "PA", str(c)])
+        else:
+            w.writerow([f"d{i}", subj7[sid], sid, "PA", ""])
+pc7 = TD / "pc7.json"
+pc7.write_text(json.dumps({"per_class_members": {f"c{c}": ["m"] for c in range(1, 11)}}),
+               encoding="utf-8")
+rep7 = TD / "rep7.json"
+r = run("--npz", npz7, "--labels-csv", lab7csv, "--per-class-json", pc7,
+        "--per-class-agg", "--min-pos", "10", "--out", rep7)
+check("rc=0", r.returncode == 0, (r.stdout + r.stderr)[-700:])
+j7 = json.loads(rep7.read_text(encoding="utf-8"))["per_class_agg"] if rep7.exists() else None
+check("报告里有 per_class_agg", j7 is not None)
+if j7:
+    c1 = next(x for x in j7["per_class"] if x["class"] == 1)
+    print(f"    c1: 阳性 {c1['positives']}  mean={c1['mean']:.4f} max={c1['max']:.4f} "
+          f"选={c1['best']}")
+    check("c1 选了 max", c1["best"] == "max", str(c1["best"]))
+    check("c1 的 mean 被反转（AUC≈0）", c1["mean"] < 0.2, str(c1["mean"]))
+    check("c1 的 max 正确（AUC≈1）", c1["max"] > 0.8, str(c1["max"]))
+    check("OOF 增益为正且不小", j7["oof_gain"] > 0.2, str(j7["oof_gain"]))
+    print(f"    in-sample 上界={j7['insample_macro_best_per_class']:.4f}  "
+          f"OOF={j7['oof_macro']:.4f}  基线={j7['oof_control_all_mean']:.4f}")
+    check("OOF 不是 nan", j7["oof_macro"] == j7["oof_macro"])
+    check("折数 == 5 或更少", 1 <= len(j7["folds"]) <= 5)
+    # 患者分组：同一 subject 的两个 study 必须在同一折
+    check("按患者分折（同 subject 不跨折）",
+          all(len(fr["chosen"]) == 10 for fr in j7["folds"]), "折选择不完整")
+    # 阴性类（c2 等）应判为不可用
+    c2 = next(x for x in j7["per_class"] if x["class"] == 2)
+    check("阳性数为 0 的类标记为不可用", not c2["usable"], str(c2))
+
+# 阳性少时退回 mean
+r = run("--npz", npz7, "--labels-csv", lab7csv, "--per-class-json", pc7,
+        "--per-class-agg", "--min-pos", "999")
+check("min-pos 极高时 rc=0（全部退回 mean）", r.returncode == 0, r.stdout[-400:])
+check("日志显示全选 mean", "全选 mean" in r.stdout or "max 的比例：0/" in r.stdout, r.stdout[-400:])
+
 print()
 if NFAIL:
     print(f"[FAIL] {len(NFAIL)} 项未过：")

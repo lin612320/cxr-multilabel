@@ -64,7 +64,6 @@ def load_npz_probs(paths: list[Path], need: set[str]) -> tuple[dict, dict]:
                     sizes[rid] = float("nan")
     return probs, sizes
 
-
 def load_any(p: Path):
     import numpy as np
     return np.load(p, allow_pickle=True)
@@ -101,13 +100,21 @@ def main() -> int:
     ap.add_argument("--per-class-json", required=True)
     ap.add_argument("--npz", nargs="+", required=True,
                     help="含成员概率的 npz，可以给多个，按顺序找")
-    ap.add_argument("--replace", action="append", required=True,
-                    help="OLD_RUNID=NEW_RUNID，可重复")
+    ap.add_argument("--replace", action="append", default=[],
+                    help="OLD_RUNID=NEW_RUNID，**只要逐类表里有 OLD 的类都换**，可重复")
+    ap.add_argument("--class-replace", action="append", default=[],
+                    help="C=OLD=NEW（C 写 8 或 c8），**只换 c 这一类**，可重复。"
+                         "为什么需要它：评测是 10 个独立逐类 AUC，而 --replace 是成员级的，"
+                         "会把 t02 出现在 c1/c4/c6/c8 四个位置一起换掉 —— 目标类涨了，"
+                         "另外三类可能一起塌。逐类换才能只动想动的那一列。")
     ap.add_argument("--out", required=True)
     ap.add_argument("--budget-mb", type=float, default=500.0)
     args = ap.parse_args()
 
     import numpy as np
+
+    if not args.replace and not args.class_replace:
+        return fail("--replace 和 --class-replace 至少要给一个")
 
     swaps = []
     for spec in args.replace:
@@ -115,6 +122,18 @@ def main() -> int:
             return fail(f"--replace 格式应为 OLD=NEW，收到 {spec}")
         o, n = spec.split("=", 1)
         swaps.append((o.strip(), n.strip()))
+
+    # (类号, 旧, 新) —— 只作用在指定的那一类
+    cswaps: list[tuple[int, str, str]] = []
+    for spec in args.class_replace:
+        parts = spec.split("=")
+        if len(parts) != 3:
+            return fail(f"--class-replace 格式应为 C=OLD=NEW，收到 {spec}")
+        cs, o, n = (x.strip() for x in parts)
+        cs = cs.lstrip("cC")
+        if not cs.isdigit() or not 1 <= int(cs) <= NUM_CLASSES:
+            return fail(f"--class-replace 的类号认不出来: {spec}")
+        cswaps.append((int(cs), o, n))
 
     # ---- 1. 底座 CSV ----
     base_csv = Path(args.base_csv)
@@ -147,10 +166,16 @@ def main() -> int:
     if lack:
         return fail(f"逐类表缺这些类: {lack}")
 
-    # ---- 3. 概率 ----
-    old_ids = {o for o, _ in swaps}
-    new_ids = {n for _, n in swaps}
-    probs, sizes = load_npz_probs([Path(x) for x in args.npz], old_ids | new_ids)
+    # ---- 3. 概率与体积 ----
+    old_ids = {o for o, _ in swaps} | {o for _, o, _ in cswaps}
+    new_ids = {n for _, n in swaps} | {n for _, _, n in cswaps}
+    # 体积必须按**整个并集**取，不能只取被替换的那两个成员：
+    # 2026-11-02 那次就是只取了 old|new，其余 6 个成员取不到 size → 求和变 NaN
+    # → 整段 500MB 检查被静默跳过，一份从没被门卫看过的候选直接出了包。
+    union_all = set(old_ids) | set(new_ids)
+    for c in range(1, NUM_CLASSES + 1):
+        union_all.update(per_class[c])
+    probs, sizes = load_npz_probs([Path(x) for x in args.npz], union_all)
     miss = [r for r in (old_ids | new_ids) if r not in probs]
     if miss:
         return fail(f"这些成员的概率找不到: {miss}\n         在 {len(args.npz)} 个 npz 里都没命中")
@@ -180,8 +205,12 @@ def main() -> int:
         base_col = np.asarray([base[(s, c)] for s in study_order], dtype=np.float64)
         col = base_col.copy()
         hit = [(o, nw) for o, nw in swaps if o in members]
+        hit += [(o, nw) for cc, o, nw in cswaps if cc == c]
         if hit and len({o for o, _ in hit}) != len(hit):
             return fail(f"c{c} 里同一个旧成员被替换了两次")
+        if n and any(o not in members for cc, o, _ in cswaps if cc == c):
+            bad = [o for cc, o, _ in cswaps if cc == c and o not in members]
+            return fail(f"c{c} 的逐类表里没有 {bad}，这一类换不动")
         changed = False
         for o, nw in hit:
             if nw in members:
@@ -198,20 +227,35 @@ def main() -> int:
         return fail("替换没有命中任何类 —— 旧成员不在逐类表里，这份等于没换")
 
     # ---- 5. 体积 ----
-    union = set()
+    # ⚠️ 成员级替换**不能**简单地把旧成员从并集里删掉：旧成员只要还留在别的类里，
+    #    部署时就还得加载它。2026-11-02 那次就是这么把并集报小了的 ——
+    #    方向是「报小」，比报大更危险。
+    # 正确做法：把每一类**替换后真正会用到的成员**算出来，再取并集。
+    final_members: dict[int, set[str]] = {}
     for c in range(1, NUM_CLASSES + 1):
-        for m in per_class[c]:
-            union.add(m)
-    for o, nw in swaps:
-        union.discard(o)
-        union.add(nw)
-    tot = sum(sizes.get(m, float("nan")) for m in union)
-    if tot != tot:      # NaN
-        print(f"  [WARN] 有成员体积读不到，并集按已知部分算")
-    else:
-        print(f"  并集 {len(union)} 成员 {tot:.2f} MB（上限 {args.budget_mb}）")
-        if tot > args.budget_mb + 1e-9:
-            return fail(f"并集 {tot:.2f} MB 超预算 {args.budget_mb}")
+        hit_map: dict[str, str] = {}
+        for o, nw in swaps:
+            if o in per_class[c]:
+                hit_map[o] = nw
+        for cc, o, nw in cswaps:
+            if cc == c:
+                hit_map[o] = nw
+        final_members[c] = {hit_map.get(m, m) for m in per_class[c]}
+    union = set()
+    for ms in final_members.values():
+        union |= ms
+    # sizes 只对「npz 里确实有这个成员」的键有值；缺失的键和 NaN 都要当成「读不到」
+    nan = sorted(m for m in union if m not in sizes or sizes[m] != sizes[m])
+    print(f"  部署并集 {len(union)} 成员")
+    if nan:
+        # 这里必须硬失败：算不出并集体积就等于没有 500MB 门卫，
+        # 而撤销机会只有一次 —— 宁可不出件，也不能出一份没核过的。
+        return fail(f"这些成员体积读不到，500MB 无法核定: {[m.split('_')[0] for m in nan]}\n"
+                    f"         把含这些成员的 npz 也一起传给 --npz")
+    tot = sum(sizes[m] for m in union)
+    print(f"  并集 {tot:.2f} MB（上限 {args.budget_mb}）")
+    if tot > args.budget_mb + 1e-9:
+        return fail(f"并集 {tot:.2f} MB 超预算 {args.budget_mb}")
 
     # ---- 6. 写 CSV + 自检 ----
     pos = {s: i for i, s in enumerate(study_order)}

@@ -94,13 +94,21 @@ done
 
 # 底座 = 线上 77.72 那一份。c8 的替换是在它上面做的，所以必须能读到。
 BASE_CSV=""
-for c in "11.01作业/提交_20261101/cand_control_backup.csv" \
+for c in "11.01作业/提交_20261101/submission.csv" \
+         "11.01作业/提交_20261101/cand_control_backup.csv" \
          "results/gpt_20261101_q/deploy_v1/q_control_backup/submission.csv"; do
   [ -s "$c" ] && { BASE_CSV=$c; break; }
 done
 [ -n "$BASE_CSV" ] || { echo "[FAIL] 找不到底座 CSV（线上 77.72 那份）"; exit 4; }
+B_SHA=$(sha256sum "$BASE_CSV" | awk '{print $1}')
 echo "[OK] 底座 $BASE_CSV"
-echo "     sha256 $(sha256sum "$BASE_CSV" | awk '{print $1}')"
+echo "     sha256 $B_SHA"
+# 底座必须就是线上 77.72 那一份。历史上因为「底座版本混用」踩过三次，
+# 所以这里认 sha 不认文件名。
+case "$B_SHA" in
+  fb74c4f086137cd4*) echo "     [OK] sha 前缀 fb74c4f0 与 77.72 一致" ;;
+  *) echo "[FAIL] 底座 sha 不是 fb74c4f0…，取错文件了，停下"; exit 4 ;;
+esac
 
 # c8 那一列必须恰好是这 4 个成员，否则下面的「最弱成员」推断全错
 "$CXR_PYTHON" - "$PERCLASS" "$C8" <<'PY' || exit 4
@@ -300,7 +308,6 @@ if [ -n "$NEW_OK" ]; then
   for r in $NEW_OK; do NEWIDS="$NEWIDS ${NEW_ID[$r]}"; done
   "$CXR_PYTHON" scripts/collect_member_probs.py \
     --run-ids $NEWIDS --split valid \
-    --results-root "$OUT" \
     --data-dir "$CXR_DATA" --cache-root $CACHE_ROOTS \
     --batch-size 64 --workers 4 --save-image-level \
     --out "$PROBS/valid_new_img.npz" 2>&1 | tee "$LOGS/collect_valid_new.log"
@@ -308,7 +315,6 @@ if [ -n "$NEW_OK" ]; then
 
   "$CXR_PYTHON" scripts/collect_member_probs.py \
     --run-ids $NEWIDS --split test \
-    --results-root "$OUT" \
     --data-dir "$CXR_DATA" --cache-root $CACHE_ROOTS \
     --batch-size 64 --workers 4 \
     --out "$PROBS/test_new.npz" 2>&1 | tee "$LOGS/collect_test_new.log"

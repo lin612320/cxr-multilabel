@@ -57,11 +57,20 @@ def resolve_cache(cache_roots, size: int) -> Path:
 
 
 def find_ckpt(run_id: str, roots: list[Path]) -> Path | None:
-    """在 results/*/<run_id>/best.pth 里找。找不到返回 None（不猜）。"""
+    """在 results/*/<run_id>/best.pth 里找。找不到返回 None（不猜）。
+
+    两种布局都要认：
+        results/<batch>/<run_id>/best.pth    ← --results-root results
+        <root>/<run_id>/best.pth             ← --results-root results/<batch>
+    2026-11-02 那次作业只写了后一种，而调用方传的是 `--results-root results/<batch>`，
+    于是变成 results/<batch>/*/<run_id>/best.pth，必然 0 命中、三个新成员全被跳过。
+    这是调用方的错，但工具不该因此整个失效 —— 两种都可能有人写。
+    """
     for root in roots:
-        hits = sorted(root.glob(f"*/{run_id}/best.pth"))
-        if hits:
-            return hits[0]
+        for pat in (f"{run_id}/best.pth", f"*/{run_id}/best.pth"):
+            hits = sorted(root.glob(pat))
+            if hits:
+                return hits[0]
     return None
 
 

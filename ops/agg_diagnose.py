@@ -298,6 +298,124 @@ def member_class_table(rid_img, sidx, study_ids, labels, keep, agg_how="mean") -
             "class_best": best}
 
 
+# ---------------------------------------------------------------- 逐类换成员
+def _auc_or_nan(y, p) -> float:
+    from sklearn.metrics import roc_auc_score
+    if len(y) == 0 or y.min() == y.max():
+        return float("nan")
+    return float(roc_auc_score(y, p))
+
+
+def _paired_bootstrap_auc(y, p_cur, p_new, groups: dict[str, list[int]], rounds: int,
+                          seed: int = 0) -> tuple[float, float]:
+    """按**患者聚类**做配对 bootstrap，返回 **Δ AUC** 的 95% 区间。
+
+    为什么必须配对 + 按患者：同一个患者的多个 study 不是独立样本，按 study 重采样
+    会把区间算窄；而两个方案用的是同一批 study，差值必须逐样本配对才有意义。
+    这与 candidate_manifest.json 里现成的 `bootstrap.unit = paired patient clusters` 同口径。
+
+    ⚠️ 重采样的统计量必须是 **AUC 的差**，不是「概率差的均值」：
+    2026-11-02 的第一版就错算成后者，于是报出「Δ=+0.0027，95%[+0.037,+0.058]」——
+    点估计和区间根本不是一个量纲，等于没算。
+    """
+    from sklearn.metrics import roc_auc_score
+
+    keys = [k for k, idx in groups.items() if idx]
+    if len(keys) < 5:
+        return float("nan"), float("nan")
+    rng = np.random.default_rng(seed)
+    ds = []
+    for _ in range(rounds):
+        pick = rng.integers(0, len(keys), len(keys))
+        idx = np.concatenate([groups[keys[i]] for i in pick])
+        yy = y[idx]
+        if len(np.unique(yy)) < 2:
+            continue
+        ds.append(float(roc_auc_score(yy, p_new[idx]) - roc_auc_score(yy, p_cur[idx])))
+    if len(ds) < max(10, rounds // 2):
+        return float("nan"), float("nan")
+    lo, hi = np.percentile(ds, [2.5, 97.5])
+    return float(lo), float(hi)
+
+
+def per_class_sweep(rid_img, sidx, study_ids, labels, per_class, keep,
+                    subject_of: dict[str, str], topk: int = 5,
+                    bootstrap_rounds: int = 0, min_gain: float = 0.0) -> dict:
+    """**逐类**枚举「换掉一个成员」的所有方案，用 study-mean 口径在 valid 上实测。
+
+    为什么需要：2026-11-02 那次只拿「单模逐类 AUC 谁高」当判据，就换了一个成员，
+    结果 `--replace` 是**成员级**的，t02 在 c1/c4/c6/c8 四个类里一起被换掉 ——
+    目标类 c8 涨了 +0.0134，c4 却换成了全场最弱的那个。单模 AUC 的高低**不等于**
+    融合 AUC 的高低，必须直接量融合。
+
+    口径说明：交付管线里每个成员的 study 概率都是「图级概率的 study 内均值」，
+    所以这里一律用 study-mean（不加权、不按成员训练口径），与底座 CSV 同源。
+
+    bootstrap 只跑 **Δ 最高的 topk 个**方案：每次都要重算两遍 AUC，
+    全枚举（每类最多 ~50 个）跑 1000 轮会很慢，而只有靠前的几个才可能被采纳。
+    """
+    n_study = len(study_ids)
+    S = {rid: agg_study(rid_img[rid], sidx, n_study, "mean") for rid in rid_img}
+    Y = np.asarray([labels[study_ids[i]] for i in keep])
+
+    gmap: dict[str, list[int]] = {}
+    if bootstrap_rounds:
+        for j, i in enumerate(keep):
+            sub = subject_of.get(study_ids[i], study_ids[i])
+            gmap.setdefault(sub, []).append(j)
+
+    rows = []
+    for c in range(1, NUM_CLASSES + 1):
+        cur = [m for m in per_class[c] if m in S]
+        if not cur:
+            rows.append({"class": c, "skipped": "成员都不在 npz 里", "variants": []})
+            continue
+        y = Y[:, c - 1]
+        pos = int(y.sum())
+
+        def fused(ms):
+            return np.mean([S[m][keep, c - 1] for m in ms], axis=0)
+
+        base_p = fused(cur)
+        base_auc = _auc_or_nan(y, base_p)
+        var = []
+        for o in cur:
+            for nw in S:
+                if nw in cur:
+                    continue
+                ms = [nw if m == o else m for m in cur]
+                p = fused(ms)
+                auc = _auc_or_nan(y, p)
+                if auc != auc:
+                    continue
+                var.append({"old": o, "new": nw, "auc": auc,
+                            "delta": auc - base_auc, "_p": p})
+        var.sort(key=lambda r: -r["delta"])
+        for v in var[:topk]:
+            if bootstrap_rounds:
+                v["ci95"] = _paired_bootstrap_auc(y, base_p, v.pop("_p"),
+                                                  gmap, bootstrap_rounds)
+            else:
+                v.pop("_p", None)
+        for v in var[topk:]:
+            v.pop("_p", None)
+
+        singles = sorted(((_auc_or_nan(y, S[m][keep, c - 1]), m) for m in S),
+                         key=lambda t: -(t[0] if t[0] == t[0] else -1))
+        best_single = {"rid": singles[0][1], "auc": singles[0][0]} if singles else None
+
+        rows.append({
+            "class": c, "positives": pos, "n_members": len(cur),
+            "current_members": cur, "current_auc": base_auc,
+            "best_single": best_single,
+            "variants": var[:topk],
+            "n_variants": len(var),
+            "adoptable": [v for v in var[:topk] if v["delta"] >= min_gain
+                          and ("ci95" not in v or v["ci95"][0] > 0)],
+        })
+    return {"rows": rows, "bootstrap_rounds": bootstrap_rounds, "min_gain": min_gain}
+
+
 # ---------------------------------------------------------------- 主流程
 def main() -> int:
     ap = argparse.ArgumentParser()
@@ -320,6 +438,16 @@ def main() -> int:
     ap.add_argument("--member-class-table", action="store_true",
                     help="输出「每个成员 × 每一类」的 AUC 表 + 每类阳性数 + 每类最强成员。"
                          "用来回答：某个弱类上池里是不是已经有更强的单模（零训练成本）")
+    ap.add_argument("--per-class-sweep", action="store_true",
+                    help="逐类枚举「换掉一个成员」的所有方案，用 study-mean 口径**实测融合 AUC**。"
+                         "单模逐类 AUC 高 ≠ 融合 AUC 高，且 --replace 是成员级的会一次动好几类；"
+                         "这个开关就是用来把这种猜测变成测量。")
+    ap.add_argument("--sweep-topk", type=int, default=5)
+    ap.add_argument("--sweep-bootstrap", type=int, default=0,
+                    help="配对 patient-cluster bootstrap 轮数，0=不算。"
+                         "开了之后每个方案会带 Δ 的 95% 区间；区间下界 ≤0 就别当真有增益")
+    ap.add_argument("--sweep-min-gain", type=float, default=0.0,
+                    help="只把这些方案标成 adoptable（Δ ≥ 该值）")
     ap.add_argument("--out", default=None, help="写 report.json")
     args = ap.parse_args()
 
@@ -527,11 +655,68 @@ def main() -> int:
             print(f"  c{c:<3}{pos[c - 1]:>8}{rid.split('_')[0]:>12}"
                   f"{(v if v == v else float('nan')):>10.4f}{tag:>10}")
 
+    swp = None
+    if args.per_class_sweep:
+        if not args.per_class_json:
+            return fail("--per-class-sweep 需要同时给 --per-class-json")
+        pj = json.loads(Path(args.per_class_json).read_text(encoding="utf-8"))
+        pcj = pj.get("per_class_members") or pj.get("perclass", {}).get("per_class_members")
+        per_class = {}
+        for k, v in pcj.items():
+            ks = str(k).strip().lstrip("cC")
+            if ks.isdigit():
+                per_class[int(ks)] = list(v)
+        subject_of = load_subject_map(Path(args.labels_csv))
+        swp = per_class_sweep(rid_img, sidx, study_ids, labels, per_class, keep,
+                              subject_of, args.sweep_topk,
+                              args.sweep_bootstrap, args.sweep_min_gain)
+        print("")
+        print("  逐类换成员实测（study-mean 口径，直接量融合 AUC；")
+        print(f"  配对 patient-cluster bootstrap {args.sweep_bootstrap} 轮，"
+              f"adoptable 门槛 Δ ≥ {args.sweep_min_gain:+.4f}）")
+        print(f"  {'类':>4}{'阳性':>6}{'n':>3}{'现状融合':>10}{'最强单模':>20}{'单模AUC':>9}"
+              f"{'最佳改动 Δ':>12}{'95%区间':>20}{'可采纳':>7}")
+        print("  " + "-" * 96)
+        for r in swp["rows"]:
+            if r.get("skipped"):
+                print(f"  c{r['class']:<3}{'--':>6}{'--':>3}{r['skipped']}")
+                continue
+            bs = r["best_single"] or {"rid": "-", "auc": float("nan")}
+            v0 = r["variants"][0] if r["variants"] else None
+            ci = ""
+            if v0 and "ci95" in v0:
+                lo, hi = v0["ci95"]
+                ci = f"[{lo:+.4f},{hi:+.4f}]" if lo == lo else "(区间不可算)"
+            print(f"  c{r['class']:<3}{r['positives']:>6}{r['n_members']:>3}"
+                  f"{r['current_auc']:>10.4f}{bs['rid'].split('_')[0]:>20}"
+                  f"{(bs['auc'] if bs['auc'] == bs['auc'] else float('nan')):>9.4f}"
+                  f"{(v0['delta'] if v0 else float('nan')):>+12.4f}{ci:>20}"
+                  f"{(len(r['adoptable']) if r['adoptable'] else 0):>7}")
+        print("")
+        print("  每类 Top 改动明细（只列 Δ 最高的几个；成员级 --replace 会同时动好几个类，")
+        print("  所以真要换必须用 --class-replace 逐类换）：")
+        for r in swp["rows"]:
+            if r.get("skipped") or not r["variants"]:
+                continue
+            print(f"    c{r['class']}  现状 {r['current_auc']:.4f}  "
+                  f"成员 {[m.split('_')[0] for m in r['current_members']]}")
+            for v in r["variants"]:
+                ci = ""
+                if "ci95" in v:
+                    lo, hi = v["ci95"]
+                    ci = f"  95%[{lo:+.4f},{hi:+.4f}]" if lo == lo else ""
+                print(f"      {v['old'].split('_')[0]:>6} → {v['new'].split('_')[0]:<6}"
+                      f"AUC {v['auc']:.4f}  Δ {v['delta']:+.4f}{ci}")
+        n_ad = sum(len(r.get("adoptable") or []) for r in swp["rows"])
+        print("")
+        print(f"  → 过门槛（Δ ≥ {args.sweep_min_gain:+.4f}）的方案共 {n_ad} 个")
+
     if args.out:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)
         Path(args.out).write_text(json.dumps(
             {"npz": str(args.npz), "n_img": int(n_img), "n_study": int(n_study),
-             "members": rows, "fused": fused, "per_class_agg": pcres, "member_class_table": mct,
+             "members": rows, "fused": fused, "per_class_agg": pcres,
+             "member_class_table": mct, "per_class_sweep": swp,
              "agg_of": agg_of}, ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"\n  报告 {args.out}")
     return 0

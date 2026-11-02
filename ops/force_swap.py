@@ -107,14 +107,20 @@ def main() -> int:
                          "为什么需要它：评测是 10 个独立逐类 AUC，而 --replace 是成员级的，"
                          "会把 t02 出现在 c1/c4/c6/c8 四个位置一起换掉 —— 目标类涨了，"
                          "另外三类可能一起塌。逐类换才能只动想动的那一列。")
+    ap.add_argument("--class-add", action="append", default=[],
+                    help="C=MEMBER，**只给 c 这一类加一个成员**（n → n+1，均值按 "
+                         "(col*n + new)/(n+1) 重算）。"
+                         "为什么要区分「加」和「换」：有些类上**单个成员就比整组融合强**"
+                         "（如 c8 的 i04 0.7317 vs 融合 0.7306），这时把弱成员换掉不如"
+                         "把强成员加进来 —— 换成等号两边都要动，加只加一条。")
     ap.add_argument("--out", required=True)
     ap.add_argument("--budget-mb", type=float, default=500.0)
     args = ap.parse_args()
 
     import numpy as np
 
-    if not args.replace and not args.class_replace:
-        return fail("--replace 和 --class-replace 至少要给一个")
+    if not args.replace and not args.class_replace and not args.class_add:
+        return fail("--replace / --class-replace / --class-add 至少要给一个")
 
     swaps = []
     for spec in args.replace:
@@ -134,6 +140,17 @@ def main() -> int:
         if not cs.isdigit() or not 1 <= int(cs) <= NUM_CLASSES:
             return fail(f"--class-replace 的类号认不出来: {spec}")
         cswaps.append((int(cs), o, n))
+
+    # (类号, 新成员) —— 只给这一类**加**一个成员
+    cadds: list[tuple[int, str]] = []
+    for spec in args.class_add:
+        if "=" not in spec:
+            return fail(f"--class-add 格式应为 C=MEMBER，收到 {spec}")
+        cs, m = spec.split("=", 1)
+        cs = cs.strip().lstrip("cC")
+        if not cs.isdigit() or not 1 <= int(cs) <= NUM_CLASSES:
+            return fail(f"--class-add 的类号认不出来: {spec}")
+        cadds.append((int(cs), m.strip()))
 
     # ---- 1. 底座 CSV ----
     base_csv = Path(args.base_csv)
@@ -168,7 +185,8 @@ def main() -> int:
 
     # ---- 3. 概率与体积 ----
     old_ids = {o for o, _ in swaps} | {o for _, o, _ in cswaps}
-    new_ids = {n for _, n in swaps} | {n for _, _, n in cswaps}
+    new_ids = ({n for _, n in swaps} | {n for _, _, n in cswaps}
+               | {m for _, m in cadds})
     # 体积必须按**整个并集**取，不能只取被替换的那两个成员：
     # 2026-11-02 那次就是只取了 old|new，其余 6 个成员取不到 size → 求和变 NaN
     # → 整段 500MB 检查被静默跳过，一份从没被门卫看过的候选直接出了包。
@@ -221,6 +239,19 @@ def main() -> int:
             changed = True
         if changed:
             touched.append(c)
+        elif any(cc == c for cc, _ in cadds):
+            # 「加一个成员」：n → n+1，新均值 = (col*n + new)/(n+1)
+            for cc, m in cadds:
+                if cc != c:
+                    continue
+                if m in members:
+                    return fail(f"c{c} 里新成员 {m.split('_')[0]} 已经在逐类表里了，加不进去")
+                new_p = np.asarray(probs[m], dtype=np.float64)[order, c - 1]
+                col = (col * n + new_p) / (n + 1)
+                n += 1                      # 同一类加两个也能算对
+                changed = True
+            if changed:
+                touched.append(c)
         out_probs[c] = col
 
     if not touched:
@@ -240,7 +271,9 @@ def main() -> int:
         for cc, o, nw in cswaps:
             if cc == c:
                 hit_map[o] = nw
-        final_members[c] = {hit_map.get(m, m) for m in per_class[c]}
+        ms = {hit_map.get(m, m) for m in per_class[c]}
+        ms |= {m for cc, m in cadds if cc == c}
+        final_members[c] = ms
     union = set()
     for ms in final_members.values():
         union |= ms

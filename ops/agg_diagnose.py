@@ -388,8 +388,19 @@ def per_class_sweep(rid_img, sidx, study_ids, labels, per_class, keep,
                 auc = _auc_or_nan(y, p)
                 if auc != auc:
                     continue
-                var.append({"old": o, "new": nw, "auc": auc,
+                var.append({"kind": "replace", "old": o, "new": nw, "auc": auc,
                             "delta": auc - base_auc, "_p": p})
+        # 「加一个成员」是**另一个动作**，不能漏：有些类上单个成员就比整组融合强
+        # （c8 的 i04 0.7317 vs 融合 0.7306），这时换掉弱的不如把强的加进来。
+        for nw in S:
+            if nw in cur:
+                continue
+            p = fused(list(cur) + [nw])
+            auc = _auc_or_nan(y, p)
+            if auc != auc:
+                continue
+            var.append({"kind": "add", "old": None, "new": nw, "auc": auc,
+                        "delta": auc - base_auc, "_p": p})
         var.sort(key=lambda r: -r["delta"])
         for v in var[:topk]:
             if bootstrap_rounds:
@@ -687,9 +698,14 @@ def main() -> int:
             if v0 and "ci95" in v0:
                 lo, hi = v0["ci95"]
                 ci = f"[{lo:+.4f},{hi:+.4f}]" if lo == lo else "(区间不可算)"
+            what = ""
+            if v0:
+                what = (f"+{v0['new'].split('_')[0]}" if v0["kind"] == "add"
+                        else f"{v0['old'].split('_')[0]}→{v0['new'].split('_')[0]}")
             print(f"  c{r['class']:<3}{r['positives']:>6}{r['n_members']:>3}"
                   f"{r['current_auc']:>10.4f}{bs['rid'].split('_')[0]:>20}"
                   f"{(bs['auc'] if bs['auc'] == bs['auc'] else float('nan')):>9.4f}"
+                  f"{what:>14}"
                   f"{(v0['delta'] if v0 else float('nan')):>+12.4f}{ci:>20}"
                   f"{(len(r['adoptable']) if r['adoptable'] else 0):>7}")
         print("")
@@ -705,7 +721,9 @@ def main() -> int:
                 if "ci95" in v:
                     lo, hi = v["ci95"]
                     ci = f"  95%[{lo:+.4f},{hi:+.4f}]" if lo == lo else ""
-                print(f"      {v['old'].split('_')[0]:>6} → {v['new'].split('_')[0]:<6}"
+                act = ("加 " + v["new"].split("_")[0] if v["kind"] == "add"
+                       else f"{v['old'].split('_')[0]:>6} → {v['new'].split('_')[0]:<6}")
+                print(f"      {act}"
                       f"AUC {v['auc']:.4f}  Δ {v['delta']:+.4f}{ci}")
         n_ad = sum(len(r.get("adoptable") or []) for r in swp["rows"])
         print("")

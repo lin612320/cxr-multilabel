@@ -167,6 +167,42 @@ check(f"并集合计 {two:.2f} MB（t02 与 i04 都算）", f"{two:.2f} MB" in r
       r.stdout[-400:])
 check("没超 500", r.returncode == 0, r.stdout[-300:])
 
+print("[5b] --class-add：只给这一类加一个成员，均值按 (col*n+new)/(n+1)")
+out = td / "add.csv"
+r = run(BASE, out, GOOD, ["--class-add", f"c2={I04}"])
+check("rc=0", r.returncode == 0, r.stdout[-500:])
+if out.exists():
+    got = changed_classes(out)
+    check("只有 c2 变了", got == {2}, f"实际变了 {sorted(got)}")
+check("并集 8 个成员（i04 净增）", "部署并集 8 成员" in r.stdout, r.stdout[-400:])
+
+# 数学验证：c2 现成员 = {g04, i05}（n=2），加 i04 后新均值应是 (old*2 + i04)/3
+rows_b = list(csv.reader(BASE.open(encoding="utf-8")))[1:]
+rows_a = list(csv.reader(out.open(encoding="utf-8")))[1:]
+npz = np.load(GOOD, allow_pickle=True)
+ids = [str(s) for s in npz["study_ids"]]
+idx = {s: i for i, s in enumerate(ids)}
+P_i04 = npz[f"{I04}__probs"]
+bad = 0
+checked = 0
+for rb, ra in zip(rows_b, rows_a):
+    if int(rb[2]) != 2:
+        continue
+    checked += 1
+    want = (float(rb[3]) * 2 + float(P_i04[idx[rb[1]], 1])) / 3
+    if abs(float(ra[3]) - want) > 2e-6:
+        bad += 1
+check(f"c2 的 {checked} 行都等于 (old*2 + i04)/3（错 {bad} 行）", bad == 0 and checked > 0)
+
+# 加一个已经在表里的成员 → 必须拒
+out2 = td / "add2.csv"
+r = run(BASE, out2, GOOD, ["--class-add", "c2=g04_densenet201_320_e10_s42_full"])
+check("加已在表里的成员 → rc=4", r.returncode == 4, f"rc={r.returncode}")
+r = run(BASE, out2, GOOD, ["--class-add", "c99=x"])
+check("--class-add 类号越界 → rc=4", r.returncode == 4, f"rc={r.returncode}")
+r = run(BASE, out2, GOOD, ["--class-add", "c2"])
+check("--class-add 缺 = → rc=4", r.returncode == 4, f"rc={r.returncode}")
+
 print("[6] 旧成员真的不再被任何类用到时，体积才能省下来")
 # 造一张 10 个类都只用 t02 一个成员的逐类表：换掉后 t02 不再被用到
 solo = td / "solo.json"
@@ -184,7 +220,7 @@ check(f"体积 = i04 的 {FP16_MB[I04]:.2f} MB", f"{FP16_MB[I04]:.2f} MB" in r.s
 print("[7] 参数校验")
 out = td / "p.csv"
 r = run(BASE, out, GOOD, [])
-check("两个替换参数都不给 → rc=4", r.returncode == 4, f"rc={r.returncode}")
+check("三个参数都不给 → rc=4", r.returncode == 4, f"rc={r.returncode}")
 r = run(BASE, out, GOOD, ["--class-replace", "c8=t02"])       # 少一段
 check("C=OLD=NEW 格式错 → rc=4", r.returncode == 4, f"rc={r.returncode}")
 r = run(BASE, out, GOOD, ["--class-replace", f"c99={T02}={I04}"])

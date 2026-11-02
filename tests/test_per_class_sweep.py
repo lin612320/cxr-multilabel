@@ -46,6 +46,7 @@ subjects = [f"p{i // 2:04d}" for i in range(N_STUDY)]
 Y = np.zeros((N_STUDY, 10))
 Y[:, 2] = (np.arange(N_STUDY) % 5 == 0)              # c3 阳性 120
 Y[:, 4] = (np.arange(N_STUDY) % 4 == 0)              # c5 阳性 150
+Y[:, 8] = (np.arange(N_STUDY) % 4 == 0)              # c9 阳性 150
 
 lbl = tmp / "valid.csv"
 with lbl.open("w", encoding="utf-8", newline="") as f:
@@ -69,6 +70,11 @@ P["B"][:, 4] += 0.60 * Y[:, 4]
 P["A"][:, 4] += 0.05 * Y[:, 4]
 P["D"][:, 4] += 0.05 * Y[:, 4]
 P["E"][:, 4] += 0.05 * Y[:, 4]
+# c9：A / D / E 各自只有一点**独立**信号，谁也不比谁强 → 「换掉」等于平手，
+# 但「把 E 加进来」能把三份独立噪声平均掉 —— 这一类的正确动作是"加"不是"换"
+P["A"][:, 8] += 0.22 * Y[:, 8]
+P["D"][:, 8] += 0.22 * Y[:, 8]
+P["E"][:, 8] += 0.22 * Y[:, 8]
 for m in P:
     P[m] = np.clip(P[m], 0, 1)
 
@@ -86,6 +92,7 @@ np.savez_compressed(tmp / "v.npz", **store)
 pc = {f"c{c}": ["A"] for c in range(1, 11)}
 pc["c3"] = ["A", "B"]
 pc["c5"] = ["A", "B"]
+pc["c9"] = ["A", "D"]
 pc_json = tmp / "pc.json"
 pc_json.write_text(json.dumps({"per_class_members": pc}, ensure_ascii=False),
                    encoding="utf-8")
@@ -121,12 +128,32 @@ chk(lo > 0, f"真增益时 Δ AUC 的区间下界 > 0（95%[{lo:+.4f},{hi:+.4f}]
 chk(lo < v0["delta"] < hi, f"点估计 {v0['delta']:+.4f} 落在区间内（同量纲才可信）")
 chk(len(r3["adoptable"]) >= 1, f"c3 有过门槛的方案 {len(r3['adoptable'])} 个")
 
-print("[3] c5：B 是这一类的最强者，任何「换掉 B」都该是负的 → 0 个可采纳")
+print("[3] c5：B 是这一类的最强者，任何改动都该是负的 → 0 个可采纳")
 r5 = rows[5]
 neg = all(v["delta"] < 0 for v in r5["variants"])
-chk(neg, f"c5 全部候选 Δ<0（Top1 {r5['variants'][0]['old']}→{r5['variants'][0]['new']} "
-         f"Δ={r5['variants'][0]['delta']:+.4f}）")
+top5 = r5["variants"][0]
+what5 = ("加 " + top5["new"]) if top5["kind"] == "add" else f"{top5['old']}→{top5['new']}"
+chk(neg, f"c5 全部候选 Δ<0（Top1 {what5} Δ={top5['delta']:+.4f}）")
 chk(len(r5["adoptable"]) == 0, f"c5 adoptable 应为 0（实际 {len(r5['adoptable'])}）")
+
+print("[3b] c9：三个成员各只有一份独立弱信号 → 正确动作是「加」而不是「换」")
+r9 = rows[9]
+kinds = {v["kind"] for v in r9["variants"]}
+chk("add" in kinds, f"变体里包含 add（实际 kinds={sorted(kinds)}）")
+v9 = r9["variants"][0]
+chk(v9["kind"] == "add",
+    f"c9 的 Top1 是「加」（实际 {v9['kind']} {v9['old']}→{v9['new']}）")
+chk(v9["new"] == "E", f"加的是 E（实际 {v9['new']}）")
+chk(v9["old"] is None, "add 变体的 old 是 None（口径标记）")
+chk(v9["delta"] > 0.01, f"Δ={v9['delta']:+.4f} 为正")
+lo9, hi9 = v9["ci95"]
+chk(lo9 > 0, f"区间下界 > 0（95%[{lo9:+.4f},{hi9:+.4f}]）")
+chk(any(a["kind"] == "add" for a in r9["adoptable"]),
+    f"adoptable 里含 add 方案（{len(r9['adoptable'])} 个）")
+best_rep = max((v["delta"] for v in r9["variants"] if v["kind"] == "replace"),
+               default=float("-inf"))
+chk(best_rep < v9["delta"],
+    f"同类里最好的「换」{best_rep:+.4f} < 最好的「加」{v9['delta']:+.4f}")
 
 print("[4] 单成员类：没有可换的东西")
 r1 = rows[1]

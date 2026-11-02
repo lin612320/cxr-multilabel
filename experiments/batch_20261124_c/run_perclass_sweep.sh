@@ -188,14 +188,17 @@ for r in d["rows"]:
     v = r["variants"][0]
     lo = v.get("ci95", (float("nan"), float("nan")))[0]
     ok = v["delta"] >= need and lo == lo and lo > 0
-    print(f"c{r['class']:<3}{r['positives']:>6}"
-          f"{v['old'].split('_')[0] + '→' + v['new'].split('_')[0]:>22}"
+    act = ("+ " + v["new"].split("_")[0]) if v["kind"] == "add" \
+        else f"{v['old'].split('_')[0]}→{v['new'].split('_')[0]}"
+    print(f"c{r['class']:<3}{r['positives']:>6}{act:>22}"
           f"{v['delta']:>+10.4f}{(lo if lo == lo else float('nan')):>11.4f}"
-          f"{'换' if ok else '不动':>6}")
+          f"{('换' if v['kind'] != 'add' else '加') if ok else '不动':>6}")
     if ok:
         n += 1
+        old = v["old"] or "-"
         with open(out, "a", encoding="utf-8") as f:
-            f.write(f"{r['class']}\t{v['old']}\t{v['new']}\t{v['delta']:.6f}\t{lo:.6f}\n")
+            f.write(f"{r['class']}\t{v['kind']}\t{old}\t{v['new']}"
+                    f"\t{v['delta']:.6f}\t{lo:.6f}\n")
 print("")
 print(f"→ 可采纳 {n} 个类" + ("（0 个是正常结果，说明现方案在这 10 个类上已经到位）" if n == 0 else ""))
 PY
@@ -204,7 +207,7 @@ NCSV=0
 CANDS=$OUT/candidates.txt
 : > "$CANDS"
 
-emit () {   # $1=输出名  $2..=--class-replace 参数
+emit () {   # $1=输出名  $2..=force_swap 的逐类参数
   local name=$1; shift
   echo "  --- $name"
   "$CXR_PYTHON" ops/force_swap.py \
@@ -216,12 +219,22 @@ emit () {   # $1=输出名  $2..=--class-replace 参数
   return "$rc"
 }
 
+# pick_sweep.txt 每行 6 列：类号 \t kind(replace|add) \t 旧(或 -) \t 新 \t Δ \t CI下界
+flag_of () {   # $1=kind $2=类号 $3=旧 $4=新  → 打出 force_swap 的对应参数
+  if [ "$1" = "add" ]; then echo "--class-add c$2=$4"; else echo "--class-replace c$2=$3=$4"; fi
+}
+name_of () {   # 给候选起个能自解释的名字
+  if [ "$1" = "add" ]; then echo "cand_cls_c$2_add_$(echo "$4" | cut -d_ -f1)"
+  else echo "cand_cls_c$2_$(echo "$3" | cut -d_ -f1)to$(echo "$4" | cut -d_ -f1)"; fi
+}
+
 if [ -s "$PICK" ]; then
   # ① 每类单独一份：改动面最小，最容易判因
-  while IFS=$'\t' read -r C O N D L; do
+  while IFS=$'\t' read -r C K O N D L; do
     [ -n "${C:-}" ] || continue
-    if emit "cand_cls_c${C}" --class-replace "c${C}=${O}=${N}"; then
-      echo "cls_c${C}	$PROBS/cand_cls_c${C}.csv	Δ=$D	CI下界=$L	c${C} 逐类换：$(echo "$O"|cut -d_ -f1) → $(echo "$N"|cut -d_ -f1)" >> "$CANDS"
+    NAME=$(name_of "$K" "$C" "$O" "$N")
+    if emit "$NAME" $(flag_of "$K" "$C" "$O" "$N"); then
+      echo "${NAME}	$PROBS/${NAME}.csv	Δ=$D	CI下界=$L	kind=$K	c${C}" >> "$CANDS"
       NCSV=$((NCSV+1))
     else
       echo "  [WARN] c${C} 没出 CSV（体积超 500 或概率缺失，看上面 FAIL）"
@@ -231,10 +244,10 @@ if [ -s "$PICK" ]; then
   # ② 全部采纳合成一份（改动面更大，只在体积也过得去时才出）
   ARGS=""
   DESC=""
-  while IFS=$'\t' read -r C O N D L; do
+  while IFS=$'\t' read -r C K O N D L; do
     [ -n "${C:-}" ] || continue
-    ARGS="$ARGS --class-replace c${C}=${O}=${N}"
-    DESC="$DESC c${C}:$(echo "$O"|cut -d_ -f1)→$(echo "$N"|cut -d_ -f1)"
+    ARGS="$ARGS $(flag_of "$K" "$C" "$O" "$N")"
+    DESC="$DESC c${C}:$K($(echo "$N" | cut -d_ -f1))"
   done < "$PICK"
   if emit "cand_cls_all" $ARGS; then
     echo "cls_all	$PROBS/cand_cls_all.csv	全部采纳	$DESC" >> "$CANDS"

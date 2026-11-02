@@ -49,14 +49,16 @@
 #        在 ±0.002 内 → 方向无感，不出替换 CSV（省一次提交）
 #        ≤ −0.002  → seed 方向判死，这一条从此关闭
 #   C. 无论 A/B 结果如何，本轮**一定**产出：
-#        results/batch_20261124_a/submission_control.csv  （逐字节 == 77.71，管线完整性凭据）
+#        results/batch_20261124_a/submission_control.csv  （逐字节 == 77.72，管线完整性凭据）
 #        以及至少一份被明确标注期望值的候选 CSV —— 这是 20261120_b 那轮的教训。
 #
 # 时间：r01 约 70 分钟 + r02 约 75 分钟 + 后处理/collect/fuse ≈ 40 分钟 ≈ 3 小时 10 分。
 #
 # 跑法（必须 sbatch）：
-#   sbatch -p Students -N1 --gres=gpu:1 -c 4 --mem=32G --time=3:50:00 \
+#   sbatch -p Students -N1 --gres=gpu:1 -c 4 --mem=16G --time=3:50:00 \
 #     --wrap="bash experiments/batch_20261124_a/run_smooth_seed.sh"
+#   ⚠️ --mem 必须 16G：qos_stu_default 的内存上限就是 16G，写 32G 会被
+#      QOSMaxMemoryPerUser 直接拒（这一行以前写的是 32G，是错的）。
 
 set -uo pipefail
 
@@ -75,14 +77,16 @@ SCRATCH=$OUT/_scratch
 CONFIGS=experiments/batch_20261124_a/configs
 mkdir -p "$LOGS" "$SCRATCH" "$CONFIGS"
 
-BASE_CSV="10.27作业/提交_20261027/submission77.71.csv"
-# 线上 77.71 的上传件 altA.csv 是 CRLF（538,781 B，sha e13a0b3f…）。
-# 仓库 .gitattributes 有 `* text=auto eol=lf`，Linux 检出后是 LF（524,640 B，
-# sha 10ecd803…）——**同一份数值、两串字节**，差 14,141 B 正好等于行数 × 1。
+BASE_CSV="11.01作业/提交_20261101/submission.csv"
+# 底座 = **线上 77.72** 那份（control_backup，逐类表同为 perclass_w02.json）。
+# 线上 77.71 的上传件 altA.csv 是 CRLF（538,781 B，sha e13a0b3f…），77.72 那份同理是
+# fb74c4f0…；仓库 .gitattributes 有 `* text=auto eol=lf`，Linux 检出后是 LF（524,640 B），
+# **同一份数值、两串字节**，差 14,141 B 正好等于行数 × 1。
 # 所以绝不能用上传件的 sha 去卡底座：那是结构上不可满足的条件。
 # 2026-10-28 就是这么被卡住的（而且任务 7 同一根因，会在训练 3 小时后才炸）。
-UPLOADED_SHA="e13a0b3f17f76e265c26400b6f8db34f86550d65b305bd8179d632733ed4d8d6"
-UPLOADED_SHA_LF="10ecd8038cc381c3fa8649fc3db52e2c40e657fcf518a93c5a7048283651fd20"
+# 判据一律用「去掉 CR 之后再算的 sha」，也就是 UPLOADED_SHA_LF 那个值。
+UPLOADED_SHA="fb74c4f086137cd40977078712a6e58c0aebb856f26b7ea4a8321c6ee88065c8"
+UPLOADED_SHA_LF="c0925ae9c70e9025997a7b3703d95a46766d446ae18bd963d8e1b138d6f60ba3"
 PERCLASS=ops/perclass_w02.json               # w02 版逐类表（与底座同版本）
 VALID_LABELS=$CXR_DATA/cxr_first/valid.csv
 BASE7="g04_densenet201_320_e10_s42_full
@@ -144,11 +148,11 @@ print(f"  文件 {len(raw):,} B  换行符 {eol}  CR={raw.count(bytes([13]))}")
 print(f"  sha256          {sha}")
 print(f"  归一化后 sha256 {sha_lf}")
 if sha == up:
-    print("  [OK] 本机底座就是线上 77.71 的上传件原样（CRLF 未被 git 动过）")
+    print("  [OK] 本机底座就是线上 77.72 的上传件原样（CRLF 未被 git 动过）")
 elif sha_lf == up_lf:
     print("  [OK] 本机底座是上传件的 LF 归一版（数值同一份，换行符被 git 归一）")
 else:
-    print("  [FAIL] 底座数值与线上 77.71 上传件不一致")
+    print("  [FAIL] 底座数值与线上 77.72 上传件不一致")
     raise SystemExit(4)
 rows = list(csv.reader(p.open(encoding="utf-8-sig")))
 assert rows[0] == ["Subject_id", "Study_id", "Predict_class", "Probability"], rows[0]
@@ -462,11 +466,11 @@ echo "===== 任务 7：出最终候选 CSV ====="
 CANDS="$OUT/candidates.txt"
 : > "$CANDS"
 
-# (1) control：alpha=1 必须逐字节回到 77.71 —— 管线完整性凭据
+# (1) control：alpha=1 必须逐字节回到 77.72 —— 管线完整性凭据
 if [ -s "$BASE_CSV" ]; then
   "$CXR_PYTHON" ops/subject_smooth.py --base-csv "$BASE_CSV" --alpha 1.0 \
     --out "$OUT/submission_control.csv" 2>&1 | tee "$LOGS/control.log"
-  # 控制组的语义是「平滑管线能否逐字节复现线上 77.71」。工具现在跟随输入的
+  # 控制组的语义是「平滑管线能否逐字节复现线上 77.72」。工具现在跟随输入的
   # 换行符，所以直接与底座逐字节比即可；再加一条「归一化后 == 上传件归一化后」
   # 证明数值就是线上那一份，不受平台换行符影响（2026-10-28 两个门卫同一根因）。
   CTRL_RC=0
@@ -483,16 +487,16 @@ print(f"  control {len(ctrl):,} B  sha={c_sha[:16]}")
 print(f"  底座    {len(base):,} B  sha={b_sha[:16]}")
 same_bytes, same_lf = (c_sha == b_sha), (c_lf == up_lf)
 print(f"  {'[OK]' if same_bytes else '[FAIL]'} 逐字节 == 底座")
-print(f"  {'[OK]' if same_lf else '[FAIL]'} 归一化 == 线上 77.71 上传件（数值同一份）")
+print(f"  {'[OK]' if same_lf else '[FAIL]'} 归一化 == 线上 77.72 上传件（数值同一份）")
 raise SystemExit(0 if (same_bytes and same_lf) else 1)
 PY
   cat "$LOGS/control_check.log"
   if [ "$CTRL_RC" -ne 0 ]; then
-    echo "  [FAIL] control 不能复现线上 77.71 —— 平滑脚本有问题，停下"
+    echo "  [FAIL] control 不能复现线上 77.72 —— 平滑脚本有问题，停下"
     exit 4
   fi
-  echo "  [OK] control 逐字节 == 底座，且数值 == 线上 77.71（管线完整）"
-  echo "control	$OUT/submission_control.csv	expect=77.71	逐字节等同底座（凭据，不提交）" >> "$CANDS"
+  echo "  [OK] control 逐字节 == 底座，且数值 == 线上 77.72（管线完整）"
+  echo "control	$OUT/submission_control.csv	expect=77.72	逐字节等同底座（凭据，不提交）" >> "$CANDS"
 fi
 
 # (2) 平滑候选（仅当 valid 上 Δ ≥ 5e-4 才推荐）

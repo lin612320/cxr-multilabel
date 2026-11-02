@@ -263,6 +263,41 @@ def per_class_agg_analysis(rid_img, sidx, study_ids, labels, per_class,
             "folds": fold_rows}
 
 
+# ---------------------------------------------------------------- 成员×逐类
+def member_class_table(rid_img, sidx, study_ids, labels, keep, agg_how="mean") -> dict:
+    """**每个成员 × 每一类** 的 AUC —— 这块之前从没算过。
+
+    为什么需要：评测是逐类等权平均，所以「某个弱类上池里有没有更强的单模」是
+    零训练成本就能回答的问题；而「每类的阳性数」决定这个类的 AUC 是不是噪声。
+    c1 只有 24 个阳性，它的 AUC 标准误约 ±0.05，不可验证；c8 有 214 个，
+    样本量足够，才是真正可打的弱类。
+    """
+    from sklearn.metrics import roc_auc_score
+
+    n_study = len(study_ids)
+    Y = np.asarray([labels[study_ids[i]] for i in keep])
+    pos = [int(Y[:, c].sum()) for c in range(NUM_CLASSES)]
+    rows = []
+    for rid in sorted(rid_img):
+        S = agg_study(rid_img[rid], sidx, n_study, agg_how)
+        rec = {"rid": rid, "per_class": {}}
+        for c in range(NUM_CLASSES):
+            y = Y[:, c]
+            rec["per_class"][c + 1] = (float(roc_auc_score(y, S[keep, c]))
+                                       if 0 < pos[c] < len(y) else float("nan"))
+        ok = [v for v in rec["per_class"].values() if v == v]
+        rec["macro"] = float(np.mean(ok)) if ok else float("nan")
+        rows.append(rec)
+    best = {}
+    for c in range(1, NUM_CLASSES + 1):
+        cand = [(r["per_class"][c], r["rid"]) for r in rows if r["per_class"][c] == r["per_class"][c]]
+        best[c] = max(cand) if cand else (float("nan"), "-")
+    # n_study 一并返回：判断某个类的 AUC 是"可打"还是"噪声"时，
+    # 光有阳性数不够，还要阴性数才能算 Hanley–McNeil 的标准误。
+    return {"rows": rows, "positives": pos, "n_study": int(n_study),
+            "class_best": best}
+
+
 # ---------------------------------------------------------------- 主流程
 def main() -> int:
     ap = argparse.ArgumentParser()
@@ -282,6 +317,9 @@ def main() -> int:
     ap.add_argument("--cv-folds", type=int, default=5)
     ap.add_argument("--min-pos", type=int, default=30,
                     help="某类阳性 study 少于这个数就不给它单独选聚合（噪声大），退回 mean")
+    ap.add_argument("--member-class-table", action="store_true",
+                    help="输出「每个成员 × 每一类」的 AUC 表 + 每类阳性数 + 每类最强成员。"
+                         "用来回答：某个弱类上池里是不是已经有更强的单模（零训练成本）")
     ap.add_argument("--out", default=None, help="写 report.json")
     args = ap.parse_args()
 
@@ -465,11 +503,35 @@ def main() -> int:
         else:
             print(f"  → OOF 增益 {pcres['oof_gain']:+.6f} < +0.002，逐类聚合不成立")
 
+    mct = None
+    if args.member_class_table:
+        mct = member_class_table(rid_img, sidx, study_ids, labels, keep, "mean")
+        pos = mct["positives"]
+        print("")
+        print("  每个成员 × 每一类 的 study-mean AUC（括号里是该类阳性 study 数）")
+        hdr = "  成员        " + "".join(f"{'c' + str(c):>9}" for c in range(1, NUM_CLASSES + 1)) + f"{'macro':>9}"
+        print(hdr)
+        print("  " + "-" * (len(hdr) - 2))
+        print("  阳性数      " + "".join(f"{pos[c - 1]:>9}" for c in range(1, NUM_CLASSES + 1)))
+        for r in sorted(mct["rows"], key=lambda x: -x["macro"]):
+            short = r["rid"].split("_")[0]
+            cells = "".join(f"{v:>9.4f}" if v == v else f"{'--':>9}"
+                            for v in (r["per_class"][c] for c in range(1, NUM_CLASSES + 1)))
+            print(f"  {short:<12}{cells}{r['macro']:>9.4f}")
+        print("")
+        print(f"  {'类':>4}{'阳性数':>8}{'最强单模':>12}{'该类AUC':>10}{'判定':>10}")
+        print("  " + "-" * 46)
+        for c in range(1, NUM_CLASSES + 1):
+            v, rid = mct["class_best"][c]
+            tag = "样本少,噪声" if pos[c - 1] < 30 else "可打"
+            print(f"  c{c:<3}{pos[c - 1]:>8}{rid.split('_')[0]:>12}"
+                  f"{(v if v == v else float('nan')):>10.4f}{tag:>10}")
+
     if args.out:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)
         Path(args.out).write_text(json.dumps(
             {"npz": str(args.npz), "n_img": int(n_img), "n_study": int(n_study),
-             "members": rows, "fused": fused, "per_class_agg": pcres,
+             "members": rows, "fused": fused, "per_class_agg": pcres, "member_class_table": mct,
              "agg_of": agg_of}, ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"\n  报告 {args.out}")
     return 0

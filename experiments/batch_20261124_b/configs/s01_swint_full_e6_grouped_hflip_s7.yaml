@@ -1,0 +1,51 @@
+# S01 · Swin-T · 28.29M 参数 —— **池内完全没有的 transformer 架构**
+#
+# 为什么单独写这一份：现有 13 成员全是 CNN（densenet201 / convnext_t×2 / convnext_s /
+# convnextbase×4 / efficientnetv2s×3 / efficientnetv2m / convnexttiny_ssl）。
+# c8 那一列 = {i05 effv2s, k04 cnx_s, m02 cnx_t_ssl, t02 effv2s} —— i05 和 t02
+# 是**同一个架构的两个种子**，冗余最高。要换掉其中一个，最有价值的不是再塞一个
+# CNN（池里 CNN 已经 13 个），而是把 inductive bias 换掉。
+#
+# 配方**逐字节复用 i06/i08**（h06：grouped_batch + hflip 0.5 + epochs 6），
+# 唯一变量只剩 model 名 —— 这样「新成员在 c8 上更强」的归因是干净的。
+#
+# 已永久关闭的三条线（别在本批重开）：
+#   · EMA            decay 0.999 → 0.7889 vs 0.8018（−0.013）
+#   · 多视角一致性    h08 − h04 = +0.0003（三次验证）
+#   · 强增强 RRC+Cutout  h07 − h06 = −0.0033
+#
+# ⚠️ valid_official: true = 全量训练（18,513 study / 30,344 图），
+#    验证集是官方 valid 859 study。train.log 的 macro_auc 是**官方 valid 口径**，
+#    不能跟 fold-0 的数字比。
+
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: swin_t
+pretrained: true
+size: 320
+
+epochs: 6
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 7
+fold: 0
+valid_official: true
+agg: mean
+workers: 3
+
+# ---- 配方：h06（唯一变量只剩架构）----
+grouped_batch: true
+hflip: 0.5
+
+# 本文件进入 git 后冻结。

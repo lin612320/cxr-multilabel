@@ -189,6 +189,43 @@ chk(r.returncode == 0, f"rc=0（实际 {r.returncode}）")
 chk("只报数不出件" in r.stdout, "明确说了不出件")
 chk(not list((tmp / "o4").glob("attn_*.csv")), "确实没有 CSV")
 
+print("[6] 三个诊断开关能真跑（prob-stats / agg-forms / oof-folds）")
+r = run(tmp / "o5", expect=float(rep["baseline_valid"]),
+        extra=["--prob-stats", "--agg-forms", "--oof-folds", "3",
+               "--epochs-A", "20", "--epochs-B", "20"])
+chk(r.returncode == 0, f"rc=0（实际 {r.returncode}）")
+if r.returncode != 0:
+    print(r.stdout[-3000:])
+for key in ("【诊断 1】", "【诊断 2】", "【诊断 3】", "OOF 增益",
+            "A    OOF macro", "B    OOF macro"):
+    chk(key in r.stdout, f"输出里有「{key}」")
+rep2 = json.loads((tmp / "o5" / "attn_agg_report.json").read_text(encoding="utf-8"))
+chk(rep2.get("agg_forms") is not None, "报告里有 agg_forms")
+chk(rep2.get("oof") is not None and "A_oof" in rep2["oof"], "报告里有 oof.A_oof")
+af = rep2.get("agg_forms") or {"rows": []}
+chk(len(af["rows"]) == NC, "agg_forms 10 个类都有行")
+chk(bool(af["rows"]) and all(k in af["rows"][0]["oof"] for k in
+    ("mean", "max", "top2", "blend0.25", "blend0.50", "blend0.75")),
+    "六个候选都在逐类结果里")
+
+print("[7] prob-stats 必须能识别 in-sample 饱和（造一份 train 饱和的 fixture）")
+# train 的概率被压到两极（模拟 in-sample），valid 保持正常
+d = np.load(tmp / "train.npz", allow_pickle=True)
+sat = {k: d[k] for k in d.files}
+for m in MEMBERS:
+    p = sat[f"{m}__img"].copy()
+    p = np.where(p > 0.5, 0.998, 0.002).astype(np.float32)   # 饱和
+    sat[f"{m}__img"] = p
+np.savez_compressed(tmp / "train_sat.npz", **sat)
+cmd = [PY, str(ATTN), "--train-npz", str(tmp / "train_sat.npz"),
+       "--valid-npz", str(tmp / "valid.npz"),
+       "--train-labels", str(tr_csv), "--valid-labels", str(va_csv),
+       "--per-class-json", str(pc), "--out-dir", str(tmp / "o6"),
+       "--epochs-A", "10", "--epochs-B", "10", "--prob-stats", "--emit", "none"]
+r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8")
+chk(r.returncode == 0, f"rc=0（实际 {r.returncode}）")
+chk("in-sample 污染成立" in r.stdout, "识别出 in-sample 污染")
+
 print()
 print(f"[{'OK' if fail == 0 else 'FAIL'}] 端到端 {ok} 项通过，{fail} 项失败")
 sys.exit(0 if fail == 0 else 1)

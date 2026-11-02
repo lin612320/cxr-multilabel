@@ -466,6 +466,110 @@ def write_submission_like_base(base_csv: Path, scores: np.ndarray,
     return out_csv
 
 
+# ---------------------------------------------------------------- 诊断 / OOF
+def prob_stats(rid_img, study_ids, sidx, label: str) -> dict:
+    """各成员图级概率的分布统计 —— 用来检测「训练集 in-sample 污染」。
+
+    为什么必须查这个：7 个部署成员**就是在 train split 上训出来的**。所以它们在
+    train 上的预测是 in-sample 的（接近把训练集背下来），在 valid 上才是诚实的。
+    拿 in-sample 预测去训聚合器，学到的是「哪个成员在训练集上最像标准答案」，
+    而那不是泛化能力 —— 换到 valid 就会挑中最弱的那个。
+
+    判据：train 的 `frac>0.99` 若明显高于 valid，就是 in-sample 污染；
+    这种情况下**任何**在 train 上学的聚合器都不可信，必须改用 OOF。
+    """
+    st = {}
+    for rid, P in sorted(rid_img.items()):
+        v = P.ravel()
+        st[rid.split("_")[0]] = {
+            "mean": float(v.mean()), "std": float(v.std()),
+            "p01": float(np.percentile(v, 1)), "p99": float(np.percentile(v, 99)),
+            "frac>0.99": float((v > 0.99).mean()),
+            "frac<0.01": float((v < 0.01).mean()),
+        }
+    print(f"  [{label}] {len(rid_img)} 成员 / {len(study_ids)} study")
+    print(f"    {'成员':<8}{'mean':>8}{'std':>8}{'p01':>8}{'p99':>8}"
+          f"{'>0.99':>9}{'<0.01':>9}")
+    for k, s in st.items():
+        print(f"    {k:<8}{s['mean']:>8.4f}{s['std']:>8.4f}{s['p01']:>8.4f}"
+              f"{s['p99']:>8.4f}{s['frac>0.99']*100:>8.2f}%{s['frac<0.01']*100:>8.2f}%")
+    return st
+
+
+def patient_folds(study_ids, subj_of, folds: int, seed: int = 0) -> list[list[int]]:
+    """按**患者**分组切折，返回每折的 study 行号。同一患者的 study 绝不跨折。"""
+    idx, _ = build_subject_index(study_ids, subj_of)
+    subs = sorted(idx)
+    rng = np.random.RandomState(seed)
+    order = rng.permutation(len(subs))
+    out = [[] for _ in range(folds)]
+    for k, j in enumerate(order):
+        out[k % folds].extend(idx[subs[j]])
+    return [sorted(x) for x in out]
+
+
+def agg_forms_oof(rid_img, study_ids, sidx, per_class, Y, subj_of, folds: int = 5,
+                  seed: int = 0) -> dict:
+    """**不需要训练的** study 内聚合方案，逐类选、按患者分折折外验证。
+
+    这些方案都没有参数，所以不可能有 in-sample 污染 —— 它是唯一能在
+    「图级 0.826171 vs study-mean 0.821238（+0.004938）」这个空隙上干净取数的办法。
+
+    候选（都在「成员等权之后」这一层做，跟现管线同源）：
+        mean      现状
+        max       取该 study 内最大
+        top2      取最大的两张平均（K=1 时退化成 mean）
+        blend_w    w·mean + (1−w)·max，w ∈ {0.25, 0.5, 0.75}
+    """
+    n_study = len(study_ids)
+    bags = study_bags(sidx, n_study)
+    kmax = max(1, max(len(b) for b in bags))
+    cand = ["mean", "max", "top2", "blend0.25", "blend0.50", "blend0.75"]
+    cols = {}
+    for c in range(1, NUM_CLASSES + 1):
+        X, M, _ = build_class_tensor(rid_img, per_class[c], c, bags, n_study, kmax)
+        member_mean = X.mean(axis=2)                       # (n_study, K) 成员等权
+        big = np.where(M, member_mean, -np.inf)
+        mean = np.where(M, member_mean, 0.0).sum(1) / np.maximum(M.sum(1), 1)
+        mx = np.where(M.any(1), big.max(1), 0.0)
+        srt = np.sort(np.where(M, member_mean, -np.inf), axis=1)[:, ::-1]
+        k2 = np.minimum(M.sum(1), 2).astype(np.int64)
+        top2 = np.where(k2 > 0, (srt[:, 0] + np.where(k2 >= 2, srt[:, 1], srt[:, 0])) / 2, 0.0)
+        for name, v in (("mean", mean), ("max", mx), ("top2", top2)):
+            cols.setdefault((c, name), v)
+        for w in (0.25, 0.50, 0.75):
+            cols[(c, f"blend{w:.2f}")] = w * mean + (1 - w) * mx
+
+    fl = patient_folds(study_ids, subj_of, folds, seed)
+    res = []
+    base_oof = []
+    pick_oof = []
+    for c in range(1, NUM_CLASSES + 1):
+        y = Y[:, c - 1]
+        per = {}
+        for name in cand:
+            v = cols[(c, name)]
+            oof = []
+            for k in range(folds):
+                te = fl[k]
+                if len(np.unique(y[te])) < 2:
+                    continue
+                oof.append(_one_auc(v[te], y[te]))
+            per[name] = float(np.nanmean(oof)) if oof else float("nan")
+        best = max(cand, key=lambda n: per[n] if per[n] == per[n] else -1)
+        b = _one_auc(cols[(c, "mean")], y)
+        res.append({"class": c, "insample_mean": b,
+                    "oof": {k: round(v, 6) for k, v in per.items()},
+                    "oof_mean": per["mean"], "best": best, "best_oof": per[best]})
+        base_oof.append(per["mean"])
+        pick_oof.append(per[best])
+    return {"rows": res,
+            "oof_baseline_allmean": float(np.nanmean(base_oof)),
+            "oof_per_class_best": float(np.nanmean(pick_oof)),
+            "oof_gain": float(np.nanmean(pick_oof) - np.nanmean(base_oof)),
+            "folds": folds}
+
+
 # ---------------------------------------------------------------- 主流程
 def main() -> int:
     ap = argparse.ArgumentParser(description="注意力聚合：study 内池化 + subject 内跨 study")
@@ -490,6 +594,14 @@ def main() -> int:
     ap.add_argument("--min-gain", type=float, default=0.0,
                     help="valid 上增益 ≥ 它才出 CSV")
     ap.add_argument("--emit", default="auto", choices=["auto", "study", "subject", "both", "none"])
+    ap.add_argument("--prob-stats", action="store_true",
+                    help="打印 train / valid 各成员图级概率的分布 —— 直接看 in-sample 污染")
+    ap.add_argument("--agg-forms", action="store_true",
+                    help="零参数的 study 内聚合方案（mean/max/top2/blend），逐类按患者分折 OOF")
+    ap.add_argument("--oof-folds", type=int, default=0,
+                    help=">0 时用**按患者分折的 OOF** 重测 A / B。"
+                         "在 train 上学再去 valid 上量是无效的：7 个部署成员就是在 train 上"
+                         "训出来的，它们在 train 上的预测是 in-sample 的。")
     args = ap.parse_args()
 
     out = Path(args.out_dir)
@@ -537,6 +649,22 @@ def main() -> int:
 
     Ytr = np.stack([tr_lab[s] for s in tr_ids])
     Yva = np.stack([va_lab[s] for s in va_ids])
+
+    if args.prob_stats:
+        print("")
+        print("【诊断 1】成员图级概率分布 —— 看 train 是否 in-sample")
+        st_tr = prob_stats(tr_img, tr_ids, tr_sidx, "train（成员在此训练过）")
+        st_va = prob_stats(va_img, va_ids, va_sidx, "valid（成员没见过）")
+        r = [(s, st_tr[s]["frac>0.99"] / max(st_va[s]["frac>0.99"], 1e-9))
+             for s in st_tr if s in st_va]
+        hot = [s for s, q in r if q > 3.0]
+        print(f"    极端值占比 >0.99 的 train/valid 倍数："
+              f"{ {s: round(q, 1) for s, q in r} }")
+        if hot:
+            print(f"    ⚠️ {hot} 在 train 上明显更饱和 —— **in-sample 污染成立**，"
+                  f"任何在 train 上学的聚合器都不可信")
+        else:
+            print("    未发现明显饱和差异（但这不排除污染，仍应看 OOF）")
 
     # ---- 基线：必须复现现方案 ----
     print("")
@@ -612,6 +740,80 @@ def main() -> int:
     print("【A+B】先 study 内注意力，再患者内注意力")
     print(f"  valid macro  {a_base:.6f} → {a_AB:.6f}  Δ={a_AB-a_base:+.6f}")
 
+    # ---- 零参数聚合方案（无污染可能）----
+    if args.agg_forms:
+        print("")
+        print("【诊断 2】零参数 study 内聚合：逐类选 + 按患者分折 OOF")
+        af = agg_forms_oof(va_img, va_ids, va_sidx, per_class, Yva, va_subj,
+                           folds=5, seed=args.seed)
+        print(f"  {'类':>4}{'mean(全量)':>12}" + "".join(f"{n:>10}" for n in
+              ("mean", "max", "top2", "blend0.25", "blend0.50", "blend0.75"))
+              + f"{'选':>10}")
+        for r in af["rows"]:
+            print(f"  c{r['class']:<3}{r['insample_mean']:>12.4f}"
+                  + "".join(f"{r['oof'][n]:>10.4f}" for n in
+                            ("mean", "max", "top2", "blend0.25", "blend0.50", "blend0.75"))
+                  + f"{r['best']:>10}")
+        print(f"  OOF 全 mean   {af['oof_baseline_allmean']:.6f}")
+        print(f"  OOF 逐类最优  {af['oof_per_class_best']:.6f}")
+        print(f"  OOF 增益      {af['oof_gain']:+.6f}"
+              f"（{af['folds']} 折、按患者分组）")
+    else:
+        af = None
+
+    # ---- 按患者分折 OOF 重测 A / B ----
+    oof = None
+    if args.oof_folds > 0:
+        K = args.oof_folds
+        print("")
+        print(f"【诊断 3】按患者分折 {K} 折 OOF 重测（在 valid 内部折外，不碰 train 的 in-sample）")
+        fl = patient_folds(va_ids, va_subj, K, args.seed)
+        sA_oof = np.zeros_like(base_va)
+        for c in range(1, NUM_CLASSES + 1):
+            Xva, Mva, _ = build_class_tensor(va_img, per_class[c], c, bags_va,
+                                             len(va_ids), kmax)
+            col = np.zeros(len(va_ids))
+            for k in range(K):
+                te = np.array(fl[k], dtype=np.int64)
+                tr = np.array(sorted(set(range(len(va_ids))) - set(fl[k])), dtype=np.int64)
+                mdl = train_pool(Xva[tr], Mva[tr], Yva[tr, c - 1],
+                                 epochs=args.epochs_A, hidden=args.hidden_A,
+                                 seed=args.seed + c + k)
+                col[te] = apply_pool(mdl, Xva[te], Mva[te])
+            sA_oof[:, c - 1] = col
+        a_A_oof = macro_auc(sA_oof, Yva)
+        idx_va2, _ = build_subject_index(va_ids, va_subj)
+        sB_oof = np.array(base_va, copy=True)
+        for k in range(K):
+            te_rows = fl[k]                       # 这一折的绝对行号（按患者整组）
+            rowpos = {r: i for i, r in enumerate(te_rows)}
+            sub = base_va[te_rows]
+            # bag 必须用**折内局部位置**，否则 apply_subject 会按绝对行号越界
+            bags_sub = []
+            for v in idx_va2.values():
+                b = [rowpos[r] for r in v if r in rowpos]
+                if b:
+                    bags_sub.append(b)
+            tr_rows = np.array(sorted(set(range(len(va_ids))) - set(te_rows)),
+                               dtype=np.int64)
+            bag_tr2 = []
+            for v in idx_va2.values():
+                b = [r for r in v if r in tr_rows]
+                if b:
+                    bag_tr2.append(b)
+            mdl = train_subject(base_va, Yva, bag_tr2, cap=args.cap_B,
+                                epochs=args.epochs_B, seed=args.seed + k)
+            ref = apply_subject(mdl, sub, bags_sub)
+            for i, r in enumerate(te_rows):
+                sB_oof[r] = ref[i]
+        a_B_oof = macro_auc(sB_oof, Yva)
+        print(f"  A    OOF macro {a_A_oof:.6f}  Δ={a_A_oof-a_base:+.6f}"
+              f"（train→valid 是 {a_A-a_base:+.6f}）")
+        print(f"  B    OOF macro {a_B_oof:.6f}  Δ={a_B_oof-a_base:+.6f}"
+              f"（train→valid 是 {a_B-a_base:+.6f}）")
+        oof = {"folds": K, "A_oof": a_A_oof, "B_oof": a_B_oof,
+               "A_oof_delta": a_A_oof - a_base, "B_oof_delta": a_B_oof - a_base}
+
     # ---- 出 CSV ----
     print("")
     print(f"【出件】门槛 Δ ≥ {args.min_gain:+.6f}，模式 {args.emit}")
@@ -673,6 +875,7 @@ def main() -> int:
 
     rep = {"baseline_valid": a_base, "A_valid": a_A, "B_valid": a_B, "AB_valid": a_AB,
            "min_gain": args.min_gain, "alpha": alpha, "per_class_A": rep_A,
+           "agg_forms": af, "oof": oof,
            "train_studies": len(tr_ids), "valid_studies": len(va_ids),
            "train_patients": len(bag_tr), "valid_patients": len(bag_va),
            "candidates": cands}

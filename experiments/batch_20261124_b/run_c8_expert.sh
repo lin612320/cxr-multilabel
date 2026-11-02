@@ -102,12 +102,22 @@ done
 [ -n "$BASE_CSV" ] || { echo "[FAIL] 找不到底座 CSV（线上 77.72 那份）"; exit 4; }
 B_SHA=$(sha256sum "$BASE_CSV" | awk '{print $1}')
 echo "[OK] 底座 $BASE_CSV"
-echo "     sha256 $B_SHA"
 # 底座必须就是线上 77.72 那一份。历史上因为「底座版本混用」踩过三次，
-# 所以这里认 sha 不认文件名。
-case "$B_SHA" in
-  fb74c4f086137cd4*) echo "     [OK] sha 前缀 fb74c4f0 与 77.72 一致" ;;
-  *) echo "[FAIL] 底座 sha 不是 fb74c4f0…，取错文件了，停下"; exit 4 ;;
+# 所以这里认 sha 不认文件名 —— 但**必须先去掉 CR 再算**：
+# 仓库 .gitattributes 是 `* text=auto eol=lf`，同一份文件在 Windows 检出是 CRLF
+# （原始 sha fb74c4f0…）、在 Linux 检出是 LF（原始 sha c0925ae9…），
+# 去 CR 之后两边都是 c0925ae9c70e9025…。判据用这个才跨平台稳定。
+B_SHA=$(sha256sum "$BASE_CSV" | awk '{print $1}')
+B_SHA_NORM=$("$CXR_PYTHON" -c "
+import hashlib, sys
+b = open(sys.argv[1], 'rb').read().replace(b'\r\n', b'\n')
+print(hashlib.sha256(b).hexdigest())
+" "$BASE_CSV")
+echo "     原始 sha256 $B_SHA"
+echo "     去CR sha256 $B_SHA_NORM"
+case "$B_SHA_NORM" in
+  c0925ae9c70e9025*) echo "     [OK] 去CR 前缀 c0925ae9 与 77.72 一致（Windows 侧即 fb74c4f0）" ;;
+  *) echo "[FAIL] 去CR sha 不是 c0925ae9…，取错文件了，停下"; exit 4 ;;
 esac
 
 # c8 那一列必须恰好是这 4 个成员，否则下面的「最弱成员」推断全错

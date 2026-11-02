@@ -105,6 +105,35 @@ for i, b in enumerate(blocks, 1):
         print(f"    块{i}: {e}")
 chk(bad == 0, "两个块都能编译")
 
+print("[5] 底座 sha 判据必须去 CR 之后再算（CRLF/LF 跨平台）")
+import hashlib
+
+BASE = Path("11.01作业/提交_20261101/submission.csv")
+if not BASE.exists():
+    chk(False, f"缺 {BASE}")
+else:
+    raw = BASE.read_bytes()
+    norm = hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()
+    raws = hashlib.sha256(raw).hexdigest()
+    print(f"    原始 {raws[:16]}…  CR 数 {raw.count(bytes([13]))}")
+    print(f"    去CR {norm[:16]}…")
+    chk(norm.startswith("c0925ae9"), "去CR 后是 c0925ae9…（线上 77.72 那份）")
+    if raw.count(bytes([13])):
+        chk(raws.startswith("fb74c4f0"), "CRLF 检出下原始 sha 是 fb74c4f0…")
+    # 两份作业脚本都必须用去 CR 的判据，不许再出现原始 sha 的 case 分支
+    for sh in ("experiments/batch_20261124_c/run_perclass_sweep.sh",
+               "experiments/batch_20261124_b/run_c8_expert.sh"):
+        t = Path(sh).read_text(encoding="utf-8")
+        chk("c0925ae9c70e9025" in t, f"{Path(sh).name} 用去CR 的 c0925ae9… 当判据")
+        chk("fb74c4f086137cd4*" not in t,
+            f"{Path(sh).name} 不再拿原始 fb74c4f0… 当 case 分支")
+        chk(".replace(b'\\r\\n', b'\\n')" in t,
+            f"{Path(sh).name} 里真的做了去 CR 归一化")
+    # 两个检出口径必须给出一致结论：CRLF 版本去 CR 后 == LF 版本
+    lf = raw.replace(b"\r\n", b"\n")
+    chk(hashlib.sha256(lf).hexdigest() == norm,
+        "LF 版本与 CRLF 版本去 CR 后 sha 完全相同（判据跨平台成立）")
+
 print()
 print(f"[{'OK' if fail == 0 else 'FAIL'}] {ok} 项通过，{fail} 项失败")
 sys.exit(0 if fail == 0 else 1)

@@ -406,6 +406,13 @@ print()
 good = [n for n, dd in rows if dd >= thr]
 print(f"  ★ 成立：{len(good)} 份 {good if good else ''}")
 print(f"  结论写进 why.txt 的那一行由脚本自动生成，不要事后改判据。")
+# ⚠️ 通过名单必须**落盘**给任务 6 读。
+# 2026-11-02 21:34 那次的缺陷：这里只把 good 打在屏幕上，任务 6 用的是 $TRAIN_OK
+# （所有训练成功的），于是「单模判死」的两份照样出了 cand_swap_*.csv，和
+# 「仅当单模判据成立才出替换 CSV」的规格不符。判据只在屏幕上是拦不住下游的。
+pass_file = out / "pass_auc.txt"
+pass_file.write_text("\n".join(good) + ("\n" if good else ""), encoding="utf-8")
+print(f"  → 通过名单 {pass_file}（{len(good)} 行；0 行就表示一份都不许出替换 CSV）")
 PY
 fi
 
@@ -428,16 +435,34 @@ fi
 # ================================================================ 任务 6
 echo ""
 echo "===== 任务 6：force_swap 强制替换（不经 picker，直接换成员）====="
-# force_swap 是本轮唯一能「把新成员真的塞进部署集」的手段：
+# force_swap 是唯一能「把新成员真的塞进部署集」的手段：
 # fuse_search 的 picker 只要判定新成员在 valid 上不占优就会 used_new=NO，
-# 产出的 CSV 与底座逐字节相同（f946cd70…），等于白跑。而线上两次真进步
-# （1113a +0.12 / altA +0.08）都是**强制换成员**换出来的。
+# 产出的 CSV 与底座逐字节相同，等于白跑。
+#
+# ⚠️ 2026-11-02 22:03 本轮结果把这个注释原来的说法**证伪了**：
+#    原话是「线上两次真进步（1113a +0.12 / altA +0.08）都是强制换成员换出来的」，
+#    于是推论「强制换成员是杠杆」。但本轮两个**全量 s7 双胞胎**（config 去注释后
+#    diff = 2 行，只有 seed 不同）单模 Δ = −0.013116 / −0.008310，双双判死。
+#    结论：那两次 +0.12 / +0.08 是**线上抽签**，不是换成员的功劳 ——
+#    线上噪声地板本来就 ≥0.1，比任何真实增益都大。
+#    所以「强制换成员」本身不是杠杆，只有当被换上的成员**单模判据成立**时才有意义，
+#    这正是下面 pass_auc.txt 门控存在的理由。
 SWAP_OK=""
 SWAP_TAG=""
+PASS_FILE=$OUT/pass_auc.txt
 if [ -n "$TRAIN_OK" ] && [ -s "$OUT/_probs_new/test_new.npz" ] && [ -n "$TEST_NPZ" ]; then
+  if [ -s "$PASS_FILE" ]; then
+    echo "  通过单模判据的成员：$(tr '\n' ' ' < "$PASS_FILE")"
+  else
+    # 判据 B 写死：单模 Δ 没过门槛就不出替换 CSV。屏幕上有结论不算数，这里必须拦。
+    echo "  [SKIP] 0 份通过单模判据（Δ ≥ +$PASS_AUC_DELTA）→ 按判据 B 不生成任何替换 CSV"
+  fi
   for r in r01 r02; do
     TAG=$(echo "$TRAIN_OK" | tr ' ' '\n' | grep "^$r" | head -1)
     [ -n "$TAG" ] || continue
+    # 名单为空或没命中 → grep 非零 → 跳过。判据只打在屏幕上是拦不住下游的。
+    grep -qxF "$TAG" "$PASS_FILE" 2>/dev/null \
+      || { echo "  [SKIP] $TAG 未过单模判据（Δ < +$PASS_AUC_DELTA），不生成替换 CSV"; continue; }
     case "$r" in
       r01) OLD=g04_densenet201_320_e10_s42_full ;;
       r02) OLD=m02_convnext_t_ssl_320_e10_s42_full ;;

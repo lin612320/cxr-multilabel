@@ -101,7 +101,10 @@ print("=" * 78)
 t = SCRIPT.read_text(encoding="utf-8")
 GATE_BASE = pick_heredoc(t, "base_check.log", "UPLOADED_SHA_LF")
 GATE_CTRL = pick_heredoc(t, "control_check.log")
-check("抽到底座门卫代码", "底座数值与线上 77.71" in GATE_BASE, GATE_BASE[:120])
+# 只钉「有一段会判定底座数值与线上上传件是否同一份」这个语义，
+# 不钉版本号字面量 —— 底座从 77.71 换到 77.72 时不该让这条挂掉。
+check("抽到底座门卫代码",
+      "底座数值与线上" in GATE_BASE and "上传件不一致" in GATE_BASE, GATE_BASE[:120])
 check("抽到控制组门卫代码", "逐字节 == 底座" in GATE_CTRL, GATE_CTRL[:120])
 check("脚本不再用 BASE_SHA_EXPECT 卡门卫", "BASE_SHA_EXPECT" not in t)
 check("脚本里有 UPLOADED_SHA_LF", "UPLOADED_SHA_LF=" in t)

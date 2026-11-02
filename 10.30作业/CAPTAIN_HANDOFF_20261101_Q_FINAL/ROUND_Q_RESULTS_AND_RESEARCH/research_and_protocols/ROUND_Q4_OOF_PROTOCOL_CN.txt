@@ -1,0 +1,11 @@
+Q4 条件预备：固定 fold0 p0完整复现 + p.2完整患者三折
+在任何Q4全量结果前预备；本文件不表示已通过准入、已提交或已训练。root记录实际冻结时间和Git。
+
+1. 唯一准入：Q4 full COMPLETE、同设备原7和本轮w02control严格复现、source/config/checkpoint/初始化/顺序完成审阅，candidate-original及candidate-control的完整七融合delta均>0，等患者delta均>=0。用实际summary SHA绑定人工审阅。任一不满足即NOT_STARTED，不因要两个提交而改门槛。
+2. 顺序固定四run：(fold0,p0)→(fold0,p.2)→(fold1,p.2)→(fold2,p.2)。只原w02；不能换验证折、增删fold、挑类、扫描p/seed/LR。p0在原classifier.2前严格恒等且不抽私有mask。先完整训练固定6epoch并生成heldout预测；其study_ids/labels/probs、初始化SHA、orderSHA、图数必须逐元素/逐项等H fold0；失败立即保留证据并停，不进入候选三折，不换折绕过。
+3. 三候选折均从原ImageNet seed7重新初始化，保留各H患者划分/该折TRAIN归一化、grouped_batch/hflip.5/batch32/320/原hardBCEauto/AdamW/AMP/globalclip5/10轮LR日程固定epoch6/36层随机深度。仅原分类器输入p.2，私有CUDAseed20261101，各run独立重新初始化generator。不使用官方valid训练，不从full或OOF权重续训，不与LS/Lion/先验逆变换组合。
+4. 训练代码独立gpt_q4_oof_train.py，复用已冻结Q.adapted_source和Q4机制；不修改Q4 full/Q/H源码。训练次数由N runtime审计中该H实际grouped batch序列求和，与H图数/端点绑定，不硬套全量5777。审计真实optimizer成功+AMP跳步=尝试；mask次数为尝试forward，p0为零抽样；每runsource/config/pred/ckpt/初始/order/患者0均保存。
+5. H w02既有三折实际8.331236/8.363756/8.370249分钟，六次重新配对需约50分钟裸训练，不在本预备中实施。固定四run历史耗时和为sum(H三折)+Hfold0；准入取历史×1.15、Q4 full耗时比例、真实smoke实际四run步数×1.35+12分钟三者最大，再加5分钟融合/哈希。必须在18:30前完整结束，且距19:35保至少45分钟部署；每run前复核余下完整工作，不放宽截止、不让半套折替代完整结果。
+6. 新完整p0只验证fold0。fold1/2继续复用H历史control，其同代码/同算子等价由源码、关闭adapter的真实数值单测及fold0完整复现支持，但不是新跑了三折controls，也不是逐折实际复现证据。最终文档显著保留这个控制范围限制。
+7. 完成全部三候选后，按原77.71固定逐类七成员表完整融合；H原融合须逐元素重现既有基线。报告每fold delta、meanfold、等患者pooled macro、患者cluster配对95CI和完整逐类值；不能用单成员/单折/单类代替。与H的比较包含上述历史控制限制，官方valid及OOF重复探索亦不构成独立最终测试。强OOF仍需meanfold>=.001、三折全正、等患者非负和患者CI下界>0。患者bootstrap沿用H评价器固定500次，非新扫重采样设置。不以正OOF覆盖负full。
+8. 全部重计算只root唯一Slurm GPU1 CPU4 mem16G；18:30 OOF截止，19:35总计算guard，19:45仅停止本轮自有活作业，20:00交接。失败/时间不足不覆盖半成品、不盲重试。预备默认不访问test、不产CSV、不推荐；最终两候选仍以真实原图/量化/六位小数、文件大小、复现和硬件风险审阅后交付为准。

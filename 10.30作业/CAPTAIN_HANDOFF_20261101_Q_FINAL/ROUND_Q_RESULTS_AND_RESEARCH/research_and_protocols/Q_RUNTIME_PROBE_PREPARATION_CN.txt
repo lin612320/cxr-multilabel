@@ -1,0 +1,36 @@
+Round Q 独立 CUDA Graph 运行时探针预备
+
+状态：仅预备，未提交 Slurm、未执行 GPU、未改当前 Q 训练或交付源码。不得把本文件写成已提速或 T4 已达标。
+
+历史：对本地全部 gpt_work_*、gpt_delivery_*、handover_received_* 的 .py/.txt/.md/.json 检索 cuda.?graph、CUDAGraph、make_graphed、graph.?replay、图重放，零命中。结论限于现有本地历史；不是对未知远端历史的保证。F channels_last 已试无收益，不重跑。
+
+机制与官方限制：
+PyTorch CUDA Graph 将静态 CUDA 操作捕获后重放，主要减少 Python/C++/驱动发射开销。需要非默认流预热、保持输入/输出地址存活，重放前以 copy_ 改输入值。捕获内不能进行 CPU/GPU 同步、动态形状或数据依赖 Python 控制流；CPU 预处理和文件写出留在图外。
+官方来源：https://docs.pytorch.org/docs/main/notes/cuda.html#cuda-graphs
+官方介绍：https://pytorch.org/blog/accelerating-pytorch-with-cuda-graphs/
+这些文档仅支持可行性假设，不保证本七模型位级等价、提速幅度或 T4 低于 100ms。
+
+脚本：tests/gpt_q_runtime_probe.py。独立新输出目录，必须有 SLURM_JOB_ID 且只可见一张 CUDA；上限19:35，不覆盖半成品。无训练、无test、不直接生成比赛提交CSV、不改任何权重/推理包。
+
+固定3臂：
+1. original：原 portable predict.infer_shared，原每个成员 sigmoid.float 后各自 D2H。
+2. deferred_d2h：各成员相同 forward/sigmoid/float 顺序，仅将七个 GPU 概率 stack 后一次 D2H。
+3. cuda_graph：静态(1,3,320,320) GPU 输入，side-stream 5次预热，捕获全部七成员 forward/sigmoid/float/stack；CPU 归一化保持原位置和操作顺序，copy_静态输入后重放，再一次 D2H。不加 channels_last/compile/TF32切换/新精度/新算子替换/模型并行。
+
+来源锁定：M/seven_global_int8 的7权重和5个runtime文件按SHA核验；该旧包candidate18使用全7等权，已关闭。本探针只借用其权重/runtime，明确读 ops/perclass_w02.json 的原77.71逐类表并构建 EFFECTIVE_CONFIG，所有3臂相同。源manifest、实际环境、原包config和effectiveconfig都留证。
+
+完整数值检查：1422张官方valid原图、859study、228患者。原runtime加只读forward hook保存logits，移除hook后才跑候选/测速。比较逐图七成员logits/probabilities、按原float64累加→float32→float64 study聚合、完整七融合。bitwise检查可区分+0/-0；另保存8590行RAW_VALID_ONLY.csv并要求字节相同。原成员study预测必须逐元素复现旧M RAW reference的quant_*。完整原基线不符则停止，不给延迟结论。仅全数值检查通过的臂进入测速。图捕获失败单独留GRAPH_CAPTURE证据，不把fallback当成功graph。
+
+测速来源修正（二审发现）：E/benchmark_inputs由旧gpt_e_export.py调用locate_layouts(test.csv)产生，实际是test105图，不能在本探针里读它又标test_accessed=false。本探针已完全移除该目录及--benchmark-root入口。固定从本轮读取的官方valid原图路径去重排序，前5图预热、后100图测速，写BENCHMARK_INPUTS.json逐图路径/SHA与来源。没有访问test、没有依据标签/得分/耗时选图；此105图不是主办方官方测速样本。
+测速3个串行轮次；各臂每图batch1、含JPEG读入/裁剪缩放/CPU归一化/H2D/七网络/D2H/融合/最终CSV写出。记录每图三轮、mean/median/p95、每轮完整概率位级比较和输出文件字节一致。三轮采用固定臂顺序轮换，减少始终同一臂占据最冷IO/热状态；不做随机选择或参数扫描。图捕获和预热耗时单列，不计入稳态时延。未改变原cost.py。
+
+本地实际验证：静态语法compile通过；bitwise helper的完全相同、+0/-0、单ULP差异3个检查通过。本地无torch，未声称CUDA Graph可捕获或GPU测试通过。
+
+供root在主训练完成后的单一授权Slurm空档使用（此文件不提交作业）：
+python -u tests/gpt_q_runtime_probe.py --output results/gpt_20261101_q/runtime_probe_1
+默认原M包、固定valid105测速、extracted数据根及19:35guard；必须登记唯一作业及回执并遵守GPU1 CPU4 mem16G总额度。主代理计划afterok125623，最多25分钟，不抢训练GPU；本文未提交作业。
+
+判读：exact_modes仅表示完整valid位级通过；benchmark_exact_modes还要求三轮测速概率位级相同和最终写出文件字节相同；numerical_eligible_modes再要求CPU/CUDA RNG不变。eligible_runtime_modes进一步固定要求端到端均值至少降低5%。只允许根据这个完整字段审阅是否值得集成；SUMMARY COMPLETE并不等于有模式达到采用条件。即使通过也只是运行时证据；当前Q新w02/g04权重仍须各自重新捕获、完整原图复现、CSV一致和实际体积/时延检查。5090结果永不替代T4硬门槛；没有实际T4测试时继续标记T4未验证。若没有明显收益或数值不一致，保存结果关闭，不调整精度或绕过检查。
+
+二审锁定：tests/gpt_q_runtime_probe.py SHA256=89311517eaabb26fe0a7e062f34ff1ec3d8a82dcc3d26ea46051f760d88eb4e9。
+二审后本地AST通过，bitwise的完全相同/+0与-0/单ULP差异3例通过，valid105排序与去重2例通过；没有GPU验证。phase2交付脚本SHA仍fb09e7e4180acc11ab38ad4086199331878422c6226fb729a7504ea83f7c6fc1，未改动。

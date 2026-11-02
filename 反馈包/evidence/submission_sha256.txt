@@ -1,0 +1,17 @@
+提交件字节身份核验（本地读字节，不引用包内声明）
+==================================================================
+路径        tmp/fb_1030/submission.csv（源自 10.30 交接包根目录 submission.csv）
+字节        538,781
+CR 计数     14141
+LF 计数     14141
+CRLF sha256 4ef5f49be323f2d9aea34a7f714f57a862dee64eb43cb7a788fa12d3b0dbccb9
+LF   sha256 1651381f024145943ae8367bf8f17669fa402a39930263cd328206b7ea436c03
+包内声明    4ef5f49be323f2d9aea34a7f714f57a862dee64eb43cb7a788fa12d3b0dbccb9
+一致性      True
+
+行数（不含表头） 14,140
+表头             ['Subject_id', 'Study_id', 'Predict_class', 'Probability']
+study 数         1,414
+每 study 类数    [10]
+类别集合         [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+概率范围         [0.000717, 0.995361]

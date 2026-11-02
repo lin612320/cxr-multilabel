@@ -1,0 +1,43 @@
+{
+  "created": "2026-10-30T16:58:35.341288+08:00",
+  "candidate": 17,
+  "git_commit": "a2e3dfce0d984b3b8de35494e4427aae6d4b0879",
+  "online_submitted": false,
+  "files": [
+    {
+      "path": "DEPLOY_ROUND_F_17_pool20_c1_FAST.zip",
+      "bytes": 433340455,
+      "sha256": "b1b5b1163620ef4ca7e4990d8be4df691a5d402aa3b25d9ff1bfbbac4369563a"
+    },
+    {
+      "path": "HANDOVER_CODEX_20261030_ROUND_F.zip",
+      "bytes": 14920397,
+      "sha256": "2bbdfac88f43201b09239840dccce3905d8f13ba21a586951ae0227cf15b36df"
+    },
+    {
+      "path": "submission.csv",
+      "bytes": 538781,
+      "sha256": "4ef5f49be323f2d9aea34a7f714f57a862dee64eb43cb7a788fa12d3b0dbccb9"
+    },
+    {
+      "path": "HANDOVER_ROUND_F_FINAL_CN.txt",
+      "bytes": 12157,
+      "sha256": "1ff0400c34ace931fb042efbe6078de01b5c03a9aa90db1e5bf70e19c1be625f"
+    },
+    {
+      "path": "00_林子航先读_提交说明.txt",
+      "bytes": 3735,
+      "sha256": "eead2c0bc1bc567a91b812efe5b23bf844fd54923af98e07e8374ec05a5c0c9f"
+    },
+    {
+      "path": "verify_package.py",
+      "bytes": 475,
+      "sha256": "e9fa1160992198845f2466d2ab28f1c1bdcdc45cec818d1240d92f740c8ded9c"
+    },
+    {
+      "path": "提交回执_填写.txt",
+      "bytes": 271,
+      "sha256": "26fa9ea3d7b2765c81096e7e5933c3601916d207e1761732d0ecbf640a254b68"
+    }
+  ]
+}

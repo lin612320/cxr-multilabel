@@ -1,0 +1,35 @@
+Round Q 独立研究建议（research_candidates），2026-11-01 16:04 CST
+状态：研究建议，不是执行、收益或线上承诺。经主代理选择，Q1=w02 prior LS .05，Q2=g04 Lion固定映射；最终是否值得推荐必须以真实完整融合和部署验证为准。用户新授权截至20:00、要求两个可尝试提交候选；这允许透明标注探索候选，不允许把负面结果写成提升。
+
+一、实验策略先改，而非继续机械换k04正则
+P1/P3微弱正均值不稳定，P2/P4全折负；N1→N2与O1说明子集OOF小正也会全量反转。继续每个新机制先消耗三折k04，然后全量验证，浪费剩余窗口。建议先固定高覆盖成员w02/g04，完整30344从原ImageNet重新训练精确匹配control与候选；同设备复现原7，按原逐类表替换成员并评价完整官方valid融合。正面者再优先补患者OOF稳定性。官方valid被反复看过，任何结果仍属探索。旧逐类成员搜索local +.00216但crossfit - .01399是强烈反例，不能重搜成员表/权重来制造两个候选。
+两个候选优先保持机制独立、模型数不变，区别来自实际新权重。只有两个单独替换都有可接受结果且预注册允许，才增加固定双替换组合；不扫混合权重。训练后对概率做逐类单调温度/偏置变换，单成员AUC不会改善，不能当学习突破；在融合中会变相改权重且需独立证据。
+
+二、排名1：w02 固定类先验标签平滑，epsilon=.05
+精确干预：每类pi_c=本次train硬标签正图数/实际train图数，仅训练数据；q_ic=.95*y_ic+.05*pi_c。原BCEWithLogitsLoss(pos_weight=auto由硬标签计算)对q求损失，其余初始化/seed/全部增强/320/batch/AdamW/LR日程/clip/AMP/已选fixed epoch/推理聚合/原7表逐项保持。不要用valid/test估pi，不要把study-count和image-count混用，不全局改标签文件。
+选择理由：原模型面对少量正例，原compute_pos_weight的neg/pos权重实际被cap到20（不是无限逆先验权重）；uniform .5平滑会给大量硬阴性固定正目标，乘大pos_weight后可能造成很强的伪阳性梯度。prior平滑的每类目标均值仍为pi，是更温和的训练正则先验。没有证明本数据标签错误，不能称噪声修复。
+数学风险必须说明：保留均值不等于保留weighted BCE风险。设p=sigmoid(z), w=pos_weight，则dL/dz=[1+(w-1)q]*p-w*q；条件最优概率=w*q/[1+(w-1)q]，相较硬标签风险发生改变。对条件真实概率eta，q=.95*eta+.05*pi；改变的训练梯度/表征与容量约束可能改变排序，这才是待验证收益。其Bayes映射仍单调，平滑不保证AUC上升。有限样本/正负权重/罕见类都需完整融合与患者敏感性验证。
+主要原始依据：Szegedy等 Inception 原文第7节定义q'=(1-eps)q+eps*u，并明确提出prior u；实验采用uniform，epsilon=.1。https://arxiv.org/html/1512.00567v3 。Müller等NeurIPS2019分析平滑会改变表征聚类和泛化，不只改变置信度。https://arxiv.org/abs/1906.02629 。这里二元多标签+auto权重、epsilon=.05是本轮固定适配，不是论文验证的胸片配方。CXR MBRANet论文采用BCEWithLabelSmoothing，但有多结构改动，不据此声称本项目必涨：https://www.nature.com/articles/s41598-024-62813-6 。
+历史：本地P末研究记录已保存tracked检索只有讨论/禁止配置，没有已训练LS；本次本地关键词复核同样没有找到实施证据。正式远端入库前仍需grep训练历史确认。
+计算：一个普通forward/backward，头/权重结构完全不变，训练成本近原w02。先真实batch smoke预热测步速；用ceil(30344/batch)*fixed_epoch*step_seconds加数据/推理缓冲，不拿k04实测代替w02。新旧w02各1次，拒绝覆盖；推理替换不额外模型。
+
+三、排名2：g04 Lion固定优化器映射
+精确配方：Lion beta1=.9,beta2=.99；每参数组整个LR曲线（初始、warmup、peak、end）均为原AdamW的1/3；原非零decoupled WD乘3，原零WD组仍0；所有原组/head比例、原BCE auto、原初始化seed、数据顺序、增强、stochastic depth、固定已选epoch/原日程长度不变。不得把已有训练权重当ImageNet初始化；不得扫1/3..1/10。优化器+LR/WD是联动配方，不称完全隔离的optimizer单因素。
+实现顺序：zero_grad；原autocast forward/loss；scaler.scale(loss).backward；scaler.unscale_(Lion)；原global clip5；scaler.step(Lion)；scaler.update。inf时GradScaler应跳过整个Lion.step，参数、momentum及step计数均不改变；不要在step外预先衰减权重/更新momentum。有限步先decoupled weight decay，再按sign(beta1*m+(1-beta1)*g)更新，最后m=beta2*m+(1-beta2)*g。浮点权重/moment、原参数组和none-grad语义须保持；真实inf测试不能只mock。
+主要原始依据：Chen等NeurIPS2023，https://arxiv.org/abs/2302.06675 ，作者实现说明 https://raw.githubusercontent.com/google/automl/master/lion/README.md 。作者建议LR降低3~10倍且WD反向提高，所有LR端点同倍变化；默认beta(.9,.99)。图像分类多架构证据较广，但更偏大batch，作者小batch实验下限64，而本项目32；不能推断32也有优势。新动量方向可能带来不同误差而不用新增推理模型；既往Lookahead失败不等于Lion相同机制。
+历史：P末tracked Lion/symbolic discovery零命中，只研究未执行。资源：单forward，优化器状态比AdamW少一个二阶moment；仍用真实g04 smoke测时，不能把节省状态当实测加速。比较需匹配重训g04 control；旧g04已经由officialvalid选epoch，故旧权重与新候选差别不能全部归因优化器。
+
+四、排名3：ZLPR tau=1（仅高风险备选，不优先于上两项）
+固定每图 L=log(1+sum_pos exp(-z))+log(1+sum_neg exp(z))，稳定masked logsumexp并附一个0，mean over images；全零标签时positive项为0而negative正常。替代BCE，不额外叠auto pos_weight，不额外除10或温度扫描；保留原模型/AdamW/日程等。训练损失尺度和类耦合均变，必须smoke/成功步审计。只做一个固定成员，不泛扫所有成员。
+原论文：https://arxiv.org/abs/2208.02955 。它是同图跨标签排序约束，有别于已失败的跨图每类AUC-BCE；但我们的目标是每类跨图AUROC，语义不完全一致。CXR后续研究 https://pmc.ncbi.nlm.nih.gov/articles/PMC12189069/ （Bioengineering2025, doi10.3390/bioengineering12060593）报告BCE .7936、ZLPR .7921；FZLPR tau=.2达.8045，但Hernia .7276→.8911贡献了几乎全部均值改善，按四舍五入均值剔除该类推算delta约-.00084。此数值已在P末研究归档，本次PMC全文可开但后续请求触发验证码，未绕过。故不应直接把FZLPR“胸片总体+”当强证据；本项目rare c1可能受益只是猜测。
+额外反证：ECCV2024 DR-Loss论文发现跨类LSEP受co-occurrence shift影响，class-wise更稳；但DR更接近已关闭AUC方向且多参数/重采样，不能在本轮冒称新突破。https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/04926.pdf 。
+
+五、检索但暂不选的其余方向
+1. Distribution-Balanced Focal：真正新文献方向，处理co-occurrence/negative dominance。原ECCV2020 https://www.ecva.net/papers/eccv_2020/papers_ECCV/papers/123490154.pdf ，作者源码 https://raw.githubusercontent.com/wutong16/DistributionBalancedLoss/master/mllt/models/losses/resample_loss.py ，COCO固定配置 alpha=.1,beta=10,gamma=.2,neg_scale=2,init_bias=.05,focal_gamma=2,balance=2。其官方rebalance对全零标签repeat_rate=0发生除零，最终可能经sigmoid饱和而非立刻NaN，但正常片语义必须显式设计测试，不能盲拷。原训练还使用class-aware sampler，直接搬损失不是原复现。儿科CXR原研究报告原DB .665低于weightedBCE .670，改进正常片处理后的modifiedDB才.683：https://www.medrxiv.org/content/10.1101/2021.08.12.21261954v1.full.pdf 。考虑autoBCE已强、all-zero很多，今日不优先未验证改版。
+2. DR-Loss：原论文组合DB-Focal在VOC/COCO有收益，但未证明胸片，类别数/SGD重采样不同；batch32罕见类常无正例且融合已探索AUC，不占最后窗口。
+3. Noise-label learning-to-vote：WACV2024原研究需多个标注器/额外meta-gradient，当前没有可信多个真值来源；不能把模型自己预测伪装独立标注。https://openaccess.thecvf.com/content/WACV2024/html/Wang_Learning_Quality_Labels_for_Robust_Image_Classification_WACV_2024_paper.html 。
+4. 更大外部基础模型、医学预训练、结构/空间头、hflip TTA、裁剪、图标签、SAM、SWA/EMA、KD、ASL、LDAM、更多epoch/分辨率/seed、Mixup/Manifold/RSC/AGC/GC/PCGrad等：已有闭合负证据或时长/部署预算不适合，不靠换名重跑。
+5. 所有方案先验都有限，不存在研究文献能确保这套7融合突破77.71。最终必须交付两个结构合规、实际生成并验证的候选，同时显示真实融合delta/CI/折数/未通过证据；不能把“可探索提交”包装为“已证明提分”。保留原77.71代码/表/预测和全部失败留证。
+
+研究范围：读P/O/N结果与P研究、QODER_HANDOFF历史、M规则、E/L研究记录；本地关键词审计不是远端tracked历史完备证明。仅使用作者论文/代码作为技术依据，搜索中发现的二手博客未作为结论依据。未提交作业、未连接远端、未改训练实现。
+

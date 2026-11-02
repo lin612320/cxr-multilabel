@@ -1,0 +1,92 @@
+[
+  {
+    "path": "code/cost.py",
+    "bytes": 2462,
+    "sha256": "006b059c798c5da6c57a42685d1ea9bb21126dd15203db31e8a845ed758426b8"
+  },
+  {
+    "path": "code/model.py",
+    "bytes": 5206,
+    "sha256": "9adfddabeed7a28b8c15b37f372a175b016b0dd3866c9962f53e0c02279a9b6c"
+  },
+  {
+    "path": "code/predict.py",
+    "bytes": 5863,
+    "sha256": "6da3ef423c9027f38244de3540ac5cbaef727729a4813c857e77df2177b46b7f"
+  },
+  {
+    "path": "code/requirements.txt",
+    "bytes": 1175,
+    "sha256": "f7280eebdb6518b7827b50711d893b893af351f03db0703fdab9e232e54d990a"
+  },
+  {
+    "path": "code/utils.py",
+    "bytes": 24037,
+    "sha256": "3d376f2e05760d8f79dc2e654ae82dcf2e41acd949adcb02fba18b66e218ae82"
+  },
+  {
+    "path": "model/candidate.json",
+    "bytes": 3403,
+    "sha256": "cd475ab18b9a859f364575537baac39b6d93afa9758cbb90cb7bde6656f339aa"
+  },
+  {
+    "path": "model/g04_densenet201_320_e10_s42_full.pth",
+    "bytes": 38018645,
+    "sha256": "aa3e82651be2439b6e7102697bea6b7a7de3521c55da4e953f2c917a20c66873"
+  },
+  {
+    "path": "model/i05_efficientnetv2s_full_e6_grouped_hflip_s7.pth",
+    "bytes": 41574023,
+    "sha256": "c7dd5f0db37a094bb55aa5edb852176d625d649e3cd9fbf8746baee1fa5735a8"
+  },
+  {
+    "path": "model/k01_convnext_t_320_e25_s7_full.pth",
+    "bytes": 55761527,
+    "sha256": "7de7d71f90d9fd4c569c552f15c316b03e17a8809500b12dbb5eb2c23fe99ffb"
+  },
+  {
+    "path": "model/k04_convnext_s_320_e25_s42_full.pth",
+    "bytes": 99125599,
+    "sha256": "c2f753a7ac3a71a91510f669c05168ec9862abf3509fbe98c4b4efaea770335d"
+  },
+  {
+    "path": "model/m02_convnext_t_ssl_320_e10_s42_full.pth",
+    "bytes": 55762467,
+    "sha256": "b531b0124b4d9ec7fbdd04597d5925a1355cc06787d05e7ed97d4786b2f80673"
+  },
+  {
+    "path": "model/t02_efficientnetv2s_full_e8_grouped_hflip_s7.pth",
+    "bytes": 41574023,
+    "sha256": "d4d8ac685a15c14b0d67e5fa5a720e4949e49f35d177195a98d79d0a392380bf"
+  },
+  {
+    "path": "model/w02_convnextbase_full_e10_grouped_hflip_s7.pth",
+    "bytes": 88703774,
+    "sha256": "9dbd443f281834fd38dd9c505085e507c2dc7c0b552ff87c2c5299434b9e2c30"
+  },
+  {
+    "path": "licenses/DINOv2_LICENSE.txt",
+    "bytes": 11359,
+    "sha256": "600cc67cc4cb2f5ea317dcfc687ad1c74dc4bec8782bbe9db0afd83513b935b7"
+  },
+  {
+    "path": "licenses/DINOv2_MODEL_CARD.md",
+    "bytes": 9152,
+    "sha256": "70ca59606bee0a5fbb1baec80e7e29a93cd7cfbe26ca1910c52a852c4aab09d0"
+  },
+  {
+    "path": "licenses/SigLIP2_MODEL_CARD.md",
+    "bytes": 3375,
+    "sha256": "3f093559c3a18d94d9336249cf2e4e42ec8752413f07eb6634e2820e4ea120ad"
+  },
+  {
+    "path": "licenses/SigLIP2_upstream_LICENSE.txt",
+    "bytes": 11356,
+    "sha256": "43070e2d4e532684de521b885f385d0841030efa2b1a20bafb76133a5e1379c1"
+  },
+  {
+    "path": "licenses/timm_LICENSE.txt",
+    "bytes": 11343,
+    "sha256": "71b111620fa32c17a80ccd6db2da759d31a591e497d8b5f382174f59d1b59d49"
+  }
+]

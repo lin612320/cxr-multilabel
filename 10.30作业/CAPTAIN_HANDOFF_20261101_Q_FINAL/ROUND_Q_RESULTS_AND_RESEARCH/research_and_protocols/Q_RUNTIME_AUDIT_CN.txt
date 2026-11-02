@@ -1,0 +1,25 @@
+Round Q 推理时延与规则核查（仅本地审阅，未执行runtime实验）
+
+1. 评分与时延是两个不同环节
+本地handover_reply_20261029/rules/赛项规程_全文.txt P16：主指标Macro-AUC；主指标相等才用Macro-F1；每日最多两次提交。P17：最终每Study_id输出10类概率；硬件NVIDIA T4 16GB×1、CPU8核、RAM32GB，PyTorch2.10/torchvision0.25、CUDA12.8/cuDNN9。
+official_rules_20261027.pdf SHA256 836c4f5d3202f2dc65830fd919ca195797c12b7507d750121786a21672dc7a44，位于D:/Matchs/ncccu/gpt_work_20261030_e/。p4–5：<=100ms成绩认定；100–150ms暂不认定，仅一次实现优化复测；>150ms不安排整改复测。优化不得更换权重或改变预测结果。p5主指标后台四位小数、展示百分制两位，仅展示主指标同分时用辅助指标。没有查到AUC与耗时的加权加分公式；速度影响成绩是否认定，不能把更快说成AUC提分。
+original regulations PDF SHA256 ff6aa3adbfd3d000194253055a93dbce8a140031c8432f892046a49de8136fb6（同目录official_regulations_20261023.pdf）。p2–3定义读图片文件至最终结果写出、batch1串行、100图×3轮、另5图预热、加载与预热不计。p3模型500MB只计推理实际加载权重和必要配置/统计/量化或编译引擎，明确不计代码/环境/未调用格式权重。Q当前把code/model/licenses及整个zip解压也压在500MB内是额外保守检查，非原规则对代码的要求。
+
+2. 已做方向与当前风险
+channels_last已经实测失败，不能称未做：Round F作业121816，八成员17号FAST对照134.766918ms，channels_last135.140543ms，未达到5%改善，在速度门槛退出；完整valid数值核验与新CSV均未运行。
+直接证据：D:/Matchs/ncccu/gpt_delivery_20261030_f/results/gpt_20261030_f/runtime_timing_comparison_channels_last.json；HANDOVER_ROUND_F_FINAL_CN.txt。原脚本gpt_work_20261030_f/tests/gpt_f_channels_last_runtime.py，修改model与input布局，不属于目前Q执行。
+当前七成员M通用runtime旧RTX5090均值110.689273ms/图；不能据此换算T4耗时或声称达标。七成员与旧八成员的数字不是配对同模型对照。
+本地审阅搜索未发现torch.compile/CUDA Graph已执行实验的明确源码/结果，但只是本地副本历史，不等于远端tracked完整历史；需主代理/审阅代理继续核对。
+
+3. 唯一建议的保守固定改动：合并GPU→CPU传输同步
+现infer_shared每模型都立即net(x).sigmoid().float().cpu().numpy()，七模型产生七次同步。仅修改取回结果的时机：先计算七个GPU上的FP32 sigmoid张量，torch.stack沿新模型维度后一次.cpu().numpy()，再按模型维度拆分；所有模型顺序、输入、normalization、autocast精度、sigmoid和fusion位置不变，不做channels_last、compile、inference_mode、TF32、TTA或新的量化。
+这是减少同步次数的性能假设，未实测，不承诺足以从110ms降到100ms。GPU kernel数学本身不主动改变；仍必须通过数值核验。
+固定实验应是单个Slurm内，同一实际七成员权重/表/输入/设备/CPU线程1下原版与延迟D2H配对：100图×3轮/5预热、完整读图到CSV写出；两个独立新输出目录，记录环境、SHA、模型文件不变和每图耗时。通过实际至少5%改善且全量valid每成员/完整融合逐元素相同后，才能进入完整test CSV逐字节再现。无收益或任一数值漂移则保留原版，明确不采用；不扩展做布局/编译参数扫描。
+如果主代理选择CUDA Graph独立probe，应仍把“单次stack+D2H”和“图重放”分别标明，防止把合并改动的收益归给单一机制；该方向由audit_strategy另行审阅，本代理没有改生产runtime或执行probe。
+
+4. 官方一致性检查不能虚报
+补充PDF p5要求cost.py与predict.py同函数、eval/确定性，对官方100样本核查Gate/二值与概率排序零不一致，|Δp|<=1e-3也不能改变二值/排序。
+现cost.py确实调用同infer_shared/load_member，但它写逐图预测，不执行与最终study级submission.csv的100样本Gate/排序匹配审计。完整test通过同runtime逐字节复现证明提交文件可复现，不能单独称已完成主办方100样本/T4复测。
+因此交接必须写明：actual_T4=false、官方100样本一致性未实测。不得把本地105张图、5090测时或模型间单图比较冒充主办方认证；多图study的映射/聚合需按主办方样本元数据处理。
+
+本报告未访问测试图片、未改现Q runtime、未提交任何GPU作业；只提供规则定位、历史排查和一个固定实验建议。

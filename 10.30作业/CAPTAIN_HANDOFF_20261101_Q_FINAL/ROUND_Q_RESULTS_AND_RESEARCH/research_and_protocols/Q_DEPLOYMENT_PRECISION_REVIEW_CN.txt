@@ -1,0 +1,25 @@
+Round Q 独立部署与CSV精度代码审阅
+范围：只阅读独立新源码并本地复跑纯NumPy/策略测试；未运行GPU、原图、test、实际CSV或Slurm。
+结论：此次所审代码未发现运行阻断；纯测试通过不等于候选收益、实际原图复现或T4合规。
+
+固定六位CSV审计：5项纯测试独立PASS。
+真实format(value,.6f)往返，按预测tie组计算WeightedAUC，与独立逐正负pair枚举（含非均匀权重及ties）一致；同患者bootstrap与每患者等权统计、CI、增加ties计数无明显公式问题。
+已验证同分值新增ties不能把原有ties重复计算；序列化单独可把真实正负排序压成平局。delta及CI均比较实际同6dp候选与同6dp基线，而不是拿未量化原分数混比。
+输入只枚举VALIDATION_COMPLETE已有slug、验证frozenplan/PREPARED/rawvalidation SHA链；不是强制2而导致部分验证失败；全部源和输入最后重hash；只写precision_audit.json，不改候选CSV/输出精度/配方。
+该工具目前面向通用Q phase2部署结构，不自动支持独立TRAIN-prior目录。
+
+TRAIN-prior独立交付：7项纯测试独立PASS。
+前置完整full+OOF delta>0、eq>=0；八份实验文件及输入/来源/定义权重manifest SHA绑定，明确这是TRAIN先验启发变换，不宣称精确撤销旧损失。
+只patch portable predict.fuse和纯NumPy helper导入；studymean后逐成员float64变换、原表等权，最终float32和固定6dp，与已注册算术一致。runtime清理model/utils/q_train_prior模块后从当前代码目录导入，避免跨候选旧module缓存。
+缓存FP32同数学同score重现；原图七packed及额外unquant w02逐成员重现M原图reference；缓存→原图FP16→w02int8→CSV6dp按层报告。
+prepare-valid没有test；release必须第二份绑定raw结果/config的批准。原图test与standalone第二次独立推理CSV逐字节复现；实际所有模型/代码/license字节和最终ZIP解压总量<=500000000；valid105原图固定时间样本，未冒用test。
+release代码要求原图/6dp结果已审阅，但不会自动把它们写成正收益：主控必须读取真实delta/eq/CI，决定是否值得探索。5090测速不证明T4<=100ms；该独立包不含graph。
+末次仅新增拒绝与summary.job相同的Q_UNWEIGHT_FAILURE标记，审阅无异议。
+最新主控实际报告Q3完整full/OOF均负，因此固定TRAIN-prior方向关闭；本交付代码保持仅预备未执行，不应因工程已准备就生成该负面候选。
+
+审阅源SHA：
+D:/Matchs/ncccu/gpt_work_20261101_q/tests/gpt_q_csv_precision_audit.py | 693f0a940dbdf572ef8aa12f6f370064235694df2943cfe02758dbb1600df0d9
+D:/Matchs/ncccu/gpt_work_20261101_q/tests/test_gpt_q_csv_precision_audit.py | f4a5be0158c7f614184d73bd247cbcdc3cd8aabc2287b19e942aadfc762cbbb6
+D:/Matchs/ncccu/gpt_work_20261101_q/tests/gpt_q_unweight_delivery.py | eb638d0e88a771385d233b51b60f5713d949607b303f27f54dd35bf3962dbb61
+D:/Matchs/ncccu/gpt_work_20261101_q/tests/gpt_q_unweight_delivery_policy.py | 738242af256d465a5de698895529cc2970ba4f7af3748aae67529e339fce2d9c
+D:/Matchs/ncccu/gpt_work_20261101_q/tests/test_gpt_q_unweight_delivery.py | f03090b4e463e67c303be42de41ae6ec9bf8b807b967f9f85bfe206779eb9955

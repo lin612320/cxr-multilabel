@@ -1,0 +1,33 @@
+Round Q 通过探针后的最小运行时集成方案（仅方案，未改生产代码）
+
+前置条件：独立runtime_probe实际完成，原7 RAW参考逐元素复现，选定模式在SUMMARY.eligible_runtime_modes内（全valid logits/probs/study/fusion位级相同、105张valid图三轮概率位级与输出文件字节相同、CPU/CUDA RNG不变、端到端均值至少减少5%）。CAPTURED、FINISHED、exact_modes本身都不足以证明可采用。
+此时仍只是旧原7权重的运行时证据，不能直接据此认证Q新w02/g04两套候选。
+
+一、保留已锁定phase2交付
+tests/gpt_q_delivery.py SHA fb09e7e4180acc11ab38ad4086199331878422c6226fb729a7504ea83f7c6fc1及其来源/summary/原图门槛保持。
+最稳集成方式是候选常规交付与数值结果先固定，在独立新目录建立同预测的runtime变体，不修改既有candidate/model、原始CSV、原manifest和原zip。若时间不足，不为了包装速度结果破坏两份CSV按时完成。
+优化前后每个model文件SHA、candidate.json/table/normalization SHA必须完全相同；新manifest单独记录parent_manifest_sha256、原runtime代码SHA、新runtime代码SHA、探针SHA、候选实际位级审计与新时延。
+
+二、若选deferred_d2h
+只改独立复制的code/predict.py中的infer_shared：
+原先对每个net立即net(x).sigmoid().float().cpu().numpy()；改为保持相同顺序产生七个GPU FP32概率，torch.stack后一次.cpu().numpy()，再按模型轴返回七份(1,10)数组。
+归一化仍CPU同顺序，输入仍连续NCHW，batch1/autocastFP16/模型eval/原成员顺序不变；load_member、preprocess、study聚合、fuse、CSV代码不改。
+cost.py已导入并调用infer_shared，故不用另写一套更快的作弊测速路径；复制后确认其import实际解析到新predict.py。
+
+三、若选cuda_graph
+仍只在独立runtime中加入与已通过probe一致的GraphD2H包装。全七成员加载完成后，保留七模型、固定(1,3,320,320)静态输入及图输出引用；side-stream预热，捕获固定forward/sigmoid/float/stack，CPU归一化、copy_、D2H、study聚合及CSV在图外。
+现predict.py/cost.py共享infer_shared接口。为少改调用方，可在新predict.py里按实际nets对象组绑定一个长期存活runner，第一次调用做捕获，此后只更新static_input并replay；runner必须持有nets引用，防止对象地址重用或图的输入/参数被回收。每个进程/每套权重独立捕获，不跨候选重用graph。
+捕获不得放在已开始计时的正式100图循环内。cost的5张实际预热图前/首次预热时完成，并单列capture时间和内部side-stream预热次数；模型加载/首次初始化本来不计入稳态计时，不能隐瞒这些成本。
+最终独立predict.py正常加载权重即可生成graph，不需要提交另一套模型。若保存/依赖编译引擎文件，必须把实际加载的引擎计入500MB；本探针为CUDAGraph重放，不是torch.compile或TensorRT导出。
+Graph捕获失败时不得静默fallback却标graph成功。独立变体应失败留证；只有另行明确选择deferred/original变体时才可改标签和重新验证。
+
+四、每个实际Q候选必须补的验证
+1. 校验全部实际部署文件、原始Q父manifest和CSV SHA；两份候选不同权重都要验证。
+2. 同设备完整1422张valid原图，实际新权重下原运行时对新运行时：逐图每成员logits/probabilities、float64累加→float32→float64 study概率、原逐类七融合逐元素相同；原图valid CSV字节相同。不能只测105张或只看AUC不变。
+3. 使用新runtime独立执行完整test 2218图/1414study，输出14140行CSV，必须与该候选已经固定的原始submission.csv逐字节相同、SHA相同。原候选的test结果不得据此重新选权重、组合或参数。
+4. 每候选新cost端到端100×3/5预热实测、原/新配对，检查每轮输出位级与最终文件一致。Graph capture单列；T4未实测始终标false，5090不能换算T4达标。
+5. 再算真实model+必要配置字节，保守wholepackage<=500MB；新code/manifest/FILES_SHA256/archive SHA都重建，归档保留原版本。结果相同的runtime优化不占“第二个不同候选”的名额。
+
+五、时间约束与解释
+固定候选完成后约19:00若仍有足够时间，可在最后交付窗口中顺序执行以上两候选验证。所有GPU仍Slurm单卡CPU4mem16G，guard19:35；19:45仅停止本轮尚存活自有作业。建议先完成两份可运行CSV及原包，再考虑独立runtime变体。
+如果新权重验证无位级一致、没有实质速度收益或时间不足，保留已验证原runtime，明确T4风险。不能把旧原7的成功探针自动写成新候选已加速，更不能把运行时优化写成突破77.71的预测质量增益。

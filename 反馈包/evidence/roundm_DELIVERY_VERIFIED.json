@@ -1,0 +1,38 @@
+{
+  "final_git_commit": "94337c5c021c2c018065509e291414036057e5a4",
+  "git_remote_synced": true,
+  "own_jobs_finished": [
+    123913,
+    123921,
+    123916
+  ],
+  "evidence_verified_files": 178,
+  "online_submitted": false,
+  "files": [
+    {
+      "file": "README_先读我.txt",
+      "bytes": 3769,
+      "sha256": "98ff0dd4e83564ca006f4389ba232010dccd89b8ea9279e980b923321964662c"
+    },
+    {
+      "file": "FINAL_HANDOVER_CN.txt",
+      "bytes": 5239,
+      "sha256": "b7de7d46e04a913c2163b79d2a675de00054517cb2823a73ba0e5f1bc1a37fd0"
+    },
+    {
+      "file": "candidate_20_half_global_int8.csv",
+      "bytes": 538781,
+      "sha256": "b2b36ee89f8462d07713bfbac430a66303e13e3858c1cfabe805b45fe5cd8f4a"
+    },
+    {
+      "file": "candidate_18_seven_global_int8.csv",
+      "bytes": 538781,
+      "sha256": "829e945e5802b146cbd76440cd156967fcc964b899d7f8e8dd9d2c793586179c"
+    },
+    {
+      "file": "HANDOVER_ROUND_M_CANDIDATES_18_20.zip",
+      "bytes": 21421323,
+      "sha256": "5245d86c40b96905ef6425a565bf42362941d7493829ed7ddbb5f4342ee4d6d1"
+    }
+  ]
+}

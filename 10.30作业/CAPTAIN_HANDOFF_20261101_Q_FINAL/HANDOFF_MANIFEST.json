@@ -1,0 +1,132 @@
+{
+  "created_at": "2026-11-01T17:48:15.244809+08:00",
+  "purpose": "Captain transfer bundle; each candidate is a separate inner deployment ZIP",
+  "candidate_bytes_unchanged": true,
+  "files": [
+    {
+      "path": "Q_DIRECTION_LEDGER_CN.txt",
+      "bytes": 30401,
+      "sha256": "80818022c512169c4b86a8cc531e757096cd896e236ced6d07bfd80e01d2d920"
+    },
+    {
+      "path": "ROUND_Q_RESULTS_AND_RESEARCH.zip",
+      "bytes": 722459,
+      "sha256": "a819fd3308462e79e4ecc9299e9deeeec3b8e044cc535b611629b2ba2b6d962b"
+    },
+    {
+      "path": "original_runtime/DEPLOY_q_control_backup.zip",
+      "bytes": 386749425,
+      "sha256": "d43b08c3d631a7728d7a50336417d4346a78a9b3b02ba58e8d9798f409fa2438"
+    },
+    {
+      "path": "original_runtime/DEPLOY_q_prior_ls.zip",
+      "bytes": 386750748,
+      "sha256": "c8ebae587c6176d5ad44529270d9821ef398b2e3d766e2cd61740448836ccc9d"
+    },
+    {
+      "path": "original_runtime/TWO_PARENT_DISTINCTNESS_AUDIT.json",
+      "bytes": 641,
+      "sha256": "e5c0fdf12ca85546b92c57c52e54225d294a0bcb6d26e77c96f9de7b92a26d61"
+    },
+    {
+      "path": "original_runtime/q_control_backup/FILES_SHA256.json",
+      "bytes": 2854,
+      "sha256": "62dc96d60fa8fd4fc9ba3b413b1b643a2cc4d80cb3f91941e58d5d07de67bc5f"
+    },
+    {
+      "path": "original_runtime/q_control_backup/LOCAL_STATIC_AUDIT.json",
+      "bytes": 10620,
+      "sha256": "498555b2476f3b377bc961ce07ed9ccddf5160f81f7dbdb2b2cf2a81265bd445"
+    },
+    {
+      "path": "original_runtime/q_control_backup/LOCAL_STATIC_AUDIT_CN.txt",
+      "bytes": 1328,
+      "sha256": "44ca7bdaefd2d33ac69546bb8a1778bcb3daf28e13d4e4dee802949ec5617cae"
+    },
+    {
+      "path": "original_runtime/q_control_backup/README.txt",
+      "bytes": 463,
+      "sha256": "a99cab92ae43b52c52ac947cba38be542c522b72ab4fbb5b5e728e520df50f8e"
+    },
+    {
+      "path": "original_runtime/q_control_backup/SOURCE_CHAIN_AUDIT.json",
+      "bytes": 819,
+      "sha256": "b6b80a30050c6efd59523e395d51d3b9738787c830c039366c4380a0147f0121"
+    },
+    {
+      "path": "original_runtime/q_control_backup/candidate_manifest.json",
+      "bytes": 31233,
+      "sha256": "f7a3ef7378d17722b4f2cf7bf3ed8d74ca6fae15300b0d55f6575062900a253c"
+    },
+    {
+      "path": "original_runtime/q_control_backup/model/candidate.json",
+      "bytes": 3403,
+      "sha256": "cd475ab18b9a859f364575537baac39b6d93afa9758cbb90cb7bde6656f339aa"
+    },
+    {
+      "path": "original_runtime/q_control_backup/submission.csv",
+      "bytes": 538781,
+      "sha256": "fb74c4f086137cd40977078712a6e58c0aebb856f26b7ea4a8321c6ee88065c8"
+    },
+    {
+      "path": "original_runtime/q_prior_ls/FILES_SHA256.json",
+      "bytes": 2854,
+      "sha256": "a7f4941b4349606851d834891c60d56e75cb898b17d3f0044d2290f75d65d909"
+    },
+    {
+      "path": "original_runtime/q_prior_ls/LOCAL_STATIC_AUDIT.json",
+      "bytes": 10598,
+      "sha256": "444f28d04673a5447602ad50949b0f2cc32a27c14bcedf9b1c48bd6e90598568"
+    },
+    {
+      "path": "original_runtime/q_prior_ls/LOCAL_STATIC_AUDIT_CN.txt",
+      "bytes": 1317,
+      "sha256": "10b3627f6f2e2be568f5c5966790c052ef44e948a059f0ceedfce3f07f13b993"
+    },
+    {
+      "path": "original_runtime/q_prior_ls/README.txt",
+      "bytes": 463,
+      "sha256": "e229b920b482aae3097bdc0d76f3977b24c7cfd5defd7427d4d47a8645cc40fa"
+    },
+    {
+      "path": "original_runtime/q_prior_ls/SOURCE_CHAIN_AUDIT.json",
+      "bytes": 821,
+      "sha256": "97b7ebb3e978468394626c389d41078259dfdaee022a1dba53c6e31402bef9c4"
+    },
+    {
+      "path": "original_runtime/q_prior_ls/candidate_manifest.json",
+      "bytes": 31174,
+      "sha256": "6b6b5415369f90c25be87825bb426135af7faac1e038a5b4087f04c7c99efdc9"
+    },
+    {
+      "path": "original_runtime/q_prior_ls/model/candidate.json",
+      "bytes": 3379,
+      "sha256": "35f45c8c944e7bfa61b85635149ec0b88a7c8b83e4cfbf87acbf1cbb538de0a6"
+    },
+    {
+      "path": "original_runtime/q_prior_ls/submission.csv",
+      "bytes": 538781,
+      "sha256": "70148f50b9094fe9d7f99d219995028fa3d0286ff1dcdfb065703ba83e37390d"
+    },
+    {
+      "path": "00_队长先读.txt",
+      "bytes": 2702,
+      "sha256": "c8c0d9916f3a25aac92992b31c46dd571fd7d4aa6216f76b52a04239189719a1"
+    },
+    {
+      "path": "FINAL_CLOSEOUT.json",
+      "bytes": 2489,
+      "sha256": "e21f8b16a4ed38169db163cec01ea2d2a8d78a88929c361da33877b09404a8d2"
+    },
+    {
+      "path": "详细交接说明.txt",
+      "bytes": 3578,
+      "sha256": "70ba33d2f6b7bd945e7d65c7e7442593f275e350aac90639007dd1a248522d9f"
+    }
+  ],
+  "total_listed_bytes": 775441331,
+  "exclusions_from_manifest": [
+    "HANDOFF_MANIFEST.json",
+    "SHA256SUMS.txt"
+  ]
+}

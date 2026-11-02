@@ -154,8 +154,13 @@ def predict_study(ckpt: Path, data_dir: Path, cache_root: Path,
         "epoch": state.get("epoch"),
         "val_macro_auc": state.get("macro_auc"),
         "tta": "hflip" if want_tta else "none",
+        # 训练时**选 best.pth 用的聚合方式**（src/train.py 用 cfg.agg）。
+        # 这决定了这个权重在哪种 study 聚合口径下才是最优的。
+        # 历史上 collect / 提交一律用 mean，所以 agg=max 的成员一直被用错了口径。
+        "agg_trained": (state.get("config") or {}).get("agg"),
     }
-    return study_probs, study_tta, list(ds.study_list), cnt, meta
+    return (study_probs, study_tta, list(ds.study_list), cnt, meta,
+            img_probs, np.asarray(sidx, dtype=np.int32))
 
 
 def main() -> int:
@@ -178,6 +183,10 @@ def main() -> int:
                          "多尺度 TTA 用：权重是 @320 训的，这里传 384 就会去读 "
                          "v1_384 缓存并按 384 前向。⚠️ 训练/推理尺度不一致，"
                          "分数可能掉，必须实测。")
+    ap.add_argument("--save-image-level", action="store_true",
+                    help="额外把**图级**概率和 study_idx 存进同一个 npz（<rid>__img / study_idx）。"
+                         "用来诊断 study 聚合方式的损耗、以及 per-member 聚合口径。"
+                         "体积很小：2218 图 × 10 类 × 4B ≈ 89KB/成员。")
     ap.add_argument("--batch-size", type=int, default=64)
     ap.add_argument("--workers", type=int, default=4)
     args = ap.parse_args()
@@ -209,7 +218,7 @@ def main() -> int:
             missing.append(rid)
             continue
         try:
-            probs, probs_tta, sids, cnt, meta = predict_study(
+            probs, probs_tta, sids, cnt, meta, i_probs, i_sidx = predict_study(
                 ckpt, Path(args.data_dir), [Path(p) for p in args.cache_root],
                 args.split,
                 args.batch_size, args.workers, device,
@@ -231,6 +240,16 @@ def main() -> int:
 
         store[f"{rid}__probs"] = probs
         store[f"{rid}__meta"] = np.array(json.dumps(meta, ensure_ascii=False))
+        if args.save_image_level:
+            # 图级概率用 float32：2218×10×4B ≈ 89KB/成员，没必要省这点空间，
+            # 而 float16 聚合会引入额外的舍入，干扰"聚合方式"这个变量本身的比较。
+            store[f"{rid}__img"] = np.asarray(i_probs, dtype=np.float32)
+            if "study_idx" not in store:
+                store["study_idx"] = i_sidx
+            elif not np.array_equal(store["study_idx"], i_sidx):
+                log(f"[{i}/{len(args.run_ids)}] ❌ {rid} 的 study_idx 与已收集的不一致 —— 跳过")
+                failed.append(rid)
+                continue
         if tta_on:
             if probs_tta is None:
                 log(f"[{i}/{len(args.run_ids)}] ❌ {rid} 没算出 TTA 概率")
@@ -240,7 +259,8 @@ def main() -> int:
             store_tta[f"{rid}__meta"] = np.array(json.dumps(meta, ensure_ascii=False))
         metas.append(meta)
         log(f"[{i}/{len(args.run_ids)}] ✅ {rid}  {meta['model']}@{meta['size']} "
-            f"val={meta['val_macro_auc']}  fp32={meta['fp32_mb']}MB")
+            f"val={meta['val_macro_auc']}  fp32={meta['fp32_mb']}MB"
+            f"  agg_trained={meta.get('agg_trained')}")
 
     if not metas:
         log("[FAIL] 一个成员都没收集到")

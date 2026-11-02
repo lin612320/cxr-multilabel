@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "full_summary_sha256": "20925edfcb0ea524b3789f17c3b35456c0a4d8da92214d9411a66f99aa50ca9b",
+  "prepared_sha256": "c7a04a55ecaab23229cb81676d74db611a37fced2232361e9fc18b73562b5982",
+  "release_provenance_exactly_equals_prepared": true,
+  "member": "w02_convnextbase_full_e10_grouped_hflip_s7",
+  "training_key": "w02_control",
+  "checkpoint": "results/gpt_20261101_q/full_screen/w02_control/epoch_06.pth",
+  "checkpoint_sha256": "d61e3d491413c00d40baafd5768be1e115fecdd7486de67982ac006b93fc695f",
+  "exported_sha256": "9dbd443f281834fd38dd9c505085e507c2dc7c0b552ff87c2c5299434b9e2c30",
+  "config_sha256": "1b1e4a50440f37cd5815077f17939f9858416c72c2f97ae0254abdbffec08b90",
+  "epoch": 6,
+  "source_model_vs_metadata_verified": true,
+  "local_checkpoint_tensor_load_performed": false
+}

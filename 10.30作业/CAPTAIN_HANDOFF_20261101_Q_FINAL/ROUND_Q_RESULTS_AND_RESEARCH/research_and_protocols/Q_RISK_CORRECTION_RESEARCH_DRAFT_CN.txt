@@ -1,0 +1,63 @@
+Round Q 备用方向研究与预注册草案：固定 weighted-BCE 逆风险映射
+research_candidates；2026-11-01；状态 DRAFT / PROVENANCE_PENDING / NOT_EXECUTED。
+后续执行定义已在未看结果前由主代理固定，见ROUND_Q_UNWEIGHT_PROTOCOL_CN.txt：以当前TRAIN图级频数定义新变换，旧w不能精确恢复时不冒称撤销历史loss；此定义覆盖本早期草案第2/7/9节的完全旧w恢复执行门槛。最终融合精度固定float64内部、末尾同原cast32。本草案保留为研究轨迹，不是当前执行协议。
+本文不改变运行中的训练源码、不申请作业、不生成测试集预测或 CSV。只有下述旧权重来源与每个实际训练权重核实后，主代理才可冻结正式协议并决定执行。
+
+1. 结论与优先级
+优先完成已经在跑的 Q1 w02 prior-LS 与 Q2 g04 Lion，以及已预注册的固定双替换组合、正面者 OOF 和部署复现。没有足够证据支持在最后窗口再插入第三种复杂训练机制。
+若需要一个成本很低、机制可解释的独立备用方向，可审查原 77.71 七成员的 weighted-BCE 逆风险映射。它不新增权重或推理 forward，不拟合温度/偏置/融合权重，不修改原逐类成员表，也不使用 test 分布。它可能改变完整融合的排序，但不能保证改善 AUC；当前没有本项目的收益证据。
+
+2. 仅一个固定公式、仅一个固定位置
+仅使用原 77.71 七个原生 BCE 成员。每个成员 m、每类 c 的 w_mc 必须等于该 checkpoint 在实际训练时使用的 BCEWithLogitsLoss(pos_weight) 数值。不得把 Q 当前 full30344 重建的权重直接赋给所有旧 checkpoint。
+先完全保留原部署的 image -> study 算术均值，得到 a_msc。随后逐成员逐类应用：
+    corrected_msc = a_msc / (a_msc + w_mc * (1 - a_msc))。
+最后仍按原 77.71 的逐类成员表，将对应 corrected_msc 做等权概率均值。只有此一处变换，不额外对最终融合再校正，不比较 image-level / study-level 位置，不扫描指数/温度/校正强度。
+输入 0/1 原样映射到 0/1；w 必须严格正且有限；使用明确固定浮点精度并记录。任何无法唯一恢复 w 的成员使整项 NO-GO，不猜测、不四舍五入借用日志、不只校正一部分成员。
+此草案不对 prior-LS 候选使用上式：其目标已被平滑，简单撤销原生硬标签 weighted-BCE 映射不能被称为完整撤销其训练风险。也不将该备用方向与 Lion/LS 任意组合。
+
+3. 数学动机与不能越过的边界
+对于某一类，硬标签条件概率 eta 与 weighted BCE 条件风险为：
+    R(a) = -w*eta*log(a) - (1-eta)*log(1-a)。
+一阶最优条件给出 a* = w*eta / [1-eta+w*eta]，解 eta 得上述逆函数 f_w(a)。等价写法为 sigmoid(logit(a)-log(w))。每个 w>0 时 f'_w(a)=w/[w+(1-w)*a]^2 > 0，所以单一成员、单一类别的 study AUC 在精确算术下严格不变；如果测出明显变化，必须先查排序精度/输入错位/标签错误。
+收益假设只在多成员融合：mean_m f_wm(a_m) 与 f_w(mean_m a_m) 一般不同，前者可能重新排列跨成员有分歧的 study。示例仅证明排序可能变化，不证明变化正确：w=9，study A 的两模型预测(.9,.1)，study B=(.55,.55)，原均值 A=.5<B=.55；变换再均值后 A约.25610>B约.11957。
+w>1 时 f_w 是凸函数，可能相对偏爱某一成员很自信的样本。历史 RMS/极值聚合负面使这一点成为明确风险，而不是额外支持。训练模型通常不满足完美 loss calibration，原集成表又经过重复选择，因此理论逆函数并不保证本集成受益。
+
+4. study 均值后逆映射与 image-level 理论区别
+训练 BCE 通常对单张图像输出求风险，理论逆映射直接作用于单张 image score 更符合该风险的定义。本文固定选择在原 study 平均后作用，理由是保留原部署的 image->study 规则，并使每个成员的 study 排序保持不变，将唯一待检验变化集中于成员融合。
+这意味着本文的 study 版本是理论启发的集成启发式，不能声称严格恢复 P(Y|study)。一般 f_w(mean_i p_i) 不等于 mean_i f_w(p_i)；即使第二种方式被严格计算，也只是校正 image 后平均，并不自动等于多视图 study 联合后验。不得在看到结果后换位置，并把两种比较包装为同一固定配方。
+
+5. 一手依据
+Caplin, Martin, Marx, Calibrating for Class Weights by Modeling Machine Learning (2022)：
+https://arxiv.org/abs/2205.04613
+https://arxiv.org/html/2205.04613v2
+论文给出已知类权重的解析逆映射，并在 ChestX-ray14 / CheXNeXt 二元肺炎任务检验校准；其结论依赖 loss calibration。这里 beta=w/(1+w)，代入其公式得到上述 f_w。论文没有证明本项目十类七成员集成 AUC 改善，也没有证明 study 均值后逆映射能恢复真实后验。本文公式的一阶推导、单调性、集成排序示例为直接数学推导。
+
+6. 历史审计当前状态
+root 已在远端执行 tracked git grep，证据 results/gpt_20261101_q/history_inverse_class_weight.txt。共10个匹配，逐行均为 binary_cross_entropy_with_logits(...pos_weight...) 训练损失/测试，不是推理逆校正实现；不能把结果写为“零命中”。
+旧 rank / geometric / 每类权重学习已关闭，不能重跑。此项应再核对旧 geometric 的精确公式，以确认并非旧 odds/logit correction 的别名；若发现同一公式与位置已经做过，立即关闭本项。
+旧失败方向不作为本配方通过证据。新的固定变换仍是对反复使用的 OOF / official valid 的探索。
+
+7. 本地 M/N/H 溯源审查结论：尚不能唯一恢复所有旧生产 w
+M legacy_audit/summary.json 可以把原七成员 source/source_sha256 与 original_meta.run_id/ckpt/epoch 绑定，提供原训练 run 定位；它没有实际训练标签计数或 pos_weight 向量。
+N cached_audit/summary.json 的 recipes.production_config 说明七成员记录为 loss=bce,pos_weight=auto,valid_official=true，但该摘要只选取部分 config 字段，未保留所有 dataset subset / resample / merge / CLI 差异。N runtime_audit 重建的 full30344 与 schedule 是后来重建的执行条件，不是旧 run 实际硬标签集合的充分证明。
+H complete/provenance 有对应 fold 的 config_snapshot、split SHA、cache index SHA、train_images 与 heldout/初始/顺序记录。H 的三折训练集合可在核实标签映射与原代码后精确重建；不能用 H 某 fold 的 w 替代旧生产模型。当前已读 H provenance 没有 train.csv 的直接哈希，需要进一步结合数据来源/封存标签或其他证据补齐。
+当前 src/train.py 中 compute_pos_weight 使用 ds.labels 的每图硬标签，neg/pos.clamp(min=1)，上限20。不是按独立 study / patient 数目求权重；同 study 多图会重复计数。日志当前只输出一位小数，不能恢复精确 w。必须核对原 run 当时实际源码/配置，不能仅用今天版本替代。
+因此当前 provenance gate 未通过。Q smoke 已实际记录 full30344 的精确 pos_weight，但只证明 Q 对应 run，不能推断原七成员相同。
+
+8. 旧七成员原 run 定位（M 审计记录）
+g04: results/batch_20261021_b/g04_densenet201_320_e10_s42_full/best.pth ; epoch4
+i05: results/batch_20261105_a/i05_efficientnetv2s_full_e6_grouped_hflip_s7/best.pth ; epoch6
+k01: results/batch_20261024_b/k01_convnext_t_320_e25_s7_full/best.pth ; epoch7
+k04: results/batch_20261024_b/k04_convnext_s_320_e25_s42_full/best.pth ; epoch7
+m02: results/batch_20261025_b/m02_convnext_t_ssl_320_e10_s42_full/best.pth ; epoch5
+t02: results/batch_20261106_a/t02_efficientnetv2s_full_e8_grouped_hflip_s7/best.pth ; epoch6
+w02: results/batch_20261108_a/w02_convnextbase_full_e10_grouped_hflip_s7/best.pth ; epoch6
+
+9. 必要来源证据与轻量检查
+每成员要求形成唯一 chain：生产 source checkpoint SHA -> 原 run/epoch -> 原 run config_snapshot + CLI/data_split/cache index/label mapping -> 原 compute_pos_weight 逻辑 -> 实际 tr.labels 图数与逐类正负数 -> 精确 w 向量。若训练有重采样、max_train_images、合并官方 valid、subset、标签加工，需说明它们发生于 pos_weight 计算之前还是之后。
+读取建议见同目录 Q_RISK_METADATA_READONLY.py。该脚本仅 stdlib 读取最多512KB的指定 metadata、定点读原 train.log、调用 git show 读取历史 compute_pos_weight 定义；不载入 torch/checkpoint/图片、不重算预测、不写远端文件、不提交 Slurm。root 可先审查再从现有 UI 终端执行。若原元数据缺失，打印 MISSING，不用现有重建 config 充当原始证据。
+仅当来源链闭合后，在单独 Slurm 小审计中读实际 image index+硬标签以恢复 w，并验证记录图数；不使用 valid/test 真值拟合任何参数。该工作与原 Q 训练 source manifest 隔离。
+
+10. 冻结后评价建议（尚未授权为已执行）
+先复现原 7 完整 official valid 与原 H 三折逐元素基线，输入 SHA 和 study/label 对齐强制校验；然后只评价一次上述固定变换。每成员逐类 AUC 必须在容差内恒等。报告完整官方valid七融合delta、等患者delta、患者bootstrap CI，以及完整三折均值/每折delta、等患者/患者CI；不能报校准曲线变好等于AUC变好。
+如 full 与 OOF 均方向支持，可作为单独探索候选；证据弱/反向也需照实记录，不以“理论正确”覆盖负面结果。用户要求两个可尝试候选不等于可以承诺此项突破77.71。若不能及时闭合来源链，直接标注未执行，优先完成 Q 已训练方案的两个真实交付。

@@ -1,0 +1,27 @@
+Round Q 规则核查：原七成员 m02 的官方训练集自监督
+核查时间：2026-11-01 17:24 CST；只读规则、既有代码/日志，不修改原七成员，不停止实验。
+
+结论：之前仅阅读10月23日原规则而产生的“医学数据自监督是否一概禁止”疑点，已由10月27日正式补充说明消除。官方训练集自监督被明确允许；外部医学数据及测试集仍被禁止。这不是依赖群答疑为原规则增加例外，也不能仅凭 m02 名称判违规。
+
+1. 官方原文与版本
+官网现行赛题页 https://www.ncccu.org.cn/index/Paper/case1.html 在“赛题和数据”同时链接原规则与补充说明；本次2026-11-01再次实际打开核查。
+原规则：https://ncccu2026.oss-cn-zhangjiakou.aliyuncs.com/ueditor/20261023/aa80bececc2ee40e69cde5f8f2a0eaec.pdf
+补充说明：https://ncccu2026.oss-cn-zhangjiakou.aliyuncs.com/ueditor/20261027/b23d6a1f19602da2a9bd4048108175d0.pdf
+本次直接下载上述补充PDF，与本地 D:/Matchs/ncccu/gpt_work_20261030_e/official_rules_20261027.pdf 逐字节相同：220706 bytes；SHA256 836c4f5d3202f2dc65830fd919ca195797c12b7507d750121786a21672dc7a44。PDF元数据创建/修改时间为2026-10-27 14:06:54 +08:00，URL亦为20261027目录；不能把本地拷贝日期当作公告发布日期。
+原规则本地副本：D:/Matchs/ncccu/gpt_delivery_20261030_e/results/gpt_20261030_e/rules/official_regulations_20261023.pdf，SHA256 ff6aa3adbfd3d000194253055a93dbce8a140031c8432f892046a49de8136fb6。
+
+补充PDF第1页第一节说明：书面规则及正式公告解释是判定依据；本补充具有同等效力，非正式FAQ不能改写书面规则。第2页第四节（一）的短原文结论为“结论。允许。”；完整上下文限定不引入外部医学数据和测试集，允许比赛官方训练图像自监督。第3页第四节（二）澄清原规则中的禁止对象为外部或非官方医学数据，官方训练集不在禁列；（三）仍禁止测试图像及外部医学数据参与预训练、续训或模型选择；（四）要求如实声明数据范围、方式及权重来源并可核验。
+可定位逐行提取：D:/Matchs/ncccu/gpt_work_20261101_q/Q_OFFICIAL_SUPPLEMENT_20261027_EXTRACT.txt；正式效力15—21行，允许结论59—61行，边界64—69行，申报70—72行。提取是原PDF可搜索辅本，PDF本身及SHA为权威来源。
+
+2. m02 的实际本地证据，不以名字替代追溯
+- D:/Matchs/ncccu/gpt_code_20261029/src/ssl_pretrain.py:91—99 定义 TwoViewCXR，索引仅取 cache.by_split["train"]；92行注明标签不参与，154—162行采用同图双视图对比目标，278—282行只保存骨干。11行记录历史FAQ #22允许官方训练集自监督，但本次结论以正式补充为依据，没有把该代码注释冒充官方FAQ原件。
+- D:/Matchs/ncccu/10.19作业/batch_20261025_b_results/ssl_108505.log:3 实际开始2026-10-22 15:37:38；7行显示train30344图、crop224、batch96；109—113行记录100轮完成、保存cnx_t_ssl.pth及exit0；117行显示该文件111347083 bytes。训练发生在补充发布前，现行正式解释已说明此类官方训练集SSL属于原规则允许范围。
+- D:/Matchs/ncccu/10.19作业/batch_20261025_b_results/m02_convnext_t_ssl_320_e10_s42_full/train.log:12、30 指向 results/ssl/cnx_t_ssl.pth，并说明其覆盖初始骨干；24—25行显示有监督阶段train30344图/18513study、valid1422图/859study；36—50行是10轮有监督训练，52行记best epoch5。故m02不是“只做无监督而未用官方标签”的模型；SSL之后有官方标签监督微调。
+- 对应配置 D:/Matchs/ncccu/handover_reply_20261029/configs/m02_convnext_t_ssl_320_e10_s42_full.yaml 与上述数据/初始化路径一致；Q_POS_WEIGHT_RECOVERY_AUDIT.json中保留了既有生产checkpoint配置的追溯结果。
+
+3. 已解决与尚未重新核验的范围
+已解决的是规则解释：官方训练集SSL本身允许，不需要因此删m02或擅改77.71原方案。现有代码与实际日志支持该次SSL只使用官方TRAIN，没有在上述证据中发现外部医学数据或test用于训练。
+本次没有重新读取远端旧SSL大权重、没有新建从2026-10-22原始源码到当前生产m02的完整逐字节链；这些不应被写成本次重新通过的审计。最终核验包仍应引用已保存的生产checkpoint/export SHA与原始训练来源，附官方TRAIN数据范围、SimCLR方式、基础ImageNet权重及许可证声明。当前没有读取队长账户或发现另一个比正式补充更高优先级的澄清。
+
+4. 对交付的影响
+在数据/模型声明清单中明确m02为合规ImageNet初始化→仅官方TRAIN自监督→官方TRAIN有监督微调；不要笼统称所有七个成员都直接从ImageNet一次监督训练。不能把本次规则澄清当作其他部署指标（500MB/T4延迟/数值复现）已满足的证据。

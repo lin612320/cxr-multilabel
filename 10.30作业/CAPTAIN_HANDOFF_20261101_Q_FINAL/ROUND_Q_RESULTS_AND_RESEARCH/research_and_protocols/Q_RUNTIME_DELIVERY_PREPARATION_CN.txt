@@ -1,0 +1,54 @@
+Round Q 同预测运行时派生交付预备（未执行 GPU，未批准）
+
+目的：在两套实际 phase2 候选交付已完成的前提下，仅为其派生同权重、同配置、同 CSV 的独立运行时包。
+这不产生第三/第四种准确率方案，不宣称提分；不能替代原来两套实际候选。原父包和原代码不覆盖。
+
+新增文件：
+tests/gpt_q_runtime_delivery.py
+tests/gpt_q_runtime_delivery_policy.py
+tests/test_gpt_q_runtime_delivery_policy.py
+tests/gpt_q_runtime_delivery_review_TEMPLATE.json
+
+锁定来源：
+tests/gpt_q_delivery.py SHA256 fb09e7e4180acc11ab38ad4086199331878422c6226fb729a7504ea83f7c6fc1，未修改。
+tests/gpt_q_runtime_probe.py SHA256 89311517eaabb26fe0a7e062f34ff1ec3d8a82dcc3d26ea46051f760d88eb4e9，未修改。
+仅从锁定 probe 原样 AST 提取 normalized_cpu、forward_gpu、DeferredD2H、GraphD2H；每个模块保留自己的模型和 graph。
+只替换父 predict.py 的 infer_shared 函数及增加一个 backend import，AST 证明其余语句不变。
+model/candidate.json、7 个权重、其余代码和许可证逐字节一致。新 backend 不训练、无 test 条件分支、无降级回退。
+
+执行前置（root 审阅，不可用模板 false/占位值冒充）：
+1. probe 必须 COMPLETE，FINISHED 绑定 SUMMARY；十份 metadata 精确 SHA 均写入新 review。
+2. 重 hash probe 全部 source manifest；NUMERICAL_AUDIT、LATENCY、BENCHMARK_INPUTS、GRAPH_CAPTURE 的链接一致。
+3. 原图完整 1422 image/859 study/228 patient 逐位比较、每一测速轮概率逐位、输出文件字节、CPU/CUDA RNG 均通过。
+4. 重新从实测 latency 计算 eligible（固定至少 5% 加速），与 SUMMARY 一致；选 eligible 中 mean_ms 最小者，平局按模式名排序。
+5. 必须有已完成的两套 phase2 RELEASE_COMPLETE；逐项绑定父 manifest、raw_valid.npz、CSV、candidate.json SHA；两 CSV 必须不同。
+6. 重核父包归档/全部 code-model-license 文件 SHA，原 runtime 五文件必须等原已审版本；父完整 raw 重现和 test 字节重现均已通过。
+7. review 明示批准同预测运行时派生、源和数值审阅通过、父两包审阅通过、T4 未证明、同预测不算新的准确率方案。
+8. 实际 GPU、PyTorch/CUDA/cuDNN/TF32/benchmark/deterministic 等环境与 probe 完全匹配。
+
+验证与节省重算：
+每套父包只进行一遍原运行时完整 raw valid 和一遍派生运行时完整 raw valid；对每图 7 模型 logits/probabilities、study 聚合、完整 fusion 逐位比较（含 +0/-0 区分）。
+重算父融合必须逐位重现 phase2 raw_valid.npz，两个 raw-valid-only CSV 必须字节一致。
+raw valid 图像只预处理一次，可在两套中复用；不缓存模型输出替代任何验证。
+每套只调用一次新 standalone predict.py 重新计算完整 test（2218 图、1414 study、14140 行），直接与父已有提交 CSV 做字节比较；不再先生成一次又重算一次。
+测速复用 probe 的固定 valid 前 5/后 100 图选择与 3 轮交替顺序，测父与实际派生运行时，含读图/预处理/归一化/传输/七网络/融合/写文件。
+每轮概率逐位、105 个输出文件字节、RNG 均须一致；实际候选上仍需至少 5% 加速，否则保存失败停止，不换另一模式。
+测速不是比赛官方图像集合；5090 的加速不证明 T4<=100ms。cost.py 保持原样且导入派生 infer_shared，供队长实际环境复测。
+
+时间和资源：
+只在独立获批 Slurm 调用，合计仍 GPU1/CPU4/mem16G；本地纯 policy 测试不触 GPU。
+固定 GPU 验证截止 2026-11-01 19:25 CST，预留至少 10 分钟到原计算 guard19:35 做最终 SHA/打包；不接受后移参数。
+启动按两套每套 (2*1422+2218+2*100*3)=5662 次单图 × max(120ms,probe原速度,父包速度) ×1.25 +总180秒 准入。
+任何证据、数值、速度、时间失败均留 Q_RUNTIME_DELIVERY_FAILURE.txt 并停止，无覆盖/盲重试/静默 fallback。
+
+待 root 真正审阅后才可用的新命令（此文档未执行）：
+python -u tests/gpt_q_runtime_delivery.py --review results/gpt_20261101_q/RUNTIME_DELIVERY_REVIEW.json --output results/gpt_20261101_q/runtime_deploy_v1
+
+输出：
+runtime_deploy_v1/<父slug>/ 独立 code/model/licenses/submission.csv、BUILD、RAW_NUMERICAL_AUDIT、RNG_AND_CAPTURE_AUDIT、VALIDATED、完整 latency、manifest。
+runtime_deploy_v1/DEPLOY_RUNTIME_<slug>.zip 两个；全部 code/model/licenses+提交CSV+manifest+README 总解包大小仍需<=500000000字节。
+RUNTIME_RELEASE_COMPLETE 只有两套全部通过且归档完成才写，绑定父 RELEASE SHA、review SHA、两个 archive/manifest/CSV SHA。
+父包本身始终保留；本准备工作无新 CSV、无性能结果、无提分结论、无提交行为。
+
+本地已执行：9 项纯 policy 测试 PASS（最快臂及从 300 次原始时延重算均值、伪造 eligible/5%阈值拒绝、不合格其他臂不能被选、数值/文件/RNG/测试集/捕获失败拒绝、显式双父审阅、截止、路径 SHA、原样函数提取/最小 AST 变换、跨候选 cache 重绑定与 capture failure 不回退）。
+尚未执行：任何 GPU、实际父包派生、raw/test 验证和 latency。需 root 后续独立审阅后才能授权调用。

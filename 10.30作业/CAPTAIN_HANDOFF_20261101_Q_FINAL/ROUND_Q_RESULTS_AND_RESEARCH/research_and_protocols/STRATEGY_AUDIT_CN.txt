@@ -1,0 +1,54 @@
+Round Q 本地取证与策略审计 — 2026-11-01
+范围：只读本地历史源码/协议/结果/交付件；没有访问浏览器、远端或提交任何作业。下列“候选假设”尚非收益证据，具体配置需要主执行者预注册和真实验证。新用户明确将截止延至20:00并要求两份值得线上探索的实际方案；旧Round P的16:00停止规则及全量自动准入阈值不应自动阻止新授权，但不能改写旧结果。
+
+1. 当前基线与约束
+权威表：D:/Matchs/ncccu/handover_received_20261029/competition/ops/perclass_w02.json。
+任务是10类study级macro-AUC；生产先每成员study内图像概率均值，再按每类固定成员等权概率均值。不是对所有成员全局平均，不能直接按各训练配置的agg=max导出。官方valid859study/1422图/228患者；train18513study/30344图；test1414study/2218图/136患者。test平均每患者10.40study，valid3.77，这是真实队列组成差异，不证明某种后处理会提高分数。
+原线上最好77.71对应完整七融合official valid约.82125259；H完整三折mean-fold .8047248188719781；两者不同人群和训练来源，不可混比较。历史表的w01版本.8223656也不是77.71基线。
+七成员：g04 DenseNet201，i05 EfficientNetV2-S，k01 ConvNeXt-tiny，k04 ConvNeXt-small，m02 SSL ConvNeXt-tiny，t02 EfficientNetV2-S，w02 ConvNeXt-base。固定checkpoint epochs依次4/6/7/7/5/6/6。
+每类成员：c1[k01,t02,w02]；c2[g04,i05]；c3[g04,k01,k04]；c4[k04,t02,w02]；c5[g04,k01,m02,w02]；c6[k04,m02,t02,w02]；c7[g04,m02,w02]；c8[i05,k04,m02,t02]；c9[g04,w02]；c10[g04,k01,w02]。
+按每成员在各类概率平均里的系数再除10计算，仅是预测影响范围，不是AUC线性导数：w02=.2333333，g04=.225，k01=.125，k04=.1166667，t02=.1166667，m02=.1083333，i05=.075。k04只影响4类(c3/c4/c6/c8)，并不是最好杠杆的数学结论；O4明确为速度和无BN选择它。持续只改k04是实验范围限制，而非已证明所有架构都到顶。
+当前真实原七FP16部署文件507203589字节，旧479.11MB是折算值，不等于十进制500MB内。M验证w02矩阵逐输出通道int8存储可把七模型约降至420609196字节；量化不代表推理加速。T4实测仍缺，A100/5090不能冒充合规。
+
+2. 对下一轮最重要的反证
+M3全七全类uniform：OOF+.004261373160770576、3折全正/CI正；全量official valid却-.005383830923893817；18号线上77.47。
+M4原表与global固定半混：OOF+.0032444728035894155、3折全正/CI正；全量official valid-.0015989538335418497；20号线上77.69。
+N1/N2同设备、FP32、cache/raw、batch和边际分数检查不能用这些因素解释反转；训练子集、更新曝光、生产成员选择仍混杂。不能声称更多数据有害。
+O3已经针对固定更新预算训练过全30344，stop_only -.0017565753850195876、align_lr -.0011686724445413078，均关闭。不是还没尝试的方向。
+O1原生新BCE .8206993563636171和谱解耦 .8208563744532821均低于原 .8212525319350197。说明重新从初始化训练一个“相同架构”的生产成员本身也可能改变互补性，必须实测替换后的完整融合。
+P1/P2/P3/P4分别+.0002938992、-.0003541785、+.0001244239、-.0006855365；全部未达旧强门槛。P4三折全负且CI完全负，不能随意与其他方法相加包装。真实P最终状态见D:/Matchs/ncccu/gpt_work_20261101_p/ROUND_P_FINAL_HANDOFF_CN.txt。
+证据路径：D:/Matchs/ncccu/gpt_work_20261031_m/CONTINUATION_STATE.txt；D:/Matchs/ncccu/gpt_work_20261031_n/ROUND_N_FINAL_HANDOFF_CN.txt；D:/Matchs/ncccu/gpt_work_20261101_p/ROUND_P_FINAL_HANDOFF_CN.txt。
+
+3. 推荐方法论：生产先行、完整融合主判、OOF作交叉检验
+Q的最有价值变化不是继续寻找第六种k04梯度修饰，而是用两个不同且高影响范围的成员/目标，尽早完成全30344固定配方和同设备official valid完整融合，再为方向补完整患者三折。这样能避免把全部预算耗在弱OOF增益或反转后才启动生产。
+这不是让official valid成为独立测试集：该集被反复使用，所有选择须标为探索。只预先固定少量合理配方，不做大量参数搜索。完整融合的原表、生产权重、数据、归一化、精度和batch须匹配重算，差值不可与历史异设备数字直接相减。对新目标要求每类、等患者敏感性和患者bootstrap，另报告与新的匹配原生BCE控制的差异。
+旧“+.001且三折全正且CI下界正”可保留为强证据标签，不宜再把它当唯一可以生成探索CSV的门槛。最新用户明确要两份探索方案，最终可以交风险不同的两个实际CSV；必须保留负面/不确定结果，不可将排名前二说成已证实优于77.71。工程完整性、无泄漏、部署可再现和真实体积要求仍不可放松。
+
+4. 最值得落实的两个新训练落点
+A. 用新低成本损失机制替换w02（覆盖7类），保留原表及其余6生产成员。
+原架构ConvNeXt-base、ImageNet初始化、seed7、lr1e-4、head10、wd1e-4、batch32/320、warmup1、总10轮schedule但固定epoch6、grouped_batch=true/hflip=.5。原full配置远端experiments/batch_20261108_a/configs/w02_convnextbase_full_e10_grouped_hflip_s7.yaml；本地D:/Matchs/ncccu/handover_received_20261029/competition/configs/w02_convnextbase_full_e10_grouped_hflip_s7.yaml。H fold0在RTX5090固定训练8.22分钟；全量约1.5倍仅容量估计，必须smoke/真实作业核实。
+B. 第二个独立架构落点g04（覆盖6类），避免两个候选都依赖同一k04失败模式。
+DenseNet201、ImageNet seed42、lr1e-4、head10、wd1e-4、batch32/320、warmup1、总10schedule固定epoch4，无新增grouped/hflip选项。远端experiments/batch_20261021_b/configs/g04_densenet201_320_e10_s42_full.yaml；本地同名在competition/configs。H fold0为5.49分钟。它有BN，不可照搬ConvNeXt无BN的假设；统计更新和训练batch必须原样保持。
+原始配置证据：D:/Matchs/ncccu/gpt_delivery_20261030_h/tests/gpt_h_configs/{w02,g04}_f0_baseline.json；对应baseline/fold0/{w02,g04}/metrics.json；preflight.json记录原full路径。metrics中的epochs=10是名义日程，不是成功optimizer步数，实际Q要独立审计尝试/成功/AMP跳步。
+就本地历史审计而言，固定温和多标签label smoothing是低工程成本的未执行机制之一；P2预注册明确其历史仅有一条禁止配置，未优先选择。可由主研究者在文献审阅后固定epsilon，而非扫描。标签平滑改变目标与概率尺度；保留原hard-label统计pos_weight，并用完整融合评估。SD/GCE/ASL失败意味着其成功先验不能高估；尚无本项目正面结果。它可放在w02或g04，不宜同时引入多项梯度变换而失去解释。
+
+5. 可用存量与第二探索方案的替代路径
+5.1 已经有真实文件的13号，不是新训练成果。
+D:/Matchs/ncccu/gpt_work_20261029/submission_queue_round_d/13_fullnetwork_bce_swap/submission.csv
+SHA256=e7cf9f862517d992b055a3fa023351f59630ef291a81a601853d9430a44297ad，538781字节。
+manifest显示全30344训练、完整原图2218张/1414study/14140行逐字节复现；模型配置总493671711字节；official valid .8226511801975211，原valid约.8212526。T4未测。部署在远端results/gpt_20261029_d/deployment/fullnetwork_bce/swap，local metadata在gpt_delivery_20261029_d对应目录。
+重要限制：13采用历史5号底表，c1=k02专家并去掉k01在c3/c5/c10的贡献，再以全网络BCE继续训练i05替换；不是干净“原77.71表只换一个成员”。三折训练对照中续训相对原fixedepoch06更差，bootstrap未完成，不能称已证实收益。manifest仅证明当时未提交，需查用户最新实际回分；已提交则不能重发冒充新方案。它是时间不足的探索备选，不优先于有本轮配对全量正面证据的新候选。
+5.2 更清晰但尚未执行的固定c1隔离候选。
+历史59模型复算发现k02 c1 .76696607，原c1 .751297405。5号为了体积删k01造成其他类变化；17号把k02半混同时和历史fuse20整表组合，已线上77.37。因而17的失败没有识别“只改原表c1”的因果效果，但也不提供成功保证。
+若新loss没有两个可用结果，可考虑严格原七表仅c1固定50%原c1+50%k02，另外9类逐元素不变；w02已有量化方案可释放约87MB，容纳约41.6MB k02。必须在远端tracked history确认精确配方未做过，再评同设备完整融合、量化/原图复现和患者不确定性，不扫描权重。
+强烈限制：c1官方valid只有24阳性study，且专家来自59模型选择，正面valid极易过拟合；这不是“低风险保证”，只是变化局部、工程上可控的探索。完整8模型延迟更高，不能称部署延迟合规。与新w02/g04loss候选相比它更适合作风险对照而非强推荐。
+证据：D:/Matchs/ncccu/gpt_delivery_20261030_f/results/gpt_20261030_f/EXPERIENCE_CONSOLIDATED_CN.txt；HANDOVER_ROUND_F_CN.txt；D:/Matchs/ncccu/gpt_work_20261029/submission_queue_round_d/5_c1_k02_specialist/manifest.json。
+
+6. 历史排雷，避免“新名字旧实验”
+MIL/study_equal已有实验；N3明确记录并且对study平均概率做融合感知BCE。不能再声称首次解决image-study错配。
+SupCon/Jaccard已有s04_convnexttiny_full_e6_supcon_l05_jac；不是尚未探索的方向。
+I已做i05/w02一轮冻结头预热；K已做LLRD；L做MixStyle；L2做R-Drop及双前向控制；L3做w02 auto pos_weight→1；J做BCE/GCE。O5关深度负，P4AGC负，不能拿随机深度/clip同方向小扫参凑候选。
+DINO15/16虽已完成全量和原图复现，但F明确撤回其优先级；15official valid仅.806936，16 .819168且A100平均129.68ms；不应优先挤占新探索。
+原HANDOVER_GPT.md关于标签图尚未做、MIL和弱类专项尚未做、原七479.11MB合规等段落已过时；以后续真实实验/实际文件字节为准，不能无条件照旧建议重跑。
+
+结论：本地证据支持改变搜索过程与成员范围，不支持保证分数突破。优先新损失在w02/g04的全量匹配训练并完整融合实测；给两个真正有文件且风险透明的探索方案，保留所有失败和不确定结果。没有线上实际回分之前仍只能说最好77.71。

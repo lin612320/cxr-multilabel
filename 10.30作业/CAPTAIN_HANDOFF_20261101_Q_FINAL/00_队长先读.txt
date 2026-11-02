@@ -1,0 +1,33 @@
+队长交接包｜2026-11-01 Round Q 最终版
+
+先看结论：优先尝试先验标签平滑方案；原生BCE重训作为备选。两者是弱证据探索候选，未证明突破现有77.71，不建议覆盖/删除原最佳方案。
+
+一、要提交哪个文件
+首选CSV：original_runtime/q_prior_ls/submission.csv
+首选完整代码与模型：original_runtime/DEPLOY_q_prior_ls.zip
+备选CSV：original_runtime/q_control_backup/submission.csv
+备选完整代码与模型：original_runtime/DEPLOY_q_control_backup.zip
+若平台当前入口要求预测CSV，使用对应CSV；若要求代码与模型包，使用对应的内层DEPLOY压缩包。两个方案分别提交，不混用CSV和模型。
+
+本外层CAPTAIN_HANDOFF压缩包约774MB，是包含两套模型的交接容器，不要把外层包作为单个比赛模型包上传。每个内层包约386.75MB，完整解压各约421.18MB。候选的小文件目录只有CSV与审计材料，运行复现时须完整解压内层DEPLOY包。
+
+二、结果与风险
+首选实际原图打包后6位小数完整官方valid AUC增量+0.0007358352；备选+0.0001023317。
+两者患者置信区间都跨零，等患者增量均略负；未获得新的患者OOF确认，反复valid探索不能代替线上成绩。
+两个CSV结构、SHA、不同预测及原图独立子进程逐字节复现已核验；线上尚未提交。
+T4<=100ms没有实测证明。现有原运行时RTX5090均时约106.42/111.33ms，正式测速可能不达标。本包没有加入尚未在这两份新权重上验证的CUDA Graph版本。
+
+三、可执行复现
+进入对应内层包完整解压后的目录：
+python code/predict.py --data-root /path/to/extracted --model-dir model --out reproduced.csv --expected-csv submission.csv
+T4现场测速：
+python code/cost.py --images-dir /path/to/images100 --warmup-dir /path/to/warmup5 --model-dir model --out latency.json
+完整环境与入口以各内层README和代码为准；这次交接未改模型或CSV字节。
+
+四、证据与其余方向
+FINAL_CLOSEOUT.json：候选指标、全部ZIP/CSV SHA、Git与最终作业状态，路径已改成此包内相对路径。
+详细交接说明.txt：精确指标、未完成项、最终实验及复现说明。
+Q_DIRECTION_LEDGER_CN.txt：研究方向台账，开头最终覆盖说明优先。
+ROUND_Q_RESULTS_AND_RESEARCH.zip：完整既有阶段证据、研究来源和协议。
+SHA256SUMS.txt / HANDOFF_MANIFEST.json：外层包所有其他文件的校验清单。
+最后Dropout实验完整结果更差，已关闭；其他负面方向均未混入候选。17:44:44核实用户队列为空，自动续查已暂停，最终Git fd19699df2893c7af203ffd0c0e5fa42eae60256 已推送。

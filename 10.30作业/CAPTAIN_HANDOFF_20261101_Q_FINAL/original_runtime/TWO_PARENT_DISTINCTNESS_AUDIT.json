@@ -1,0 +1,22 @@
+{
+  "status": "PASS_DISTINCT_CSV_CANDIDATES",
+  "same_ordered_study_class_patient_keys": true,
+  "prior_ls_csv_sha256": "70148f50b9094fe9d7f99d219995028fa3d0286ff1dcdfb065703ba83e37390d",
+  "control_csv_sha256": "fb74c4f086137cd40977078712a6e58c0aebb856f26b7ea4a8321c6ee88065c8",
+  "changed_probability_rows": 9861,
+  "changed_probability_rows_per_class": {
+    "1": 1413,
+    "2": 0,
+    "3": 0,
+    "4": 1407,
+    "5": 1405,
+    "6": 1404,
+    "7": 1410,
+    "8": 0,
+    "9": 1409,
+    "10": 1413
+  },
+  "max_abs_probability_difference": 0.087728,
+  "accuracy_gain_claim": false,
+  "final_selection_pending_Q4": true
+}

@@ -1,0 +1,36 @@
+Round Q 两份新权重 CUDA Graph 启用前独立审阅
+审阅范围：本地源码/1703真实旧七成员探针证据/纯policy测试；不改已冻结训练或交付源码，不提交作业。
+本文件不是批准JSON，不宣称新候选已完成graph验证。主控收到的125689 release仍须以实际完成证据为准。
+
+结论
+当前源码未发现阻断。旧七成员graph具备严格数值与速度资格，新两份权重仍需各自完成全部验证。该流程只生成同CSV运行时派生包，不构成两个以外的新增精度方案，也不提高LS/control已有的统计证据等级。
+
+已审源码与测试
+tests/gpt_q_runtime_delivery.py SHA256 a96017b7074f4f2492d351ad3223388ad5f0badd9a9900d1829dbafd3e2a611a
+tests/gpt_q_runtime_delivery_policy.py SHA256 3f5a9ff14e4986430798d7b51469ebc772f4fffe8b38bf9e5ec426c30b9f673c
+tests/test_gpt_q_runtime_delivery_policy.py SHA256 6484a40980ec859ec11114005d6c517480a3b9d9dcb01a7f2d50dcacc9e8cfed
+9项纯policy/源码抽取/cache隔离/不回退测试实际PASS。GPU测试不是本次本地审阅的一部分。
+
+启用前必须满足的实际证据契约
+1. 父交付必须已有真实RELEASE_COMPLETE.json，非PREPARED或VALIDATION_COMPLETE。两条deliveries必须有独立已完成包、两个不同CSV SHA、每份candidate_manifest/raw_valid.npz/submission.csv/model/candidate.json的真实SHA。现有预期slug为q_prior_ls、q_control_backup，以实际release顺序为准。
+2. review.schema必须round_q_same_predictions_runtime_review_v1；approve_same_predictions_runtime_variant、probe_source_numerical_latency_hash_audit_passed、parent_two_packages_and_csvs_audited、acknowledge_T4_not_proven、acknowledge_same_predictions_not_additional_accuracy_candidate均须在审阅后明确true。不能复制false模板后口头说已批准。
+3. review.probe_root锁定results/gpt_20261101_q/runtime_probe_1。probe_files_sha256必须恰好十项：SUMMARY、FINISHED、SOURCE_MANIFEST、NUMERICAL_AUDIT、LATENCY、BENCHMARK_INPUTS、GRAPH_CAPTURE、ENVIRONMENT、EFFECTIVE_CONFIG、SOURCE_CONFIG对应.json。全部重hash且源manifest每文件重hash，FINISHED.summary_sha256与SUMMARY一致。旧探针SUMMARY SHA为0cd1d9ca4ca3e12d05de133c75707a1b4ccfb8dd3b0ab7187fcbca2273fe4733。
+4. review.selected_mode应cuda_graph：这是现有旧7探针中唯一达到固定5%速度改善的模式。不能选择deferred_d2h；其111.236ms比原110.792ms更慢。算法会从严格数值合格模式按均时最小选取，手填必须匹配。
+5. parent_release_complete及其SHA真实绑定；audited_parent_candidates与release.deliveries顺序完全一致且恰好两个；parents的key集合一致。每项提供manifest_sha256/raw_valid_sha256/csv_sha256/config_sha256四项。review审阅要读两份实际模型与表，不能只核对目录名。
+6. 父manifest必须原runtime源码SHA、全部model/code/licenses文件集合与size/SHA一致，模型cfg七个标准成员、batch1、概率融合、固定norm .492905/.293502；父CSV1414study/14140行且独立原图字节复现；真实包总大小<=500000000。父manifest的在线未测/recommendfalse保持。
+7. 作业必须唯一Slurm分配，当前训练/其它GPU作业结束后执行，不违反单GPU总量。GPU截止19:25、打包19:35；按2候选各5662等效图工作量、较慢父均时、25%余量再加3分钟做时间准入，不能挤掉10分钟打包余量。
+
+实际新权重验证契约（每一份都必须重新跑）
+1. 只替换predict.py中的infer_shared及对应adapter import，其余AST不变；从已审探针逐AST抽取normalized_cpu/forward_gpu/DeferredD2H/GraphD2H。模型文件、配置、许可必须逐字节保持父包。无channels_last/compile/精度/融合表/量化改变。
+2. parent与variant各自加载实际七份权重。runtime()移除model/utils/q_runtime_backend旧模块并检查加载路径；每份predict模块持有自己的helper/backend引用。backend缓存key含所有net对象id及cfg对象id，持有引用避免地址复用误绑定。不得在捕获后原地换权重或改cfg。
+3. eval严格开启，所有module.training为false，fixed batch1/320，CPU预处理与归一化顺序不变。static input保留地址，只copy新像素值；capture只含同一GPU forward/sigmoid/float/stack运算，不含CPU拷贝、数据依赖Python或训练。一次stack后D2H；不改变实际成员顺序。
+4. 对完整1422原图/859study/228患者，父与graph的每图每成员logits、概率、study成员概率、完整融合均以同dtype的字节比较，changed_elements必须0；没有rtol/atol例外。父完整融合必须再现已发布raw_valid.npz。raw-valid CSV字节SHA一致。任一失败保留证据并停止，没有悄然回退。
+5. 再用固定valid105原图：5warmup+100图×3轮，包含原图读/预处理/归一化/H2D/七模型/D2H/融合/写CSV；每轮逐位对比和最终CSV byte compare。graph均时必须比同一新权重父runtime严格快5%以上。旧7的1.74266倍加速不能继承为候选实测值。
+6. load模型之后至所有推理/测速结束，CPU/CUDA global RNG状态必须不变；capture信息和真实软件/device/TF32/cuDNN环境逐项记录并与原探针一致。单候选验证后必须释放graph与两套模型再独立test子进程，避免串候选资源/缓存。
+7. 独立子进程用派生包代码读取真实test原图，写新的submission.csv并同父CSV字节一致；2218图/1414study/14140行、cfg SHA必须匹配。不得用复制父CSV假装独立复现。test只用于同输出部署复现，不作选参或收益评价。
+8. 所有输入proof/source/review在全部推理后再次重hash。只有全部通过再pack；派生文件/代码/模型/许可加CSV和manifest实际解压总量<=500000000，最终manifest/zip/CSV SHA登记。
+
+科学与交付风险的准确表述
+旧七成员graph mean63.5761129ms对原110.7916174ms、全图逐位一致，是RTX5090上的运行时证据；不能证明T4<=100ms或线上涨分。CUDA Graph捕获约8.38秒由加载后首次调用触发，测速按预热惯例不计捕获和模型加载；该冷启动代价必须随包披露。推理环境换Torch/CUDA/cuDNN/GPU后仍可能捕获失败或kernel行为不同，源码选择明确失败而不是静默回退。该风险不应被描述为已满足T4硬门槛。
+实际LS与control 6dp等患者delta均微负、CI跨零；graph即便全部通过也不会改变这个事实。独立两CSV是两个探索候选，同CSV的graph包只是运行时版本。
+若Q4随后成为更好候选，本双父脚本不能凭修改review就把未经过同一交付契约的单Q4包混入；应先有Q4真实父交付并单独审其来源/接口，再用对应已审流程派生。

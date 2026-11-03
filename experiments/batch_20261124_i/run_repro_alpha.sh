@@ -181,8 +181,11 @@ echo "  alpha_vs_k rc=$RC 结束 $(ts)"
 
 # ================================================================ 任务 4/5
 for CAP in 10 3; do
+  # cap=10 是本批的正式结论，bootstrap 给到 3000 次（CI 更紧、配对差的符号更可靠）；
+  # cap=3 只是敏感性对照，1500 次够用。
+  B=$([ "$CAP" = 10 ] && echo 3000 || echo 1500)
   echo ""
-  echo "===== 任务 $([ "$CAP" = 10 ] && echo 4 || echo 5)：α bootstrap + 按 test k 重加权（cap=$CAP）====="
+  echo "===== 任务 $([ "$CAP" = 10 ] && echo 4 || echo 5)：α bootstrap + 按 test k 重加权（cap=$CAP, boot=$B）====="
   echo "  开始 $(ts)"
   "$CXR_PYTHON" ops/alpha_boot.py \
     --valid-npz "$PROBS/valid7_img.npz" \
@@ -190,7 +193,7 @@ for CAP in 10 3; do
     --per-class-json "$PERCLASS" \
     --labels-csv "$VALID_LABELS" \
     --base-csv "$BASE_CSV" \
-    --boot 1500 --cap "$CAP" \
+    --boot "$B" --cap "$CAP" \
     --out-json "$OUT/alpha_boot_cap$CAP.json" 2>&1 | tee "$LOGS/alpha_boot_cap$CAP.log"
   RC=${PIPESTATUS[0]}
   echo "  alpha_boot(cap=$CAP) rc=$RC 结束 $(ts)"

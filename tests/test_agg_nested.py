@@ -184,5 +184,64 @@ if r.returncode == 0:
     chk("picks_by_majority" in d0["nested"], "多数票形式进了报告")
 
 print()
+print("[8] 全局单一 blend（零决策）")
+from ops.agg_nested import blend_columns, per_fold_macro  # noqa: E402
+
+bc1 = blend_columns(cols, 1.0)
+bc0 = blend_columns(cols, 0.0)
+chk(all(np.allclose(bc1[c], cols[(c, "mean")]) for c in range(1, NC + 1)), "w=1 就是 mean")
+chk(all(np.allclose(bc0[c], cols[(c, "max")]) for c in range(1, NC + 1)), "w=0 就是 max")
+bc75 = blend_columns(cols, 0.75)
+chk(all(np.allclose(bc75[c], cols[(c, "blend0.75")]) for c in range(1, NC + 1)),
+    "w=0.75 与预计算的 blend0.75 逐位相同")
+pf = per_fold_macro(bc75, Y, folds)
+chk(len(pf) == len(folds), f"每折一个读数（{len(pf)}）")
+chk(np.mean(pf) > np.mean(per_fold_macro(bc1, Y, folds)),
+    "max_friendly 合成集上 blend0.75 优于 mean")
+
+print()
+print("[9] batch_j 里那段 ckpt 解析脚本必须能跑（2026-11-03 因漏 `out = []` 整段跳过）")
+import re  # noqa: E402
+import types  # noqa: E402
+
+sh = (REPO / "experiments" / "batch_20261124_j" / "run_agg_nested.sh").read_text(encoding="utf-8")
+blocks = re.findall(r"<<'PY'\n(.*?)\nPY", sh, re.S)
+ck = [b for b in blocks if "find_ckpt" in b]
+chk(len(ck) == 1, f"脚本里有 1 段 ckpt 解析（实际 {len(ck)}）")
+if ck:
+    fake_pkg = types.ModuleType("scripts")
+    fake_mod = types.ModuleType("scripts.collect_member_probs")
+    fake_mod.find_ckpt = lambda rid, roots: (
+        None if rid == "nope" else REPO / "results" / rid / "best.pth")
+    fake_pkg.collect_member_probs = fake_mod
+    saved = {k: sys.modules.get(k) for k in ("scripts", "scripts.collect_member_probs")}
+    sys.modules["scripts"] = fake_pkg
+    sys.modules["scripts.collect_member_probs"] = fake_mod
+    work = tmp / "ck"
+    (work / "ops").mkdir(parents=True, exist_ok=True)
+    (work / "ops" / "perclass_w02.json").write_text(
+        json.dumps({"per_class_members": {f"c{c}": ["m1", "m2"] for c in range(1, NC + 1)}}),
+        encoding="utf-8")
+    import io  # noqa: E402
+    from contextlib import redirect_stdout
+    cwd = Path.cwd()
+    buf = io.StringIO()
+    try:
+        import os  # noqa: E402
+        os.chdir(work)
+        with redirect_stdout(buf):
+            exec(compile(ck[0], "<ckpt-snippet>", "exec"), {"__name__": "__main__"})
+    finally:
+        os.chdir(cwd)
+        for k, v in saved.items():
+            if v is None:
+                sys.modules.pop(k, None)
+            else:
+                sys.modules[k] = v
+    lines = [x for x in buf.getvalue().splitlines() if x.strip()]
+    chk(len(lines) == 2, f"两个成员各出一行（{lines}）")
+    chk(all(x.endswith("best.pth") for x in lines), "输出都是 best.pth 路径")
+
+print()
 print(f"[{'OK' if fail == 0 else 'FAIL'}] agg_nested {ok} 项通过，{fail} 项失败")
 sys.exit(0 if fail == 0 else 1)

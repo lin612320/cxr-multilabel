@@ -127,13 +127,12 @@ for v in pc.values():
         if m not in seen:
             seen.append(m)
 roots = [Path("results")]
-for rid in seen:
-    p = find_ckpt(rid, roots)
-    if p is not None:
-        out.append(str(p))
-print("\n".join(out))
+# ⚠️ 2026-11-03 b1124j 事故：这里原来写的是 `out.append(...)`，但 `out = []` 那行
+# 在上一次编辑里被我删掉了 → NameError → 0 个 ckpt → 延迟任务整段跳过。
+# 改用生成器写法，结构上不可能再漏变量；另外 find_ckpt 返回的是 Path，join 必须 str()。
+print("\n".join(str(p) for rid in seen for p in [find_ckpt(rid, roots)] if p is not None))
 PY
-) 
+)
 # find_ckpt 可能往 stdout 打日志，只留真正以 best.pth 结尾的行
 mapfile -t CKPTS < <(printf '%s\n' "${CKPTS[@]}" | grep -E 'best\.pth$' || true)
 echo "  找到 ${#CKPTS[@]} 个 ckpt：${CKPTS[*]:-<无>}"

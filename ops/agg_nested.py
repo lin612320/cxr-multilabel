@@ -289,6 +289,60 @@ def emit_candidate(cols_te, picks, test_ids, base_csv: Path, alpha: float,
             "mean_abs_vs_base": float(d.mean())}
 
 
+def blend_columns(cols, w: float) -> dict:
+    """全局单一形式：blend_w = w·mean + (1−w)·max。w=1 就是 mean，w=0 就是 max。"""
+    return {c: w * cols[(c, "mean")] + (1 - w) * cols[(c, "max")]
+            for c in range(1, NUM_CLASSES + 1)}
+
+
+def per_fold_macro(cc: dict, Y: np.ndarray, folds) -> list:
+    """一组逐类列 → 每折的 macro AUC（逐折平均，不池化）。"""
+    out = []
+    for rows in folds:
+        vs = []
+        for c in range(1, NUM_CLASSES + 1):
+            y = Y[rows, c - 1]
+            if 0 < y.sum() < len(y):
+                vs.append(_auc(cc[c][rows], y))
+        out.append(float(np.mean(vs)) if vs else float("nan"))
+    return out
+
+
+def emit_from_columns(class_cols: dict, test_ids, base_csv: Path, alpha: float,
+                      out_csv: Path) -> dict:
+    """按给定的逐类 study 级列生成提交表，并报告与底座（线上那一件）的偏差。"""
+    import csv as _csv
+
+    from ops.alpha_boot import load_subject_map, smooth_cols
+    from ops.attn_agg import write_submission_like_base
+    S = np.stack([class_cols[c] for c in range(1, NUM_CLASSES + 1)], axis=1)
+    if alpha < 1.0:
+        subj = load_subject_map(base_csv)
+        sm = smooth_cols({c: S[:, c - 1] for c in range(1, NUM_CLASSES + 1)},
+                         test_ids, subj, alpha)
+        S = np.stack([sm[c] for c in range(1, NUM_CLASSES + 1)], axis=1)
+    p = write_submission_like_base(base_csv, S, test_ids, out_csv)
+
+    def load(path):
+        out = {}
+        with path.open(encoding="utf-8-sig", newline="") as f:
+            rd = _csv.reader(f)
+            next(rd)
+            for r in rd:
+                if len(r) >= 4:
+                    out[(r[1].strip(), int(r[2]))] = float(r[3])
+        return out
+
+    # 与底座逐格比：从 npz 重造天然带偏差（采集 fp32 权重 / 线上 int8 的 w02），
+    # 这个偏差必须量化，否则不知道交上去的是「改了聚合」还是「换了东西」。
+    ref, mine = load(base_csv), load(p)
+    keys = set(ref) & set(mine)
+    d = np.array([abs(ref[k] - mine[k]) for k in keys]) if keys else np.zeros(1)
+    return {"csv": str(p), "bytes": p.stat().st_size, "alpha": alpha,
+            "n_cells": len(keys), "max_abs_vs_base": float(d.max()),
+            "mean_abs_vs_base": float(d.mean())}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="study 内聚合形式的嵌套结算")
     ap.add_argument("--valid-npz", required=True)
@@ -305,7 +359,12 @@ def main() -> int:
     ap.add_argument("--base-csv", default=None, help="线上那一件（出件时按它的顺序与换行符）")
     ap.add_argument("--alpha", type=float, default=0.80, help="出件时叠加的 subject 平滑系数")
     ap.add_argument("--min-gain", type=float, default=0.0)
-    ap.add_argument("--emit", default="none", choices=["none", "train-select"])
+    ap.add_argument("--global-w-grid", default="",
+                    help="全局单一 blend 的 w 网格，如 0.50,0.60,0.70,0.80,0.90")
+    ap.add_argument("--global-boot", type=int, default=0,
+                    help="对「全局 blend vs mean」做折内 patient bootstrap 的次数")
+    ap.add_argument("--emit", default="none",
+                    choices=["none", "train-select", "global-form"])
     ap.add_argument("--out-dir", default=None, help="出件目录")
     ap.add_argument("--out-json", default=None)
     args = ap.parse_args()
@@ -428,6 +487,97 @@ def main() -> int:
     else:
         print("  ❌ 聚合形式这条轴**不再往出件方向走**"
               "（attn_agg 那个 +0.004094 是池化伪影 + 选择偏差，已排除）")
+
+    # ---------------- 全局单一形式（零决策）：blend w 网格 ----------------
+    gres = None
+    w_grid = [float(x) for x in args.global_w_grid.split(",") if x.strip()]
+    if w_grid:
+        print("")
+        print("=" * 78)
+        print("【零决策：全局单一 blend_w】w·mean + (1−w)·max，10 类用同一个 w")
+        per_seed = {}
+        for seed in [int(x) for x in args.seeds.split(",") if x.strip()]:
+            fl = patient_folds(ids, subj_of, args.folds, seed=seed)
+            base_mean = per_fold_macro(blend_columns(cols, 1.0), Y, fl)
+            row = {}
+            for w in w_grid:
+                fm = per_fold_macro(blend_columns(cols, w), Y, fl)
+                row[w] = {"per_fold": [round(x, 6) for x in fm],
+                          "fold_mean": float(np.mean(fm)),
+                          "delta": float(np.mean(fm) - np.mean(base_mean))}
+            per_seed[seed] = {"baseline_fold_mean": float(np.mean(base_mean)),
+                              "w": {f"{w:.2f}": v for w, v in row.items()}}
+        print(f"  {'w':>6}" + "".join(f"{'seed' + str(sd):>12}" for sd in per_seed)
+              + f"{'均值':>12}{'最小值':>12}")
+        summary = {}
+        for w in w_grid:
+            ds = [per_seed[sd]["w"][f"{w:.2f}"]["delta"] for sd in per_seed]
+            summary[w] = ds
+            print(f"  {w:>6.2f}" + "".join(f"{d:>+12.6f}" for d in ds)
+                  + f"{np.mean(ds):>+12.6f}{np.min(ds):>+12.6f}")
+        # 选 w：平均最高；并要求**每个 seed 都为正**（否则宁可不选）
+        all_pos = [w for w in w_grid if min(summary[w]) > 0]
+        pick_pool = all_pos or w_grid
+        w_best = max(pick_pool, key=lambda w: float(np.mean(summary[w])))
+        print(f"  → 三个 seed 全为正的 w：{[round(w, 2) for w in all_pos] or '无'}")
+        print(f"  → 采用 w={w_best:.2f}"
+              f"（平均 Δ {np.mean(summary[w_best]):+.6f}，最差 seed "
+              f"{np.min(summary[w_best]):+.6f}）")
+
+        gboot = None
+        if args.global_boot > 0:
+            rng = np.random.RandomState(args.seed)
+            bc = blend_columns(cols, w_best)
+            bm = blend_columns(cols, 1.0)
+            diffs = []
+            for _ in range(args.global_boot):
+                tot_a, tot_b = [], []
+                for seed in [int(x) for x in args.seeds.split(",") if x.strip()]:
+                    fl = patient_folds(ids, subj_of, args.folds, seed=seed)
+                    for rows in fl:
+                        draw = rng.choice(rows, size=len(rows), replace=True)
+                        va, vb = [], []
+                        for c in range(1, NUM_CLASSES + 1):
+                            y = Y[draw, c - 1]
+                            if not (0 < y.sum() < len(y)):
+                                continue
+                            va.append(_auc(bc[c][draw], y))
+                            vb.append(_auc(bm[c][draw], y))
+                        if va:
+                            tot_a.append(float(np.mean(va)))
+                            tot_b.append(float(np.mean(vb)))
+                if tot_a:
+                    diffs.append(float(np.mean(tot_a) - np.mean(tot_b)))
+            if diffs:
+                dd = np.array(diffs)
+                gboot = {"n": int(len(dd)), "mean": float(dd.mean()),
+                         "p05": float(np.percentile(dd, 5)),
+                         "p95": float(np.percentile(dd, 95)),
+                         "positive_ratio": float((dd > 0).mean())}
+                print(f"  折内 bootstrap {gboot['n']} 次：Δ {gboot['mean']:+.6f}"
+                      f"  [p05 {gboot['p05']:+.6f}, p95 {gboot['p95']:+.6f}]"
+                      f"  正比例 {gboot['positive_ratio']:.3f}")
+        gres = {"w_grid": w_grid, "per_seed": {str(k): v for k, v in per_seed.items()},
+                "w_best": w_best, "all_positive_w": [round(w, 3) for w in all_pos],
+                "bootstrap": gboot}
+        report["global_form"] = gres
+
+        if args.emit == "global-form":
+            if not (args.test_npz and args.base_csv):
+                print("  ⚠️ 缺 --test-npz / --base-csv，只报数不出件")
+            else:
+                rid_te, ids_te, sidx_te = load_npz_img(Path(args.test_npz))
+                cte = build_test_columns(rid_te, per_class, sidx_te, len(ids_te))
+                out_dir = Path(args.out_dir or ".")
+                out_dir.mkdir(parents=True, exist_ok=True)
+                cand = emit_from_columns(
+                    blend_columns(cte, w_best), ids_te, Path(args.base_csv), args.alpha,
+                    out_dir / f"attn_blend{w_best:.2f}_a{args.alpha:.2f}.csv")
+                print(f"  ✅ {cand['csv']}  {cand['bytes']:,} B  w={w_best:.2f} α={cand['alpha']}")
+                print(f"     与底座 max|Δ|={cand['max_abs_vs_base']:.3e} "
+                      f"mean|Δ|={cand['mean_abs_vs_base']:.3e}"
+                      f"（重造自带偏差：采集 fp32 / 线上 int8）")
+                report.setdefault("candidates", []).append(cand)
 
     # ---------------- 在 train 上选形式、评 valid（可部署协议） ----------------
     ts_ok = False

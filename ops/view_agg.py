@@ -120,40 +120,50 @@ def study_view_mix(sidx: np.ndarray, vg: np.ndarray, n_study: int):
     return hf, hl, ho, cnt
 
 
-def _group_mean(rid_img, members, c, sidx, vg, n_study, want: int, fallback_all: bool):
-    """某一体位组在某类的 study 级均值；该 study 没有这一组时按 fallback 规则填。"""
-    num = np.zeros(n_study)
+def _masked_mean(rid_img, members, c, sidx, n_study, keep: np.ndarray | None = None):
+    """「先对每个成员的 study 内图取均值，再对成员等权平均」——**就是部署口径**。
+
+    返回 (均值, 有有效图?)。分母是**该 study 在图集里被保留的图数**，
+    分子**只对该成员求和**，最后再除以成员数。
+
+    ⚠️ 2026-11-03 的教训：第一版把「成员的和」直接除以「图数」、忘了再除成员数，
+    于是每个类的列被整体放大 len(members) 倍（c8 有 4 个成员 ⇒ 均值被顶到 1.0）。
+    valid 上**完全看不出来**，因为每类乘一个常数是保序变换、AUC 一位不变
+    （0.821252 照样对）；只有落到 CSV 里才暴露成 mean 0.79 vs 0.42。
+    所以这道除法必须由「成员数」显式出现，不能靠分母碰巧对上。
+    """
+    acc = np.zeros(n_study)
     den = np.zeros(n_study)
+    if keep is not None:
+        np.add.at(den, sidx, keep.astype(np.float64))
+    else:
+        np.add.at(den, sidx, 1.0)
     for m in members:
         p = rid_img[m][:, c - 1]
-        np.add.at(num, sidx, np.where(vg == want, p, 0.0))
-    np.add.at(den, sidx, (vg == want).astype(np.float64))
-    out = np.where(den > 0, num / np.maximum(den, 1.0), 0.0)
+        num = np.zeros(n_study)
+        np.add.at(num, sidx, p if keep is None else np.where(keep, p, 0.0))
+        acc += num / np.maximum(den, 1.0)
+    return acc / max(len(members), 1), den > 0
+
+
+def _group_mean(rid_img, members, c, sidx, vg, n_study, want: int, fallback_all: bool):
+    """某一体位组在某类的 study 级均值；该 study 没有这一组时按 fallback 规则填。"""
+    out, ok = _masked_mean(rid_img, members, c, sidx, n_study, keep=(vg == want))
     if fallback_all:
-        allnum = np.zeros(n_study)
-        allcnt = np.zeros(n_study)
-        for m in members:
-            np.add.at(allnum, sidx, rid_img[m][:, c - 1])
-        np.add.at(allcnt, sidx, 1.0)
-        allmean = allnum / np.maximum(allcnt, 1.0)
-        out = np.where(den > 0, out, allmean)
-    return out, den > 0
+        allmean, _ = _masked_mean(rid_img, members, c, sidx, n_study)
+        out = np.where(ok, out, allmean)
+    return out, ok
 
 
 def columns(rid_img, per_class, study_ids, sidx, vg, n_study, rule: str,
             w: float = 0.5) -> dict:
     """按规则算每一类的 study 级概率列。返回 {c: (n_study,)}。"""
-    hf, hl, ho, cnt = study_view_mix(sidx, vg, n_study)
     out = {}
     for c in range(1, NUM_CLASSES + 1):
         ms = [m for m in per_class[c] if m in rid_img]
         if not ms:
             die(f"c{c} 的成员一个都不在 npz 里")
-        # 全体均值（基线）
-        num = np.zeros(n_study)
-        for m in ms:
-            np.add.at(num, sidx, rid_img[m][:, c - 1])
-        allmean = num / np.maximum(cnt, 1.0)
+        allmean, _ = _masked_mean(rid_img, ms, c, sidx, n_study)
 
         if rule == "all":
             out[c] = allmean
@@ -167,13 +177,8 @@ def columns(rid_img, per_class, study_ids, sidx, vg, n_study, rule: str,
         if rule == "drop_other":
             # 有正位或侧位时只在这两类里平均；全是 OTHER 就退回全部
             keep = (vg == FRONTAL) | (vg == LATERAL)
-            num2 = np.zeros(n_study)
-            den2 = np.zeros(n_study)
-            for m in ms:
-                np.add.at(num2, sidx, np.where(keep, rid_img[m][:, c - 1], 0.0))
-            np.add.at(den2, sidx, keep.astype(np.float64))
-            m2 = np.where(den2 > 0, num2 / np.maximum(den2, 1.0), allmean)
-            out[c] = m2
+            m2, ok2 = _masked_mean(rid_img, ms, c, sidx, n_study, keep=keep)
+            out[c] = np.where(ok2, m2, allmean)
             continue
         if rule.startswith("blend"):
             # 允许 "blend0.25" 这种把 w 写在规则名里的写法（CLI 表格就是这样产生的），

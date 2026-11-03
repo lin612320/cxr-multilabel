@@ -252,5 +252,29 @@ r = subprocess.run([PY, str(TOOL), "--valid-npz", str(tmp / "tta.npz"),
 chk(r.returncode == 4, "拿 __img 去读只有 __img_tta 的文件要硬失败")
 
 print()
+print("[14] 多成员类不许被放大成员数倍（2026-11-03 的真实 bug）")
+# 第一版把「成员的和」直接除以图数、忘了再除成员数 ⇒ 每类被放大 len(members) 倍。
+# valid 上完全看不出来（每类乘常数是保序变换、AUC 一位不变，0.821252 照样对），
+# 只有落到 CSV 才暴露：mean 0.79 vs 底座 0.42。
+_s3 = np.array([0, 0, 1])                 # study0 两图，study1 一图
+_v3 = np.array([0, 3, 0])
+_r3 = {f"m{i}": np.repeat(np.array([[0.6], [0.2], [0.4]]), 10, axis=1) for i in range(1, 4)}
+_p3 = {c: ["m1", "m2", "m3"] for c in range(1, 11)}
+c3 = columns(_r3, _p3, ["s0", "s1"], _s3, view_group(_v3), 2, "all")
+chk(np.allclose(c3[1], [0.4, 0.4]), f"3 成员同值 → 均值不变（{c3[1]}）")
+chk(c3[1].max() <= 1.0 + 1e-12, "多成员类仍在 [0,1] 内")
+
+_r4 = {"a": np.repeat(np.array([[0.8], [0.4], [0.6]]), 10, axis=1),
+       "b": np.repeat(np.array([[0.2], [0.0], [0.2]]), 10, axis=1)}
+_p4 = {c: ["a", "b"] for c in range(1, 11)}
+c4 = columns(_r4, _p4, ["s0", "s1"], _s3, view_group(_v3), 2, "all")
+# study0: a 均值 0.6、b 均值 0.1 → (0.6+0.1)/2 = 0.35；study1: (0.6+0.2)/2 = 0.4
+chk(np.allclose(c4[1], [0.35, 0.4]), f"成员等权平均（{c4[1]}）")
+
+for rule in ("frontal_only", "lateral_only", "drop_other", "blend0.50", "blend1.00"):
+    v = columns(_r4, _p4, ["s0", "s1"], _s3, view_group(_v3), 2, rule)[1]
+    chk(v.max() <= 1.0 + 1e-12 and v.min() >= -1e-12, f"{rule} 落在 [0,1]（max {v.max():.3f}）")
+
+print()
 print(f"[{'OK' if fail == 0 else 'FAIL'}] view_agg {ok} 项通过，{fail} 项失败")
 sys.exit(0 if fail == 0 else 1)

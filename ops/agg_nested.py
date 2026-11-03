@@ -355,6 +355,8 @@ def main() -> int:
     ap.add_argument("--train-labels", default=None)
     ap.add_argument("--train-folds", type=int, default=5)
     ap.add_argument("--train-seed", type=int, default=0)
+    ap.add_argument("--seed", type=int, default=20261103,
+                    help="bootstrap 自己的随机种子（b1124k 崩在漏了这个参数：代码里用了 args.seed）")
     ap.add_argument("--test-npz", default=None)
     ap.add_argument("--base-csv", default=None, help="线上那一件（出件时按它的顺序与换行符）")
     ap.add_argument("--alpha", type=float, default=0.80, help="出件时叠加的 subject 平滑系数")
@@ -363,6 +365,9 @@ def main() -> int:
                     help="全局单一 blend 的 w 网格，如 0.50,0.60,0.70,0.80,0.90")
     ap.add_argument("--global-boot", type=int, default=0,
                     help="对「全局 blend vs mean」做折内 patient bootstrap 的次数")
+    ap.add_argument("--global-alpha-grid", default="",
+                    help="选定 w 之后再扫 α（如 1.0,0.9,0.85,0.8,0.75,0.7），"
+                         "因为 blend 会改变 α 的最优点")
     ap.add_argument("--emit", default="none",
                     choices=["none", "train-select", "global-form"])
     ap.add_argument("--out-dir", default=None, help="出件目录")
@@ -515,14 +520,21 @@ def main() -> int:
             summary[w] = ds
             print(f"  {w:>6.2f}" + "".join(f"{d:>+12.6f}" for d in ds)
                   + f"{np.mean(ds):>+12.6f}{np.min(ds):>+12.6f}")
-        # 选 w：平均最高；并要求**每个 seed 都为正**（否则宁可不选）
+        # 选 w：先要求**每个 seed 都为正**，再在平顶里按**最差 seed** 选（不按平均）。
+        # b1124k 的实测高台：w∈[0.55,0.95] 共 9 档在 3 个 seed 上全为正，平均
+        # +0.0002~+0.0011。这种平顶上取「平均最高」等于挑噪声，部署要看最坏情况。
         all_pos = [w for w in w_grid if min(summary[w]) > 0]
         pick_pool = all_pos or w_grid
-        w_best = max(pick_pool, key=lambda w: float(np.mean(summary[w])))
+        w_best = max(pick_pool,
+                     key=lambda w: (float(np.min(summary[w])), float(np.mean(summary[w]))))
+        w_best_avg = max(pick_pool, key=lambda w: float(np.mean(summary[w])))
         print(f"  → 三个 seed 全为正的 w：{[round(w, 2) for w in all_pos] or '无'}")
-        print(f"  → 采用 w={w_best:.2f}"
-              f"（平均 Δ {np.mean(summary[w_best]):+.6f}，最差 seed "
-              f"{np.min(summary[w_best]):+.6f}）")
+        print(f"  → 按**最差 seed** 采用 w={w_best:.2f}"
+              f"（最差 seed {np.min(summary[w_best]):+.6f}，平均 "
+              f"{np.mean(summary[w_best]):+.6f}）")
+        print(f"    对照：按平均最高会选 w={w_best_avg:.2f}"
+              f"（平均 {np.mean(summary[w_best_avg]):+.6f}，最差 "
+              f"{np.min(summary[w_best_avg]):+.6f}）—— 平顶上这个差不该被当信号")
 
         gboot = None
         if args.global_boot > 0:
@@ -557,8 +569,41 @@ def main() -> int:
                 print(f"  折内 bootstrap {gboot['n']} 次：Δ {gboot['mean']:+.6f}"
                       f"  [p05 {gboot['p05']:+.6f}, p95 {gboot['p95']:+.6f}]"
                       f"  正比例 {gboot['positive_ratio']:.3f}")
+        ag = [float(x) for x in args.global_alpha_grid.split(",") if x.strip()]
+        ares = None
+        if ag:
+            from ops.alpha_boot import smooth_cols as _smooth
+            bc = blend_columns(cols, w_best)
+            print("")
+            print(f"  【w={w_best:.2f} 之后再扫 α】subject 平滑与 blend 作用在同一列上，"
+                  f"α 的最优点可能移动")
+            a_rows = {}
+            for a in ag:
+                per = []
+                for seed in [int(x) for x in args.seeds.split(",") if x.strip()]:
+                    fl = patient_folds(ids, subj_of, args.folds, seed=seed)
+                    sm = _smooth({c: bc[c] for c in range(1, NUM_CLASSES + 1)},
+                                 ids, subj_of, a)
+                    per.append(float(np.mean(per_fold_macro(sm, Y, fl))))
+                a_rows[a] = {"per_seed": [round(x, 6) for x in per],
+                             "min": float(np.min(per)), "mean": float(np.mean(per))}
+            print(f"  {'α':>6}" + "".join(f"{'seed' + str(sd):>12}" for sd in per_seed)
+                  + f"{'均值':>12}{'最小':>12}")
+            for a in ag:
+                r = a_rows[a]
+                print(f"  {a:>6.2f}" + "".join(f"{x:>+12.6f}" for x in
+                                               [r["per_seed"][i] - a_rows[ag[0]]["per_seed"][i]
+                                                for i in range(len(r["per_seed"]))])
+                      + f"{r['mean'] - a_rows[ag[0]]['mean']:>+12.6f}"
+                      f"{r['min'] - a_rows[ag[0]]['min']:>+12.6f}")
+            a_best = max(ag, key=lambda a: (a_rows[a]["min"], a_rows[a]["mean"]))
+            print(f"  → 按最差 seed 选 α={a_best:.2f}"
+                  f"（第一行 α={ag[0]:.2f} 是参照，Δ 都是相对它算的）")
+            ares = {"grid": ag, "rows": {f"{a:.2f}": a_rows[a] for a in ag},
+                    "alpha_best": a_best, "ref_alpha": ag[0]}
         gres = {"w_grid": w_grid, "per_seed": {str(k): v for k, v in per_seed.items()},
-                "w_best": w_best, "all_positive_w": [round(w, 3) for w in all_pos],
+                "alpha_after_blend": ares,
+                "w_best": w_best, "w_best_by_mean": w_best_avg, "all_positive_w": [round(w, 3) for w in all_pos],
                 "bootstrap": gboot}
         report["global_form"] = gres
 
@@ -570,10 +615,14 @@ def main() -> int:
                 cte = build_test_columns(rid_te, per_class, sidx_te, len(ids_te))
                 out_dir = Path(args.out_dir or ".")
                 out_dir.mkdir(parents=True, exist_ok=True)
+                # α 用 w×α 扫描选出来的那个（按最差 seed），没有扫描才退回 --alpha
+                _emit_alpha = (ares["alpha_best"] if ares else args.alpha)
                 cand = emit_from_columns(
-                    blend_columns(cte, w_best), ids_te, Path(args.base_csv), args.alpha,
-                    out_dir / f"attn_blend{w_best:.2f}_a{args.alpha:.2f}.csv")
-                print(f"  ✅ {cand['csv']}  {cand['bytes']:,} B  w={w_best:.2f} α={cand['alpha']}")
+                    blend_columns(cte, w_best), ids_te, Path(args.base_csv), _emit_alpha,
+                    out_dir / f"attn_blend{w_best:.2f}_a{_emit_alpha:.2f}.csv")
+                print(f"  ✅ {cand['csv']}  {cand['bytes']:,} B  w={w_best:.2f}"
+                      f" α={cand['alpha']}"
+                      f"（来自 w×α 扫描：{ares['alpha_best'] if ares else '无，用默认'}）")
                 print(f"     与底座 max|Δ|={cand['max_abs_vs_base']:.3e} "
                       f"mean|Δ|={cand['mean_abs_vs_base']:.3e}"
                       f"（重造自带偏差：采集 fp32 / 线上 int8）")

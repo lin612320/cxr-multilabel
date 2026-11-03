@@ -243,5 +243,36 @@ if ck:
     chk(all(x.endswith("best.pth") for x in lines), "输出都是 best.pth 路径")
 
 print()
+print("[10] CLI 走全局 w 网格 + 全局 bootstrap + w×α（b1124k 就是死在这条路径上）")
+r = subprocess.run([PY, str(TOOL), "--valid-npz", str(tmp / "valid.npz"),
+                    "--per-class-json", str(pj), "--labels-csv", str(lab),
+                    "--seeds", "0,1", "--boot", "20",
+                    "--global-w-grid", "0.50,0.75,0.90",
+                    "--global-boot", "20",
+                    "--global-alpha-grid", "1.0,0.9,0.8",
+                    "--out-json", str(tmp / "og.json")],
+                   capture_output=True, text=True, encoding="utf-8", errors="replace")
+chk(r.returncode == 0, f"rc=0（实际 {r.returncode}）{r.stderr[-300:] if r.returncode else ''}")
+if r.returncode == 0:
+    rg = json.loads((tmp / "og.json").read_text(encoding="utf-8"))
+    g = rg["global_form"]
+    chk(len(g["w_grid"]) == 3, "w 网格进报告")
+    chk(g["w_best"] in g["w_grid"], f"选了 w={g['w_best']}（按最差 seed）")
+    chk("w_best_by_mean" in g, "同时留了按平均选的 w 作对照")
+    chk(g["bootstrap"]["n"] == 20, f"全局 bootstrap 跑了 {g['bootstrap']['n']} 次")
+    chk(g["alpha_after_blend"] is not None
+        and g["alpha_after_blend"]["alpha_best"] in (1.0, 0.9, 0.8),
+        "w 之后再扫了 α")
+
+print()
+print("[11] 选 w 用「最差 seed」而不是「平均最高」")
+ds = {"a": [0.003, 0.003, 0.003], "b": [0.010, -0.001, 0.010]}
+all_pos = [w for w in ds if min(ds[w]) > 0]
+pick = max(all_pos or list(ds),
+           key=lambda w: (min(ds[w]), sum(ds[w]) / len(ds[w])))
+chk(pick == "a", f"平均更高的 b（+0.0063）被最差 seed 淘汰，选 {pick}")
+chk(max(ds, key=lambda w: sum(ds[w]) / len(ds[w])) == "b", "按平均会选 b（作为对照）")
+
+print()
 print(f"[{'OK' if fail == 0 else 'FAIL'}] agg_nested {ok} 项通过，{fail} 项失败")
 sys.exit(0 if fail == 0 else 1)

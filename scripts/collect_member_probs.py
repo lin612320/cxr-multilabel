@@ -37,7 +37,7 @@ import torch
 from torch.utils.data import DataLoader
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from src.dataset import NUM_CLASSES, CXRCache, CXRDataset, compute_stats  # noqa: E402
+from src.dataset import NUM_CLASSES, CXRCache, CXRDataset, compute_stats, load_view_map  # noqa: E402
 from src.train import build_model, log  # noqa: E402
 
 
@@ -103,11 +103,20 @@ def predict_study(ckpt: Path, data_dir: Path, cache_root: Path,
         raise FileNotFoundError(f"缓存不存在: {cache_dir}")
     cache = CXRCache(cache_dir)
     mean, std = compute_stats(cache, "train")
-    ds = CXRDataset(cache, split, None, None, train=False, mean=mean, std=std)
+    # ⚠️ 必须把 view_map 传进去：CXRDataset 的 view_map 默认 None，
+    # 那时 self.views 全是 OTHER(4) —— 采出来的 view_idx 会整片是 4，
+    # 「按体位聚合」这条线就静默变成没数据。CSV 在 data_dir/cxr_first/<split>.csv。
+    csv_path = Path(data_dir) / "cxr_first" / f"{split}.csv"
+    view_map = load_view_map(csv_path) if csv_path.exists() else {}
+    if not view_map:
+        log(f"    ⚠️ 读不到体位表 {csv_path}，view_idx 会全是 OTHER(4)")
+    ds = CXRDataset(cache, split, None, None, train=False, mean=mean, std=std,
+                    view_map=view_map)
     if limit_studies:
         # 只给冒烟用：取前 N 个 study，正式批次不传这个参数
         keep = ds.study_list[:int(limit_studies)]
-        ds = CXRDataset(cache, split, None, keep, train=False, mean=mean, std=std)
+        ds = CXRDataset(cache, split, None, keep, train=False, mean=mean, std=std,
+                        view_map=view_map)
     loader = DataLoader(ds, batch_size=batch_size, shuffle=False,
                         num_workers=workers,
                         pin_memory=(device.type == "cuda"))
@@ -117,7 +126,7 @@ def predict_study(ckpt: Path, data_dir: Path, cache_root: Path,
     model.eval()
 
     def _pass(flip: bool):
-        chunks, sidx_chunks = [], []
+        chunks, sidx_chunks, view_chunks = [], [], []
         for b in loader:
             x = b["image"].to(device, non_blocking=True)
             if x.shape[1] == 1:
@@ -129,14 +138,21 @@ def predict_study(ckpt: Path, data_dir: Path, cache_root: Path,
                 logits = model(x)
             chunks.append(torch.sigmoid(logits).float().cpu().numpy())
             sidx_chunks.append(b["study_idx"].numpy())
-        return np.concatenate(chunks), np.concatenate(sidx_chunks)
+            # 体位：CXRDataset 每个样本都带 `view`（0=AP 1=PA 2=LATERAL 3=LL 4=OTHER）。
+            # 以前不存，于是「按体位聚合」这条线根本没法做 —— test 有 26% 是侧位，
+            # 而 valid/test 的体位构成差很多，这正是转导轴要用的结构。
+            view_chunks.append(b["view"].numpy().astype(np.int8))
+        return (np.concatenate(chunks), np.concatenate(sidx_chunks),
+                np.concatenate(view_chunks))
 
-    img_probs, sidx = _pass(False)
+    img_probs, sidx, view_idx = _pass(False)
     img_probs_tta = None
     if want_tta:
-        flip_probs, sidx_f = _pass(True)
+        flip_probs, sidx_f, view_f = _pass(True)
         if not np.array_equal(sidx, sidx_f):
             raise RuntimeError("TTA 两遍的 study 顺序不一致 —— 这会静默错位，必须停下")
+        if not np.array_equal(view_idx, view_f):
+            raise RuntimeError("TTA 两遍的体位序列不一致 —— 停下")
         img_probs_tta = (img_probs.astype(np.float64) +
                          flip_probs.astype(np.float64)) / 2.0
 
@@ -169,7 +185,13 @@ def predict_study(ckpt: Path, data_dir: Path, cache_root: Path,
         "agg_trained": (state.get("config") or {}).get("agg"),
     }
     return (study_probs, study_tta, list(ds.study_list), cnt, meta,
-            img_probs, np.asarray(sidx, dtype=np.int32))
+            img_probs, np.asarray(sidx, dtype=np.int32),
+            np.asarray(view_idx, dtype=np.int8),
+            # 图级 TTA 概率：`--save-image-level` + `--tta-out` 时落盘为 __img_tta。
+            # 「按体位聚合」必须能与**部署口径（hflip TTA）**对齐地比较，
+            # 否则同一份图像用非 TTA 概率量出来的 Δ 不能代表线上。
+            (None if img_probs_tta is None
+             else np.asarray(img_probs_tta, dtype=np.float32)))
 
 
 def main() -> int:
@@ -227,7 +249,7 @@ def main() -> int:
             missing.append(rid)
             continue
         try:
-            probs, probs_tta, sids, cnt, meta, i_probs, i_sidx = predict_study(
+            probs, probs_tta, sids, cnt, meta, i_probs, i_sidx, i_view, i_tta = predict_study(
                 ckpt, Path(args.data_dir), [Path(p) for p in args.cache_root],
                 args.split,
                 args.batch_size, args.workers, device,
@@ -255,8 +277,13 @@ def main() -> int:
             store[f"{rid}__img"] = np.asarray(i_probs, dtype=np.float32)
             if "study_idx" not in store:
                 store["study_idx"] = i_sidx
+                store["view_idx"] = i_view          # 每张图的体位（0..4，见 VIEW_NAMES）
             elif not np.array_equal(store["study_idx"], i_sidx):
                 log(f"[{i}/{len(args.run_ids)}] ❌ {rid} 的 study_idx 与已收集的不一致 —— 跳过")
+                failed.append(rid)
+                continue
+            elif "view_idx" in store and not np.array_equal(store["view_idx"], i_view):
+                log(f"[{i}/{len(args.run_ids)}] ❌ {rid} 的 view_idx 与已收集的不一致 —— 跳过")
                 failed.append(rid)
                 continue
         if tta_on:
@@ -266,6 +293,21 @@ def main() -> int:
                 continue
             store_tta[f"{rid}__probs"] = probs_tta
             store_tta[f"{rid}__meta"] = np.array(json.dumps(meta, ensure_ascii=False))
+            if args.save_image_level:
+                if i_tta is None:
+                    log(f"[{i}/{len(args.run_ids)}] ❌ {rid} 开了 TTA 但没拿到图级 TTA 概率")
+                    failed.append(rid)
+                    continue
+                # tta 那一份也必须自带 study_idx / view_idx，否则单独拿它做
+                # 「按体位聚合」时会缺键、或者悄悄错位。
+                store_tta[f"{rid}__img_tta"] = i_tta
+                if "study_idx" not in store_tta:
+                    store_tta["study_idx"] = i_sidx
+                    store_tta["view_idx"] = i_view
+                elif not np.array_equal(store_tta["study_idx"], i_sidx):
+                    log(f"[{i}/{len(args.run_ids)}] ❌ {rid} 的 TTA study_idx 不一致 —— 跳过")
+                    failed.append(rid)
+                    continue
         metas.append(meta)
         log(f"[{i}/{len(args.run_ids)}] ✅ {rid}  {meta['model']}@{meta['size']} "
             f"val={meta['val_macro_auc']}  fp32={meta['fp32_mb']}MB"

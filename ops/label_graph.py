@@ -152,13 +152,42 @@ def load_prob_npz(path: Path, per_class_json: Path, suffix="__img"):
 
 
 # ------------------------------------------------------------------ A
-def coupling_from_labels(Y: np.ndarray) -> np.ndarray:
-    """共现提升度：A_ij = log( P(i,j) / (P(i)P(j)) )，对角置 0。"""
+def coupling_from_labels(Y: np.ndarray, clip: float = 0.0) -> np.ndarray:
+    """共现提升度：A_ij = log( P(i,j) / (P(i)P(j)) )，对角置 0。
+
+    ⚠️ J_ij = 0（两类从不共现）时 log 会爆到 −18 这种天文数字，α 稍大就把分数
+    砸烂（b1124m 实测 0.815 → 0.773）。`clip > 0` 时把 A 限在 [−clip, clip]：
+    方向保留（负仍是负、正仍是正），幅度不再主导 α。**这应该是默认行为。**
+    """
     P = Y.mean(axis=0)
     J = Y.T @ Y / len(Y)
     A = np.log((J + EPS) / (np.outer(P, P) + EPS))
     np.fill_diagonal(A, 0.0)
+    if clip > 0:
+        A = np.clip(A, -clip, clip)
     return A
+
+
+def exclusive_refine(P: np.ndarray, idx: int, beta: float) -> np.ndarray:
+    """互斥类专项：把「其余类的证据」从第 idx 类的 logit 里扣掉。
+
+    z_idx' = z_idx − β · logsumexp(z_others)
+
+    适用条件（我们从 train 标签反推得到的事实）：第 idx 类与其余各类**从不共现**，
+    即它是「无异常」这一格。这时它与其他类的关系是**竞争**而不是共现，
+    用正耦合去修它是错的（b1124m 就是这么砸的）。
+    """
+    if beta == 0.0:
+        return P.copy()
+    p = np.clip(P, 1e-6, 1 - 1e-6)
+    z = np.log(p / (1 - p))
+    others = [j for j in range(NUM_CLASSES) if j != idx]
+    zo = z[:, others]
+    mx = zo.max(axis=1, keepdims=True)
+    lse = (mx + np.log(np.exp(zo - mx).sum(axis=1, keepdims=True))).ravel()
+    z2 = z.copy()
+    z2[:, idx] = z[:, idx] - beta * lse
+    return 1.0 / (1.0 + np.exp(-z2))
 
 
 def refine(P: np.ndarray, A: np.ndarray, alpha: float) -> np.ndarray:
@@ -237,6 +266,12 @@ def main() -> int:
     ap.add_argument("--folds", type=int, default=5)
     ap.add_argument("--seeds", default="0,1,2")
     ap.add_argument("--fit-steps", type=int, default=0, help=">0 时额外学一个 A 作对照")
+    ap.add_argument("--clip", type=float, default=2.0,
+                    help="A 的幅度截断（0=不截断）。默认 2.0：J=0 时 log 会爆到 −18，"
+                         "不截断的话 α 一上去就把分数砸烂")
+    ap.add_argument("--exclusive-class", type=int, default=0,
+                    help="与其余各类**从不共现**的那一类（c10=10）；0 表示关掉互斥专项")
+    ap.add_argument("--exclusive-beta-grid", default="0.0,0.1,0.2,0.3,0.5,0.7,1.0")
     ap.add_argument("--min-gain", type=float, default=0.0003)
     ap.add_argument("--emit", default="none", choices=["none", "best"])
     ap.add_argument("--out-json", default=None)
@@ -247,7 +282,12 @@ def main() -> int:
 
     # train：只用标签估 A（不看 valid）
     tr_ids, Ytr, _ = load_label_matrix(Path(args.train_labels))
-    A_cooc = coupling_from_labels(Ytr)
+    A_cooc = coupling_from_labels(Ytr, clip=args.clip)
+    A_raw = coupling_from_labels(Ytr, clip=0.0)
+    n_never = int((np.abs(A_raw[~np.eye(NUM_CLASSES, dtype=bool)]) > 10).sum())
+    print(f"共现矩阵：{n_never} 个格子的 J=0（两类从不共现）"
+          f"；A 已按 --clip {args.clip} 截断"
+          f"（未截断时最负 {A_raw.min():.2f}）")
     print("=" * 78)
     print(f"train {len(tr_ids)} study（只用来估 A）")
     print("共现提升度 A（对角为 0，只打印 |A|>0.15 的强耦合）：")
@@ -311,6 +351,38 @@ def main() -> int:
     print(f"  {'不平滑':>6}{'—':>6}" + "".join(f"{base_per_seed[s]:>12.6f}" for s in seeds)
           + f"{ref_mean:>12.6f}{ref_min:>12.6f}")
 
+    # ---------- 互斥类专项 ----------
+    ex = None
+    idx = args.exclusive_class - 1
+    if 0 <= idx < NUM_CLASSES:
+        betas = [float(x) for x in args.exclusive_beta_grid.split(",") if x.strip()]
+        print("")
+        print(f"[互斥专项] c{args.exclusive_class} 与其余各类从不共现 ⇒ z_c{args.exclusive_class}"
+              f" − β·logsumexp(z_others)")
+        print(f"  {'β':>6}" + "".join(f"{'seed' + str(sd):>12}" for sd in seeds)
+              + f"{'均值':>12}{'最差':>12}{'c' + str(args.exclusive_class) + ' 自身':>12}")
+        ex_rows = {}
+        for b in betas:
+            per, per_c = [], []
+            for sd in seeds:
+                fl = patient_folds(ids, v_subj, args.folds, seed=sd)
+                Ms = exclusive_refine(M, idx, b)
+                per.append(float(np.mean([macro_auc(Ms, Yva, rows) for rows in fl])))
+                per_c.append(macro_auc(Ms, Yva))
+            ex_rows[b] = {"per_seed": [round(x, 6) for x in per],
+                          "mean": float(np.mean(per)), "min": float(np.min(per)),
+                          "auc_exclusive_class": float(np.mean(per_c))}
+            print(f"  {b:>6.2f}" + "".join(f"{x:>12.6f}" for x in per)
+                  + f"{np.mean(per):>12.6f}{np.min(per):>12.6f}"
+                  f"{np.mean(per_c):>12.6f}")
+        pos_ex = [b for b in betas if b > 0 and ex_rows[b]["min"] > ref_min]
+        ex = {"class": args.exclusive_class, "rows": {f"{b:.2f}": ex_rows[b] for b in betas},
+              "positive": pos_ex,
+              "best": (max(pos_ex, key=lambda b: (ex_rows[b]["min"] - ref_min,
+                                                  ex_rows[b]["mean"] - ref_mean))
+                       if pos_ex else None)}
+        print(f"  → 三个 seed 都为正的 β：{pos_ex or '无'}；采用 β={ex['best']}")
+
     # ---------- 判据 ----------
     pos = [k for k, v in results.items()
            if not k.endswith("_0.00") and v["min"] > ref_min]
@@ -334,6 +406,30 @@ def main() -> int:
 
     # ---------- 出件 ----------
     cands = []
+    # 互斥专项若也过判据，且增益高于耦合，就出它（它只改一类，风险更小）
+    if ex is not None and ex["best"] is not None:
+        b = ex["best"]
+        g_mean = ex["rows"][f"{b:.2f}"]["mean"] - ref_mean
+        g_min = ex["rows"][f"{b:.2f}"]["min"] - ref_min
+        coupl_gain = 0.0 if pick is None else results[pick]["mean"] - ref_mean
+        if args.emit == "best" and g_mean > coupl_gain and g_mean >= args.min_gain:
+            order, subj, Mt, eol = load_sub_csv(Path(args.base_csv))
+            Nt = exclusive_refine(Mt, idx, b)
+            p = write_like_base(out_dir / f"exclusive_c{args.exclusive_class}_b{b:.2f}.csv",
+                                Nt, order, subj, eol)
+            raw = p.read_bytes()
+            d = np.abs(Nt - Mt)
+            info = {"csv": str(p), "bytes": len(raw),
+                    "tag": f"exclusive_c{args.exclusive_class}_b{b:.2f}",
+                    "sha256": hashlib.sha256(raw).hexdigest(),
+                    "max_abs_vs_base": float(d.max()),
+                    "mean_abs_vs_base": float(d.mean()),
+                    "mean_spearman": None,
+                    "gain_mean": g_mean, "gain_min": g_min}
+            print(f"  ✅ {p.name}  {len(raw):,} B  sha={info['sha256'][:16]}"
+                  f"  (只改 c{args.exclusive_class}，增益 {g_mean:+.6f}/{g_min:+.6f})")
+            cands.append(info)
+            pick = None if pick is None else pick      # 保留耦合结果，但候选以互斥为准
     if args.emit == "best" and pick is not None:
         name, a_s = pick.split("_")
         a = float(a_s)
@@ -365,7 +461,7 @@ def main() -> int:
            "strong_couplings": [[ci, cj, round(float(v), 4)] for _, ci, cj, v in strong[:20]],
            "baseline_per_seed": {str(k): v for k, v in base_per_seed.items()},
            "baseline_mean": ref_mean, "results": results,
-           "picked": pick, "candidates": cands}
+           "picked": pick, "exclusive": ex, "candidates": cands}
     if args.out_json:
         p = Path(args.out_json)
         p.parent.mkdir(parents=True, exist_ok=True)

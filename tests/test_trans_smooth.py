@@ -167,5 +167,25 @@ if r.returncode == 0:
     chk("best_k" in rep["results"]["knn"], "knn 选出 k")
 
 print()
+print("[9] 表头列序（b1124m 就死在这：把列位置写死导致患者组=0、AUC 全 nan）")
+from ops.trans_smooth import load_labels as _ll  # noqa: E402
+hd = tmp / "real_order.csv"
+with hd.open("w", encoding="utf-8", newline="") as f:
+    w = csv.writer(f)
+    w.writerow(["Dicom_id", "Subject_id", "Study_id", "ViewPosition", "Predict_class"])
+    w.writerow(["pic_a", "subject_A", "study_1", "PA", "1"])
+    w.writerow(["pic_a", "subject_A", "study_1", "PA", "2"])
+    w.writerow(["pic_b", "subject_A", "study_2", "PA", "3"])
+    w.writerow(["pic_c", "subject_B", "study_3", "AP", "4"])
+_lab, _subj = _ll(hd)
+chk(_subj.get("study_1") == "subject_A", f"study_1 → subject_A（实际 {_subj.get('study_1')}）")
+chk(_subj.get("study_2") == "subject_A", "study_2 → subject_A")
+chk(_subj.get("study_3") == "subject_B", "study_3 → subject_B")
+chk(len(_subj) == 3, f"键是 study 而不是 subject（实际 {len(_subj)} 个键）")
+chk(np.allclose(_lab["study_1"], [1, 1, 0, 0, 0, 0, 0, 0, 0, 0]), "多标签行累加正确")
+_g = groups_of(["study_1", "study_2", "study_3"], _subj)
+chk(len(_g) == 1 and sorted(_g[0]) == [0, 1], f"subject_A 凑成一个组（{_g}）")
+
+print()
 print(f"[{'OK' if fail == 0 else 'FAIL'}] trans_smooth {ok} 项通过，{fail} 项失败")
 sys.exit(0 if fail == 0 else 1)

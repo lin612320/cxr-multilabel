@@ -160,5 +160,42 @@ if r.returncode == 0:
         "报告里的 A 对角为 0")
 
 print()
+print("[8] A 截断（b1124m 出现的 −18.3 天文数字）")
+# c1 与 c2 从不共现 ⇒ 未截断时 A 会爆到 −18 量级
+Yx = np.zeros((2000, NC))
+Yx[:, 0] = (rng.rand(2000) < 0.3).astype(float)
+Yx[:, 1] = np.where(Yx[:, 0] > 0, 0.0, (rng.rand(2000) < 0.6).astype(float))
+for c in range(2, NC):
+    Yx[:, c] = (rng.rand(2000) < 0.1).astype(float)
+A_raw = coupling_from_labels(Yx, clip=0.0)
+A_clip = coupling_from_labels(Yx, clip=2.0)
+chk(A_raw[1, 0] < -10, f"不截断时爆掉（{A_raw[1, 0]:.2f}）")
+chk(abs(A_clip[1, 0] + 2.0) < 1e-12, f"截断到 −2（{A_clip[1, 0]:.3f}）")
+chk(np.abs(A_clip).max() <= 2.0 + 1e-12, "整张 A 的幅度都被限住")
+
+print()
+print("[9] 互斥专项：c10=「无异常」时靠竞争修回来")
+from ops.label_graph import exclusive_refine  # noqa: E402
+from sklearn.metrics import roc_auc_score  # noqa: E402
+n3 = 800
+Y3 = np.zeros((n3, NC))
+ab = (rng.rand(n3) < 0.5).astype(float)
+Y3[:, 9] = 1.0 - ab                                    # c10 = 无异常（与其余互斥）
+which = rng.randint(0, 9, size=n3)
+Y3[np.arange(n3), which] = ab
+P3 = np.clip(Y3 * 0.3 + 0.35 + 0.25 * rng.rand(n3, NC), 1e-4, 1 - 1e-4)
+P3[:, 9] = np.clip(0.45 + 0.12 * rng.rand(n3), 1e-4, 1 - 1e-4)   # c10 自身被噪声污染
+P3[:, :9] = np.clip(0.15 + 0.7 * Y3[:, :9] + 0.1 * rng.rand(n3, 9), 1e-4, 1 - 1e-4)
+a0 = roc_auc_score(Y3[:, 9], P3[:, 9])
+grid = [0.0, 0.2, 0.4, 0.6, 1.0]
+best = max(grid, key=lambda b: roc_auc_score(Y3[:, 9], exclusive_refine(P3, 9, b)[:, 9]))
+a1 = roc_auc_score(Y3[:, 9], exclusive_refine(P3, 9, best)[:, 9])
+print(f"    c10 AUC: β=0 → {a0:.4f}   β={best} → {a1:.4f}   (Δ {a1 - a0:+.4f})")
+chk(np.array_equal(exclusive_refine(P3, 9, 0.0), P3), "β=0 逐位恒等")
+chk(a1 > a0 + 0.02, f"互斥修正把 c10 的 AUC 抬起来（{a1 - a0:+.4f}）")
+chk(np.allclose(exclusive_refine(P3, 9, 0.5)[:, :9], P3[:, :9]),
+    "只改 c10，其他 9 类逐位不变")
+
+print()
 print(f"[{'OK' if fail == 0 else 'FAIL'}] label_graph {ok} 项通过，{fail} 项失败")
 sys.exit(0 if fail == 0 else 1)

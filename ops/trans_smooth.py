@@ -133,9 +133,25 @@ def load_labels(path: Path):
                     p = p.strip()
                     if p.isdigit() and 1 <= int(p) <= NUM_CLASSES:
                         v[int(p) - 1] = 1.0
-    return lab, {r[1].strip(): r[0].strip() for r in
-                 csv.reader(path.open(encoding="utf-8-sig", newline=""))
-                 if len(r) > 2 and r[1].strip() and r[1].strip() != "Study_id"}
+    # ⚠️ 2026-11-04 事故（b1124m：转导细扫全 nan、"多 study 患者组 = 0"）：
+    # 原来这里写的是 `{r[1]: r[0]}`，把**列位置写死**了。但标签 CSV 的列顺序是
+    #   Dicom_id, Subject_id, Study_id, ViewPosition, Predict_class
+    # ⇒ r[1] 是 Subject_id、r[2] 才是 Study_id。于是 subj_of 的键全是 subject，
+    #   拿 study_id 去查一律 None → groups_of 返回空 → 折为空 → 所有 AUC = nan。
+    # 改成**按表头取列名**，不再依赖列顺序。
+    subj = {}
+    with path.open(encoding="utf-8-sig", newline="") as f:
+        rd = csv.reader(f)
+        head = [h.strip().lower() for h in next(rd)]
+        i_st2, i_su2 = head.index("study_id"), head.index("subject_id")
+        for r in rd:
+            if len(r) <= max(i_st2, i_su2):
+                continue
+            if r[i_st2].strip():
+                subj[r[i_st2].strip()] = r[i_su2].strip()
+    if not subj:
+        die(f"{path.name} 里一个 study→subject 都没读到")
+    return lab, subj
 
 
 def groups_of(ids, subj_of):

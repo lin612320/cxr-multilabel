@@ -1,0 +1,55 @@
+# S02 路 MaxViT-T 路 29.96M 参数 —— 池内**完全没有**的第二个架构族
+#
+# 为什么单独开这一份：现有 7 个部署成员全是 CNN
+#   （convnext_t×2 / convnext_s / convnext_base / efficientnetv2s×2 / densenet201）。
+# 要和它们拉开多样性，最有效的不是再塞一个 CNN，而是**换 inductive bias**。
+# MaxViT = MBConv 局部 + 自注意力的**全局网格** + 卷积的混合，结构上和 convnext /
+# efficientnet / densenet 都不同源。
+#
+# 合规性（第 1 条）：torchvision 的 maxvit_t 权重是 **ImageNet-1k**、BSD 许可，
+# 不是医学预训练、不是 NC 许可、不是 gated。合规。
+#
+# 配方**逐字节复用 s01**（grouped_batch + hflip 0.5 + epochs 6 + bce/pos_weight auto），
+# 唯一变量只剩 model —— 这样「新成员有没有用」的归因是干净的。
+#
+# 已永久关闭的三条线（别在本批重开）：
+#   · EMA            decay 0.999 → 0.7889 vs 0.8018（−0.013）
+#   · 多视角一致性    h08 − h04 = +0.0003（三次验证）
+#   · 强增广 RRC+Cutout  h07 − h06 = −0.0033
+#
+# ⚠️ valid_official: true = 全量训练（18,513 study / 30,344 图），
+#    验证集是官方 valid 859 study。train.log 的 macro_auc 是**官方 valid 口径**。
+#
+# 本批顺手要拿到的东西：**单 epoch 墙钟时间**（以前一直没实测过）。
+# 训练脚本每 epoch 都会打印耗时，汇总时把中位数报出来 —— 以后排训练任务不用再猜。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: maxvit_t
+pretrained: true
+size: 320
+
+epochs: 6
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 7
+fold: 0
+valid_official: true
+agg: mean
+workers: 3
+
+# ---- 配方：h06（唯一变量只剩架构）---
+grouped_batch: true
+hflip: 0.5
+
+# 本文件进入 git 后冻结。

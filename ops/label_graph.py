@@ -368,7 +368,11 @@ def main() -> int:
                 fl = patient_folds(ids, v_subj, args.folds, seed=sd)
                 Ms = exclusive_refine(M, idx, b)
                 per.append(float(np.mean([macro_auc(Ms, Yva, rows) for rows in fl])))
-                per_c.append(macro_auc(Ms, Yva))
+                # 这一列要的是**被修的那一类**自己的 AUC，不是整体 macro。
+                # b1124n 把这里写成 macro_auc(Ms, Yva)，打印出来的「c10 自身」
+                # 其实是整体 macro（β 扫一遍它纹丝不动就是证据）。
+                from sklearn.metrics import roc_auc_score as _ras
+                per_c.append(float(_ras(Yva[:, idx], Ms[:, idx])))
             ex_rows[b] = {"per_seed": [round(x, 6) for x in per],
                           "mean": float(np.mean(per)), "min": float(np.min(per)),
                           "auc_exclusive_class": float(np.mean(per_c))}

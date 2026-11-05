@@ -1,8 +1,9 @@
 #!/bin/bash
 # batch_20261124_t —— ① 立刻出件（修 __probs 键）② e12 再补 2 个 seed
 #
-# ⏱ 任务 1 只有 3–5 分钟（纯 bug 修复 + 出件），**但它必须先跑完**，今天要交件；
-#    任务 2 的 2 个 e12 seed（各约 23 分钟）用来把整批顶过 1 小时。时限 2:00:00。
+# ⏱ 任务 1 只有 3–4 分钟（纯 bug 修复 + 出件），**但它必须先跑完**，今天要交件；
+#    任务 2 是 **3 个 e12 seed × 约 23 分钟 ≈ 70 分钟**，整批约 75 分钟 ⇒ 稳过 1 小时。
+#    时限 2:30:00。
 #
 # ============================ b1124s 的真结果 ============================
 #
@@ -34,7 +35,7 @@
 #   任务 3  汇总。
 #
 # 跑法（必须 sbatch）：
-#   sbatch -p Students -N1 --gres=gpu:1 -c 4 --mem=16G --time=2:00:00 \
+#   sbatch -p Students -N1 --gres=gpu:1 -c 4 --mem=16G --time=2:30:00 \
 #     --wrap="bash experiments/batch_20261124_t/run_emitfix.sh"
 
 set -uo pipefail
@@ -131,7 +132,7 @@ echo "  ##########  任务 2：e12 再补 2 个 seed（把整批顶过 1 小时�
 echo "===== 任务 2：e12 × seeds 42 / 2026 ====="
 echo "  开始 $(ts)"
 SPLIT_USE=$([ -f splits/cv5.json ] && echo splits/cv5.json || echo "$CXR_SPLIT")
-for s in 42 2026; do
+for s in 42 2026 314; do
   CFG=experiments/batch_20261124_t/configs/s04_maxvit224_e12_s$s.yaml
   [ -s "$CFG" ] || { echo "  [SKIP] 缺 $CFG"; continue; }
   RUN=s04_maxvit224_e12_s$s
@@ -156,7 +157,7 @@ for s in 42 2026; do
 done
 
 echo "  --- e12 各 seed 单模 ---"
-for s in 999 1234 42 2026; do
+for s in 999 1234 42 2026 314; do
   for d in "$S/train/s04_maxvit224_e12_s$s" "$OUT/train/s04_maxvit224_e12_s$s"; do
     [ -s "$d/metrics.json" ] && "$CXR_PYTHON" - "$d/metrics.json" "$s" <<'PY'
 import json, sys

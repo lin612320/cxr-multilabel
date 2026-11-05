@@ -65,7 +65,15 @@ def main() -> int:
             return 4
         n_add = 0
         for k in d.files:
-            # __meta 必须一起带：force_swap 的 500MB 体积门卫靠它算成员体积
+            # __probs 必须一起带：force_swap 查成员用的是 {rid}__probs（study 级），
+            # 只带 __img 会让它报「这些成员的概率找不到」——b1124s 就栽在这。
+            if k.endswith("__probs"):
+                if k in payload:
+                    print(f"  [FAIL] probs 键 {k} 重复")
+                    return 4
+                payload[k] = d[k]
+                continue
+            # __meta 必须一起带：force_swap 的 500MB 体积门卫靠它算成员体积（fp16_mb）
             if k.endswith("__meta"):
                 if k in payload:
                     print(f"  [FAIL] meta 键 {k} 重复")
@@ -91,8 +99,13 @@ def main() -> int:
     out.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(out, **payload)
     n_meta = sum(1 for k in payload if k.endswith("__meta"))
+    n_probs = sum(1 for k in payload if k.endswith("__probs"))
     print(f"  合并 {len(members)} 个成员: {members}")
-    print(f"  带上 {n_meta} 份 __meta（体积门卫要用）")
+    print(f"  带上 {n_meta} 份 __meta（体积门卫用 fp16_mb）"
+          f" / {n_probs} 份 __probs（force_swap 查成员用）")
+    if n_probs != len(members):
+        print("  [FAIL] __probs 数量与成员数不一致 —— force_swap 会找不到成员，停")
+        return 4
     print(f"  写出 {out}  ({out.stat().st_size / 2**20:.1f} MB)")
     return 0
 

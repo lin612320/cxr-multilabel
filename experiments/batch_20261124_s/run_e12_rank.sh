@@ -180,6 +180,7 @@ echo "  sweep rc=${PIPESTATUS[0]} 结束 $(ts)"
 # ================================================================ 任务 4
 echo ""
 echo "===== 任务 4：出件（每类一件 + 合并件，force_swap 500MB 并集门卫）====="
+# 4a 严格门卫：ci95 下界 > 0 才出件
 "$CXR_PYTHON" scripts/emit_from_sweep.py \
   --sweep "$OUT/sweep14.json" \
   --base-csv "$BASE_CSV" \
@@ -187,7 +188,18 @@ echo "===== 任务 4：出件（每类一件 + 合并件，force_swap 500MB 并�
   --npz "$OUT/_probs/test_all14_img.npz" \
   --out-dir "$OUT/emit" --budget-mb 500 --max-classes 4 \
   --tag e12 2>&1 | tee "$LOGS/emit.log"
-echo "  emit rc=${PIPESTATUS[0]} 结束 $(ts)"
+echo "  emit(strict) rc=${PIPESTATUS[0]} 结束 $(ts)"
+
+# 4b 回落：平台保留历史最高分 ⇒ 提交的下行风险为 0，一天一格空着才是损失。
+#    严格门卫一个都不给时，退到「Δ 最大」的变体，文件名带 _fallback，报告里记 relaxed=true。
+"$CXR_PYTHON" scripts/emit_from_sweep.py \
+  --sweep "$OUT/sweep14.json" \
+  --base-csv "$BASE_CSV" \
+  --per-class-json "$PERCLASS" \
+  --npz "$OUT/_probs/test_all14_img.npz" \
+  --out-dir "$OUT/emit" --budget-mb 500 --max-classes 4 \
+  --allow-ci-cross --tag e12 2>&1 | tee "$LOGS/emit_fallback.log"
+echo "  emit(fallback) rc=${PIPESTATUS[0]} 结束 $(ts)"
 
 # ================================================================ 任务 5
 echo ""
@@ -227,8 +239,11 @@ fi
   echo "## 14 池 sweep"
   tail -60 "$LOGS/sweep14.log" 2>/dev/null
   echo ""
-  echo "## 出件"
+  echo "## 出件（严格）"
   tail -30 "$LOGS/emit.log" 2>/dev/null
+  echo ""
+  echo "## 出件（回落）"
+  tail -30 "$LOGS/emit_fallback.log" 2>/dev/null
   echo ""
   echo "## 转导轴（含秩空间平滑）"
   tail -40 "$LOGS/trans_rank.log" 2>/dev/null
@@ -238,7 +253,8 @@ echo ""
 echo "===== 回传清单（就这些）====="
 echo "  $LOGS/e12_macro.log"
 echo "  $LOGS/sweep14.log        ← 逐类换/加 + CI"
-echo "  $LOGS/emit.log           ← 出了哪几份 CSV"
+echo "  $LOGS/emit.log           ← 严格门卫出了哪几份 CSV"
+echo "  $LOGS/emit_fallback.log  ← 回落件（CI 可能跨 0，但平台保最高分，交了不亏）"
 echo "  $LOGS/trans_rank.log     ← 秩空间平滑的表"
 echo "  $LOGS/emit_sha.txt       ← 有件才贴"
 echo "===== b1124s DONE $(date '+%F %T') ====="

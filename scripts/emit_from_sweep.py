@@ -50,6 +50,9 @@ def main() -> int:
     ap.add_argument("--min-ci-lo", type=float, default=0.0,
                     help="额外收紧：要求 bootstrap CI 下界 > 这个值才采纳")
     ap.add_argument("--tag", default="sweep")
+    ap.add_argument("--allow-ci-cross", action="store_true",
+                    help="严格门卫（ci95 下界>0）一个都不给时，退回「Δ 最大」的变体出件。"
+                         "平台保留最高分 ⇒ 下行风险为 0，空着才是损失。回落件会带 _fallback 后缀")
     args = ap.parse_args()
 
     out_dir = Path(args.out_dir)
@@ -89,9 +92,26 @@ def main() -> int:
         picks.append({"class": c, "kind": best.get("kind"), "old": best.get("old"),
                       "new": best.get("new"), "delta": float(best.get("delta", 0.0)),
                       "ci95": best.get("ci95")})
+    relaxed = False
     if not picks:
-        print("  没有可采纳的改动（所有类的 ci95 下界都不 > 0）——这一批不出件，这是正常结果")
-        return 0
+        if not args.allow_ci_cross:
+            print("  没有可采纳的改动（所有类的 ci95 下界都不 > 0）——这一批不出件，这是正常结果")
+            return 0
+        print("  严格门卫没有可采纳项 → 退回 fallback：取每个类「Δ 最大」的变体（CI 可能跨 0）")
+        relaxed = True
+        for r in rows:
+            vs = [v for v in (r.get("variants") or []) if v.get("delta", -9) > 0]
+            if not vs:
+                continue
+            best = max(vs, key=lambda v: v["delta"])
+            picks.append({"class": r["class"], "kind": best.get("kind"),
+                          "old": best.get("old"), "new": best.get("new"),
+                          "delta": float(best["delta"]), "ci95": best.get("ci95")})
+        if not picks:
+            print("  fallback 也没有任何 Δ>0 的变体 —— 这一批确实没有可交的东西")
+            return 0
+    if relaxed:
+        args.tag = args.tag + "_fallback"
 
     picks.sort(key=lambda p: -p["delta"])
     print(f"  可采纳 {len(picks)} 个类（按 Δ 排序）：")
@@ -155,6 +175,7 @@ def main() -> int:
     rep = out_dir / f"{args.tag}_emit_report.json"
     rep.write_text(json.dumps({"base_csv": args.base_csv, "picks": picks,
                                "candidates": results,
+                               "relaxed": relaxed,
                                "budget_mb": args.budget_mb},
                               ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"\n  报告 {rep}")

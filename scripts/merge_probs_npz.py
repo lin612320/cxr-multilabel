@@ -65,6 +65,13 @@ def main() -> int:
             return 4
         n_add = 0
         for k in d.files:
+            # __meta 必须一起带：force_swap 的 500MB 体积门卫靠它算成员体积
+            if k.endswith("__meta"):
+                if k in payload:
+                    print(f"  [FAIL] meta 键 {k} 重复")
+                    return 4
+                payload[k] = d[k]
+                continue
             if not k.endswith(args.suffix):
                 continue
             rid = k[: -len(args.suffix)]
@@ -83,7 +90,9 @@ def main() -> int:
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(out, **payload)
+    n_meta = sum(1 for k in payload if k.endswith("__meta"))
     print(f"  合并 {len(members)} 个成员: {members}")
+    print(f"  带上 {n_meta} 份 __meta（体积门卫要用）")
     print(f"  写出 {out}  ({out.stat().st_size / 2**20:.1f} MB)")
     return 0
 

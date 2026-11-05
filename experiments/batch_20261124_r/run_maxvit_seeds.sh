@@ -62,6 +62,10 @@ VALID_LABELS=$CXR_DATA/cxr_first/valid.csv
 SEEDS="42 2026 1234 999"
 OLD_PROBS=results/batch_20261124_h/_probs/valid7_img.npz
 S7_PROBS=results/batch_20261124_q/_probs/valid_maxvit224_img.npz
+OLD_TEST_PROBS=results/batch_20261124_h/_probs/test7_img.npz
+S7_TEST_PROBS=results/batch_20261124_q/_probs/test_maxvit224_img.npz
+BASE_CSV="11.03作业/提交_20261104/submission.csv"      # 线上 77.90
+BASE_SHA_LF=20fb29f4005eb385fbaa4c844fd1001f648966b1a42f85ff3006bcb4d48e023b
 
 ts () { date '+%H:%M:%S'; }
 
@@ -72,7 +76,9 @@ echo "host=$(hostname) pwd=$PWD SLURM_JOB_ID=${SLURM_JOB_ID:-<无>} $(date '+%F 
 echo ""
 echo "===== 任务 0：前置门卫 ====="
 for f in src/train.py scripts/make_stats.py scripts/merge_probs_npz.py \
-         "$PERCLASS" "$VALID_LABELS" "$OLD_PROBS" "$S7_PROBS"; do
+         scripts/emit_from_sweep.py ops/force_swap.py \
+         "$PERCLASS" "$VALID_LABELS" "$OLD_PROBS" "$S7_PROBS" \
+         "$OLD_TEST_PROBS" "$S7_TEST_PROBS" "$BASE_CSV"; do
   [ -s "$f" ] || { echo "[FAIL] 缺 $f"; exit 4; }
 done
 for s in $SEEDS; do
@@ -86,6 +92,14 @@ echo "  [OK] 4 个 seed 配置齐全"
 echo "  [OK] v1_224 缓存 + stats 都在: $(cat "$CXR_CACHE_224/stats_train.json")"
 if [ -f splits/cv5.json ]; then SPLIT=splits/cv5.json; else SPLIT=$CXR_SPLIT; fi
 echo "  [OK] split = $SPLIT"
+B_SHA=$("$CXR_PYTHON" - "$BASE_CSV" <<'PY'
+import hashlib, sys, pathlib
+raw = pathlib.Path(sys.argv[1]).read_bytes()
+print(hashlib.sha256(raw.replace(b'\r\n', b'\n')).hexdigest())
+PY
+)
+[ "$B_SHA" = "$BASE_SHA_LF" ] || { echo "[FAIL] 底座 sha 不符：$B_SHA"; exit 4; }
+echo "  [OK] 底座 sha(LF)=${B_SHA:0:16}…（线上 77.90）"
 echo "[OK] 依赖全在"
 
 # ================================================================ 任务 1
@@ -154,6 +168,16 @@ done
 RC=${PIPESTATUS[0]}
 [ "$RC" -eq 0 ] || { echo "[FAIL] 合并失败（多半是 study_ids 顺序不一致），把日志回传"; exit 4; }
 
+# test 侧也要合并，否则 force_swap 拿不到新成员的 test 概率、出不了件
+MAP_ARGS_T="--in $OLD_TEST_PROBS --in $S7_TEST_PROBS"
+for s in $SEEDS; do
+  MAP_ARGS_T="$MAP_ARGS_T --in $OUT/_probs/test_maxvit224_s${s}_img.npz"
+done
+"$CXR_PYTHON" scripts/merge_probs_npz.py $MAP_ARGS_T \
+  --out "$OUT/_probs/test_all12_img.npz" 2>&1 | tee -a "$LOGS/merge.log"
+RC=${PIPESTATUS[0]}
+[ "$RC" -eq 0 ] || { echo "[FAIL] test 池合并失败，把 merge.log 回传"; exit 4; }
+
 # ================================================================ 任务 4
 echo ""
 echo "===== 任务 4：逐类换/加 sweep（12 成员池，400 次配对 bootstrap）====="
@@ -168,6 +192,27 @@ echo "  开始 $(ts)"
 echo "  sweep rc=${PIPESTATUS[0]} 结束 $(ts)"
 
 # ================================================================ 任务 5
+echo ""
+echo "===== 任务 5：把可采纳的改动直接落成提交件（CSV）====="
+echo "  每类单独一件 + 一份合并件；全部走 ops/force_swap.py（500MB 门卫 + 并集算术）"
+echo "  开始 $(ts)"
+"$CXR_PYTHON" scripts/emit_from_sweep.py \
+  --sweep "$OUT/sweep12.json" \
+  --base-csv "$BASE_CSV" \
+  --per-class-json "$PERCLASS" \
+  --npz "$OUT/_probs/test_all12_img.npz" \
+  --out-dir "$OUT/emit" \
+  --budget-mb 500 \
+  --max-classes 4 \
+  --tag newmember 2>&1 | tee "$LOGS/emit.log"
+echo "  emit rc=${PIPESTATUS[0]} 结束 $(ts)"
+if ls "$OUT"/emit/*.csv >/dev/null 2>&1; then
+  sha256sum "$OUT"/emit/*.csv | tee "$LOGS/emit_sha.txt"
+else
+  echo "  [INFO] 没有可采纳的改动 —— 今天不出件（这是正常结果，不是失败）"
+fi
+
+# ================================================================ 任务 6
 { echo "# batch_20261124_r —— MaxViT@224 × 4 seeds + 12 成员池逐类 sweep"
   echo ""
   echo "时间 $(date '+%F %T')  HEAD=$(git rev-parse HEAD)"
@@ -184,12 +229,17 @@ echo "  sweep rc=${PIPESTATUS[0]} 结束 $(ts)"
   echo ""
   echo "## 逐类 sweep"
   tail -80 "$LOGS/sweep12.log" 2>/dev/null || echo "(未跑)"
+  echo ""
+  echo "## 出件"
+  tail -40 "$LOGS/emit.log" 2>/dev/null || echo "(未跑)"
 } > "$OUT/REPORT_batch20261124r.md"
 
 echo ""
 echo "===== 回传清单（就这些）====="
 echo "  $LOGS/seed_macro.log    ← 4 个 seed 的单模 macro + minutes"
 echo "  $LOGS/merge.log         ← 合并结果（成员清单）"
-echo "  $LOGS/sweep12.log       ← 最重要：逐类换/加 + CI"
+echo "  $LOGS/sweep12.log       ← 逐类换/加 + CI"
+echo "  $LOGS/emit.log          ← 出了哪几份 CSV（含 sha256 与改了哪一类）"
+echo "  $LOGS/emit_sha.txt"
 echo "  $LOGS/train_*.log 任何一个挂了才贴"
 echo "===== b1124r DONE $(date '+%F %T') ====="

@@ -55,10 +55,23 @@ def main() -> int:
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     sweep = json.loads(Path(args.sweep).read_text(encoding="utf-8"))
-    rows = sweep.get("rows") or []
+
+    def locate_rows(d):
+        """agg_diagnose 的 --out 是嵌套的：per-class-sweep 在 d["per_class_sweep"]["rows"]。
+        b1124r 我按顶层 d["rows"] 读，直接 FAIL —— 这里三种路径都试。"""
+        if isinstance(d.get("per_class_sweep"), dict) and d["per_class_sweep"].get("rows"):
+            return d["per_class_sweep"]["rows"], d["per_class_sweep"]
+        if isinstance(d.get("rows"), list) and d["rows"]:
+            return d["rows"], d
+        return None, None
+
+    rows, sw_meta = locate_rows(sweep)
     if not rows:
-        print("  [FAIL] sweep json 里没有 rows")
+        print("  [FAIL] sweep json 里定位不到 per-class-sweep 的 rows")
+        print("         顶层键有：", list(sweep.keys()))
         return 4
+    print(f"  读入 {len(rows)} 个类；bootstrap={sw_meta.get('bootstrap_rounds')}"
+          f" min_gain={sw_meta.get('min_gain')}")
 
     # ---- 每个类挑一条最好的可采纳改动 ----
     picks = []

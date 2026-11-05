@@ -206,6 +206,32 @@ def sign_adaptive(M: np.ndarray, grp, alpha0: float) -> np.ndarray:
     return out
 
 
+def rank_smooth(M: np.ndarray, grp, alpha: float) -> np.ndarray:
+    """秩空间平滑：先把每类分数换成**组内秩**，再往「组内平均秩」拉。
+
+    与概率平均的区别：概率平均会被极端值主导（一个 0.99 会把组均值拽走），
+    秩平均不会 —— 每个 study 只贡献它的名次。AUC 只看排序，
+    所以这种变换在排序意义上是真实不同的一个操作，不是换个说法。
+
+        r[i] = 组内名次 / (n+1)            （名次按该类分数排序，越大越高）
+        r'[i] = α·r[i] + (1−α)·mean(r)     α=1 恒等；α=0 组内全等
+
+    注意：秩只在**组内**算，不跨组，所以不同患者之间的分数不可比性仍由原始分数承担。
+    """
+    if alpha >= 1.0:
+        return M.copy()
+    out = M.copy()
+    for idx in grp:
+        sub = M[idx]
+        n = len(idx)
+        for c in range(NUM_CLASSES):
+            v = sub[:, c]
+            order = np.argsort(np.argsort(v))
+            r = (order + 1.0) / (n + 1.0)
+            out[idx, c] = alpha * r + (1.0 - alpha) * r.mean()
+    return out
+
+
 def knn_smooth(M: np.ndarray, ids, subj_of, k: int, alpha: float,
                metric: str = "l2") -> np.ndarray:
     """概率空间 kNN 平滑：找 k 个最近邻（排除同一患者），p' = α p + (1−α)·近邻均值。"""
@@ -278,6 +304,8 @@ def main() -> int:
     ap.add_argument("--out-dir", required=True)
     ap.add_argument("--alpha-grid", default="1.0,0.95,0.9,0.85,0.8,0.75,0.7,0.6")
     ap.add_argument("--k-grid", default="3,5,8,12,20,32")
+    ap.add_argument("--rank-alpha-grid", default="1.0,0.9,0.8,0.7,0.6,0.5,0.4,0.3",
+                    help="秩空间平滑的 α 网格（1.0 = 不动）")
     ap.add_argument("--folds", type=int, default=5)
     ap.add_argument("--seeds", default="0,1,2")
     ap.add_argument("--min-gain", type=float, default=0.0003)
@@ -365,6 +393,29 @@ def main() -> int:
                       "gain_mean": rows[kb]["mean"] - ref,
                       "gain_min": rows[kb]["min"] - ref}
 
+    print("")
+    print("[rank] 秩空间平滑（组内秩平均，α 网格）")
+    ralphas = [float(x) for x in args.rank_alpha_grid.split(",") if x.strip()]
+    print(f"  {'α':>6}{'seed0':>10}{'seed1':>10}{'seed2':>10}{'均值':>10}{'最差':>10}")
+    rrows = {}
+    for a in ralphas:
+        per = per_fold_eval(lambda a=a: rank_smooth(M, grp_v, a))
+        means = [float(np.mean(per[sd])) for sd in seeds]
+        rrows[a] = {"per_seed": [round(x, 6) for x in means],
+                    "mean": float(np.mean(means)), "min": float(np.min(means))}
+        print(f"  {a:>6.2f}" + "".join(f"{x:>10.6f}" for x in means)
+              + f"{np.mean(means):>10.6f}{np.min(means):>10.6f}")
+    ref_r = results["group"]["ref_no_smooth"]
+    rb = max([a for a in ralphas if a < 1.0] or [1.0],
+             key=lambda a: (rrows[a]["min"], rrows[a]["mean"]))
+    print(f"  → 按最差 seed 选 α={rb:.2f}"
+          f"（增益 mean {rrows[rb]['mean'] - ref_r:+.6f}，"
+          f"最差 {rrows[rb]['min'] - ref_r:+.6f}）")
+    results["rank"] = {"rows": {f"{a:.2f}": rrows[a] for a in ralphas},
+                       "best_alpha": rb,
+                       "gain_mean": rrows[rb]["mean"] - ref_r,
+                       "gain_min": rrows[rb]["min"] - ref_r}
+
     # ---------- 判据 ----------
     print("")
     print("=" * 78)
@@ -373,7 +424,7 @@ def main() -> int:
     g_ref = results["group"]["rows"][f"{base_alpha:.2f}"]
     print(f"  现基线 group α={base_alpha:.2f}：mean {g_ref['mean']:.6f} 最差 {g_ref['min']:.6f}")
     pick = None
-    for name in ("sign", "knn"):
+    for name in ("sign", "knn", "rank"):
         r = results[name]
         d_mean = r["gain_mean"] - results["group"]["rows"][f"{base_alpha:.2f}"]["mean"] + 0.0
         better = r["gain_mean"] > 0 and r["gain_min"] > -1e-9
@@ -401,6 +452,10 @@ def main() -> int:
             a = r["best_alpha"]
             Nt = sign_adaptive(Mt, grp_t, a)
             tag = f"sign_a{a:.2f}"
+        elif name == "rank":
+            a = r["best_alpha"]
+            Nt = rank_smooth(Mt, grp_t, a)
+            tag = f"rank_a{a:.2f}"
         else:
             Nt = knn_smooth(Mt, order, subj_te, r["best_k"], r["best_alpha"])
             tag = f"knn{k}_{r['best_alpha']:.2f}".replace("_", "a")

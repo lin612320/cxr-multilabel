@@ -1,0 +1,61 @@
+# S04 路 MaxViT-T @224 / e12 —— MaxViT 是本项目训练得最少的成员
+# （k01/k04 是 e25、g04/w02 是 e10、t02 是 e8、i05 是 e6），
+# e6 上判它不如别人并不公平，所以把最优的两个 seed 加训到 e12。
+# 除 epochs 与 seed 外，配方与 s03 逐字节一致。
+# 原文：S03 路 MaxViT-T @224 路 换族成员（320 跑不通，只能 224）
+#
+# ============================ 为什么是 224 ============================
+#
+# b1124o 在 @320 上直接崩：
+#     RuntimeError: shape '[32, 64, 11, 7, 11, 7]' is invalid for input of size 13107200
+# 位置在 torchvision/models/maxvit.py:246 的窗口划分：
+#     x = x.reshape(B, C, H // P, P, W // P, P)
+# MaxViT 的 stem 先 4× 下采样，再用 **window=7** 的网格划窗，所以要求
+#     (size/4) % 7 == 0
+# 320/4 = 80，80 % 7 = 3 ⇒ 崩。而 224/4 = 56，56 % 7 = 8 ⇒ 整除，这正是
+# torchvision 官方的默认尺寸。其它可行的：252 / 280 / 336（都是 28 的倍数）。
+#
+# 我们**不改输入尺寸去凑**（那会破坏与其它成员的缓存/口径一致性），
+# 而是给 MaxViT 单独建一份 v1_224 缓存。代价是它比 @320 的成员分辨率低，
+# 但它的用途是**换族多样性**（现有 7 个成员全是 CNN），不是当主力。
+#
+# 体积核对（第 8 条 500MB）：maxvit_t 29.96M 参数
+#     现部署 7 成员合计 420,520,058 B（w02 用 int8）
+#     maxvit_t int8 ≈ 30 MB ⇒ 合计 ≈ 450 MB，**在 500MB 内**，可以加。
+#     fp32 是 120 MB，加上会到 540 MB —— 所以这一位**必须量化成 int8** 才能进集成。
+#
+# 合规（第 1 条）：torchvision maxvit_t 权重是 **ImageNet-1k、BSD**，
+# 非医学预训练、非 NC、非 gated。
+#
+# 配方逐字节复用 s01（grouped_batch + hflip 0.5 + e6 + bce/pos_weight auto + seed 7），
+# 唯一变量：model=maxvit_t、size=224（尺寸是架构强制的，不是可调项）。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_224}
+
+model: maxvit_t
+pretrained: true
+size: 224
+
+epochs: 12
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 999
+fold: 0
+valid_official: true
+agg: mean
+workers: 3
+
+grouped_batch: true
+hflip: 0.5
+
+# 本文件进入 git 后冻结。

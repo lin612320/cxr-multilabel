@@ -162,9 +162,25 @@ r = subprocess.run([PY, str(TOOL), "--valid-npz", str(tmp / "valid.npz"),
 chk(r.returncode == 0, f"rc=0（实际 {r.returncode}）{r.stderr[-300:] if r.returncode else ''}")
 if r.returncode == 0:
     rep = json.loads((tmp / "o.json").read_text(encoding="utf-8"))
-    chk(set(rep["results"]) == {"group", "sign", "knn"}, f"三种方法都有（{list(rep['results'])}）")
+    chk(set(rep["results"]) == {"group", "sign", "knn", "rank"},
+        f"四种方法都有（{list(rep['results'])}）")
     chk(rep["results"]["group"]["best_alpha"] in (1.0, 0.8), "group 选出 α")
     chk("best_k" in rep["results"]["knn"], "knn 选出 k")
+    chk("best_alpha" in rep["results"]["rank"], "rank 选出 α")
+
+
+print()
+print("[10] 秩空间平滑：α=1 恒等、α=0 组内秩全等、只动组内")
+from ops.trans_smooth import rank_smooth  # noqa: E402
+M_r = np.tile(np.array([[0.9], [0.2], [0.5], [0.7]]), (1, NC))
+M_r[:, 1] = np.array([0.1, 0.4, 0.5, 0.9])    # 第二类和第一类排序相反，确保逐类各算各的
+g_r = [np.array([0, 1])]                      # 前两个是同一个患者
+chk(np.array_equal(rank_smooth(M_r, g_r, 1.0), M_r), "α=1 逐位恒等")
+r0 = rank_smooth(M_r, g_r, 0.0)
+chk(abs(r0[0, 0] - r0[1, 0]) < 1e-12, f"α=0 组内秩全等（{r0[0, 0]:.4f}）")
+chk(np.allclose(r0[2:], M_r[2:]), "组外的 study 不动")
+r5 = rank_smooth(M_r, g_r, 0.5)
+chk(0.0 < r5[0, 0] < 1.0 and 0.0 < r5[1, 0] < 1.0, "秩映射落在 (0,1) 内")
 
 print()
 print("[9] 表头列序（b1124m 就死在这：把列位置写死导致患者组=0、AUC 全 nan）")

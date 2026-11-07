@@ -1,0 +1,42 @@
+# M1p —— 长训练 + EMA，**去掉我误加的 hflip 与 grouped_batch**
+#
+# 来源（2026-11-07 修订）：
+#   c6_M0_base.yaml 是我照 s04_maxvit224_e12_s123.yaml 模板抄的，与 k04 实跑配方差 6 个字段
+#   （agg / warmup / workers / grouped_batch / hflip / ema_decay），所以它不是"k04 原样重跑"，
+#   护栏 FAIL 是我的责任，不是执行方的问题。
+#
+#   实测代价（M0 vs k04，同为 mean 口径、859 study）：
+#     M0  macro9 = 0.788340
+#     k04 macro9 = 0.793978
+#     Δ = −0.005639  ← 这就是「hflip 0.5 + grouped_batch + warmup 1」的代价
+#   其中 hflip=0.5 最可疑：项目早就定过"不加水平翻转，左右侧别有临床意义"
+#   （见 src/dataset.py 的注释），我把它加回来是错的。
+#
+# 本配置 = k04 的配方（不翻转、不分组采样、warmup 2、agg mean）
+#          + 唯一假设：epochs 25→40、ema_decay 0.999（长 schedule 与末段平均）
+#          ⇒ 与 k04(mean, 0.793978) 的差就是"长训练"的净值。
+data_dir: /home/scc/pb24010438/projects/cxr-data/extracted
+cache_dir: /home/scc/pb24010438/projects/cxr-cache/v1_320
+
+model: convnext_small
+pretrained: true
+size: 320
+
+epochs: 40
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 2
+amp: true
+ema_decay: 0.999
+
+seed: 42
+fold: 0
+valid_official: true
+agg: mean
+workers: 3

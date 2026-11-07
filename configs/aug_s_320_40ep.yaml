@@ -1,0 +1,42 @@
+﻿# A · 强增强基线：ConvNeXt-S @320 / 40ep
+# 单变量主张：只把增强从「弱」开到「强」，其余与 k04 / c6_M1p 同族。
+# 判据：峰值 epoch 从 4~5 推到 >=15，且单模 macro9 从 0.793978 -> >=0.805
+data_dir: /home/scc/pb24010438/projects/cxr-data/extracted
+cache_dir: /home/scc/pb24010438/projects/cxr-cache/v1_320
+
+model: convnext_small
+pretrained: true
+size: 320
+
+epochs: 40
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 3
+amp: true
+ema_decay: 0.999
+
+seed: 42
+fold: 0
+valid_official: true
+agg: mean
+workers: 3
+
+# ---- 强增强：治「epoch 4~7 见顶后单调下滑」（src/dataset.py 注释里的同一诊断）----
+hflip: 0.5
+rrc_min: 0.65
+rrc_max: 1.0
+scale_min: 0.85
+scale_max: 1.15
+degrees: 15.0
+translate: 0.08
+cutout: 0.25
+cutout_scale: 0.15
+mixup: 0.2
+cutmix: 1.0
+mix_prob: 0.5

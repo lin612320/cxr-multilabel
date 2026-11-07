@@ -1,0 +1,42 @@
+﻿# D · 强增强 + 对比学习辅助：ConvNeXt-S @320 / 40ep + SupCon
+# 注意：train.py 里 supcon 与 mixup/cutmix 互斥（会 raise），所以本配置把 mixup/cutmix 关掉。
+# ⇒ A vs D 差两处（mixup 关、supcon 开），解读时要算上这个混淆。
+# supcon 用两视图 + 标签重叠约束，实质是「逼你把增强做强」，与 A 是同一方向的两个实现。
+data_dir: /home/scc/pb24010438/projects/cxr-data/extracted
+cache_dir: /home/scc/pb24010438/projects/cxr-cache/v1_320
+
+model: convnext_small
+pretrained: true
+size: 320
+
+epochs: 40
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 3
+amp: true
+ema_decay: 0.999
+
+seed: 42
+fold: 0
+valid_official: true
+agg: mean
+workers: 3
+
+# ---- 强增强：治「epoch 4~7 见顶后单调下滑」（src/dataset.py 注释里的同一诊断）----
+hflip: 0.5
+rrc_min: 0.65
+rrc_max: 1.0
+scale_min: 0.85
+scale_max: 1.15
+degrees: 15.0
+translate: 0.08
+cutout: 0.25
+cutout_scale: 0.15
+supcon_weight: 0.1
+supcon_temp: 0.1

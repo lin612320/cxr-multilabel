@@ -1,0 +1,32 @@
+# M2 —— M1 + 分辨率 320 → 384
+# 为什么：当年「@384 只 +0.0021」是在 10 epoch 下测的，分辨率收益被短训练压掉了。
+#         心影扩大是全局形状类，心缘细节对分辨率更敏感。
+# 需要 cache/v1_384。
+data_dir: /root/autodl-tmp/cxr
+cache_dir: /root/autodl-tmp/cxr/cache/v1_384
+
+model: convnext_small
+pretrained: true
+size: 384
+
+epochs: 40
+batch_size: 24          # 384 显存更贵，24GB 卡上 24 是保守起手值
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 3
+amp: true
+ema_decay: 0.999
+
+seed: 42
+fold: 0
+valid_official: true
+agg: mean
+workers: 8
+
+grouped_batch: true
+hflip: 0.5

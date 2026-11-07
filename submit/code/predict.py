@@ -32,6 +32,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 import time
 import traceback
@@ -44,10 +45,10 @@ _HERE = Path(__file__).resolve().parent
 if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 
-from utils import (NUM_CLASSES, Inferencer, agg_study_mean,  # noqa: E402
+from utils import (ALPHA, BLEND_W, NUM_CLASSES, Inferencer, agg_study_mean,  # noqa: E402
                    fuse_per_class, index_images, load_per_class_json,
-                   locate_layouts, log, read_meta_csv, read_submission_csv,
-                   union_members, write_submission_csv)
+                   locate_layouts, log, postprocess_study, read_meta_csv,
+                   read_submission_csv, union_members, write_submission_csv)
 
 
 def build_study_table(test_csv: Path, img_index: dict[str, Path],
@@ -96,7 +97,10 @@ def build_study_table(test_csv: Path, img_index: dict[str, Path],
 def run_predict(data_root: Path, model_dir: Path, out: Path,
                 members: list[str] | None, batch_size: int, fp16: bool,
                 limit_studies: int, verify_against: Path | None,
-                per_class_json: Path | None = None) -> int:
+                per_class_json: Path | None = None,
+                blend_w: float = 1.0, alpha: float = 1.0,
+                best: dict[str, str] | None = None,
+                beta: float = 0.0) -> int:
     t0 = time.perf_counter()
     test_csv, img_dir = locate_layouts(data_root)
     log("=" * 78)
@@ -143,9 +147,16 @@ def run_predict(data_root: Path, model_dir: Path, out: Path,
     log(f"  前向完成 {time.perf_counter() - t1:.1f}s")
 
     sidx_arr = np.asarray(sidx, dtype=np.int64)
-    member_study = {rid: agg_study_mean(p, sidx_arr, len(study_ids))
-                    for rid, p in img_probs.items()}
-    study_probs = fuse_per_class(member_study, infer.per_class)
+    # 后处理全部收敛到 utils.postprocess_study 一个入口：
+    #   ① 图→study（mean / max 各一列）② 逐类融合 + blend ③ β 偏向最强成员 ④ 患者平滑
+    # 三个参数都默认关闭（1.0 / 0.0），结果与旧路径（纯 mean、无平滑）逐位相同。
+    log(f"\n  后处理 blend_w={blend_w:g}  beta={beta:g}  alpha={alpha:g}")
+    if best:
+        log("  逐类最强成员：" + "  ".join(f"{k}={v}" for k, v in sorted(best.items())))
+    study_probs = postprocess_study(img_probs, sidx_arr, len(study_ids),
+                                    infer.per_class, subjects,
+                                    w=blend_w, alpha=alpha,
+                                    best=best, beta=beta)
 
     out = Path(out)
     write_submission_csv(out, study_ids, subjects, study_probs)
@@ -230,6 +241,19 @@ def main() -> int:
     ap.add_argument("--fp16", action="store_true",
                     help="半精度推理（需在申报表里写明推理精度）")
     ap.add_argument("--limit-studies", type=int, default=0, help="冒烟：只跑前 N 个 study")
+    ap.add_argument("--blend-w", type=float, default=1.0,
+                    help="p = w·mean + (1−w)·max（成员等权之后这一层）。"
+                         f"**默认 1.0 = 纯 mean，与历史行为逐位一致**；"
+                         f"线上 77.90 那件用 {BLEND_W}")
+    ap.add_argument("--alpha", type=float, default=1.0,
+                    help="患者平滑 p' = α·p + (1−α)·同患者组均值(含自身)。"
+                         f"**默认 1.0 = 不平滑，与历史行为逐位一致**；"
+                         f"线上 77.90 那件用 {ALPHA}")
+    ap.add_argument("--beta", type=float, default=0.0,
+                    help="把权重额外推向该类最强成员：p=(1−β)·base+β·best。默认 0.0 = 关闭。"
+                         "需要同时给 --best-json")
+    ap.add_argument("--best-json", default=None,
+                    help='逐类最强成员表 {"c1": "成员名", ...}，由 ops/pick_best_member.py 产出')
     ap.add_argument("--verify-against", default=None,
                     help="与历史 submission.csv 做逐值复现校验")
     args = ap.parse_args()
@@ -238,7 +262,11 @@ def main() -> int:
                        args.members, args.batch_size, args.fp16,
                        args.limit_studies,
                        Path(args.verify_against) if args.verify_against else None,
-                       Path(args.per_class_json) if args.per_class_json else None)
+                       Path(args.per_class_json) if args.per_class_json else None,
+                       blend_w=args.blend_w, alpha=args.alpha,
+                       best=(json.loads(Path(args.best_json).read_text(encoding="utf-8"))
+                             if args.best_json else None),
+                       beta=args.beta)
 
 
 if __name__ == "__main__":

@@ -340,9 +340,141 @@ def fuse_per_class(member_study_probs: dict[str, np.ndarray],
     return out
 
 
+def agg_study_mean_max(img_probs: np.ndarray, study_idx: np.ndarray,
+                       n_study: int) -> tuple[np.ndarray, np.ndarray]:
+    """图级 → study 级，同时给出 **mean 和 max** 两列。
+
+    为什么要有 max：线上 77.90 那件的配方是 `0.65·mean + 0.35·max`
+    （口径见 ops/agg_nested.py: member_form_stats 与 class_columns:90 ——
+    在「成员等权之后」这一层混合，不是在成员之间混）。
+    只算 mean 就复现不出 77.90，所以一次把两列都算出来。
+    """
+    sidx = np.asarray(study_idx, dtype=np.int64)
+    p = np.asarray(img_probs, dtype=np.float64)
+    acc = np.zeros((n_study, NUM_CLASSES), dtype=np.float64)
+    np.add.at(acc, sidx, p)
+    cnt = np.bincount(sidx, minlength=n_study)
+    mean = (acc / np.maximum(cnt, 1)[:, None]).astype(np.float64)
+    mx = np.zeros((n_study, NUM_CLASSES), dtype=np.float64)
+    np.maximum.at(mx, sidx, p)
+    return mean, mx
+
+
+def fuse_per_class_blend(member_mean: dict[str, np.ndarray],
+                         member_max: dict[str, np.ndarray],
+                         per_class: dict[str, list[str]] | None = None,
+                         w: float = 1.0) -> np.ndarray:
+    """逐类融合后，在「成员等权 mean 列」与「成员等权 max 列」之间混合。
+
+        p = w · mean_col + (1−w) · max_col
+
+    w = 1.0 ⇒ 现役生产口径（纯 mean），逐位不变。
+    w = 0.65 ⇒ 线上 77.90 那件的配方。
+    """
+    mean_col = fuse_per_class(member_mean, per_class)
+    if w >= 1.0:
+        return mean_col
+    max_col = fuse_per_class(member_max, per_class)
+    return (w * mean_col + (1.0 - w) * max_col).astype(np.float64)
+
+
+def smooth_by_subject(probs: np.ndarray, subjects: list[str] | np.ndarray,
+                      alpha: float = 1.0) -> np.ndarray:
+    """同一患者的多张测试图做确定性加权平均（含自身）。
+
+        p' = α·p + (1−α)·该患者所有 study 的均值
+
+    合规依据：补充说明七(一) —— 固定 α、不拟合参数、不计算也不利用测试集统计量、
+    不用标签，性质等同 TTA / 集成，属允许的推理后处理。
+    ⚠️ α 必须在**验证集并入训练之前**定死（规则第3条），且写死在代码里。
+    ⚠️ 患者分组只来自官方 test.csv 的 Subject_id，不来自任何统计推断。
+    """
+    if alpha >= 1.0:
+        return probs
+    subj = np.asarray(subjects)
+    out = np.array(probs, dtype=np.float64, copy=True)
+    for s in np.unique(subj):
+        idx = np.where(subj == s)[0]
+        if len(idx) <= 1:
+            continue                       # 单 study 患者：组均值就是自身，跳过
+        grp = out[idx].mean(axis=0)        # 组均值（含自身，生产口径）
+        out[idx] = alpha * probs[idx] + (1.0 - alpha) * grp
+    return out
+
+
+def postprocess_study(img_probs: dict[str, np.ndarray], study_idx: np.ndarray,
+                      n_study: int, per_class: dict[str, list[str]] | None,
+                      subjects: list[str] | np.ndarray,
+                      w: float = 1.0, alpha: float = 1.0,
+                      best: dict[str, str] | None = None,
+                      beta: float = 0.0) -> np.ndarray:
+    """出件的唯一后处理入口：图级概率 → 最终 study×10 概率。
+
+    顺序固定：① 图→study（mean / max 各一列）② 逐类融合 + blend
+             ③ β 偏向该类最强成员 ④ 患者平滑。
+    与 ops/agg_nested.py 的 blend→α 顺序一致（那里先 blend_columns 再扫 α）。
+
+    `w=1.0, alpha=1.0, beta=0.0` 时输出与旧路径（纯 mean、无平滑）逐位相同。
+    """
+    member_mean: dict[str, np.ndarray] = {}
+    member_max: dict[str, np.ndarray] = {}
+    for rid, p in img_probs.items():
+        m, x = agg_study_mean_max(p, study_idx, n_study)
+        member_mean[rid] = m
+        member_max[rid] = x
+    fused = fuse_per_class_beta(member_mean, member_max, per_class,
+                                best=best, w=w, beta=beta)
+    return smooth_by_subject(fused, subjects, alpha=alpha)
+
+
+def fuse_per_class_beta(member_mean: dict[str, np.ndarray],
+                        member_max: dict[str, np.ndarray],
+                        per_class: dict[str, list[str]] | None = None,
+                        best: dict[str, str] | None = None,
+                        w: float = 1.0, beta: float = 0.0) -> np.ndarray:
+    """在逐类融合结果上，把权重额外推向该类「最强成员」。
+
+        p_c = (1−β)·base_c + β·best_c
+
+    为什么要有这一项：线上 78.08 那一次**唯一被证实有效的机制**，就是把最强成员的意见
+    放大到远超等权（复盘实测：c1 只有 3 个成员，k01 原本占 0.65/3，被一步换成 1/3，
+    相当于放大 1.54 倍，该列最大移动 0.317）。那次是用「在成品 csv 上做加减」实现的，
+    所以复算不出来。**β 是同一件事的合法、可复现实现**：零体积、纯后处理、参数写死。
+
+    `best` = {c1..c10: 成员名}，由 `ops/pick_best_member.py` 在**验证集**上一次性产出
+    （每类只从 N 个成员里选 1 个，自由度远低于搜权重）。beta=0 时与
+    `fuse_per_class_blend` 逐位相同。
+    """
+    base = fuse_per_class_blend(member_mean, member_max, per_class, w=w)
+    if beta <= 0.0 or not best:
+        return base
+    sel = per_class or PER_CLASS_MEMBERS
+    out = np.array(base, dtype=np.float64, copy=True)
+    for ci in range(NUM_CLASSES):
+        key = f"c{ci + 1}"
+        b = best.get(key)
+        if not b or b not in member_mean:
+            continue                      # 该类没指定最强成员 ⇒ 保持等权
+        if b not in sel[key]:
+            continue                      # 指定了但不在该类的成员子集里 ⇒ 忽略
+        b_col = w * member_mean[b][:, ci] + (1.0 - w) * member_max[b][:, ci]
+        out[:, ci] = (1.0 - beta) * base[:, ci] + beta * b_col
+    return out
+
+
 # --------------------------------------------------------------------------
 # 权重装载 + 推理
 # --------------------------------------------------------------------------
+
+# --------------------------------------------------------------------------
+# 出件后处理常数（**写死在代码里，不许交互式临时改**）
+# --------------------------------------------------------------------------
+# 这两个数就是线上 77.90 那件的配方。放在 utils 里是为了让 predict.py 与 cost.py
+# 引用同一份真值 —— 第7条要求 cost.py 与 submission.csv 零不一致，
+# 一旦后处理参数散落在两处，核验必挂。
+BLEND_W = 0.65    # p = 0.65·mean_col + 0.35·max_col（成员等权之后这一层）
+ALPHA = 0.85      # p' = α·p + (1−α)·同患者组均值（含自身）
+
 
 DEFAULT_NORM = {"mean": 0.492905, "std": 0.293502}
 

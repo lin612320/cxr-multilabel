@@ -1,0 +1,31 @@
+# M0 —— 基线护栏：现役 k04 配方原样重跑
+# 目的：证明租机链路正确。与集群 k04（convnext_s_320_e25_s42_full）逐类 AUC 相比，
+#       判据放宽为「相差 ≤0.01 且大小排序一致」（batch 可能因显存不同而改）。
+data_dir: /home/scc/pb24010438/projects/cxr-data/extracted
+cache_dir: /home/scc/pb24010438/projects/cxr-cache/v1_320
+
+model: convnext_small
+pretrained: true
+size: 320
+
+epochs: 25
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+ema_decay: 0.0
+
+seed: 42
+fold: 0
+valid_official: true
+agg: mean
+workers: 8
+
+grouped_batch: true
+hflip: 0.5

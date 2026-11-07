@@ -1,0 +1,31 @@
+# M1 —— 长 schedule + 末段平均（唯一的单一变量：训练长度与 EMA）
+# 为什么：现役所有成员都只跑 10~25 epoch，验证曲线第 4~7 轮见顶后单调下降。
+#         这是「配方的签名」，不是「数据量不足」的签名。
+data_dir: /home/scc/pb24010438/projects/cxr-data/extracted
+cache_dir: /home/scc/pb24010438/projects/cxr-cache/v1_320
+
+model: convnext_small
+pretrained: true
+size: 320
+
+epochs: 40
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 3
+amp: true
+ema_decay: 0.999
+
+seed: 42
+fold: 0
+valid_official: true
+agg: mean
+workers: 8
+
+grouped_batch: true
+hflip: 0.5

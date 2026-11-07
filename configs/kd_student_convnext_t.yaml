@@ -1,0 +1,51 @@
+# 蒸馏学生：ConvNeXt-T @320，从 7 员教师学
+#
+# 为什么是这个组合：
+#   1) 学生必须**单个模型**才能过耗时。按实测：ConvNeXt-T 在 A100 上 fwd 10.78ms，
+#      外推 T4 约 37.7ms；加 draft 解码 16.4ms ⇒ 端到端约 54ms，留得出 TTA 的余量。
+#      ConvNeXt-S 是 13.98ms（T4 48.9 + 16.4 = 65ms），余量更小，所以学生选 T。
+#   2) 教师用现役 7 员（就是 77.89 那件的成员集），全部 ImageNet-1k，非医学。
+#   3) teacher 不参与推理 ⇒ 不计入 500MB（规则第8条「推理时实际加载」）；
+#      知识蒸馏本身由补充说明三(四) 明文允许。
+#
+# 配方基线：与 k04 / c6_M1p 同族（不翻转、不分组采样、warmup 2、agg mean），
+# 唯一新增的是蒸馏三项。epochs 30（M0 显示峰值在第 4~5 轮，长训练已证伪，
+# 所以 30 轮靠 EMA 兜底，不再指望长 schedule）。
+data_dir: /home/scc/pb24010438/projects/cxr-data/extracted
+cache_dir: /home/scc/pb24010438/projects/cxr-cache/v1_320
+
+model: convnext_t
+pretrained: true
+size: 320
+
+epochs: 30
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 2
+amp: true
+ema_decay: 0.999
+
+seed: 42
+fold: 0
+valid_official: true
+agg: mean
+workers: 3
+
+# ---- 知识蒸馏 ----
+# 7 个 teacher 的绝对路径（名字与 submit/model/ 下的 .pth 一一对应）
+distill_from:
+  - /home/scc/pb24010438/projects/cxr-multilabel/submit/model/g04_densenet201_320_e10_s42_full.pth
+  - /home/scc/pb24010438/projects/cxr-multilabel/submit/model/i05_efficientnetv2s_full_e6_grouped_hflip_s7.pth
+  - /home/scc/pb24010438/projects/cxr-multilabel/submit/model/k01_convnext_t_320_e25_s7_full.pth
+  - /home/scc/pb24010438/projects/cxr-multilabel/submit/model/k04_convnext_s_320_e25_s42_full.pth
+  - /home/scc/pb24010438/projects/cxr-multilabel/submit/model/m02_convnext_t_ssl_320_e10_s42_full.pth
+  - /home/scc/pb24010438/projects/cxr-multilabel/submit/model/t02_efficientnetv2s_full_e8_grouped_hflip_s7.pth
+  - /home/scc/pb24010438/projects/cxr-multilabel/submit/model/w02_convnextbase_full_e10_grouped_hflip_s7.pth
+distill_alpha: 0.5
+distill_T: 2.0

@@ -46,9 +46,10 @@ if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 
 from utils import (ALPHA, BLEND_W, NUM_CLASSES, Inferencer, agg_study_mean,  # noqa: E402
-                   fuse_per_class, index_images, load_per_class_json,
-                   locate_layouts, log, postprocess_study, read_meta_csv,
-                   read_submission_csv, union_members, write_submission_csv)
+                   agg_study_mean_max, fuse_per_class, index_images,
+                   load_per_class_json, locate_layouts, log, postprocess_study,
+                   read_meta_csv, read_submission_csv, union_members,
+                   write_submission_csv)
 
 
 def build_study_table(test_csv: Path, img_index: dict[str, Path],
@@ -100,7 +101,7 @@ def run_predict(data_root: Path, model_dir: Path, out: Path,
                 per_class_json: Path | None = None,
                 blend_w: float = 1.0, alpha: float = 1.0,
                 best: dict[str, str] | None = None,
-                beta: float = 0.0) -> int:
+                beta: float = 0.0, dump_probs: Path | None = None) -> int:
     t0 = time.perf_counter()
     test_csv, img_dir = locate_layouts(data_root)
     log("=" * 78)
@@ -147,6 +148,26 @@ def run_predict(data_root: Path, model_dir: Path, out: Path,
     log(f"  前向完成 {time.perf_counter() - t1:.1f}s")
 
     sidx_arr = np.asarray(sidx, dtype=np.int64)
+
+    # ---- 诊断用：把「图→study」的两列原始概率落成 npz（不影响 csv）----
+    # 2026-11-07 用途：与历史 77.90 参照件差 3.328e-03，需要在不重跑前向的前提下
+    # 穷举 (blend_w, alpha, 平滑口径) 找到精确解。落了这份 npz，后续所有变体都是
+    # 秒级的 numpy 运算，不用再占 GPU。
+    if dump_probs:
+        _dp: dict[str, np.ndarray] = {
+            "study_ids": np.asarray(study_ids, dtype=object),
+            "subjects": np.asarray(subjects, dtype=object),
+            "n_images": np.asarray([len(p) for p in study_paths], dtype=np.int64),
+        }
+        for rid, p in img_probs.items():
+            mm, xx = agg_study_mean_max(p, sidx_arr, len(study_ids))
+            _dp[f"{rid}__mean"] = mm.astype(np.float32)
+            _dp[f"{rid}__max"] = xx.astype(np.float32)
+        _dp["members"] = np.asarray(sorted(img_probs), dtype=object)
+        np.savez_compressed(dump_probs, **_dp)
+        log(f"  已落诊断 npz: {dump_probs} "
+            f"({Path(dump_probs).stat().st_size / 1024:.0f} KB)")
+
     # 后处理全部收敛到 utils.postprocess_study 一个入口：
     #   ① 图→study（mean / max 各一列）② 逐类融合 + blend ③ β 偏向最强成员 ④ 患者平滑
     # 三个参数都默认关闭（1.0 / 0.0），结果与旧路径（纯 mean、无平滑）逐位相同。
@@ -254,6 +275,8 @@ def main() -> int:
                          "需要同时给 --best-json")
     ap.add_argument("--best-json", default=None,
                     help='逐类最强成员表 {"c1": "成员名", ...}，由 ops/pick_best_member.py 产出')
+    ap.add_argument("--dump-probs", default=None,
+                    help="诊断用：把图→study 的 mean/max 两列落成 npz（不影响 csv）")
     ap.add_argument("--verify-against", default=None,
                     help="与历史 submission.csv 做逐值复现校验")
     args = ap.parse_args()
@@ -266,7 +289,8 @@ def main() -> int:
                        blend_w=args.blend_w, alpha=args.alpha,
                        best=(json.loads(Path(args.best_json).read_text(encoding="utf-8"))
                              if args.best_json else None),
-                       beta=args.beta)
+                       beta=args.beta,
+                       dump_probs=Path(args.dump_probs) if args.dump_probs else None)
 
 
 if __name__ == "__main__":

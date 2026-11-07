@@ -502,10 +502,15 @@ def load_per_class_json(path: str | Path) -> dict[str, list[str]]:
     提交文件里每个类的概率，对不上就是静默错分。
     所以把表外置成文件，代码只认文件。
 
-    两种格式都吃：
+    三种格式都吃（按顺序剥壳，剥到有 c1..c10 为止）：
       1) 扁平：  {"c1": [...], "c2": [...], ...}
       2) 报告：  pick_latency_aware.py 产出的 pick_latency_report.json，
                  有 chosen.per_class_members 就自动取它
+      3) 带元信息的表： ops/perclass_w02.json 这种 ——
+                 顶层是 {"_comment": ..., "per_class_members": {"c1": [...], ...}}，
+                 10 个类埋在 per_class_members 下面，外面还挂了几行备注。
+                 2026-11-07 之前这里不认这种形状，导致 predict.py 冒烟直接 ValueError
+                 （作业 149401）。现在补上，且**不改变前两种的行为**。
     顺带做完整性校验：10 个类必须都在，类名必须 c1..c10。
     """
     p = Path(path)
@@ -514,6 +519,9 @@ def load_per_class_json(path: str | Path) -> dict[str, list[str]]:
     d = json.loads(p.read_text(encoding="utf-8"))
     if isinstance(d, dict) and isinstance(d.get("chosen"), dict):
         d = d["chosen"].get("per_class_members", d["chosen"])
+    # 第三种形状：10 个类埋在顶层 per_class_members 下（ops/perclass_w02.json 就是这种）
+    if isinstance(d, dict) and "c1" not in d and isinstance(d.get("per_class_members"), dict):
+        d = d["per_class_members"]
     if not isinstance(d, dict):
         raise ValueError(f"{p} 结构不对，需要 dict")
     need = [f"c{i}" for i in range(1, NUM_CLASSES + 1)]

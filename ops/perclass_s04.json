@@ -1,0 +1,65 @@
+{
+  "_comment": "s04 集：w02 表里 k01 全部换成 s04（MaxViT e12 s999）。78.08 那次机制的可复现实现。由 scripts/make_perclass_s04.py 生成。",
+  "_base": "/home/scc/pb24010438/projects/cxr-multilabel/ops/perclass_w02.json",
+  "_swap": "k01_convnext_t_320_e25_s7_full -> s04_maxvit224_e12_s999",
+  "_classes_swapped": [
+    "c1",
+    "c3",
+    "c5",
+    "c10"
+  ],
+  "_fp16_total_mib": 484.04,
+  "per_class_members": {
+    "c1": [
+      "s04_maxvit224_e12_s999",
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c2": [
+      "g04_densenet201_320_e10_s42_full",
+      "i05_efficientnetv2s_full_e6_grouped_hflip_s7"
+    ],
+    "c3": [
+      "g04_densenet201_320_e10_s42_full",
+      "s04_maxvit224_e12_s999",
+      "k04_convnext_s_320_e25_s42_full"
+    ],
+    "c4": [
+      "k04_convnext_s_320_e25_s42_full",
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c5": [
+      "g04_densenet201_320_e10_s42_full",
+      "s04_maxvit224_e12_s999",
+      "m02_convnext_t_ssl_320_e10_s42_full",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c6": [
+      "k04_convnext_s_320_e25_s42_full",
+      "m02_convnext_t_ssl_320_e10_s42_full",
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c7": [
+      "g04_densenet201_320_e10_s42_full",
+      "m02_convnext_t_ssl_320_e10_s42_full",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c8": [
+      "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+      "k04_convnext_s_320_e25_s42_full",
+      "m02_convnext_t_ssl_320_e10_s42_full",
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7"
+    ],
+    "c9": [
+      "g04_densenet201_320_e10_s42_full",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c10": [
+      "g04_densenet201_320_e10_s42_full",
+      "s04_maxvit224_e12_s999",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ]
+  }
+}

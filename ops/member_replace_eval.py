@@ -18,9 +18,11 @@ b1124t 就卡在这：
 判定
 ====
 - 逐类给 Δ 与 ci95；
-- 给 macro Δ = Σ(逐类 Δ)/10；
-- 只有当 macro Δ ≥ 0（且最好 CI 不跨 0）时才建议换 —— 因为换掉一个成员是
-  **全局动作**，不能因为一类涨就整体换。
+- 给 macro Δ = Σ(逐类 Δ)/**9**（官方主指标只算前 9 类，c10 No Finding 不计分，
+  见 2026-11-06 17:xx 群答疑与 `ops/metrics.py`）；
+- 只有当**计分类上的 Δ 总和 ≥ 0** 时才建议换 —— 换掉一个成员是全局动作，
+  不能因为一类涨就整体换；c10 涨得再多也不加分，忽略。
+- 10 类口径只作对照打印，不再作为判据。
 """
 from __future__ import annotations
 
@@ -31,6 +33,14 @@ import sys
 from pathlib import Path
 
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from metrics import (  # noqa: E402
+    ALL_CLASSES,
+    EVAL_CLASSES,
+    delta_sum,
+    macro_delta,
+)
 
 NUM_CLASSES = 10
 IMG = "__img"
@@ -74,28 +84,55 @@ def study_mean(M, sidx, n_study):
     return acc / np.maximum(cnt, 1.0)[:, None]
 
 
-def load_labels(path: Path):
-    lab, subj = {}, {}
+def _read_rows(path: Path):
     with path.open(encoding="utf-8-sig", newline="") as f:
         rd = csv.reader(f)
         head = [h.strip().lower() for h in next(rd)]
-        i_s, i_c, i_st = (head.index("study_id"), head.index("predict_class"),
-                          head.index("subject_id"))
+        i_study, i_cls, i_subj = (head.index("study_id"), head.index("predict_class"),
+                                  head.index("subject_id"))
+        rows = []
         for r in rd:
-            if len(r) <= max(i_s, i_c, i_st):
+            if len(r) <= max(i_study, i_cls, i_subj):
                 continue
-            s = r[i_st].strip()
-            if not s:
-                continue
-            v = lab.setdefault(s, np.zeros(NUM_CLASSES))
-            subj[s] = r[i_s].strip()
-            raw = r[i_c].strip()
+            rows.append((r[i_study].strip(), r[i_subj].strip(), r[i_cls].strip()))
+    return rows
+
+
+def load_labels(path: Path, probe_ids):
+    """返回 (lab, subj, mode)。
+
+    长表里 Study_id / Subject_id 两列语义容易写反。这里两种解释都建一份，
+    用 `probe_ids`（npz 里的 study 列表）的命中数选对的那份，并打印选择了哪种。
+    - mode="study"：键 = Study_id，subj 映射到 Subject_id（语义正确）
+    - mode="subject"：键 = Subject_id，subj 映射到 Study_id（历史行为）
+    """
+    rows = _read_rows(path)
+    maps = {"study": ({}, {}, 1), "subject": ({}, {}, 1)}  # mode -> (lab, subj, 1)
+    for study, subject, raw in rows:
+        for mode in ("study", "subject"):
+            key = study if mode == "study" else subject
+            other = subject if mode == "study" else study
+            lab, smap, _ = maps[mode]
+            v = lab.setdefault(key, np.zeros(NUM_CLASSES))
+            smap[key] = other
             if raw and raw.lower() not in ("nan", "none", "null"):
                 for p in raw.split(";"):
                     p = p.strip()
                     if p.isdigit() and 1 <= int(p) <= NUM_CLASSES:
                         v[int(p) - 1] = 1.0
-    return lab, subj
+
+    probe = list(probe_ids)
+    hits = {m: sum(1 for s in probe if s in maps[m][0]) for m in maps}
+    best = max(hits, key=lambda m: hits[m])
+    if hits[best] == 0:
+        die(f"{len(probe)} 个 study 在标签里一个都没命中（两种列解释都试过）"
+            f"；示例 ids={probe[:3]}，标签首行键={list(maps['study'][0])[:3]}")
+    if best == "subject" and hits["study"] == 0:
+        print(f"  [WARN] 标签按 Subject_id 命中（{hits['subject']}/{len(probe)}）——"
+              f"说明 npz 的 study_ids 实际是 subject 级，患者分组将退化为单元素组")
+    print(f"  标签命中：按键=Study_id {hits['study']}/{len(probe)} ｜ "
+          f"按键=Subject_id {hits['subject']}/{len(probe)} → 采用 {best}")
+    return maps[best][0], maps[best][1], best
 
 
 def auc(x, y):
@@ -133,7 +170,7 @@ def main() -> int:
         if ks.isdigit() and 1 <= int(ks) <= NUM_CLASSES:
             per_class[int(ks)] = list(v)
 
-    lab, subj = load_labels(Path(args.labels_csv))
+    lab, subj, _mode = load_labels(Path(args.labels_csv), ids)
     miss = [s for s in ids if s not in lab]
     if miss:
         die(f"{len(miss)} 个 study 没标签")
@@ -183,23 +220,33 @@ def main() -> int:
         print(f"  c{c:<2} {len(ms)} 成员  {a_old:.5f} → {a_new:.5f}  "
               f"Δ {d:+.6f}  ci95 {ci_s}")
 
-    macro = tot / NUM_CLASSES
+    deltas = {r["class"]: r["delta"] for r in rows}
+    tot9, tot10 = delta_sum(deltas, EVAL_CLASSES), delta_sum(deltas, ALL_CLASSES)
+    m9, m10 = macro_delta(deltas, EVAL_CLASSES), macro_delta(deltas, ALL_CLASSES)
+    ignored = sorted(set(deltas) - set(EVAL_CLASSES))
+
     print("")
-    print(f"  合计（仅这 {len(rows)} 类）Δ = {tot:+.6f}  ⇒  macro Δ = {macro:+.6f}")
-    print(f"  换算展示分：×100 ≈ {macro * 100:+.3f}")
-    verdict = "可以换" if tot >= 0 else "不能换（总和为负，换掉整体会掉）"
+    print(f"  逐类 Δ 总和：计分 {len(EVAL_CLASSES)} 类 = {tot9:+.6f}"
+          f"（全部 {NUM_CLASSES} 类 = {tot10:+.6f}）"
+          + (f"；不计分类 {ignored} 的 Δ 已忽略" if ignored else ""))
+    print(f"  macro Δ：9 类 = {m9:+.6f}（官方口径）  10 类 = {m10:+.6f}（仅对照）")
+    print(f"  换算展示分：9 类 ×100 ≈ {m9 * 100:+.3f} ｜ 10 类 ×100 ≈ {m10 * 100:+.3f}")
+    verdict = "可以换" if tot9 >= 0 else "不能换（计分类总和为负，换掉整体会掉）"
     print(f"  判定：{verdict}")
 
     rep = {"old": args.old, "new": args.new, "classes": rows,
-           "delta_sum": tot, "macro_delta": macro, "verdict": verdict,
-           "bootstrap": args.bootstrap,
-           "note": "只有总和 ≥ 0 才建议全局替换；单类过门卫不足以支撑全局动作"}
+           "delta_sum_eval9": tot9, "delta_sum_all10": tot10,
+           "macro_delta_eval9": m9, "macro_delta_all10": m10,
+           "eval_classes": list(EVAL_CLASSES), "ignored_classes": ignored,
+           "verdict": verdict, "bootstrap": args.bootstrap,
+           "note": "官方主指标只算前 9 类（c10 不计分）。判据是计分类 Δ 总和 ≥ 0；"
+                   "10 类口径仅作对照，不得用于决策。"}
     if args.out_json:
         p = Path(args.out_json)
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(json.dumps(rep, ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"  报告 {p}")
-    return 0 if tot >= 0 else 3
+    return 0 if tot9 >= 0 else 3
 
 
 if __name__ == "__main__":

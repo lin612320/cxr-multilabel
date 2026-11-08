@@ -42,8 +42,11 @@ from ops.attn_agg import (  # noqa: E402
     load_label_map, load_npz_img, load_per_class, load_subject_map,
     patient_folds, study_bags,
 )
+from ops.metrics import ALL_CLASSES, EVAL_CLASSES, macro_of  # noqa: E402
 
 NUM_CLASSES = 10
+#: ⚠️ 官方主指标只算前 9 类（c10 No Finding 不计分，2026-11-06 答疑）。
+#: 凡以 macro 为判据的选择（聚合形式、blend w、超参）都必须用 EVAL_CLASSES。
 FORMS = ("mean", "max", "top2", "blend0.25", "blend0.50", "blend0.75")
 
 
@@ -296,11 +299,15 @@ def blend_columns(cols, w: float) -> dict:
 
 
 def per_fold_macro(cc: dict, Y: np.ndarray, folds) -> list:
-    """一组逐类列 → 每折的 macro AUC（逐折平均，不池化）。"""
+    """一组逐类列 → 每折的 macro AUC（逐折平均，不池化）。
+
+    ⚠️ 官方主指标只算前 9 类（c10 No Finding 不计分，2026-11-06 答疑）。
+    这里只累加 EVAL_CLASSES，c10 的列不参与。要算 10 类对照请用 metrics.macro_of。
+    """
     out = []
     for rows in folds:
         vs = []
-        for c in range(1, NUM_CLASSES + 1):
+        for c in EVAL_CLASSES:
             y = Y[rows, c - 1]
             if 0 < y.sum() < len(y):
                 vs.append(_auc(cc[c][rows], y))
@@ -654,20 +661,22 @@ def main() -> int:
         print(f"  选出来的逐类形式：{[ts['picks'][c] for c in range(1, NUM_CLASSES + 1)]}")
 
         def _valid_macro(picks):
-            v = []
-            for c in range(1, NUM_CLASSES + 1):
+            """valid 上的 macro —— 只算 9 个计分类（c10 不计分）。"""
+            per = {}
+            for c in ALL_CLASSES:
                 y = Y[:, c - 1]
                 if 0 < y.sum() < len(y):
-                    v.append(_auc(cols[(c, picks[c])], y))
-            return float(np.mean(v))
+                    per[c] = _auc(cols[(c, picks[c])], y)
+            return macro_of(per, EVAL_CLASSES)
 
-        m_mean = _valid_macro({c: "mean" for c in range(1, NUM_CLASSES + 1)})
+        m_mean = _valid_macro({c: "mean" for c in ALL_CLASSES})
         m_pick = _valid_macro(ts["picks"])
         best_global = max(FORMS, key=lambda f: ts["train_form_mean"][f])
-        m_global = _valid_macro({c: best_global for c in range(1, NUM_CLASSES + 1)})
+        m_global = _valid_macro({c: best_global for c in ALL_CLASSES})
         print(f"  valid: all-mean {m_mean:.6f}   train 逐类选 {m_pick:.6f} "
               f"(Δ {m_pick - m_mean:+.6f})"
-              f"   零决策 {best_global} {m_global:.6f} (Δ {m_global - m_mean:+.6f})")
+              f"   零决策 {best_global} {m_global:.6f} (Δ {m_global - m_mean:+.6f})"
+              f"   [口径: 前 {len(EVAL_CLASSES)} 类, c10 不计分]")
         report["train_select"] = {
             "train_studies": ts["train_studies"],
             "train_form_mean": ts["train_form_mean"],

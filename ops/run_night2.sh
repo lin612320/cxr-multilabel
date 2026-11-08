@@ -225,8 +225,11 @@ esac
   echo "GPU: $(nvidia-smi --query-gpu=name,memory.total --format=csv,noheader 2>/dev/null | head -1)"
 } >> "$SUMMARY"
 
-if [ "$MODE" = "all" ] || [ "$MODE" = "prep" ]; then
-  log "===== prep: 22k 下载 ====="
+# prep 段（下载/转换/建缓存）**任何训练模式都会先做一次**：三步都幂等，
+# 权重在就跳、缓存在就跳、转换产物在就跳。这样做是为了让每个 sbatch 作业都能自给自足，
+# 不存在「单独跑一个只有几秒钟的 prep 作业」——那会违反「一轮 ≥40 分钟」的铁律。
+if [ "$MODE" != "train1k" ]; then
+  log "===== prep: 22k 下载（幂等）====="
   OK_S=1; OK_B=1
   fetch_one convnext_small || OK_S=0
   fetch_one convnext_base  || OK_B=0
@@ -240,6 +243,12 @@ if [ "$MODE" = "all" ] || [ "$MODE" = "prep" ]; then
 
   log "===== prep: 建 v1_512 缓存 ====="
   build_cache512 || log "  ⚠️ 512 缓存失败，训练步会全部跳过"
+fi
+
+# 只做 prep 就退出（这个模式仅供人工排障，不要单独派给执行方当一轮任务）
+if [ "$MODE" = "prep" ]; then
+  { echo "########## prep only 结束 $(date '+%F %T') ##########"; } >> "$SUMMARY"
+  echo "prep only 完成，汇总：$SUMMARY"; exit 0
 fi
 
 if [ "$MODE" = "all" ] || [ "$MODE" = "train" ] || [ "$MODE" = "G1" ]; then

@@ -1,0 +1,30 @@
+﻿# G1/G2 · ImageNet-22k ConvNeXt-Small @512 / 25ep
+# 两个变量一起上：分辨率 320->512（信息量 ×2.56）+ 22k 预训练（弱类 c1/c4/c8 吃视觉先验）。
+# 为什么不再隔离变量：5 天不够做干净消融；A~D 四个增强实验已经证明单变量隔离不划算。
+# 若 22k 转换失败，run_night2.sh 会自动回落到 pretrained: true（ImageNet-1k）继续跑 512。
+data_dir: /home/scc/pb24010438/projects/cxr-data/extracted
+cache_dir: /home/scc/pb24010438/projects/cxr-cache/v1_512
+
+model: convnext_small
+pretrained: false          # 权重来自 init_from（已转成 torchvision 格式的 ImageNet-22k）
+init_from: /home/scc/pb24010438/weights/tv/convnext_small_fb_in22k_ft_in1k_tv.pth
+size: 512
+
+epochs: 25
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 2
+amp: true
+ema_decay: 0.999
+
+seed: 42
+fold: 0
+valid_official: true
+agg: mean
+workers: 3

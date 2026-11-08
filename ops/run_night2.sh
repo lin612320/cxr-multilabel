@@ -1,0 +1,200 @@
+#!/usr/bin/env bash
+# 夜间第二批 —— 512 分辨率 + ImageNet-22k 初始化
+#
+# 纪律同第一批：绝不 set -e；每一步失败只记一笔；训练步失败自动回落 1k 权重继续跑；
+# 结果追加到 results/night2_summary.txt。
+#
+# 用法：
+#   bash ops/run_night2.sh --list          只列清单
+#   bash ops/run_night2.sh prep            只做 下载+转换+建 512 缓存（约 30 分钟）
+#   bash ops/run_night2.sh all             全做
+#   bash ops/run_night2.sh G1 G3           只跑指定训练
+set -u
+
+REPO="$(cd "$(dirname "$0")/.." && pwd)"
+ENV_FILE="$REPO/experiments/batch_20261019_a/l2_paths.env"
+[ -f "$ENV_FILE" ] || { echo "[FATAL] 缺 $ENV_FILE" >&2; exit 2; }
+# shellcheck disable=SC1090
+source "$ENV_FILE"
+: "${CXR_PYTHON:?}" "${CXR_DATA:?}" "${CXR_SPLIT:?}"
+
+WK="${CXR_CACHE_ROOT:-$HOME/projects/cxr-cache}"
+C512="$WK/v1_512"
+WROOT="$HOME/weights"
+W22="$WROOT/timm"
+WTV="$WROOT/tv"
+SUMMARY="$REPO/results/night2_summary.txt"
+mkdir -p "$REPO/results" "$W22" "$WTV"
+
+log() { echo "$*" | tee -a "$SUMMARY"; }
+
+HF="https://hf-mirror.com/timm"
+
+# ---------------- 步骤 1：下载 22k 权重 ----------------
+fetch_one() {
+  local m="$1"           # convnext_small
+  local dir="$W22/$m.fb_in22k_ft_in1k"
+  mkdir -p "$dir"
+  if [ -s "$dir/pytorch_model.bin" ] || [ -s "$dir/model.safetensors" ]; then
+    log "  [$m] 已存在，跳过下载"
+    return 0
+  fi
+  for f in model.safetensors pytorch_model.bin; do
+    log "  [$m] 试 $HF/$m.fb_in22k_ft_in1k/resolve/main/$f"
+    if curl -fL --retry 3 --connect-timeout 20 --max-time 900 \
+         -o "$dir/$f" "$HF/$m.fb_in22k_ft_in1k/resolve/main/$f" 2>>"$SUMMARY"; then
+      local sz=$(stat -c%s "$dir/$f" 2>/dev/null || echo 0)
+      if [ "$sz" -gt 20000000 ]; then
+        log "  [$m] 下载成功 $f = $((sz/1000000)) MB"
+        return 0
+      fi
+      log "  [$m] $f 只有 $((sz/1000000)) MB，像是不完整，删掉重试下一个"
+      rm -f "$dir/$f"
+    fi
+  done
+  log "  [$m] 下载失败（两种格式都不行）"
+  return 1
+}
+
+# ---------------- 步骤 2：转换 ----------------
+convert_one() {
+  local m="$1"
+  local dir="$W22/$m.fb_in22k_ft_in1k"
+  local src=""
+  [ -s "$dir/model.safetensors" ] && src="$dir/model.safetensors"
+  [ -z "$src" ] && [ -s "$dir/pytorch_model.bin" ] && src="$dir/pytorch_model.bin"
+  if [ -z "$src" ]; then log "  [$m] 没有源文件，跳过转换"; return 1; fi
+  log "  [$m] 转换 $src"
+  "$CXR_PYTHON" "$REPO/scripts/convert_in22k_convnext.py" \
+      --src "$src" --model "$m" --out "$WTV/${m}_fb_in22k_ft_in1k_tv.pth" 2>&1 | tee -a "$SUMMARY"
+  return "${PIPESTATUS[0]}"
+}
+
+# ---------------- 步骤 3：建 512 缓存 ----------------
+build_cache512() {
+  if [ -s "$C512/images.npy" ]; then
+    log "  [cache512] 已存在 $(du -h "$C512/images.npy" | cut -f1)，跳过"
+    return 0
+  fi
+  log "  [cache512] df 可用空间：$(df -h "$WK" | tail -1 | awk '{print $4}')"
+  log "  [cache512] 开始构建（预计 15~30 分钟，约 8.9 GB）"
+  "$CXR_PYTHON" "$REPO/scripts/make_cache.py" \
+      --data "$CXR_DATA" --out "$C512" --size 512 2>&1 | tail -30 | tee -a "$SUMMARY"
+  local rc="${PIPESTATUS[0]}"
+  [ -s "$C512/images.npy" ] || { log "  [cache512] FAIL 没产出 images.npy"; return 1; }
+  log "  [cache512] OK $(du -sh "$C512" | cut -f1)"
+  return 0
+}
+
+# ---------------- 训练 ----------------
+# 若 22k 权重不存在，自动生成一份 pretrained:true 的回落配置
+make_fallback_cfg() {
+  local cfg="$1"
+  local out="${cfg%.yaml}_fb1k.yaml"
+  if [ ! -f "$REPO/$out" ]; then
+    sed -e 's/^init_from:.*$//' -e 's/^pretrained: false.*$/pretrained: true/' \
+        "$REPO/$cfg" > "$REPO/$out"
+  fi
+  echo "$out"
+}
+
+run_train() {
+  local tag="$1" cfg="$2" init="$3" tmo="$4"
+  local cfgp="$REPO/$cfg"
+  local eff="$cfg"
+
+  if [ ! -f "$cfgp" ]; then log "[$tag] FAIL config 不存在 $cfg"; return 0; fi
+  if [ ! -s "$C512/images.npy" ]; then log "[$tag] FAIL 512 缓存不存在，跳过"; return 0; fi
+
+  # 22k 初始化在不在？不在就回落 1k
+  if [ ! -s "$init" ]; then
+    log "[$tag] ⚠️ 22k 权重缺失（$init），回落 ImageNet-1k 继续跑"
+    eff="$(make_fallback_cfg "$cfg")"
+    log "[$tag] 用回落配置 $eff"
+  fi
+
+  local out="$REPO/results/$tag" logf="$REPO/results/$tag.log"
+  mkdir -p "$out"
+  log "[$tag] START $(date '+%F %T')  cfg=$eff"
+  local t0=$(date +%s)
+  timeout "${tmo}m" "$CXR_PYTHON" "$REPO/src/train.py" \
+      --config "$REPO/$eff" --out "$out" --run-id "$tag" \
+      --data-split "$CXR_SPLIT" --data-dir "$CXR_DATA" --cache-dir "$C512" > "$logf" 2>&1
+  local rc=$?; local dt=$(( ($(date +%s) - t0) / 60 ))
+
+  if [ $rc -ne 0 ]; then
+    [ $rc -eq 124 ] && log "[$tag] FAIL 超时 ${tmo}m" || log "[$tag] FAIL rc=$rc 墙钟=${dt}m"
+    tail -8 "$logf" 2>/dev/null | sed 's/^/    /' | tee -a "$SUMMARY"
+    return 0
+  fi
+  "$CXR_PYTHON" - "$out/metrics.json" "$tag" "$SUMMARY" "$dt" <<'PY'
+import json, sys
+mp, tag, summ, mins = sys.argv[1:5]
+try:
+    d = json.load(open(mp, encoding="utf-8"))
+except Exception as e:
+    line = f"[{tag}] OK 但 metrics 读不出 {type(e).__name__}"; print(line); open(summ,"a",encoding="utf-8").write(line+"\n"); sys.exit(0)
+per = d.get("per_class_auc") or d.get("per_class") or []
+vals = [float(x) for x in per] if isinstance(per, list) else []
+m9 = sum(vals[:9])/9 if len(vals) >= 9 else float("nan")
+c6 = vals[5] if len(vals) > 5 else float("nan")
+line = (f"[{tag}] OK 墙钟={mins}m macro9={m9:.6f} c6={c6:.4f} "
+        f"macro10={d.get('macro_auc')} per_class={[round(v,4) for v in vals]}")
+print(line); open(summ,"a",encoding="utf-8").write(line+"\n")
+PY
+  log "[$tag] END $(date '+%F %T')"
+}
+
+# ---------------- 主流程 ----------------
+MODE="${1:-all}"
+
+case "$MODE" in
+  --list)
+    echo "prep : 下载 22k → 转换 → 建 v1_512 缓存   (~30 min)"
+    echo "G1   : 22k ConvNeXt-Small @512 25ep seed42  (~193 min)"
+    echo "G2   : 22k ConvNeXt-Small @512 25ep seed7   (~193 min)"
+    echo "G3   : 22k ConvNeXt-Base  @512 18ep seed42  (~148 min)"
+    exit 0 ;;
+esac
+
+{
+  echo "########## 夜间第二批 $(date '+%F %T') mode=$MODE ##########"
+  echo "REPO=$REPO  PY=$CXR_PYTHON"
+  echo "CACHE512=$C512   weights=$WTV"
+  echo "df: $(df -h "$WK" | tail -1)"
+  echo "GPU: $(nvidia-smi --query-gpu=name,memory.total --format=csv,noheader 2>/dev/null | head -1)"
+} >> "$SUMMARY"
+
+if [ "$MODE" = "all" ] || [ "$MODE" = "prep" ]; then
+  log "===== prep: 22k 下载 ====="
+  OK_S=1; OK_B=1
+  fetch_one convnext_small || OK_S=0
+  fetch_one convnext_base  || OK_B=0
+
+  log "===== prep: 转换（先跑自检）====="
+  "$CXR_PYTHON" "$REPO/scripts/convert_in22k_convnext.py" --selftest 2>&1 | tee -a "$SUMMARY" || \
+    log "  ⚠️ 自检失败（不会阻塞训练，训练会回落 1k）"
+
+  [ "$OK_S" = "1" ] && { convert_one convnext_small || log "  convnext_small 转换失败"; }
+  [ "$OK_B" = "1" ] && { convert_one convnext_base  || log "  convnext_base 转换失败"; }
+
+  log "===== prep: 建 v1_512 缓存 ====="
+  build_cache512 || log "  ⚠️ 512 缓存失败，训练步会全部跳过"
+fi
+
+if [ "$MODE" = "all" ] || [ "$MODE" = "train" ] || [ "$MODE" = "G1" ]; then
+  run_train G1 "configs/in22k_s_512_25ep.yaml"    "$WTV/convnext_small_fb_in22k_ft_in1k_tv.pth" 230
+fi
+if [ "$MODE" = "all" ] || [ "$MODE" = "train" ] || [ "$MODE" = "G2" ]; then
+  run_train G2 "configs/in22k_s_512_25ep_s7.yaml" "$WTV/convnext_small_fb_in22k_ft_in1k_tv.pth" 230
+fi
+if [ "$MODE" = "all" ] || [ "$MODE" = "train" ] || [ "$MODE" = "G3" ]; then
+  run_train G3 "configs/in22k_b_512_18ep.yaml"    "$WTV/convnext_base_fb_in22k_ft_in1k_tv.pth"  230
+fi
+
+{
+  echo "########## 结束 $(date '+%F %T') ##########"
+  grep -E "^\[G[0-9]\] (OK|FAIL)" "$SUMMARY" | sed 's/^/  /'
+} >> "$SUMMARY" 2>&1
+
+echo "汇总：$SUMMARY"

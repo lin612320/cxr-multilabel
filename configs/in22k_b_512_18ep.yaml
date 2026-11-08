@@ -1,0 +1,29 @@
+﻿# G3 · ImageNet-22k ConvNeXt-Base @512 / 18ep
+# 容量那一档在弱增强 + 320 下测过是「过拟合」，但现在换了 512 + 22k，条件全变，值得重测一次。
+# 体积：Base fp16 = 169 MiB，单模型进集成完全合规（500MB）。
+data_dir: /home/scc/pb24010438/projects/cxr-data/extracted
+cache_dir: /home/scc/pb24010438/projects/cxr-cache/v1_512
+
+model: convnext_base
+pretrained: false          # 权重来自 init_from（已转成 torchvision 格式的 ImageNet-22k）
+init_from: /home/scc/pb24010438/weights/tv/convnext_base_fb_in22k_ft_in1k_tv.pth
+size: 512
+
+epochs: 18
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 2
+amp: true
+ema_decay: 0.999
+
+seed: 42
+fold: 0
+valid_official: true
+agg: mean
+workers: 3

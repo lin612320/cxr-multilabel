@@ -37,7 +37,7 @@ HF="https://hf-mirror.com/timm"
 # 判定不了（API 取不到）时不放行也不硬拒：返回 2，交由人工核，训练回落到 1k。
 check_license() {
   local m="$1"
-  local api="$HF/api/models/timm/$m.fb_in22k_ft_in1k"
+  local api="https://hf-mirror.com/api/models/timm/$m.fb_in22k_ft_in1k"
   local js lic
   js=$(curl -fsSL --connect-timeout 15 --max-time 90 "$api" 2>/dev/null || true)
   if [ -z "$js" ]; then
@@ -158,11 +158,20 @@ run_train() {
   if [ ! -f "$cfgp" ]; then log "[$tag] FAIL config 不存在 $cfg"; return 0; fi
   if [ ! -s "$C512/images.npy" ]; then log "[$tag] FAIL 512 缓存不存在，跳过"; return 0; fi
 
-  # 22k 初始化在不在？不在就回落 1k
+  # 22k 初始化在不在？不在就**跳过**，不静默回落。
+  # 2026-11-08 教训：原来缺权重时会自动回落 ImageNet-1k 继续跑，
+  # 结果 `all` 模式下“转换失败”会变成“整夜用 1k 初始化白跑 10 小时”——与这批目的相反。
+  # 现在只有显式 `MODE=train1k` 才回落。
   if [ ! -s "$init" ]; then
-    log "[$tag] ⚠️ 22k 权重缺失（$init），回落 ImageNet-1k 继续跑"
-    eff="$(make_fallback_cfg "$cfg")"
-    log "[$tag] 用回落配置 $eff"
+    if [ "${FORCE_1K:-0}" = "1" ]; then
+      log "[$tag] ⚠️ 22k 权重缺失，但 MODE=train1k 显式要求 → 用 ImageNet-1k 回落"
+      eff="$(make_fallback_cfg "$cfg")"
+      log "[$tag] 用回落配置 $eff"
+    else
+      log "[$tag] SKIP：22k 权重缺失（$init）。为避免整夜跑成 1k，本步跳过。"
+      log "[$tag] 若确实要跑 1k 初始化，用 MODE=train1k 显式指定。"
+      return 0
+    fi
   fi
 
   local out="$REPO/results/$tag" logf="$REPO/results/$tag.log"
@@ -199,6 +208,8 @@ PY
 
 # ---------------- 主流程 ----------------
 MODE="${1:-all}"
+FORCE_1K=0
+[ "$MODE" = "train1k" ] && { FORCE_1K=1; MODE="train"; echo "[MODE] train1k：强制用 ImageNet-1k 回落配置" | tee -a "$SUMMARY" >/dev/null 2>&1 || true; }
 
 case "$MODE" in
   --list)
@@ -206,6 +217,7 @@ case "$MODE" in
     echo "G1   : 22k ConvNeXt-Small @512 25ep seed42  (~193 min)"
     echo "G2   : 22k ConvNeXt-Small @512 25ep seed7   (~193 min)"
     echo "G3   : 22k ConvNeXt-Base  @512 18ep seed42  (~148 min)"
+    echo "train1k: 显式用 ImageNet-1k 回落配置跑 G1/G2/G3（默认不会回落）"
     exit 0 ;;
 esac
 

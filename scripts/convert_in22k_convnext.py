@@ -70,17 +70,27 @@ def classify_features(tv_model) -> tuple[dict[int, int], dict[int, int]]:
     return stages, downs
 
 
-def build_mapping(tv_model, src: dict) -> tuple[dict, list[str]]:
-    """把 timm 的 key 映射到 torchvision。映射不出来时返回空 dict。"""
+def build_mapping(tv_model, src: dict, consumed: set | None = None) -> tuple[dict, list[str]]:
+    """把 timm 的 key 映射到 torchvision。映射不出来时返回空 dict。
+
+    传入 `consumed`（一个 set）时，会把实际用到的 timm 键记进去，供调用方核对
+    「源文件里有没有整类权重被漏掉」——这一条只有真文件能验出来。
+    """
     out: dict[str, torch.Tensor] = {}
     notes: list[str] = []
+
+    def take(tk: str, vk: str, value: torch.Tensor) -> None:
+        out[vk] = value
+        if consumed is not None:
+            consumed.add(tk)
+
     stages, downs = classify_features(tv_model)
 
     # ---- stem ----
     for tk, vk in (("stem.0.weight", "features.0.0.weight"), ("stem.0.bias", "features.0.0.bias"),
                    ("stem.1.weight", "features.0.1.weight"), ("stem.1.bias", "features.0.1.bias")):
         if tk in src:
-            out[vk] = src[tk]
+            take(tk, vk, src[tk])
         else:
             notes.append(f"缺 {tk}")
 
@@ -92,43 +102,47 @@ def build_mapping(tv_model, src: dict) -> tuple[dict, list[str]]:
                 for p in ("weight", "bias"):
                     tk, vk = f"stages.{si}.blocks.{b}.{tsuf}.{p}", f"features.{fidx}.{b}.block.{vsuf}.{p}"
                     if tk in src:
-                        out[vk] = src[tk]
+                        take(tk, vk, src[tk])
                     else:
                         notes.append(f"缺 {tk}")
             # layer scale：timm 叫 gamma，torchvision 是名为 layer_scale 的 Parameter
             tk, vk = f"stages.{si}.blocks.{b}.gamma", f"features.{fidx}.{b}.layer_scale"
             if tk in src:
                 v = src[tk]
-                out[vk] = v.reshape(-1, 1, 1) if v.dim() == 1 else v
+                take(tk, vk, v.reshape(-1, 1, 1) if v.dim() == 1 else v)
             else:
                 notes.append(f"缺 {tk}")
 
     # ---- downsample ----
+    # ⚠️ 2026-11-08 修：timm 的 **stage 0 没有 downsample**（首次下采样由 stem 完成），
+    #    它的 downsample 只存在于 stages.1 / 2 / 3 —— 命名是「目标 stage」而不是「源 stage」。
+    #    原来写 stages.{di} 整体错位一格，导致 features.2 三组全缺、features.4/6 拿到上一级的张量
+    #    （作业 20261108 真转换时报 12 处不匹配）。这里 +1。
     for fidx, di in downs.items():
         for tsuf, vsuf in (("0", "0"), ("1", "1")):                  # 0=norm, 1=conv
             for p in ("weight", "bias"):
-                tk, vk = f"stages.{di}.downsample.{tsuf}.{p}", f"features.{fidx}.{vsuf}.{p}"
+                tk, vk = f"stages.{di + 1}.downsample.{tsuf}.{p}", f"features.{fidx}.{vsuf}.{p}"
                 if tk in src:
-                    out[vk] = src[tk]
+                    take(tk, vk, src[tk])
                 else:
                     notes.append(f"缺 {tk}")
 
     # ---- head ----
     for cand in ("head.fc.weight", "head.weight"):
         if cand in src:
-            out["classifier.2.weight"] = src[cand]
+            take(cand, "classifier.2.weight", src[cand])
             break
     else:
         notes.append("缺 head 线性层权重")
     for cand in ("head.fc.bias", "head.bias"):
         if cand in src:
-            out["classifier.2.bias"] = src[cand]
+            take(cand, "classifier.2.bias", src[cand])
             break
 
     # classifier 前的 LayerNorm：timm 有 head.norm 就用，没有就 ones/zeros
     if "head.norm.weight" in src:
-        out["classifier.0.weight"] = src["head.norm.weight"]
-        out["classifier.0.bias"] = src["head.norm.bias"]
+        take("head.norm.weight", "classifier.0.weight", src["head.norm.weight"])
+        take("head.norm.bias", "classifier.0.bias", src["head.norm.bias"])
     else:
         ln = tv_model.classifier[0]
         out["classifier.0.weight"] = torch.ones_like(ln.weight.data)
@@ -157,7 +171,8 @@ def convert(src_path: Path, model_name: str, out_path: Path, num_classes: int = 
           f"depths={[len(list(tv_model.features[i].children())) for i in sorted(stages)]}")
 
     print("[3/5] 映射 key")
-    mapped, notes = build_mapping(tv_model, src)
+    consumed: set = set()
+    mapped, notes = build_mapping(tv_model, src, consumed=consumed)
     for n in notes:
         print(f"      ! {n}")
     if not mapped:
@@ -174,6 +189,14 @@ def convert(src_path: Path, model_name: str, out_path: Path, num_classes: int = 
     for k in mapped:
         if k not in tv_sd:
             bad.append(f"多出 {k}")
+    # 反向核对：源文件里有没有我们**没消费**的键。
+    # 这一条是防止「映射自洽但漏掉一整类权重」——只有真文件能验出来，往返自检验不出来。
+    unconsumed = sorted(set(src) - consumed)
+    if unconsumed:
+        benign = [k for k in unconsumed if k.endswith("num_batches_tracked")]
+        real = [k for k in unconsumed if k not in benign]
+        if real:
+            print(f"[WARN] 源文件里有 {len(real)} 个键没被消费（前 10）：{real[:10]}", file=sys.stderr)
     if bad:
         print(f"[FAIL] {len(bad)} 处不匹配，退出，不落盘：", file=sys.stderr)
         for b in bad[:25]:
@@ -196,7 +219,12 @@ def convert(src_path: Path, model_name: str, out_path: Path, num_classes: int = 
 def selftest() -> int:
     """往返测试：torchvision → 伪造 timm 键 → 用本脚本映射回 torchvision，必须逐位相同。
 
-    这一步不需要网络、不需要 timm，本机就能证明映射自洽。
+    这一步不需要网络、不需要 timm，本机就能证明**实现**自洽。
+
+    ⚠️ 但它证明不了**约定**（比如 timm 的 downsample 到底按源 stage 还是目标 stage 编号）——
+    因为伪造键和转换用的是同一个约定，属循环论证。这一点在 2026-11-08 吃过一次亏：
+    自检全过，真文件却报 12 处不匹配（timm 的 stage 0 没有 downsample，编号是目标 stage）。
+    约定只能由真文件验：convert() 里的「源文件有键没被消费」检查就是为此加的。
     """
     import torchvision.models as tvm
     for name in ("convnext_tiny", "convnext_small", "convnext_base"):
@@ -218,7 +246,7 @@ def selftest() -> int:
         for fidx, di in downs.items():
             for tsuf, vsuf in (("0", "0"), ("1", "1")):
                 for p in ("weight", "bias"):
-                    fake[f"stages.{di}.downsample.{tsuf}.{p}"] = tv_sd[f"features.{fidx}.{vsuf}.{p}"]
+                    fake[f"stages.{di + 1}.downsample.{tsuf}.{p}"] = tv_sd[f"features.{fidx}.{vsuf}.{p}"]
         fake["head.fc.weight"] = tv_sd["classifier.2.weight"]
         fake["head.fc.bias"] = tv_sd["classifier.2.bias"]
         fake["head.norm.weight"] = tv_sd["classifier.0.weight"]

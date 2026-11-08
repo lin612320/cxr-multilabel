@@ -208,10 +208,19 @@ def convert(src_path: Path, model_name: str, out_path: Path, num_classes: int = 
     clean = {k: v.to(tv_sd[k].dtype).contiguous() for k, v in mapped.items()}
     tv_model.load_state_dict(clean, strict=True)
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    torch.save({"model_name": model_name, "num_classes": num_classes,
-                "state_dict": clean,
+    # 落盘时**去掉分类头**：训练侧的分类头永远是重新随机初始化的 10 类（还可能
+    # 带体位条件头），1000 类的 classifier.2 留在文件里会让 load_state_dict 直接
+    # 因 shape mismatch 报错（strict=False 也救不了）。LayerNorm（classifier.0/1）
+    # timm 本来就没有，默认 ones/zeros，丢掉无损。
+    head_keys = sorted(k for k in clean if k.startswith("classifier."))
+    save_sd = {k: v for k, v in clean.items() if not k.startswith("classifier.")}
+    # 键名用 "model"："state_dict" 也一并写，训练侧两种封装都认；裸 dict 也认。
+    torch.save({"model": save_sd, "state_dict": save_sd,
+                "model_name": model_name, "num_classes": num_classes,
+                "dropped_head_keys": head_keys,
                 "source": f"timm:{model_name}.fb_in22k_ft_in1k",
                 "converted_by": "scripts/convert_in22k_convnext.py"}, out_path)
+    print(f"      去掉分类头 {len(head_keys)} 个键：{head_keys}")
     print(f"[OK] {out_path}  ({out_path.stat().st_size/1e6:.1f} MB)")
     return 0
 

@@ -150,6 +150,21 @@ make_fallback_cfg() {
   echo "$out"
 }
 
+# 512 把激活显存推到 320 的 2.56 倍，是这一批最可能的失败点。显存不够属于
+# 「脚本能自己判的降级」，不该变成一轮作业的终点：batch_size 减半、其余配方不动、重跑一次。
+# 只在「还剩至少一半墙钟」时重试，否则重试必然撞 4 小时墙，等于白占一个作业。
+halve_batch_cfg() {
+  local cfg="$1"
+  local bs
+  bs=$(grep -m1 '^batch_size:' "$REPO/$cfg" | awk '{print $2}')
+  case "$bs" in ''|*[!0-9]*) echo ""; return 0 ;; esac
+  [ "$bs" -le 8 ] && { echo ""; return 0; }
+  local nb=$(( bs / 2 ))
+  local out="${cfg%.yaml}_b${nb}.yaml"
+  sed "s/^batch_size:.*$/batch_size: $nb/" "$REPO/$cfg" > "$REPO/$out"
+  echo "$out"
+}
+
 run_train() {
   local tag="$1" cfg="$2" init="$3" tmo="$4"
   local cfgp="$REPO/$cfg"
@@ -170,17 +185,46 @@ run_train() {
     log "[$tag] [FALLBACK] 回落配置 $eff（等效于 G 批的 512+1k 组）"
   fi
 
+  _run_one "$tag" "$eff" "$tmo"
+  return 0
+}
+
+_run_one() {
+  local tag="$1" cfg="$2" tmo="$3"
   local out="$REPO/results/$tag" logf="$REPO/results/$tag.log"
   mkdir -p "$out"
-  log "[$tag] START $(date '+%F %T')  cfg=$eff"
+  log "[$tag] START $(date '+%F %T')  cfg=$cfg"
   local t0=$(date +%s)
   timeout "${tmo}m" "$CXR_PYTHON" "$REPO/src/train.py" \
-      --config "$REPO/$eff" --out "$out" --run-id "$tag" \
+      --config "$REPO/$cfg" --out "$out" --run-id "$tag" \
       --data-split "$CXR_SPLIT" --data-dir "$CXR_DATA" --cache-dir "$C512" > "$logf" 2>&1
   local rc=$?; local dt=$(( ($(date +%s) - t0) / 60 ))
 
   if [ $rc -ne 0 ]; then
+    # 显存不足 → 脚本自己降级重试一次（batch 减半），不需要任何人现场判断。
+    if grep -qiE 'out of memory|OutOfMemory|CUDA error: out of memory' "$logf" 2>/dev/null; then
+      if [ "$dt" -lt $(( tmo / 2 )) ]; then
+        local ncfg
+        ncfg="$(halve_batch_cfg "$cfg")"
+        if [ -n "$ncfg" ]; then
+          log "[$tag] [OOM] 显存不足，改用 $ncfg 重试一次（墙钟已用 ${dt}m / 上限 ${tmo}m）"
+          _run_one "$tag" "$ncfg" "$tmo"
+          return 0
+        fi
+        log "[$tag] [OOM] batch 已到 8，无法再降，放弃重试"
+      else
+        log "[$tag] [OOM] 但墙钟已用 ${dt}m（上限 ${tmo}m），重试必然撞墙，放弃"
+      fi
+    fi
     [ $rc -eq 124 ] && log "[$tag] FAIL 超时 ${tmo}m" || log "[$tag] FAIL rc=$rc 墙钟=${dt}m"
+    # 超时/崩溃不代表白跑：train.py 每个 epoch 都落 best.pth 和 epoch_*.pth，
+    # 只要 best.pth 在，这一轮的权重仍可进集成。必须显式告诉人「别删目录」。
+    if [ -s "$out/best.pth" ]; then
+      log "[$tag] [PARTIAL] best.pth 仍在（$(du -h "$out/best.pth" | cut -f1)），目录保留、可进集成"
+      ls -1 "$out"/epoch_*.pth 2>/dev/null | tail -1 | sed 's/^/    最后一份 epoch: /' | tee -a "$SUMMARY"
+    else
+      log "[$tag] [PARTIAL] 没有 best.pth，这一轮无产出"
+    fi
     tail -8 "$logf" 2>/dev/null | sed 's/^/    /' | tee -a "$SUMMARY"
     return 0
   fi

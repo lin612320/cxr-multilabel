@@ -288,6 +288,79 @@ def _replace_head(model: nn.Module, name: str, num_classes: int,
     return model
 
 
+# init_from 加载时**允许**缺席的参数前缀：分类头本来就要重新随机初始化
+# （densenet=classifier / resnet=fc / swin=maxvit 中是 head / vit=heads.head）。
+_INIT_HEAD_PREFIX = ("classifier.", "fc.", "head.", "heads.", "proj.")
+
+
+def init_missing_backbone_keys(missing: list[str]) -> list[str]:
+    """从 load_state_dict(strict=False) 的 missing 里挑出「不该缺席」的骨干参数。
+
+    分类头缺席属预期；`num_batches_tracked` 是 BN 的统计计数 buffer，缺席不影响
+    前向结果。除此之外任何参数缺席都说明权重文件与 backbone 不匹配 —— 也就是
+    「权重加载了但没生效、训练实际从零开始」，必须让调用方中止。
+    """
+    return [k for k in missing
+            if not str(k).startswith(_INIT_HEAD_PREFIX)
+            and not str(k).endswith("num_batches_tracked")]
+
+
+def apply_init_from(model: nn.Module, init_from, name: str,
+                    provenance: dict, llog) -> list[str]:
+    """把本地权重文件的**骨干**装进 model；骨干参数有缺口就当场抛错。
+
+    为什么必须是异常而不是一行 ⚠️（2026-11-25 的教训）：
+    `load_state_dict(strict=False)` 对「键名完全不匹配」是**静默成功**的——
+    返回一堆 missing、模型还是随机初始化，日志里只有一行警告，然后白跑 6 小时。
+    这类错误在训练曲线上看不出来（曲线依旧会缓升），只能靠开跑前硬失败拦住。
+
+    允许缺席的只有：分类头（本来就重新随机初始化）和 BN 的
+    num_batches_tracked（统计计数 buffer，缺席不影响前向）。见
+    init_missing_backbone_keys。
+    """
+    from pathlib import Path as _P
+    init_path = _P(os.path.expandvars(str(init_from)))
+    if not init_path.exists():
+        raise FileNotFoundError(f"init_from 指向的权重不存在: {init_path}")
+    # 官方备查材料第 4 条：初始化声明须具体到权重文件及其 SHA-256
+    provenance["init_weights"] = file_fingerprint(init_path)
+    llog(f"    权重文件 sha256 = {provenance['init_weights']['sha256']}")
+    llog(f"    权重文件 字节数 = {provenance['init_weights']['bytes']:,}")
+    _st = torch.load(init_path, map_location="cpu", weights_only=False)
+    # 兼容三种封装：{"model": ...}（本仓库 checkpoint / timm 转换器输出）、
+    # {"state_dict": ...}（torchvision / Lightning 习惯）、裸 state_dict。
+    _sd = _st
+    if isinstance(_st, dict):
+        for _k in ("model", "state_dict"):
+            if isinstance(_st.get(_k), dict):
+                _sd = _st[_k]
+                llog(f"    权重封装键 = {_k}（{len(_sd)} 个张量）")
+                break
+    # 体位条件头（ViewFusedModel）的骨干键带 "backbone." 前缀，而权重文件通常是
+    # 裸骨干键。init_from 的语义就是「只装骨干、头一律重训」，所以两侧对齐一次是
+    # 正当的，不是掩盖错误：对齐后若还缺键，下面照样硬失败。
+    if isinstance(_sd, dict) and not any(str(k).startswith("backbone.") for k in _sd) \
+            and any(str(k).startswith("backbone.") for k in model.state_dict()):
+        _sd = {f"backbone.{k}": v for k, v in _sd.items()
+               if not str(k).startswith(("head.", "proj."))}
+        llog(f"    权重键自动加 backbone. 前缀（{len(_sd)} 个张量）")
+    _missing, _unexpected = model.load_state_dict(_sd, strict=False)
+    _src = _st.get("xrv_weights") if isinstance(_st, dict) else None
+    if _src:
+        llog(f"    来源：torchxrayvision / {_src}（胸片预训练）")
+    _bone_missing = init_missing_backbone_keys(_missing)
+    llog(f"    missing(骨干) = {_bone_missing or '无'}")
+    llog(f"    missing(全部) = {list(_missing)}")
+    llog(f"    unexpected    = {list(_unexpected) or '无'}")
+    if _bone_missing:
+        raise RuntimeError(
+            f"init_from 的骨干参数有 {len(_bone_missing)} 个未加载（例："
+            f"{_bone_missing[:5]}）。权重文件与 backbone={name} 不匹配，"
+            f"继续训练等于从零训练，已中止。请检查转换脚本/路径；"
+            f"若确实只想换分类头，把 config 里的 init_from 删掉。")
+    return _bone_missing
+
+
 def _head_module(model: nn.Module, name: str) -> tuple[nn.Module, int]:
     """返回分类头**模块本身**和它的输入维度。
 
@@ -1387,26 +1460,7 @@ def main() -> int:
     # 官方 FAQ：『可以用外部开源的预训练模型权重，不限制』，并点名 torchxrayvision。
     # 这里只换骨干，分类头仍是随机初始化的 10 类。
     if init_from:
-        from pathlib import Path as _P
-        init_path = _P(os.path.expandvars(str(init_from)))
-        if not init_path.exists():
-            raise FileNotFoundError(f"init_from 指向的权重不存在: {init_path}")
-        # 官方备查材料第 4 条：初始化声明须具体到权重文件及其 SHA-256
-        provenance["init_weights"] = file_fingerprint(init_path)
-        llog(f"    权重文件 sha256 = {provenance['init_weights']['sha256']}")
-        llog(f"    权重文件 字节数 = {provenance['init_weights']['bytes']:,}")
-        _st = torch.load(init_path, map_location="cpu", weights_only=False)
-        _sd = _st.get("model", _st) if isinstance(_st, dict) else _st
-        _missing, _unexpected = model.load_state_dict(_sd, strict=False)
-        _src = _st.get("xrv_weights") if isinstance(_st, dict) else None
-        if _src:
-            llog(f"    来源：torchxrayvision / {_src}（胸片预训练）")
-        _bone_missing = [k for k in _missing if not k.startswith("classifier")]
-        llog(f"    missing(骨干) = {_bone_missing or '无'}")
-        llog(f"    missing(全部) = {list(_missing)}")
-        llog(f"    unexpected    = {list(_unexpected) or '无'}")
-        if _bone_missing:
-            llog("    ⚠️ 骨干有未初始化参数，权重文件可能不匹配")
+        apply_init_from(model, init_from, name, provenance, llog)
 
     # ---- 老师方向 1：挂 SupCon 投影头（必须在优化器建之前，否则 proj 不被训练）----
     supcon_tap = None

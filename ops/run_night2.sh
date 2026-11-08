@@ -68,24 +68,43 @@ fetch_one() {
   fi
   local dir="$W22/$m.fb_in22k_ft_in1k"
   mkdir -p "$dir"
-  if [ -s "$dir/pytorch_model.bin" ] || [ -s "$dir/model.safetensors" ]; then
-    log "  [$m] 已存在，跳过下载"
-    return 0
-  fi
-  for f in model.safetensors pytorch_model.bin; do
+  # 官方 LFS sha256（2026-11-08 从 hf-mirror 的 /api/models/.../tree/main 取回，已记录在作业单 §5.4）
+  local exp_bin exp_saf
+  case "$m" in
+    convnext_small)
+      exp_bin="c912f45cd738512978a900cc8aefade65bc44e507321f0144378a2d98aa5e914"
+      exp_saf="2457488bec2ffcb2061b9e3fdd63360114549615e3e35ef6dc5c5efe549cbbc9" ;;
+    convnext_base)
+      exp_bin="b4b331a41bbb5e94677e1012ce5a136d413abc3a9cb840945abc81d319253bf1"
+      exp_saf="4853efc8d5dd3ed9b0f888a9c601d7556373599f944f9ac79af8b8ec81aa7381" ;;
+    *) exp_bin=""; exp_saf="" ;;
+  esac
+
+  # 优先 pytorch_model.bin：torch.load 开箱可用，不必依赖 safetensors 包
+  local f exp got
+  for f in pytorch_model.bin model.safetensors; do
+    [ -s "$dir/$f" ] && { log "  [$m] 已存在 $f，跳过下载"; return 0; }
+  done
+  for f in pytorch_model.bin model.safetensors; do
+    if [ "$f" = "pytorch_model.bin" ]; then exp="$exp_bin"; else exp="$exp_saf"; fi
     log "  [$m] 试 $HF/$m.fb_in22k_ft_in1k/resolve/main/$f"
-    if curl -fL --retry 3 --connect-timeout 20 --max-time 900 \
+    if curl -fL --retry 3 --connect-timeout 20 --max-time 1200 \
          -o "$dir/$f" "$HF/$m.fb_in22k_ft_in1k/resolve/main/$f" 2>>"$SUMMARY"; then
       local sz=$(stat -c%s "$dir/$f" 2>/dev/null || echo 0)
-      if [ "$sz" -gt 20000000 ]; then
-        log "  [$m] 下载成功 $f = $((sz/1000000)) MB"
-        return 0
+      if [ "$sz" -lt 20000000 ]; then
+        log "  [$m] $f 只有 $((sz/1000000)) MB，不完整，删掉试下一个"; rm -f "$dir/$f"; continue
       fi
-      log "  [$m] $f 只有 $((sz/1000000)) MB，像是不完整，删掉重试下一个"
-      rm -f "$dir/$f"
+      got=$(sha256sum "$dir/$f" | awk '{print $1}')
+      log "  [$m] $f  $((sz/1000000)) MB  sha256=$got"
+      if [ -n "$exp" ] && [ "$got" != "$exp" ]; then
+        log "  [$m] ❌ sha256 与官方不一致（期望 $exp）→ 删掉，试下一个格式"
+        rm -f "$dir/$f"; continue
+      fi
+      log "  [$m] ✅ sha256 与官方一致（镜像下发的字节可证明与官方相同）"
+      return 0
     fi
   done
-  log "  [$m] 下载失败（两种格式都不行）"
+  log "  [$m] 下载失败（两种格式都不行或 sha 都不对）"
   return 1
 }
 

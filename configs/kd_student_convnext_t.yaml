@@ -1,4 +1,4 @@
-# 蒸馏学生：ConvNeXt-T @320，从 7 员教师学
+# 蒸馏学生：ConvNeXt-Tiny @320，从 7 员教师学（2026-11-08 修：model 名写错过一次）
 #
 # 为什么是这个组合：
 #   1) 学生必须**单个模型**才能过耗时。按实测：ConvNeXt-T 在 A100 上 fwd 10.78ms，
@@ -14,7 +14,7 @@
 data_dir: /home/scc/pb24010438/projects/cxr-data/extracted
 cache_dir: /home/scc/pb24010438/projects/cxr-cache/v1_320
 
-model: convnext_t
+model: convnext_tiny
 pretrained: true
 size: 320
 
@@ -49,3 +49,7 @@ distill_from:
   - /home/scc/pb24010438/projects/cxr-multilabel/submit/model/w02_convnextbase_full_e10_grouped_hflip_s7.pth
 distill_alpha: 0.5
 distill_T: 2.0
+
+# 2026-11-08 修订记录：
+#   首发版 model 写成 convnext_t，torchvision 里没有这个名字（它叫 convnext_tiny），
+#   作业 E 因此在 build_model 处 ValueError 退出。此处已改为 convnext_tiny，其余参数未动。

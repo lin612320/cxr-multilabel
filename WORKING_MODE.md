@@ -37,6 +37,18 @@ git remote set-url origin git@github.com:lin612320/cxr-multilabel.git
 **出件前必做**：`git status --short` 看一眼，凡是 `??` 而对方需要的，一律 add 进去。
 **判定标准：黄建豪 `git pull` 之后能不能 `ls` 到它。**
 
+### ✅ 本地有 bash：`D:\Git\bin\bash.exe`（2026-11-08 确认）
+
+以前一直以为「本地没有 bash，`bash -n` 只能让执行方跑」——**这个借口作废**。
+`C:\Windows\System32\bash.exe` 是 WSL 外壳（无发行版，必失败），但 Git for Windows
+自带 MSYS bash：
+
+```powershell
+& "D:\Git\bin\bash.exe" -n ops/run_night2.sh   # rc=0 才算过
+```
+
+`HARD_CONSTRAINTS.md` §5.3 要求的 `bash -n` 从此**本地就能做**，推之前必须做过。
+
 ---
 
 ## 2. 目录约定（集群侧也是这套）

@@ -30,9 +30,42 @@ log() { echo "$*" | tee -a "$SUMMARY"; }
 
 HF="https://hf-mirror.com/timm"
 
+# ---------------- 步骤 0：许可证门卫（规则第1条的硬门槛）----------------
+# 第1条原文：「'开源'指权重公开可下载、许可证允许本次赛事使用（含再分发权利）；
+#            采用 NC（非商业）类许可证、或需单独签署授权协议才能获取的 gated 模型不予接受。」
+# 所以：只要 license 含 nc / non-commercial，或模型是 gated，这个权重就不能用。
+# 判定不了（API 取不到）时不放行也不硬拒：返回 2，交由人工核，训练回落到 1k。
+check_license() {
+  local m="$1"
+  local api="$HF/api/models/timm/$m.fb_in22k_ft_in1k"
+  local js lic
+  js=$(curl -fsSL --connect-timeout 15 --max-time 90 "$api" 2>/dev/null || true)
+  if [ -z "$js" ]; then
+    log "  [$m] ⚠️ 取不到 model card API（$api）→ 许可证需人工核，本 run 回落 1k"
+    return 2
+  fi
+  if printf '%s' "$js" | grep -qi '"gated"'; then
+    log "  [$m] ❌ model card 含 gated 标记，按第1条不接受，跳过"
+    return 1
+  fi
+  lic=$(printf '%s' "$js" | tr ',' '\n' | grep -i 'license' | head -3 | tr '\n' ' ')
+  log "  [$m] license 字段：${lic:-<空>}"
+  case "$lic" in
+    "")            log "  [$m] ⚠️ JSON 无 license 字段 → 人工核，回落 1k"; return 2 ;;
+    *[Nn][Cc]*|*[Nn]on-[Cc]ommercial*) log "  [$m] ❌ 命中 NC，按第1条不可用，跳过"; return 1 ;;
+    *)             log "  [$m] ✅ license 非 NC（材料包仍须附许可证全文 + 权重 SHA-256）"; return 0 ;;
+  esac
+}
+
 # ---------------- 步骤 1：下载 22k 权重 ----------------
 fetch_one() {
   local m="$1"           # convnext_small
+  local lrc
+  check_license "$m"; lrc=$?
+  if [ "$lrc" = "1" ]; then
+    log "  [$m] 因许可证问题不下载（训练会回落 ImageNet-1k）"
+    return 1
+  fi
   local dir="$W22/$m.fb_in22k_ft_in1k"
   mkdir -p "$dir"
   if [ -s "$dir/pytorch_model.bin" ] || [ -s "$dir/model.safetensors" ]; then

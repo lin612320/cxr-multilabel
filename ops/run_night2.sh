@@ -33,39 +33,45 @@ HF="https://hf-mirror.com/timm"
 # ---------------- 步骤 0：许可证门卫（规则第1条的硬门槛）----------------
 # 第1条原文：「'开源'指权重公开可下载、许可证允许本次赛事使用（含再分发权利）；
 #            采用 NC（非商业）类许可证、或需单独签署授权协议才能获取的 gated 模型不予接受。」
-# 所以：只要 license 含 nc / non-commercial，或模型是 gated，这个权重就不能用。
-# 判定不了（API 取不到）时不放行也不硬拒：返回 2，交由人工核，训练回落到 1k。
+#
+# ⚠️ 2026-11-08 事故复盘（这里的判定原来有 bug，把两个合规权重判死了）：
+#   原写法 `grep -qi '"gated"'` 匹配的是**键名存在**，而 HF 的 model card 无论是否
+#   gated 都会返回 `"gated": false` —— 于是 apache-2.0、gated=false 的两个权重被判成
+#   「含 gated 标记」，22k 轴整条被关掉：转换一步没跑，G1 静默回落成 512+1k。
+#   门卫是**拒绝**的守门员，它的误判必须有代价上限：现在只在值为 true/auto/manual 时拒。
 check_license() {
   local m="$1"
   local api="https://hf-mirror.com/api/models/timm/$m.fb_in22k_ft_in1k"
-  local js lic
+  local js lic gated
   js=$(curl -fsSL --connect-timeout 15 --max-time 90 "$api" 2>/dev/null || true)
   if [ -z "$js" ]; then
-    log "  [$m] ⚠️ 取不到 model card API（$api）→ 许可证需人工核，本 run 回落 1k"
+    log "  [$m] ⚠️ 取不到 model card API（$api）→ 许可证记为待人工核"
     return 2
   fi
-  if printf '%s' "$js" | grep -qi '"gated"'; then
-    log "  [$m] ❌ model card 含 gated 标记，按第1条不接受，跳过"
+  gated=$(printf '%s' "$js" | tr ',' '\n' | grep -i '"gated"' | head -1)
+  log "  [$m] gated 字段：${gated:-<无>}"
+  if printf '%s' "$gated" | grep -qiE ':[[:space:]]*"?(true|auto|manual)"?'; then
+    log "  [$m] ❌ gated=true/auto/manual（需签授权协议），按第1条不接受，跳过"
     return 1
   fi
-  lic=$(printf '%s' "$js" | tr ',' '\n' | grep -i 'license' | head -3 | tr '\n' ' ')
+  # license 只取**值**，不在整段 JSON 里瞎找 nc 子串（apache-2.0 之类曾被宽匹配误伤的风险）
+  lic=$(printf '%s' "$js" | tr ',' '\n' | grep -i '"license"' | head -1 \
+        | sed -E 's/.*"license"[[:space:]]*:[[:space:]]*"([^"]*)".*/\1/')
   log "  [$m] license 字段：${lic:-<空>}"
   case "$lic" in
-    "")            log "  [$m] ⚠️ JSON 无 license 字段 → 人工核，回落 1k"; return 2 ;;
-    *[Nn][Cc]*|*[Nn]on-[Cc]ommercial*) log "  [$m] ❌ 命中 NC，按第1条不可用，跳过"; return 1 ;;
-    *)             log "  [$m] ✅ license 非 NC（材料包仍须附许可证全文 + 权重 SHA-256）"; return 0 ;;
+    "") log "  [$m] ⚠️ JSON 无 license 值 → 人工核"; return 2 ;;
   esac
+  if printf '%s' "$lic" | grep -qiE '(^|[-_[:space:]])nc([-_[:space:]]|$)|non[-_ ]?commercial'; then
+    log "  [$m] ❌ license 命中 NC/非商业（$lic），按第1条不可用，跳过"
+    return 1
+  fi
+  log "  [$m] ✅ license 非 NC（$lic；材料包仍须附许可证全文 + 权重 SHA-256）"
+  return 0
 }
 
 # ---------------- 步骤 1：下载 22k 权重 ----------------
 fetch_one() {
   local m="$1"           # convnext_small
-  local lrc
-  check_license "$m"; lrc=$?
-  if [ "$lrc" = "1" ]; then
-    log "  [$m] 因许可证问题不下载（训练会回落 ImageNet-1k）"
-    return 1
-  fi
   local dir="$W22/$m.fb_in22k_ft_in1k"
   mkdir -p "$dir"
   # 官方 LFS sha256（2026-11-08 从 hf-mirror 的 /api/models/.../tree/main 取回，已记录在作业单 §5.4）
@@ -80,17 +86,43 @@ fetch_one() {
     *) exp_bin=""; exp_saf="" ;;
   esac
 
-  # 优先 pytorch_model.bin：torch.load 开箱可用，不必依赖 safetensors 包
-  local f exp got
+  # ---- ① 本地已有：sha 与官方一致就直接用，**完全不联网** ----
+  # 为什么这一步要放在许可判定之前（2026-11-08 事故的结构性修复）：
+  #   字节已经能证明与官方相同，再问一次 API 没有任何信息增益，
+  #   却把「计算节点没外网 / API 超时 / 门卫解析写错」变成训练起不来的原因。
+  #   今晚就是门卫那句写错，连「文件已存在」的短路都没走到，22k 整条被关掉。
+  local f got exp sz
   for f in pytorch_model.bin model.safetensors; do
-    [ -s "$dir/$f" ] && { log "  [$m] 已存在 $f，跳过下载"; return 0; }
+    [ -s "$dir/$f" ] || continue
+    if [ "$f" = "pytorch_model.bin" ]; then exp="$exp_bin"; else exp="$exp_saf"; fi
+    got=$(sha256sum "$dir/$f" | awk '{print $1}')
+    if [ -z "$exp" ]; then
+      log "  [$m] 本地已有 $f（无官方 sha 可比）→ 按已验证处理"
+      return 0
+    fi
+    if [ "$got" = "$exp" ]; then
+      log "  [$m] ✅ 本地 $f $(stat -c%s "$dir/$f" | awk '{printf "%.0f MB", $1/1000000}') sha256 与官方一致 → 跳过下载与许可判定"
+      return 0
+    fi
+    log "  [$m] ❌ 本地 $f sha256 与官方不符（$got）→ 删掉重下"
+    rm -f "$dir/$f"
   done
+
+  # ---- ② 真要从网上下载：这时才查许可 ----
+  local lrc
+  check_license "$m"; lrc=$?
+  if [ "$lrc" = "1" ]; then
+    log "  [$m] 因许可证问题不下载"
+    return 1
+  fi
+
+  # 优先 pytorch_model.bin：torch.load 开箱可用，不必依赖 safetensors 包
   for f in pytorch_model.bin model.safetensors; do
     if [ "$f" = "pytorch_model.bin" ]; then exp="$exp_bin"; else exp="$exp_saf"; fi
     log "  [$m] 试 $HF/$m.fb_in22k_ft_in1k/resolve/main/$f"
     if curl -fL --retry 3 --connect-timeout 20 --max-time 1200 \
          -o "$dir/$f" "$HF/$m.fb_in22k_ft_in1k/resolve/main/$f" 2>>"$SUMMARY"; then
-      local sz=$(stat -c%s "$dir/$f" 2>/dev/null || echo 0)
+      sz=$(stat -c%s "$dir/$f" 2>/dev/null || echo 0)
       if [ "$sz" -lt 20000000 ]; then
         log "  [$m] $f 只有 $((sz/1000000)) MB，不完整，删掉试下一个"; rm -f "$dir/$f"; continue
       fi
@@ -113,8 +145,9 @@ convert_one() {
   local m="$1"
   local dir="$W22/$m.fb_in22k_ft_in1k"
   local src=""
-  [ -s "$dir/model.safetensors" ] && src="$dir/model.safetensors"
-  [ -z "$src" ] && [ -s "$dir/pytorch_model.bin" ] && src="$dir/pytorch_model.bin"
+  # 优先 .bin：torch.load 开箱可用，不额外依赖 safetensors 包
+  [ -s "$dir/pytorch_model.bin" ] && src="$dir/pytorch_model.bin"
+  [ -z "$src" ] && [ -s "$dir/model.safetensors" ] && src="$dir/model.safetensors"
   if [ -z "$src" ]; then log "  [$m] 没有源文件，跳过转换"; return 1; fi
   log "  [$m] 转换 $src"
   "$CXR_PYTHON" "$REPO/scripts/convert_in22k_convnext.py" \
@@ -139,17 +172,6 @@ build_cache512() {
 }
 
 # ---------------- 训练 ----------------
-# 若 22k 权重不存在，自动生成一份 pretrained:true 的回落配置
-make_fallback_cfg() {
-  local cfg="$1"
-  local out="${cfg%.yaml}_fb1k.yaml"
-  if [ ! -f "$REPO/$out" ]; then
-    sed -e 's/^init_from:.*$//' -e 's/^pretrained: false.*$/pretrained: true/' \
-        "$REPO/$cfg" > "$REPO/$out"
-  fi
-  echo "$out"
-}
-
 # 512 把激活显存推到 320 的 2.56 倍，是这一批最可能的失败点。显存不够属于
 # 「脚本能自己判的降级」，不该变成一轮作业的终点：batch_size 减半、其余配方不动、重跑一次。
 # 只在「还剩至少一半墙钟」时重试，否则重试必然撞 4 小时墙，等于白占一个作业。
@@ -167,25 +189,24 @@ halve_batch_cfg() {
 
 run_train() {
   local tag="$1" cfg="$2" init="$3" tmo="$4"
-  local cfgp="$REPO/$cfg"
-  local eff="$cfg"
 
-  if [ ! -f "$cfgp" ]; then log "[$tag] FAIL config 不存在 $cfg"; return 0; fi
+  if [ ! -f "$REPO/$cfg" ]; then log "[$tag] FAIL config 不存在 $cfg"; return 0; fi
   if [ ! -s "$C512/images.npy" ]; then log "[$tag] FAIL 512 缓存不存在，跳过"; return 0; fi
 
-  # 22k 初始化在不在？不在就**自动回落** ImageNet-1k 并继续跑完。
-  # 为什么是自动回落而不是跳过：`ops/TASK_DELIVERY_RULES.md` 铁律二 ——
-  #   「一轮里不许有需要他现场判断的降级分支"，判断必须由脚本自己做。
-  #   一轮作业必须 ≥40 分钟；若因为转换失败就把三个训练全跳过，这一轮只剩几秒钟，等于白烧他的流程成本。
-  # 而且 512 分辨率本身就是这批想要验证的另一个轴（22k 只是在它上面再叠一层），
-  #   所以回落成 512+1k 仍然有信息量，不浪费这一夜。
+  # 22k 初始化在不在？
+  # ⚠️ 2026-11-08 改：本批**不允许**回落成 512+1k。
+  #   原设计是「22k 不可用就回落 ImageNet-1k 继续跑」，理由是「一轮 ≥40 分钟、别空烧卡」。
+  #   但今晚证明了这条设计的代价：门卫误判 → 自动回落 → 训练照跑，跑出来的东西
+  #   与 G 批的 512+1k 组等效，本批唯一的变量（22k）在开跑前就消失了，而 summary
+  #   会写成一份看起来成功的「G 批复现」。等于用 10 小时 A100 换一个已知答案。
+  #   ⇒ 本批语义改成 fail-loud：22k 不可用就 [BLOCKED] 不跑，让人当场停下回传。
   if [ ! -s "$init" ]; then
-    log "[$tag] [FALLBACK] 22k 权重不可用（$init）→ 自动改用 ImageNet-1k，仍跑 512 分辨率"
-    eff="$(make_fallback_cfg "$cfg")"
-    log "[$tag] [FALLBACK] 回落配置 $eff（等效于 G 批的 512+1k 组）"
+    log "[$tag] [BLOCKED] 22k 权重不可用（$init）→ 本批唯一变量不存在，不跑等效配方"
+    log "[$tag] [BLOCKED] 请停链回传：prep 段日志 + 该文件 ls -l。不要自己转换/绕过门卫"
+    return 0
   fi
 
-  _run_one "$tag" "$eff" "$tmo"
+  _run_one "$tag" "$cfg" "$tmo"
   return 0
 }
 
@@ -253,11 +274,11 @@ FORCE_1K=0
 
 case "$MODE" in
   --list)
-    echo "prep : 下载 22k → 转换 → 建 v1_512 缓存   (~30 min)"
+    echo "prep : 22k 校验（本地 sha 优先）→ 转换 → 建 v1_512 缓存   (~1-2 min，已有则跳过)"
     echo "G1   : 22k ConvNeXt-Small @512 25ep seed42  (~193 min)"
     echo "G2   : 22k ConvNeXt-Small @512 25ep seed7   (~193 min)"
     echo "G3   : 22k ConvNeXt-Base  @512 18ep seed42  (~148 min)"
-    echo "（22k 不可用时脚本自动回落 ImageNet-1k，不需人工判断）"
+    echo "（22k 不可用时**不回落**：该步直接记 [BLOCKED] 不跑，需要人停链回传）"
     exit 0 ;;
 esac
 

@@ -158,20 +158,16 @@ run_train() {
   if [ ! -f "$cfgp" ]; then log "[$tag] FAIL config 不存在 $cfg"; return 0; fi
   if [ ! -s "$C512/images.npy" ]; then log "[$tag] FAIL 512 缓存不存在，跳过"; return 0; fi
 
-  # 22k 初始化在不在？不在就**跳过**，不静默回落。
-  # 2026-11-08 教训：原来缺权重时会自动回落 ImageNet-1k 继续跑，
-  # 结果 `all` 模式下“转换失败”会变成“整夜用 1k 初始化白跑 10 小时”——与这批目的相反。
-  # 现在只有显式 `MODE=train1k` 才回落。
+  # 22k 初始化在不在？不在就**自动回落** ImageNet-1k 并继续跑完。
+  # 为什么是自动回落而不是跳过：`ops/TASK_DELIVERY_RULES.md` 铁律二 ——
+  #   「一轮里不许有需要他现场判断的降级分支"，判断必须由脚本自己做。
+  #   一轮作业必须 ≥40 分钟；若因为转换失败就把三个训练全跳过，这一轮只剩几秒钟，等于白烧他的流程成本。
+  # 而且 512 分辨率本身就是这批想要验证的另一个轴（22k 只是在它上面再叠一层），
+  #   所以回落成 512+1k 仍然有信息量，不浪费这一夜。
   if [ ! -s "$init" ]; then
-    if [ "${FORCE_1K:-0}" = "1" ]; then
-      log "[$tag] ⚠️ 22k 权重缺失，但 MODE=train1k 显式要求 → 用 ImageNet-1k 回落"
-      eff="$(make_fallback_cfg "$cfg")"
-      log "[$tag] 用回落配置 $eff"
-    else
-      log "[$tag] SKIP：22k 权重缺失（$init）。为避免整夜跑成 1k，本步跳过。"
-      log "[$tag] 若确实要跑 1k 初始化，用 MODE=train1k 显式指定。"
-      return 0
-    fi
+    log "[$tag] [FALLBACK] 22k 权重不可用（$init）→ 自动改用 ImageNet-1k，仍跑 512 分辨率"
+    eff="$(make_fallback_cfg "$cfg")"
+    log "[$tag] [FALLBACK] 回落配置 $eff（等效于 G 批的 512+1k 组）"
   fi
 
   local out="$REPO/results/$tag" logf="$REPO/results/$tag.log"
@@ -217,7 +213,7 @@ case "$MODE" in
     echo "G1   : 22k ConvNeXt-Small @512 25ep seed42  (~193 min)"
     echo "G2   : 22k ConvNeXt-Small @512 25ep seed7   (~193 min)"
     echo "G3   : 22k ConvNeXt-Base  @512 18ep seed42  (~148 min)"
-    echo "train1k: 显式用 ImageNet-1k 回落配置跑 G1/G2/G3（默认不会回落）"
+    echo "（22k 不可用时脚本自动回落 ImageNet-1k，不需人工判断）"
     exit 0 ;;
 esac
 

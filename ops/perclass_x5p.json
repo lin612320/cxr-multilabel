@@ -1,0 +1,68 @@
+{
+  "_comment": "X5P = 5 员（k01+k04+m02+t02+w02）在**无 TTA（出件同口径）**概率上逐类选优。与 perclass_x5c.json 的唯一区别是选表用的概率口径：x5c 用的是 valid_tta.npz（评估口径），而 predict.py 出件不做 TTA，所以表要在 plain 口径上选。实测两者差 0.0025 valid ≈ 0.25 线上。",
+  "_pool": [
+    "k01_convnext_t_320_e25_s7_full",
+    "k04_convnext_s_320_e25_s42_full",
+    "m02_convnext_t_ssl_320_e10_s42_full",
+    "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+    "w02_convnextbase_full_e10_grouped_hflip_s7"
+  ],
+  "_valid_macro9_plain": 0.812528,
+  "_anchor_P0_plain": 0.81353,
+  "_online_est": 77.96,
+  "_fwd_ms_a100": 69.12,
+  "_e2e_ms_est": 99.7,
+  "_volume_mib": 406.34,
+  "per_class_members": {
+    "c1": [
+      "k01_convnext_t_320_e25_s7_full",
+      "k04_convnext_s_320_e25_s42_full",
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7"
+    ],
+    "c2": [
+      "k01_convnext_t_320_e25_s7_full",
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7"
+    ],
+    "c3": [
+      "k01_convnext_t_320_e25_s7_full",
+      "k04_convnext_s_320_e25_s42_full",
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7"
+    ],
+    "c4": [
+      "k04_convnext_s_320_e25_s42_full",
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c5": [
+      "k04_convnext_s_320_e25_s42_full",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c6": [
+      "k04_convnext_s_320_e25_s42_full",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c7": [
+      "k04_convnext_s_320_e25_s42_full",
+      "m02_convnext_t_ssl_320_e10_s42_full",
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c8": [
+      "m02_convnext_t_ssl_320_e10_s42_full",
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c9": [
+      "k04_convnext_s_320_e25_s42_full",
+      "m02_convnext_t_ssl_320_e10_s42_full",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c10": [
+      "k01_convnext_t_320_e25_s7_full",
+      "k04_convnext_s_320_e25_s42_full",
+      "m02_convnext_t_ssl_320_e10_s42_full",
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ]
+  }
+}

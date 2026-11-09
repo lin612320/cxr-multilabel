@@ -75,24 +75,53 @@ PY
 fi
 
 # ---------- 建两个成员目录 ----------
-build_dir() {   # $1=目录 $2..=成员短名
+# ⚠️ 2026-11-10 修（黄建豪本轮踩到的真 bug）：`Inferencer.load()` 是按
+#    `model_dir / f"{rid}.pth"` 取权重的，而 `rid` 是逐类 JSON 里的**完整成员 id**
+#    （`k01_convnext_t_320_e25_s7_full` 这种全名）。上一版这里建的是**短名软链**
+#    （`k01.pth`），所以原脚本必然 `FileNotFoundError: 权重缺失 …/k01_convnext_t_…pth`。
+#    让他改成等价手工版才跑通 —— 这是我的错。现在软链一律用真名，并加一道自检：
+#    建完目录后逐个核对 JSON 里出现的成员是否都有对应 .pth，缺一个就 exit 4。
+build_dir() {   # $1=目录 $2..=成员短名（内部映射到真名）
   local d="$1"; shift
   rm -rf "$d"; mkdir -p "$d"
+  local x real
   for x in "$@"; do
     case "$x" in
-      S1) [ -n "$S1_PTH" ] && ln -sf "$S1_PTH" "$d/S1.pth" ;;
-      k01) ln -sf "$MO/k01_convnext_t_320_e25_s7_full.pth" "$d/k01.pth" ;;
-      k04) ln -sf "$MO/k04_convnext_s_320_e25_s42_full.pth" "$d/k04.pth" ;;
-      w02) ln -sf "$MO/w02_convnextbase_full_e10_grouped_hflip_s7.pth" "$d/w02.pth" ;;
-      g04) ln -sf "$MO/g04_densenet201_320_e10_s42_full.pth" "$d/g04.pth" ;;
+      S1)  [ -n "$S1_PTH" ] && ln -sf "$S1_PTH" "$d/S1.pth" ;;
+      k01) real="k01_convnext_t_320_e25_s7_full";        ln -sf "$MO/$real.pth" "$d/$real.pth" ;;
+      k04) real="k04_convnext_s_320_e25_s42_full";       ln -sf "$MO/$real.pth" "$d/$real.pth" ;;
+      w02) real="w02_convnextbase_full_e10_grouped_hflip_s7"; ln -sf "$MO/$real.pth" "$d/$real.pth" ;;
+      g04) real="g04_densenet201_320_e10_s42_full";      ln -sf "$MO/$real.pth" "$d/$real.pth" ;;
     esac
   done
   cp -f "$MO/norm_stats.json" "$d/" 2>/dev/null
   log "  $d 成员 $(ls -1 "$d"/*.pth 2>/dev/null | wc -l) 个"
+  ls -1 "$d"/*.pth 2>/dev/null | sed 's/^/      /' | tee -a "$SUMMARY"
 }
+
+# 门卫：JSON 里出现的每个成员都必须有对应 .pth，否则不要出件
+check_dir_matches_json() {   # $1=目录 $2=JSON
+  local d="$1" js="$2" miss=0 rid
+  for rid in $("$CXR_PYTHON" -c "
+import json,sys
+d=json.load(open(sys.argv[1],encoding='utf-8'))
+d=d.get('per_class_members') or d
+print(' '.join(sorted({m for v in d.values() for m in v})))
+" "$js"); do
+    [ -s "$d/$rid.pth" ] || { log "  ❌ $d 缺 $rid.pth"; miss=$((miss+1)); }
+  done
+  [ "$miss" -eq 0 ] && log "  ✅ $d 与 $(basename "$js") 的成员一一对应" || return 4
+}
+
 log "===== 建成员目录 ====="
 build_dir "$REPO/submit/model_x4r" k01 k04 w02 g04
-[ -n "$S1_PTH" ] && build_dir "$REPO/submit/model_x6" k01 w02 g04 S1
+check_dir_matches_json "$REPO/submit/model_x4r" "$REPO/ops/perclass_x4r.json" || {
+  log "[FATAL] model_x4r 与 perclass_x4r.json 不匹配，停止"; exit 4; }
+if [ -n "$S1_PTH" ]; then
+  build_dir "$REPO/submit/model_x6" k01 w02 g04 S1
+  check_dir_matches_json "$REPO/submit/model_x6" "$REPO/ops/perclass_x6.json" || {
+    log "[FATAL] model_x6 与 perclass_x6.json 不匹配，停止"; exit 4; }
+fi
 
 # ---------- 体积 ----------
 log "===== ① 体积（fp16 实际加载）====="

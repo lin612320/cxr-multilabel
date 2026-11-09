@@ -25,42 +25,62 @@ SUMMARY="$REPO/results/kd_summary.txt"
 mkdir -p "$REPO/results"
 log() { echo "$*" | tee -a "$SUMMARY"; }
 
-KD_CFG="configs/kd_s_320_22k_a095.yaml"
-S1_INIT="$HOME/weights/tv/convnext_small_fb_in22k_ft_in1k_tv.pth"
-
-# 教师 = 77.89 的 7 员 + s04（全部 ImageNet 系、非医学）
-TEACHERS=(
-  "$REPO/submit/model/g04_densenet201_320_e10_s42_full.pth"
-  "$REPO/submit/model/i05_efficientnetv2s_full_e6_grouped_hflip_s7.pth"
-  "$REPO/submit/model/k01_convnext_t_320_e25_s7_full.pth"
-  "$REPO/submit/model/k04_convnext_s_320_e25_s42_full.pth"
-  "$REPO/submit/model/m02_convnext_t_ssl_320_e10_s42_full.pth"
-  "$REPO/submit/model/t02_efficientnetv2s_full_e8_grouped_hflip_s7.pth"
-  "$REPO/submit/model/w02_convnextbase_full_e10_grouped_hflip_s7.pth"
-)
-
 [ "${1:-}" = "--list" ] && {
-  echo "S1 : 蒸馏 ConvNeXt-Small@320 + 22k 初始化，7 员教师，alpha=0.95 T=2，30ep seed42（约 125 min）"
-  echo "前置：7 个教师权重 + 22k 转换件必须都在，缺一个就 [BLOCKED] 不跑"
+  echo "S1  : ConvNeXt-Small@320 + 22k，7 员教师，α0.95 T2，30ep（约 149 min，已跑过：macro9 0.805708）"
+  echo "KDB : ConvNeXt-Base @320 + 22k，11 员教师（7×320 + G1~G4×512），α0.95 T2，30ep（约 165 min）"
+  echo "前置：config 里列的每个教师 + 22k 转换件必须都在，缺一个就 [BLOCKED] 不跑"
+  echo "门卫：教师里出现 maxvit 直接拒绝（学生输入 320，MaxViT 边长必须是 28 的倍数，必崩）"
   exit 0
 }
 
+MODE="${1:-S1}"
+case "$MODE" in
+  S1)  KD_CFG="configs/kd_s_320_22k_a095.yaml"
+       INIT="$HOME/weights/tv/convnext_small_fb_in22k_ft_in1k_tv.pth" ;;
+  KDB) KD_CFG="configs/kd_b_320_22k_a095.yaml"
+       INIT="$HOME/weights/tv/convnext_base_fb_in22k_ft_in1k_tv.pth" ;;
+  *)   log "[FATAL] 只支持 S1 / KDB，收到 $MODE"; exit 2 ;;
+esac
+
+# 教师清单**从 config 读**（单一真源）：以后换教师只改 yaml，不改脚本。
+# yaml 片段形如：
+#   distill_from:
+#     - /abs/path/a.pth
+#     - /abs/path/b.pth
+mapfile -t TEACHERS < <(awk '
+  /^distill_from:/ {f=1; next}
+  f && /^[[:space:]]+-[[:space:]]*\// {sub(/^[[:space:]]+-[[:space:]]*/, ""); print; next}
+  f && !/^[[:space:]]*$/ && !/^[[:space:]]*#/ {exit}
+' "$REPO/$KD_CFG")
+
+
 {
-  echo "########## 蒸馏批 $(date '+%F %T') mode=${1:-S1} ##########"
+  echo "########## 蒸馏批 $(date '+%F %T') mode=$MODE cfg=$KD_CFG ##########"
   echo "REPO=$REPO  PY=$CXR_PYTHON"
   echo "GPU: $(nvidia-smi --query-gpu=name,memory.total --format=csv,noheader 2>/dev/null | head -1)"
   echo "df: $(df -h "$HOME" | tail -1)"
 } >> "$SUMMARY"
 
-MODE="${1:-S1}"
-if [ "$MODE" != "S1" ]; then log "[FATAL] 只支持 S1，收到 $MODE"; exit 2; fi
+# ---------- 门卫：教师分辨率兼容性 ----------
+# 2026-11-09 的教训：把 s04（maxvit_t@224）当教师，它收到学生的 320 batch 时
+# `x.reshape(B, C, H//P, P, W//P, P)` 直接 RuntimeError（MaxViT 要求 H/W 是 28 的倍数）。
+# train.py 对 size 不一致只打一行 ⚠️ 就继续，所以那轮 1 分钟就死在第一个 batch。
+if printf '%s\n' "${TEACHERS[@]}" | grep -qi 'maxvit'; then
+  log "[FATAL] 教师里含 maxvit：学生输入是 $(grep -m1 '^size:' "$REPO/$KD_CFG" | awk '{print $2}')，"
+  log "        MaxViT 要求边长是 28 的倍数，会在第一个 batch 崩。请从 distill_from 里删掉它"
+  exit 3
+fi
 
 # ---------- 前置：教师与初始化权重 ----------
-log "===== 前置：教师 ${#TEACHERS[@]} 个 ====="
+log "===== 前置：教师 ${#TEACHERS[@]} 个（读自 $KD_CFG）====="
+if [ "${#TEACHERS[@]}" -eq 0 ]; then
+  log "[FATAL] 从 $KD_CFG 解析不到 distill_from，检查格式"
+  exit 2
+fi
 MISS=0
 for t in "${TEACHERS[@]}"; do
   if [ -s "$t" ]; then
-    log "  ✅ $(basename "$t")  $(stat -c%s "$t") B  sha256=$(sha256sum "$t" | awk '{print $1}')"
+    log "  ✅ $(basename "$(dirname "$t")")/$(basename "$t")  $(stat -c%s "$t") B  sha256=$(sha256sum "$t" | awk '{print $1}')"
   else
     log "  ❌ 缺 $t"
     MISS=$((MISS+1))
@@ -68,14 +88,14 @@ for t in "${TEACHERS[@]}"; do
 done
 if [ "$MISS" -gt 0 ]; then
   log "[BLOCKED] 有 $MISS 个教师权重缺失 → 不训（少教师就答不了本轮问题）"
-  log "[BLOCKED] 请停在这里回传：上面这段清单 + ls -l submit/model/"
+  log "[BLOCKED] 请停在这里回传：上面这段清单 + ls -l submit/model/ results/G1 results/G2 results/G3 results/G4"
   exit 0
 fi
-if [ ! -s "$S1_INIT" ]; then
-  log "[BLOCKED] 缺 22k 初始化权重 $S1_INIT → 不训（本轮要的是「22k + 蒸馏」这个组合）"
+if [ ! -s "$INIT" ]; then
+  log "[BLOCKED] 缺 22k 初始化权重 $INIT → 不训（本轮要的是「22k + 蒸馏」这个组合）"
   exit 0
 fi
-log "  ✅ 初始化 $(basename "$S1_INIT")  sha256=$(sha256sum "$S1_INIT" | awk '{print $1}')"
+log "  ✅ 初始化 $(basename "$INIT")  sha256=$(sha256sum "$INIT" | awk '{print $1}')"
 
 # ---------- 训练 ----------
 halve_batch_cfg() {
@@ -89,7 +109,7 @@ halve_batch_cfg() {
   echo "$out"
 }
 
-run_s1() {
+run_one() {
   local tag="$1" cfg="$2" tmo="$3"
   local out="$REPO/results/$tag" logf="$REPO/results/$tag.log"
   mkdir -p "$out"
@@ -106,7 +126,7 @@ run_s1() {
       local ncfg; ncfg="$(halve_batch_cfg "$cfg")"
       if [ -n "$ncfg" ]; then
         log "[$tag] [OOM] 改用 $ncfg 重试一次"
-        run_s1 "$tag" "$ncfg" "$tmo"
+        run_one "$tag" "$ncfg" "$tmo"
         return 0
       fi
     fi
@@ -140,11 +160,11 @@ PY
   log "[$tag] END $(date '+%F %T')"
 }
 
-run_s1 S1 "$KD_CFG" 210
+run_one "$MODE" "$KD_CFG" 210
 
 {
   echo "########## 结束 $(date '+%F %T') ##########"
-  grep -E "^\[S1\] (OK|FAIL|\[OOM\]|\[PARTIAL\])" "$SUMMARY" | tail -6 | sed 's/^/  /'
+  grep -E "^\[$MODE\] (OK|FAIL|\[OOM\]|\[PARTIAL\])" "$SUMMARY" | tail -6 | sed 's/^/  /'
 } >> "$SUMMARY" 2>&1
 
 echo "汇总：$SUMMARY"

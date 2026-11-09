@@ -1,0 +1,31 @@
+# G4 · ImageNet-22k ConvNeXt-Small @512 / 25ep / seed 123
+# 目的：G1(seed42)=0.803274 是本项目第一个正向的单模结果（较 k04 mean 口径 +0.00930），
+#       但逐类是分裂的：c1/c2/c7/c9 明显更好，c3/c4/c6 更差。多 seed 是想把
+#       「一个 seed 的抖动」平均掉，供逐类选优（ops/agg_nested.py）当候选池。
+# 与 G1 只差 seed 一行（作业单里有 diff 断言）。
+data_dir: /home/scc/pb24010438/projects/cxr-data/extracted
+cache_dir: /home/scc/pb24010438/projects/cxr-cache/v1_512
+
+model: convnext_small
+pretrained: false
+init_from: /home/scc/pb24010438/weights/tv/convnext_small_fb_in22k_ft_in1k_tv.pth
+size: 512
+
+epochs: 25
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 2
+amp: true
+ema_decay: 0.999
+
+seed: 123
+fold: 0
+valid_official: true
+agg: mean
+workers: 3

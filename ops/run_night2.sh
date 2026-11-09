@@ -256,15 +256,49 @@ try:
     d = json.load(open(mp, encoding="utf-8"))
 except Exception as e:
     line = f"[{tag}] OK 但 metrics 读不出 {type(e).__name__}"; print(line); open(summ,"a",encoding="utf-8").write(line+"\n"); sys.exit(0)
+# ⚠️ 2026-11-09 修：per_class_auc 是 **dict**（键 "1".."10"），不是 list。
+#    上一版只处理 list，于是每轮都打印 macro9=nan per_class=[]（macro10 却正常，
+#    因为它是直接取 d["macro_auc"]）。「字段类型猜错」这类日志 bug 很危险：
+#    数字明明在 metrics.json 里，汇总却报 nan，很容易被误读成训练失败。
 per = d.get("per_class_auc") or d.get("per_class") or []
-vals = [float(x) for x in per] if isinstance(per, list) else []
-m9 = sum(vals[:9])/9 if len(vals) >= 9 else float("nan")
-c6 = vals[5] if len(vals) > 5 else float("nan")
-line = (f"[{tag}] OK 墙钟={mins}m macro9={m9:.6f} c6={c6:.4f} "
-        f"macro10={d.get('macro_auc')} per_class={[round(v,4) for v in vals]}")
-print(line); open(summ,"a",encoding="utf-8").write(line+"\n")
+if isinstance(per, dict):
+    vals = [float(per[k]) for k in sorted(per, key=lambda x: int(str(x)))]
+elif isinstance(per, list):
+    vals = [float(x) for x in per]
+else:
+    vals = []
+m9 = sum(vals[:9]) / 9 if len(vals) >= 9 else float("nan")
+weak = {k: round(vals[i], 4)
+        for k, i in (("c1", 0), ("c4", 3), ("c6", 5), ("c8", 7)) if len(vals) > 7}
+line = (f"[{tag}] OK 墙钟={mins}m macro9={m9:.6f} macro10={d.get('macro_auc')} "
+        f"weak={weak} per_class={[round(v, 4) for v in vals]}")
+print(line); open(summ, "a", encoding="utf-8").write(line + "\n")
 PY
   log "[$tag] END $(date '+%F %T')"
+}
+
+# ---------------- 回传：把各轮的验证集概率打成一个包 ----------------
+# 为什么必须回传 npz：逐类选成员（ops/agg_nested.py）只能在这些概率上做，
+# 而 submit/model/ 里的现役成员权重不在登录节点，本地没法重算 valid 概率。
+# 一个 npz 只有几百 KB，却是「G1 该进哪几类」这个问题的唯一硬证据来源。
+pack_npz() {
+  local tarball="$REPO/results/n2_npz_$(date '+%Y%m%d_%H%M').tgz"
+  local files
+  files=$(cd "$REPO" && ls results/G*/val_pred.npz 2>/dev/null | tr '\n' ' ')
+  if [ -z "$files" ]; then
+    log "[npz] ⚠️ 没找到任何 val_pred.npz（results/G*/ 下），无法打包"
+    return 0
+  fi
+  if ( cd "$REPO" && tar czf "$tarball" $files 2>/dev/null ); then
+    log "[npz] 已打包 $(basename "$tarball")  $(du -h "$tarball" | cut -f1)  sha256=$(sha256sum "$tarball" | awk '{print $1}')"
+    log "[npz] 内含：$files"
+    for f in $files; do
+      log "[npz]   $f  $(stat -c%s "$REPO/$f") B  sha256=$(sha256sum "$REPO/$f" | awk '{print $1}')"
+    done
+    log "[npz] 请把 $(basename "$tarball") 回传（几百 KB，SCOW 直接下）"
+  else
+    log "[npz] ⚠️ 打包失败"
+  fi
 }
 
 # ---------------- 主流程 ----------------
@@ -275,9 +309,11 @@ FORCE_1K=0
 case "$MODE" in
   --list)
     echo "prep : 22k 校验（本地 sha 优先）→ 转换 → 建 v1_512 缓存   (~1-2 min，已有则跳过)"
-    echo "G1   : 22k ConvNeXt-Small @512 25ep seed42  (~193 min)"
-    echo "G2   : 22k ConvNeXt-Small @512 25ep seed7   (~193 min)"
-    echo "G3   : 22k ConvNeXt-Base  @512 18ep seed42  (~148 min)"
+    echo "G1   : 22k ConvNeXt-Small @512 25ep seed42  (~102 min) 已完成"
+    echo "G2   : 22k ConvNeXt-Small @512 25ep seed7   (~102 min) 已完成"
+    echo "G3   : 22k ConvNeXt-Base  @512 18ep seed42  (~97 min)  已完成"
+    echo "G4   : 22k ConvNeXt-Small @512 25ep seed123 (~102 min) + 打包回传 npz"
+    echo "G5   : 22k ConvNeXt-Small @512 25ep seed777 (~102 min) + 打包回传 npz"
     echo "（22k 不可用时**不回落**：该步直接记 [BLOCKED] 不跑，需要人停链回传）"
     exit 0 ;;
 esac
@@ -325,6 +361,24 @@ fi
 if [ "$MODE" = "all" ] || [ "$MODE" = "train" ] || [ "$MODE" = "G3" ]; then
   run_train G3 "configs/in22k_b_512_18ep.yaml"    "$WTV/convnext_base_fb_in22k_ft_in1k_tv.pth"  230
 fi
+
+# ---- 第二批：多 seed（G4 / G5）。一个模式只放一个，留足 4 小时墙的余量 ----
+if [ "$MODE" = "G4" ]; then
+  run_train G4 "configs/in22k_s_512_25ep_s123.yaml" "$WTV/convnext_small_fb_in22k_ft_in1k_tv.pth" 200
+fi
+if [ "$MODE" = "G5" ]; then
+  run_train G5 "configs/in22k_s_512_25ep_s777.yaml" "$WTV/convnext_small_fb_in22k_ft_in1k_tv.pth" 200
+fi
+# stage2 = G4+G5 串跑（只在确认单轮 102 min、作业墙够 4h30 时才用；默认建议分两轮）
+if [ "$MODE" = "stage2" ]; then
+  run_train G4 "configs/in22k_s_512_25ep_s123.yaml" "$WTV/convnext_small_fb_in22k_ft_in1k_tv.pth" 115
+  run_train G5 "configs/in22k_s_512_25ep_s777.yaml" "$WTV/convnext_small_fb_in22k_ft_in1k_tv.pth" 115
+fi
+
+# 回传 npz：任何训练模式跑完都打包一次（几百 KB），逐类选优要用
+case "$MODE" in
+  G1|G2|G3|G4|G5|stage2|all|train) pack_npz ;;
+esac
 
 {
   echo "########## 结束 $(date '+%F %T') ##########"

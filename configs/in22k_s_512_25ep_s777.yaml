@@ -1,0 +1,29 @@
+# G5 · ImageNet-22k ConvNeXt-Small @512 / 25ep / seed 777
+# 与 G1 / G4 只差 seed 一行；三个同架构同配方的 seed 是集成里最稳的那一档
+# （单 seed 的 c3/c4/c6 抖动 ±0.01~0.03，平均后逐类选优才有东西可选）。
+data_dir: /home/scc/pb24010438/projects/cxr-data/extracted
+cache_dir: /home/scc/pb24010438/projects/cxr-cache/v1_512
+
+model: convnext_small
+pretrained: false
+init_from: /home/scc/pb24010438/weights/tv/convnext_small_fb_in22k_ft_in1k_tv.pth
+size: 512
+
+epochs: 25
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 2
+amp: true
+ema_decay: 0.999
+
+seed: 777
+fold: 0
+valid_official: true
+agg: mean
+workers: 3

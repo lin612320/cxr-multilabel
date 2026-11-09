@@ -1,0 +1,52 @@
+{
+  "_comment": "x3p 逐类选优表（池 3 员）。由 tmp 脚本从 valid npz 生成；c10 不参与评分故用池内全等权。",
+  "_pool": [
+    "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+    "g04_densenet201_320_e10_s42_full",
+    "w02_convnextbase_full_e10_grouped_hflip_s7"
+  ],
+  "_valid_macro9": 0.808788,
+  "_vs_P0": -0.001213,
+  "_online_est": 77.94,
+  "per_class_members": {
+    "c1": [
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "g04_densenet201_320_e10_s42_full"
+    ],
+    "c2": [
+      "g04_densenet201_320_e10_s42_full"
+    ],
+    "c3": [
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "g04_densenet201_320_e10_s42_full"
+    ],
+    "c4": [
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c5": [
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c6": [
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c7": [
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "g04_densenet201_320_e10_s42_full",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c8": [
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c9": [
+      "g04_densenet201_320_e10_s42_full",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c10": [
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "g04_densenet201_320_e10_s42_full",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ]
+  }
+}

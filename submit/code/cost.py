@@ -32,6 +32,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 import time
 import traceback
@@ -201,16 +202,28 @@ def check_partial(fused: list[np.ndarray], paths100: list[Path],
 
 
 def check_full(data_root: Path, model_dir: Path, ref_csv: Path,
-               fp16: bool) -> int:
-    """全量重算一遍并与参考提交逐值比对（最硬的复现证据）。"""
+               fp16: bool, blend_w: float = 1.0, alpha: float = 1.0,
+               beta: float = 0.0, best: dict | None = None,
+               per_class_json: Path | None = None) -> int:
+    """全量重算一遍并与参考提交逐值比对（最硬的复现证据）。
+
+    ⚠️ 2026-11-09 修两处（都是「拿默认值去比定制件」，必然假 FAIL）：
+    1. 原来没传 blend/alpha —— 而 77.89 / 78.06 / 本轮各件都是 `0.65 / 0.85`；
+    2. 原来没传 per_class_json —— 复现会退回内置逐类表与内置 7 员并集，
+       而本轮件用的是 3 员/5 员的定制表。成员都不一样，比了没有意义。
+    """
     from predict import run_predict
 
     tmp = Path(ref_csv).parent / "_repro_cost.csv"
     log("")
     log("=" * 78)
     log("REPRODUCE（全量）—— 调用 predict.py 的同一条流程")
+    log(f"  逐类表：{per_class_json if per_class_json else '内置默认'}")
+    log(f"  后处理：blend_w={blend_w}  alpha={alpha}  beta={beta}")
     log("=" * 78)
-    rc = run_predict(data_root, model_dir, tmp, None, 16, fp16, 0, ref_csv)
+    rc = run_predict(data_root, model_dir, tmp, None, 16, fp16, 0, ref_csv,
+                     per_class_json=per_class_json,
+                     blend_w=blend_w, alpha=alpha, best=best, beta=beta)
     if rc == 0 and tmp.exists():
         tmp.unlink()
     return rc
@@ -226,7 +239,9 @@ def measure_latency(submission: str, data_root: str,
                     members: list[str] | None = None,
                     fp16: bool = False,
                     verify_full: bool = False,
-                    per_class_json: str | None = None) -> int:
+                    per_class_json: str | None = None,
+                    blend_w: float = 1.0, alpha: float = 1.0,
+                    beta: float = 0.0, best_json: str | None = None) -> int:
     """官方入口：名字和参数顺序就是第 7 条要求的那五个位置。"""
     sub_csv = Path(submission)
     root = Path(data_root)
@@ -290,7 +305,21 @@ def measure_latency(submission: str, data_root: str,
 
     rc = 0
     if verify_full:
-        rc = check_full(root, mdir, sub_csv, fp16)
+        best = (json.loads(Path(best_json).read_text(encoding="utf-8"))
+                if best_json else None)
+        rc = check_full(root, mdir, sub_csv, fp16, blend_w=blend_w,
+                        alpha=alpha, beta=beta, best=best,
+                        per_class_json=Path(per_class_json) if per_class_json else None)
+    elif blend_w != 1.0 or alpha != 1.0 or beta != 0.0:
+        # 局部复现做不到 study 内的 mean/max 混合与患者平滑（100 张图覆盖不了完整 study），
+        # 硬比只会得出假的 FAIL。带后处理的件必须走 --verify-full。
+        log("")
+        log("=" * 78)
+        log("REPRODUCE（局部）—— 跳过")
+        log("=" * 78)
+        log(f"  本次带后处理（blend_w={blend_w} alpha={alpha} beta={beta}），")
+        log("  局部复现只做「单图逐类融合 + study 平均」，口径不同，比了也是假 FAIL。")
+        log("  ⇒ 要复现证据请加 --verify-full（全量重算，走 predict.py 同一条流程）")
     else:
         rc = check_partial(fused[0], paths100, root, sub_csv)
 
@@ -320,6 +349,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--draft", type=int, default=0,
                     help="JPEG 1/4 尺度解码目标边长（0=全解码）。"
                          "**必须与 predict.py 出件时用的值完全一致**，否则 cost.py 与 csv 对不上")
+    ap.add_argument("--blend-w", type=float, default=1.0,
+                    help="与 predict.py 同名的后处理参数。**必须与出件时同值**，否则复现必然不一致")
+    ap.add_argument("--alpha", type=float, default=1.0,
+                    help="患者平滑系数，同 predict.py。带 α 的件必须配 --verify-full")
+    ap.add_argument("--beta", type=float, default=0.0, help="同 predict.py")
+    ap.add_argument("--best-json", default=None, help="同 predict.py")
     args = ap.parse_args(argv)
 
     global DRAFT_SIZE
@@ -329,7 +364,9 @@ def main(argv: list[str] | None = None) -> int:
                            args.pictures_100, args.pictures_5,
                            model_dir=args.model_dir, members=args.members,
                            fp16=args.fp16, verify_full=args.verify_full,
-                           per_class_json=args.per_class_json)
+                           per_class_json=args.per_class_json,
+                           blend_w=args.blend_w, alpha=args.alpha,
+                           beta=args.beta, best_json=args.best_json)
 
 
 if __name__ == "__main__":

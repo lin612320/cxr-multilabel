@@ -1,0 +1,66 @@
+{
+  "_comment": "X5C = 合规版 5 员（k01+k04+m02+t02+w02）逐类选优。选它是因为前向 69.12 ms 刚好在「100 ms − 30.6 ms 解码」预算内，而含 g04 的 5 员池（前向 83.34 ms）超线不合规。",
+  "_pool": [
+    "k01_convnext_t_320_e25_s7_full",
+    "k04_convnext_s_320_e25_s42_full",
+    "m02_convnext_t_ssl_320_e10_s42_full",
+    "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+    "w02_convnextbase_full_e10_grouped_hflip_s7"
+  ],
+  "_valid_macro9": 0.809265,
+  "_vs_P0": -0.000735,
+  "_online_est": 77.99,
+  "_fwd_ms_a100": 69.12,
+  "_e2e_ms_est": 99.72,
+  "_volume_mib_fp16_est": 406.05,
+  "per_class_members": {
+    "c1": [
+      "m02_convnext_t_ssl_320_e10_s42_full",
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7"
+    ],
+    "c2": [
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7"
+    ],
+    "c3": [
+      "k01_convnext_t_320_e25_s7_full",
+      "k04_convnext_s_320_e25_s42_full",
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7"
+    ],
+    "c4": [
+      "k04_convnext_s_320_e25_s42_full",
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c5": [
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c6": [
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c7": [
+      "k01_convnext_t_320_e25_s7_full",
+      "m02_convnext_t_ssl_320_e10_s42_full",
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c8": [
+      "k04_convnext_s_320_e25_s42_full",
+      "m02_convnext_t_ssl_320_e10_s42_full",
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c9": [
+      "k04_convnext_s_320_e25_s42_full",
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c10": [
+      "k01_convnext_t_320_e25_s7_full",
+      "k04_convnext_s_320_e25_s42_full",
+      "m02_convnext_t_ssl_320_e10_s42_full",
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ]
+  }
+}

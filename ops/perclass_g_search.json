@@ -1,0 +1,60 @@
+{
+  "_comment": "由 scripts/eval_swap2.py 生成：体积约束下的成员级替换搜索结果",
+  "_baseline_macro9": 0.8096061500013306,
+  "_new_macro9": 0.8154435336804854,
+  "_delta_valid_macro9": 0.005837383679154762,
+  "_volume_mib": 488.93,
+  "_mapping": {
+    "w02_convnextbase_full_e10_grouped_hflip_s7": "G1",
+    "m02_convnext_t_ssl_320_e10_s42_full": "G4",
+    "s04_maxvit224_e12_s999": "G2"
+  },
+  "per_class_members": {
+    "c1": [
+      "G2",
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "G1"
+    ],
+    "c2": [
+      "g04_densenet201_320_e10_s42_full",
+      "i05_efficientnetv2s_full_e6_grouped_hflip_s7"
+    ],
+    "c3": [
+      "g04_densenet201_320_e10_s42_full",
+      "G2",
+      "k04_convnext_s_320_e25_s42_full"
+    ],
+    "c4": [
+      "k04_convnext_s_320_e25_s42_full",
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "G1"
+    ],
+    "c5": [
+      "g04_densenet201_320_e10_s42_full",
+      "G2",
+      "G4",
+      "G1"
+    ],
+    "c6": [
+      "k04_convnext_s_320_e25_s42_full",
+      "G4",
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+      "G1"
+    ],
+    "c7": [
+      "g04_densenet201_320_e10_s42_full",
+      "G4",
+      "G1"
+    ],
+    "c8": [
+      "i05_efficientnetv2s_full_e6_grouped_hflip_s7",
+      "k04_convnext_s_320_e25_s42_full",
+      "G4",
+      "t02_efficientnetv2s_full_e8_grouped_hflip_s7"
+    ],
+    "c9": [
+      "g04_densenet201_320_e10_s42_full",
+      "G1"
+    ]
+  }
+}

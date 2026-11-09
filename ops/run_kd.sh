@@ -37,12 +37,11 @@ TEACHERS=(
   "$REPO/submit/model/m02_convnext_t_ssl_320_e10_s42_full.pth"
   "$REPO/submit/model/t02_efficientnetv2s_full_e8_grouped_hflip_s7.pth"
   "$REPO/submit/model/w02_convnextbase_full_e10_grouped_hflip_s7.pth"
-  "$REPO/results/batch_20261124_s/train/s04_maxvit224_e12_s999/best.pth"
 )
 
 [ "${1:-}" = "--list" ] && {
-  echo "S1 : 蒸馏 ConvNeXt-Small@320 + 22k 初始化，8 员教师，alpha=0.95 T=2，30ep seed42（约 125 min）"
-  echo "前置：8 个教师权重 + 22k 转换件必须都在，缺一个就 [BLOCKED] 不跑"
+  echo "S1 : 蒸馏 ConvNeXt-Small@320 + 22k 初始化，7 员教师，alpha=0.95 T=2，30ep seed42（约 125 min）"
+  echo "前置：7 个教师权重 + 22k 转换件必须都在，缺一个就 [BLOCKED] 不跑"
   exit 0
 }
 

@@ -43,7 +43,13 @@ valid_official: true
 agg: mean
 workers: 3
 
-# ---- 知识蒸馏：8 员教师（前 7 个 = 77.89 的成员集，第 8 个 = s04）----
+# ---- 知识蒸馏：7 员教师（77.89 / 78.06 的成员集，全部 @320）----
+# ⚠️ 2026-11-09 修：**s04（maxvit_t@224）不能当这个学生的教师**。
+#   教师吃的是和学生同一个 batch（320×320），而 MaxViT 要求 H/W 是 28 的倍数
+#   （patch 7 × window 4），320 不是 —— 第一个 forward 就
+#   `RuntimeError: shape '[32, 64, 11, 7, 11, 7]' is invalid for input of size 13107200`。
+#   train.py 对 size 不一致只打一行 ⚠️ 就继续，所以上一轮 S1 直接 BLOCKED（1 分钟死在首个 batch）。
+#   教训：把「更强的模型」加进教师之前，先确认它在**学生的输入分辨率**下能跑。
 distill_from:
   - /home/scc/pb24010438/projects/cxr-multilabel/submit/model/g04_densenet201_320_e10_s42_full.pth
   - /home/scc/pb24010438/projects/cxr-multilabel/submit/model/i05_efficientnetv2s_full_e6_grouped_hflip_s7.pth
@@ -52,6 +58,5 @@ distill_from:
   - /home/scc/pb24010438/projects/cxr-multilabel/submit/model/m02_convnext_t_ssl_320_e10_s42_full.pth
   - /home/scc/pb24010438/projects/cxr-multilabel/submit/model/t02_efficientnetv2s_full_e8_grouped_hflip_s7.pth
   - /home/scc/pb24010438/projects/cxr-multilabel/submit/model/w02_convnextbase_full_e10_grouped_hflip_s7.pth
-  - /home/scc/pb24010438/projects/cxr-multilabel/results/batch_20261124_s/train/s04_maxvit224_e12_s999/best.pth
 distill_alpha: 0.95
 distill_T: 2.0

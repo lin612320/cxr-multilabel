@@ -1,0 +1,61 @@
+{
+  "_comment": "X4R = k01+k04+w02+g04（不含 S1 的对照，与 X6 只差 S1↔k04）；两件体积完全相同（S1 与 k04 都是 convnext_small@320 = 94.34 MiB/2 字节精度），所以这是干净的 A/B：差的就只是 S1 与 k04 这一个成员。",
+  "_pool": [
+    "k01_convnext_t_320_e25_s7_full",
+    "k04_convnext_s_320_e25_s42_full",
+    "w02_convnextbase_full_e10_grouped_hflip_s7",
+    "g04_densenet201_320_e10_s42_full"
+  ],
+  "_valid_macro9_plain": 0.812374,
+  "_anchor_P0_plain": 0.81353,
+  "_online_est": 77.94,
+  "_fwd_ms_a100": 67.33,
+  "_e2e_ms_est": 97.93,
+  "_volume_mib_fp16": 349.44,
+  "per_class_members": {
+    "c1": [
+      "k01_convnext_t_320_e25_s7_full",
+      "k04_convnext_s_320_e25_s42_full",
+      "g04_densenet201_320_e10_s42_full"
+    ],
+    "c2": [
+      "g04_densenet201_320_e10_s42_full"
+    ],
+    "c3": [
+      "k01_convnext_t_320_e25_s7_full",
+      "k04_convnext_s_320_e25_s42_full",
+      "g04_densenet201_320_e10_s42_full"
+    ],
+    "c4": [
+      "k04_convnext_s_320_e25_s42_full",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c5": [
+      "k04_convnext_s_320_e25_s42_full",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c6": [
+      "k04_convnext_s_320_e25_s42_full",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c7": [
+      "k04_convnext_s_320_e25_s42_full",
+      "w02_convnextbase_full_e10_grouped_hflip_s7",
+      "g04_densenet201_320_e10_s42_full"
+    ],
+    "c8": [
+      "k04_convnext_s_320_e25_s42_full",
+      "w02_convnextbase_full_e10_grouped_hflip_s7"
+    ],
+    "c9": [
+      "w02_convnextbase_full_e10_grouped_hflip_s7",
+      "g04_densenet201_320_e10_s42_full"
+    ],
+    "c10": [
+      "k01_convnext_t_320_e25_s7_full",
+      "k04_convnext_s_320_e25_s42_full",
+      "w02_convnextbase_full_e10_grouped_hflip_s7",
+      "g04_densenet201_320_e10_s42_full"
+    ]
+  }
+}

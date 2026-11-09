@@ -51,6 +51,11 @@ from utils import (ALPHA, BLEND_W, NUM_CLASSES, Inferencer, agg_study_mean,  # n
                    read_meta_csv, read_submission_csv, union_members,
                    write_submission_csv)
 
+#: JPEG 1/4 尺度解码的目标边长，由 `--draft` 设置；None = 全解码。
+#: 做成模块级是为了不把参数一路穿过 run_predict 的 15 个位置参数 —— 那里已经够长了，
+#: 再加一个 boolean 位置参数是给未来自己埋雷。
+_DRAFT_SIZE: int | None = None
+
 
 def build_study_table(test_csv: Path, img_index: dict[str, Path],
                       limit_studies: int = 0
@@ -133,7 +138,8 @@ def run_predict(data_root: Path, model_dir: Path, out: Path,
     else:
         use = members or union_members()
     log(f"  成员 {len(use)} 个（逐类子集的并集）")
-    infer = Inferencer(model_dir, use, fp16=fp16, per_class=per_class).load(verbose=True)
+    infer = Inferencer(model_dir, use, fp16=fp16, per_class=per_class,
+                       draft_size=_DRAFT_SIZE).load(verbose=True)
 
     # 拉平成一个图列表，同时记录每张图属于第几个 study
     flat: list[Path] = []
@@ -277,9 +283,15 @@ def main() -> int:
                     help='逐类最强成员表 {"c1": "成员名", ...}，由 ops/pick_best_member.py 产出')
     ap.add_argument("--dump-probs", default=None,
                     help="诊断用：把图→study 的 mean/max 两列落成 npz（不影响 csv）")
+    ap.add_argument("--draft", type=int, default=0,
+                    help="JPEG 按 1/4 尺度解码的目标边长（0=全解码，与历史件逐位一致）。"
+                         "实测每张省 14.3 ms；**必须先做 4 位小数逐格比对**再用于出件")
     ap.add_argument("--verify-against", default=None,
                     help="与历史 submission.csv 做逐值复现校验")
     args = ap.parse_args()
+
+    global _DRAFT_SIZE
+    _DRAFT_SIZE = args.draft or None
 
     return run_predict(Path(args.data_root), Path(args.model_dir), Path(args.out),
                        args.members, args.batch_size, args.fp16,

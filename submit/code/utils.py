@@ -161,9 +161,23 @@ def crop_black(arr: np.ndarray) -> tuple[np.ndarray, tuple[int, int, int, int]]:
     return arr[top:h - bottom, left:w - right], (top, bottom, left, right)
 
 
-def load_gray(path: str | Path) -> np.ndarray:
-    """读成 uint8 单通道。官方图本就是 8-bit 单通道 SOF0，convert('L') 是恒等。"""
+def load_gray(path: str | Path, draft_size: int | None = None) -> np.ndarray:
+    """读成 uint8 单通道。官方图本就是 8-bit 单通道 SOF0，convert('L') 是恒等。
+
+    `draft_size` 不为 None 时，先让 JPEG **按 1/4 尺度解码**（PIL 的 `draft`），再 convert('L')。
+    为什么合规：这是对**每张图独立、确定性的解码参数**，不涉及任何测试集统计量、
+    不跨样本自适应、也没有可学习参数 —— 规则第 6 条明确允许「对每张测试图独立、确定性的
+    预处理」。它省掉的是把 2560 级长边的图全解码出来再缩到 320 的那部分无用功。
+
+    实测（2026-11-07，官方示例包 18 张，桌面 CPU 单线程）：
+        open → convert('L')          30.64 ms/张
+        draft('L',(320,320)) → 转换   16.37 ms/张   ← 省 14.3 ms
+    ⚠️ 代价是解码尺度不同 ⇒ 概率会有微小变化。**默认关闭**（None），
+    要用必须先做「与全解码逐格比对、4 位小数一致」的验证，见 ops/run_emit_34.sh。
+    """
     with Image.open(path) as im:
+        if draft_size:
+            im.draft("L", (int(draft_size), int(draft_size)))
         return np.asarray(im.convert("L"))
 
 
@@ -550,10 +564,14 @@ class Inferencer:
 
     def __init__(self, model_dir: str | Path, members: list[str] | None = None,
                  device: str | None = None, fp16: bool = False,
-                 per_class: dict[str, list[str]] | None = None):
+                 per_class: dict[str, list[str]] | None = None,
+                 draft_size: int | None = None):
         import torch
 
         self.model_dir = Path(model_dir)
+        # JPEG 的 1/4 尺度解码目标边长（None = 全解码）。只影响耗时不改结构，
+        # 由调用方显式传；不传就与历史件逐位一致。
+        self.draft_size = int(draft_size) if draft_size else None
         # 给了外部逐类表又没给成员清单时，成员就用**表里出现过的并集**。
         # 否则会退回内置 7 成员并集、白加载一堆不参与融合的权重（显存和装载时间都浪费，
         # 而且日志上的成员数会和实际融合的不一致，排查时误导人）。
@@ -607,7 +625,8 @@ class Inferencer:
 
     # ---- 预处理 ----
     def make_chw(self, path: str | Path, size: int):
-        return to_tensor_chw(preprocess_array(load_gray(path), size), self.mean, self.std)
+        return to_tensor_chw(preprocess_array(load_gray(path, self.draft_size), size),
+                             self.mean, self.std)
 
     # ---- 单张 ----
     def predict_one_all(self, path: str | Path) -> dict[str, np.ndarray]:

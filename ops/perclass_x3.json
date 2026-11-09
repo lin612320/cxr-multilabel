@@ -1,0 +1,19 @@
+{
+  "_comment": "X3 = 3 员全等权（t02+g04+w02）。帕累托搜索（scripts/pareto_members.py）在「全解码 + 端到端 ≤100 ms」预算下的最高分组合：valid macro9 0.804389，前向 63.37 ms + 解码 30.6 ms = 94.0 ms。体积 240.10 MiB。注意 draft 解码已实测**不等价**（320 输入最大差 131 灰度级），出件必须全解码。",
+  "_valid_macro9_equalweight": 0.804389,
+  "_fwd_ms_a100": 63.37,
+  "_e2e_ms_full_decode": 94.0,
+  "_volume_mib_fp16": 240.1,
+  "per_class_members": {
+    "c1": ["t02_efficientnetv2s_full_e8_grouped_hflip_s7", "g04_densenet201_320_e10_s42_full", "w02_convnextbase_full_e10_grouped_hflip_s7"],
+    "c2": ["t02_efficientnetv2s_full_e8_grouped_hflip_s7", "g04_densenet201_320_e10_s42_full", "w02_convnextbase_full_e10_grouped_hflip_s7"],
+    "c3": ["t02_efficientnetv2s_full_e8_grouped_hflip_s7", "g04_densenet201_320_e10_s42_full", "w02_convnextbase_full_e10_grouped_hflip_s7"],
+    "c4": ["t02_efficientnetv2s_full_e8_grouped_hflip_s7", "g04_densenet201_320_e10_s42_full", "w02_convnextbase_full_e10_grouped_hflip_s7"],
+    "c5": ["t02_efficientnetv2s_full_e8_grouped_hflip_s7", "g04_densenet201_320_e10_s42_full", "w02_convnextbase_full_e10_grouped_hflip_s7"],
+    "c6": ["t02_efficientnetv2s_full_e8_grouped_hflip_s7", "g04_densenet201_320_e10_s42_full", "w02_convnextbase_full_e10_grouped_hflip_s7"],
+    "c7": ["t02_efficientnetv2s_full_e8_grouped_hflip_s7", "g04_densenet201_320_e10_s42_full", "w02_convnextbase_full_e10_grouped_hflip_s7"],
+    "c8": ["t02_efficientnetv2s_full_e8_grouped_hflip_s7", "g04_densenet201_320_e10_s42_full", "w02_convnextbase_full_e10_grouped_hflip_s7"],
+    "c9": ["t02_efficientnetv2s_full_e8_grouped_hflip_s7", "g04_densenet201_320_e10_s42_full", "w02_convnextbase_full_e10_grouped_hflip_s7"],
+    "c10": ["t02_efficientnetv2s_full_e8_grouped_hflip_s7", "g04_densenet201_320_e10_s42_full", "w02_convnextbase_full_e10_grouped_hflip_s7"]
+  }
+}

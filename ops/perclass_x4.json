@@ -1,0 +1,19 @@
+{
+  "_comment": "X4 = X3 + s04（maxvit@224）。s04 是 78.08 那次换血的核心、单模 0.803144 全队最强，所以 4 员里唯一值得试的就是它。⚠️ 两个未知：(1) s04 的 valid 概率还没回传，等权分数未知；(2) s04 的单图前向耗时没实测过，全解码预算（前向 ≤69.4 ms）下 X3 已用 63.37，只剩 6.03 ms 给 s04 —— 实测若 >6.0 ms 这件**不合规**。所以这一件是「先出、后判」，不合规就不交。体积 298.11 MiB。",
+  "_valid_macro9_equalweight": null,
+  "_fwd_ms_a100": null,
+  "_e2e_ms_full_decode": null,
+  "_volume_mib_fp16": 298.11,
+  "per_class_members": {
+    "c1": ["t02_efficientnetv2s_full_e8_grouped_hflip_s7", "g04_densenet201_320_e10_s42_full", "w02_convnextbase_full_e10_grouped_hflip_s7", "s04_maxvit224_e12_s999"],
+    "c2": ["t02_efficientnetv2s_full_e8_grouped_hflip_s7", "g04_densenet201_320_e10_s42_full", "w02_convnextbase_full_e10_grouped_hflip_s7", "s04_maxvit224_e12_s999"],
+    "c3": ["t02_efficientnetv2s_full_e8_grouped_hflip_s7", "g04_densenet201_320_e10_s42_full", "w02_convnextbase_full_e10_grouped_hflip_s7", "s04_maxvit224_e12_s999"],
+    "c4": ["t02_efficientnetv2s_full_e8_grouped_hflip_s7", "g04_densenet201_320_e10_s42_full", "w02_convnextbase_full_e10_grouped_hflip_s7", "s04_maxvit224_e12_s999"],
+    "c5": ["t02_efficientnetv2s_full_e8_grouped_hflip_s7", "g04_densenet201_320_e10_s42_full", "w02_convnextbase_full_e10_grouped_hflip_s7", "s04_maxvit224_e12_s999"],
+    "c6": ["t02_efficientnetv2s_full_e8_grouped_hflip_s7", "g04_densenet201_320_e10_s42_full", "w02_convnextbase_full_e10_grouped_hflip_s7", "s04_maxvit224_e12_s999"],
+    "c7": ["t02_efficientnetv2s_full_e8_grouped_hflip_s7", "g04_densenet201_320_e10_s42_full", "w02_convnextbase_full_e10_grouped_hflip_s7", "s04_maxvit224_e12_s999"],
+    "c8": ["t02_efficientnetv2s_full_e8_grouped_hflip_s7", "g04_densenet201_320_e10_s42_full", "w02_convnextbase_full_e10_grouped_hflip_s7", "s04_maxvit224_e12_s999"],
+    "c9": ["t02_efficientnetv2s_full_e8_grouped_hflip_s7", "g04_densenet201_320_e10_s42_full", "w02_convnextbase_full_e10_grouped_hflip_s7", "s04_maxvit224_e12_s999"],
+    "c10": ["t02_efficientnetv2s_full_e8_grouped_hflip_s7", "g04_densenet201_320_e10_s42_full", "w02_convnextbase_full_e10_grouped_hflip_s7", "s04_maxvit224_e12_s999"]
+  }
+}

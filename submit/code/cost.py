@@ -53,6 +53,10 @@ N_TIMED = 100           # 固定 100 张
 N_WARMUP = 5            # 固定 5 张
 N_ROUNDS = 3            # 连续 3 轮
 
+#: JPEG 1/4 尺度解码的目标边长，由 `--draft` 设置；None = 全解码。
+#: **必须与 predict.py 出件时的取值一致**，否则 cost.py 复算出的概率与 csv 对不上（门槛 4）。
+DRAFT_SIZE: int | None = None
+
 
 # --------------------------------------------------------------------------
 # 图片清单
@@ -253,7 +257,8 @@ def measure_latency(submission: str, data_root: str,
     else:
         use = members or union_members()
     t_load = time.perf_counter()
-    infer = Inferencer(mdir, use, fp16=fp16, per_class=per_class).load(verbose=True)
+    infer = Inferencer(mdir, use, fp16=fp16, per_class=per_class,
+                       draft_size=DRAFT_SIZE).load(verbose=True)
     log(f"  装载 {len(use)} 个成员耗时 {time.perf_counter() - t_load:.1f}s（不计入延迟）")
 
     # 每成员的单图前向成本，出问题时能立刻看出是谁贵
@@ -312,7 +317,13 @@ def main(argv: list[str] | None = None) -> int:
                          "必须与 predict.py 用的是同一份")
     ap.add_argument("--verify-full", action="store_true",
                     help="全量重算并与 submission.csv 逐值比对（慢，但最硬）")
+    ap.add_argument("--draft", type=int, default=0,
+                    help="JPEG 1/4 尺度解码目标边长（0=全解码）。"
+                         "**必须与 predict.py 出件时用的值完全一致**，否则 cost.py 与 csv 对不上")
     args = ap.parse_args(argv)
+
+    global DRAFT_SIZE
+    DRAFT_SIZE = args.draft or None
 
     return measure_latency(args.submission, args.data_root,
                            args.pictures_100, args.pictures_5,

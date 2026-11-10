@@ -184,6 +184,11 @@ def main() -> None:
     ap.add_argument("--dry-run", action="store_true", help="只跑 2 个 batch 验证代码路径")
     ap.add_argument("--scratch", action="store_true",
                     help="不加载预训练权重（只用于本地 CPU 冒烟，正式跑不要开）")
+    ap.add_argument("--init-from", default=None,
+                    help="从**本地**骨干权重开始做 SSL 续训（例如 ImageNet-22k 的转换件）。"
+                         "给了它就不再加载 torchvision 的 ImageNet-1k 权重 —— "
+                         "「22k 预训练 + 官方训练集 SSL」这个组合是我们在合规范围内能造出的"
+                         "唯一新信息源。骨干参数有缺口会直接抛错，不会静默从零训。")
     args = ap.parse_args()
 
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -195,7 +200,23 @@ def main() -> None:
     except Exception:
         print(f"[ssl] ⚠️ 读不到 stats_train.json，用默认 mean={mean} std={std}")
 
-    base, dim = strip_head(build_model(args.model, 10, not args.scratch, size=args.crop), args.model)
+    # 初始化优先级：--scratch > --init-from（本地权重）> torchvision ImageNet-1k
+    _pretrained = (not args.scratch) and (args.init_from is None)
+    base, dim = strip_head(build_model(args.model, 10, _pretrained, size=args.crop), args.model)
+    if args.init_from:
+        from src.train import init_missing_backbone_keys
+        _p = Path(args.init_from)
+        if not _p.exists():
+            raise FileNotFoundError(f"--init-from 指向的权重不存在: {_p}")
+        _st = torch.load(_p, map_location="cpu", weights_only=False)
+        _sd = _st.get("model") or _st.get("state_dict") or _st if isinstance(_st, dict) else _st
+        _miss, _unexp = base.load_state_dict(_sd, strict=False)
+        _bad = init_missing_backbone_keys(_miss)
+        print(f"[ssl] init_from={_p.name}  missing(骨干)={_bad or '无'}  unexpected={len(_unexp)}")
+        if _bad:
+            raise RuntimeError(
+                f"--init-from 的骨干参数有 {len(_bad)} 个没装上（例：{_bad[:5]}）。"
+                f"继续训等于从零开始，已中止。检查转换脚本/路径。")
     model = SimCLR(base, dim).to(dev)
     n_par = sum(p.numel() for p in model.backbone.parameters())
     print(f"[ssl] backbone={args.model}  params={n_par/1e6:.2f}M  特征维度={dim}")

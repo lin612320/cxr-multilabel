@@ -1,0 +1,30 @@
+# SSL 微调：用「22k 预训练 + 官方训练集 SimCLR 续训」的骨干，320 分辨率微调
+#
+# init_from 用环境变量 $SSL_CKPT —— 由 ops/run_ssl.sh 在运行时注入（SSL 预训练的输出路径）。
+# 写成变量是为了让「SSL 输出」和「微调输入」永远指向同一个文件，不会因为手抄路径而错配。
+data_dir: /home/scc/pb24010438/projects/cxr-data/extracted
+cache_dir: /home/scc/pb24010438/projects/cxr-cache/v1_320
+
+model: convnext_small
+pretrained: false
+init_from: $SSL_CKPT
+size: 320
+
+epochs: 25
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 2
+amp: true
+ema_decay: 0.999
+
+seed: 42
+fold: 0
+valid_official: true
+agg: mean
+workers: 3

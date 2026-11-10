@@ -88,15 +88,45 @@ if [ "$MODE" = "all" ] || [ "$MODE" = "ssl" ]; then
 fi
 
 # ---------------- B：微调 ----------------
+# ⚠️ 2026-11-10 定政策（黄建豪提出，任务书原来写错了）：
+#    `ssl_pretrain.py` 到 max-hours 时会**写出 partial 骨干并正常 return**（不是只存断点），
+#    所以「B 只看文件存在」确实无法保证 A 跑满 100 轮 —— 任务书那段描述与代码不符，是我的错。
+#    现在明确政策：**允许 partial 进 B，但必须 ≥ MIN_SSL_EPOCHS 轮**，并把实际轮次与
+#    partial 标记写进汇总，让判据可追溯。（SimCLR 的表示随轮次平滑变好，60 轮起已含
+#    大部分信息；但只跑十几轮的骨干拿去微调，这一轮就答不了「22k+SSL 值不值」。）
+MIN_SSL_EPOCHS=60
+
+ssl_meta() {   # $1=骨干路径 → 打印 epochs / partial / model_name / crop
+  "$CXR_PYTHON" - "$1" <<'PY'
+import json, sys, torch
+st = torch.load(sys.argv[1], map_location="cpu", weights_only=False)
+print(json.dumps({"epochs": st.get("epochs"), "partial": bool(st.get("partial")),
+                  "model_name": st.get("model_name"), "crop": st.get("crop")}))
+PY
+}
+
 if [ "$MODE" = "all" ] || [ "$MODE" = "ft" ]; then
   if [ ! -s "$SSL_OUT" ]; then
-    log "[BLOCKED] 缺 SSL 骨干 $SSL_OUT → 不微调（本轮要答的是「22k+SSL 值不值」，缺它没有意义）"
-    log "[BLOCKED] 请再跑一次 bash ops/run_ssl.sh ssl 续训到完成"
+    log "[BLOCKED] 缺 SSL 骨干 $SSL_OUT → 不微调（本轮要答的是 22k+SSL 值不值，缺它没有意义）"
+    log "[BLOCKED] 请再跑一次 bash ops/run_ssl.sh ssl 续训"
     exit 0
+  fi
+  META=$(ssl_meta "$SSL_OUT")
+  log "===== B 前置：SSL 骨干元数据 ====="
+  log "  $META"
+  EP=$("$CXR_PYTHON" -c "import json,sys; d=json.loads(sys.argv[1]); print(d.get('epochs') or 0)" "$META")
+  log "  实际轮次=$EP  门槛=$MIN_SSL_EPOCHS"
+  if [ "$EP" -lt "$MIN_SSL_EPOCHS" ]; then
+    log "[BLOCKED] SSL 只跑了 $EP 轮（< $MIN_SSL_EPOCHS），微调它答不了「22k+SSL 值不值」"
+    log "[BLOCKED] 请再跑一次 bash ops/run_ssl.sh ssl 续训到 ≥$MIN_SSL_EPOCHS 轮再进 B"
+    exit 0
+  fi
+  if printf '%s' "$META" | grep -q '"partial": true'; then
+    log "  ⚠️ 骨干是 partial（A 被 max-hours 截断在 $EP 轮），但已 ≥ 门槛，允许进 B；判据里会标注"
   fi
   log "===== B：微调（320，25ep，init_from=SSL 骨干）====="
   export SSL_CKPT="$SSL_OUT"
-  log "  SSL_CKPT=$SSL_CKPT  sha256=$(sha256sum "$SSL_CKPT" | awk '{print $1}')"
+  log "  SSL_CKPT=$SSL_CKPT  sha256=$(sha256sum "$SSL_CKPT" | awk '{print $1}')  ssl_epochs=$EP"
   OUT="$REPO/results/SSLB"
   mkdir -p "$OUT"
   t0=$(date +%s)

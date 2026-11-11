@@ -87,6 +87,42 @@ results/bench_speedup.json（字节 + sha256）
 本地已验（不是只看代码）：用假 infer 跑 `run_batch1`（3 张真图、1 个假成员），
 `net` 收到的 batch 尺寸序列是 `[1, 1, 1]`、输出 `(3,10)` —— 确认真的是逐张 batch=1。
 
+
+## 5.5 第二次修订（四组全挂之后，`d6efb8a` + 本轮）
+
+黄建豪重跑后 `results={}` —— 四组全挂。根因是我 bench 脚本的两处错：
+
+| 错 | 现象 | 修法 |
+|---|---|---|
+| **漏 `half()`** | `RuntimeError: Input type (torch.cuda.FloatTensor) and weight type (torch.cuda.HalfTensor)` —— 模型在 `Inferencer.load()` 里已 `model.half()`，我却喂 float32 | `run_batch1` 改为**直接复用 `infer._forward_tensor()`**（fp16 half + autocast + sigmoid，正是 predict.py / cost.py 的同一条推理函数） |
+| **误用 softmax** | 多标签任务必须 sigmoid；softmax 强制 10 类概率和为 1，概率全错 | 同上，交由 `_forward_tensor` 处理，脚本里不再手写激活 |
+
+**顺带查出的第三处隐患（这轮一并修了）**：基线原来固定 `fp16=True`，而 **78.06 那件实际是 `fp16=False`（fp32）出的**
+（见 round2 报告）—— 用 fp16 当基线会**低估**真实耗时。现在基线强制 fp32，并另列 fp16 作为
+「精度优化」候选（规则允许降精度，但要验证 |Δp|≤1e-3）。
+
+### 现在的五组
+
+| 组 | 精度 | 做法 |
+|---|---|---|
+| **A32_base** | fp32 | 现状（**与出件同精度，这是真正要对标的数**） |
+| B32_compile | fp32 | `torch.compile(reduce-overhead)` |
+| C32_multistream | fp32 | 4 条 CUDA stream 并发成员 |
+| A16_base | fp16 | 仅降精度的候选（须验 |Δp|≤1e-3 且排序不变） |
+| B16_compile | fp16 | 降精度 + 编译 |
+
+### 两处已知偏差（写进 json 的 `caliber`，不藏）
+
+1. **未计入 study 聚合 / blend / alpha 的融合开销**（numpy 级，预计 <1 ms）；
+2. `_forward_tensor` 内部每张 `.cpu().numpy()` 会同步，**会低估多流并行的收益**——
+   也就是说多流组若已经 ≤100 ms，真实实现只会更快，不会被高估。
+
+### 本地已验
+
+- 源码断言：无手写 `softmax` / `half()`；基线确实是 `fp16=False`；
+- 假 infer 跑 `run_batch1`（3 张真图）：`_forward_tensor` 调用 3 次、每次 batch=1、输出 `(3,10)`；
+- 五组齐全；`bash -n ops/run_bench.sh` rc=0。
+
 ## 6. 红线
 
 - ❌ 不改 `submit/model/` 任何权重、不改 `ops/perclass_s04.json`

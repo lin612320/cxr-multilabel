@@ -154,6 +154,10 @@ def main() -> int:
     ap.add_argument("--pictures100", required=True)
     ap.add_argument("--pictures5", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--fp16", action="store_true",
+                    help="额外测一组 fp16 作「精度优化」候选（规则允许，需验证 |Δp|≤1e-3）。"
+                         "**基线组一律用 fp32，因为 78.06 那件实际是 fp16=False 出的**，"
+                         "用 fp16 当基线会低估真实耗时。")
     a = ap.parse_args()
 
     mdir = Path(a.model_dir)
@@ -166,46 +170,55 @@ def main() -> int:
     p5 = list_imgs(Path(a.pictures5), WARMUP)
     log(f"[bench] 计时图 100={len(p100)} 预热={len(p5)}  口径=batch=1 逐张端到端（含解码/裁边/resize）")
 
-    res, ref = {}, None
-    r = bench("A_base", infer, p100, p5, sizes, None)
-    if r:
-        res["A_base"] = r
-        ref = run_batch1(infer, p100, sizes)
+    res, ref32 = {}, None
 
-    # B: torch.compile(reduce-overhead) —— 自动 CUDA Graph
+    # ---- 基线：fp32（与 78.06 那件出件时的精度一致）----
+    infer32 = Inferencer(mdir, None, fp16=False, per_class=per_class).load(verbose=True)
+    log(f"[bench] 基线精度 fp32（Inferencer.fp16={infer32.fp16}）；78.06 那件就是 fp32 出的")
+    r = bench("A32_base", infer32, p100, p5, sizes, None)
+    if r:
+        res["A32_base"] = r
+        ref32 = run_batch1(infer32, p100, sizes)
+
+    # ---- fp32 + compile ----
     try:
-        for rid in infer.models:
-            infer.models[rid]["net"] = torch.compile(infer.models[rid]["net"],
-                                                     mode="reduce-overhead", fullgraph=False)
-        r = bench("B_compile", infer, p100, p5, sizes, ref)
+        for rid in infer32.models:
+            infer32.models[rid]["net"] = torch.compile(infer32.models[rid]["net"],
+                                                       mode="reduce-overhead", fullgraph=False)
+        r = bench("B32_compile", infer32, p100, p5, sizes, ref32)
         if r:
-            res["B_compile"] = r
+            res["B32_compile"] = r
     except Exception as e:
-        log(f"[bench] torch.compile 不可用：{type(e).__name__}: {e}")
+        log(f"[bench] fp32+compile 不可用：{type(e).__name__}: {e}")
 
-    # C: 未编译 + 多流
-    i2 = Inferencer(mdir, None, fp16=True, per_class=per_class).load(verbose=False)
+    # ---- fp32 + skip（多流）----
+    i32b = Inferencer(mdir, None, fp16=False, per_class=per_class).load(verbose=False)
     st = [torch.cuda.Stream() for _ in range(4)]
-    r = bench("C_multistream", i2, p100, p5, sizes, ref, streams=st)
+    r = bench("C32_multistream", i32b, p100, p5, sizes, ref32, streams=st)
     if r:
-        res["C_multistream"] = r
+        res["C32_multistream"] = r
 
-    # D: 编译 + 多流
-    if "B_compile" in res:
-        i3 = Inferencer(mdir, None, fp16=True, per_class=per_class).load(verbose=False)
+    # ---- fp16 基线（「精度优化」候选；规则允许，但需 |Δp|≤1e-3）----
+    infer16 = Inferencer(mdir, None, fp16=True, per_class=per_class).load(verbose=False)
+    r = bench("A16_base", infer16, p100, p5, sizes, ref32)
+    if r:
+        res["A16_base"] = r
+        # fp16 + compile（若 A16 已达标，这条通常不必用）
         try:
-            for rid in i3.models:
-                i3.models[rid]["net"] = torch.compile(i3.models[rid]["net"],
-                                                      mode="reduce-overhead", fullgraph=False)
-            st3 = [torch.cuda.Stream() for _ in range(4)]
-            r = bench("D_compile_ms", i3, p100, p5, sizes, ref, streams=st3)
+            for rid in infer16.models:
+                infer16.models[rid]["net"] = torch.compile(infer16.models[rid]["net"],
+                                                           mode="reduce-overhead", fullgraph=False)
+            r = bench("B16_compile", infer16, p100, p5, sizes, ref32)
             if r:
-                res["D_compile_ms"] = r
+                res["B16_compile"] = r
         except Exception as e:
-            log(f"[bench] D 失败：{type(e).__name__}: {e}")
+            log(f"[bench] fp16+compile 不可用：{type(e).__name__}: {e}")
 
     out = {"model_dir": str(mdir), "members": list(sizes), "n_img": len(p100),
-           "caliber": "batch=1 per-image end-to-end (decode+preprocess+forward), mean of 3 rounds",
+           "caliber": ("batch=1 per-image end-to-end (decode+preprocess+forward), mean of 3 rounds. "
+                 "已知偏差1：未把 study 聚合/blend/alpha 的融合开销计入（numpy 级，预计 <1ms）。"
+                 "已知偏差2：_forward_tensor 内部 .cpu().numpy() 每张同步，会低估多流并行收益。"
+                 "基线为 fp32（与 78.06 那件出件精度一致）；fp16 组只作「精度优化」候选。"),
            "tol": TOL, "limit_ms": LIMIT,
            "member_meta": member_meta(mdir, sizes), "results": res}
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)

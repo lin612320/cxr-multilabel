@@ -1,0 +1,34 @@
+# Swin-V2-Base @320 / 16ep —— 换架构族（第一次试）
+#
+# 为什么试它：我们试过 convnext_t/s/b、effv2s、densenet201、maxvit_t、swin_t，
+# **唯独没试过 Swin-V2**。它是 torchvision 0.25 原生（swin_v2_b）、ImageNet-1k 权重、
+# Apache-2.0，fp16 只有 166 MiB（单模远低于 500）。
+# Swin-V2 的归纳偏置与 ConvNeXt 不同（层级窗口注意力 + residual-post-norm），
+# 在细粒度类（c1/c4/c8）上可能与 ConvNeXt 互补 —— 这是唯一没动过的结构轴。
+#
+# 16ep 而不是 25ep：86.9M 参数，320 分辨率，每轮比 convnext_s 贵约 1.8×，
+# 25ep 会撞 4 小时墙。16ep 与「峰值出现在 4~8 轮」的历史曲线也匹配。
+data_dir: /home/scc/pb24010438/projects/cxr-data/extracted
+cache_dir: /home/scc/pb24010438/projects/cxr-cache/v1_320
+
+model: swin_v2_b
+pretrained: true
+size: 320
+
+epochs: 16
+batch_size: 24
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 2
+amp: true
+
+seed: 42
+fold: 0
+valid_official: true
+agg: mean
+workers: 3

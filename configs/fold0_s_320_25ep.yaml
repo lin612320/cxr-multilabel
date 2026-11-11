@@ -1,0 +1,35 @@
+# fold-0 选模：与 k04 同配方，唯一差别是**不用官方 valid(859 study) 早停**，
+# 改用 cv5 的 fold-0（3703 study）选模。
+#
+# 为什么（2026-11-11）：
+#   官方 valid 只有 859 study，其中 c1 正例仅 **24 个** —— 该类 AUC 的置信区间极宽，
+#   整条 macro9 的测量噪声约 ±0.007，和我们所有判据门槛同一量级。
+#   fold-0 有 3703 study（4.3 倍），c1 正例约 100 个，噪声约减半。
+#   ⇒ 用 fold-0 选出的 metrics 更能反映「模型真实水平」，也可反推官方 valid 上的乐观/悲观偏差。
+#
+# 注意：本 run 只用 80% 数据（24,283 图），所以绝对分不能直接与全量 k04(0.793979) 比；
+# 它的用途是**同口径、低噪声**地量一件事：我们这套配方到底在什么水位。
+data_dir: /home/scc/pb24010438/projects/cxr-data/extracted
+cache_dir: /home/scc/pb24010438/projects/cxr-cache/v1_320
+
+model: convnext_small
+pretrained: true
+size: 320
+
+epochs: 25
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 2
+amp: true
+
+seed: 42
+fold: 0
+valid_official: false
+agg: mean
+workers: 3

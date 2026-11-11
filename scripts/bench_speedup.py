@@ -154,6 +154,9 @@ def main() -> int:
     ap.add_argument("--pictures100", required=True)
     ap.add_argument("--pictures5", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--quick", action="store_true",
+                    help="只跑 A32_base（现状，fp32）。用途：先花 3 分钟回答「78.06 到底是不是已经 >150ms」"
+                         "——>150 属「严重超限、不再安排复测」，那就没必要再花 40 分钟找救法。")
     ap.add_argument("--fp16", action="store_true",
                     help="额外测一组 fp16 作「精度优化」候选（规则允许，需验证 |Δp|≤1e-3）。"
                          "**基线组一律用 fp32，因为 78.06 那件实际是 fp16=False 出的**，"
@@ -179,6 +182,25 @@ def main() -> int:
     if r:
         res["A32_base"] = r
         ref32 = run_batch1(infer32, p100, sizes)
+
+    if a.quick:
+        out_q = {"model_dir": str(mdir), "members": list(sizes), "n_img": len(p100),
+                 "caliber": "QUICK: 只测 A32_base（fp32 现状，batch=1 逐张端到端，3 轮均值）",
+                 "tol": TOL, "limit_ms": LIMIT,
+                 "member_meta": member_meta(mdir, sizes), "results": res}
+        Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(a.out).write_text(json.dumps(out_q, ensure_ascii=False, indent=2), encoding="utf-8")
+        e2e = res.get("A32_base", {}).get("e2e_ms_batch1")
+        if e2e is None:
+            log("[bench] QUICK 结论：A32_base 没跑出来，无法判定")
+        elif e2e > 150:
+            log(f"[bench] QUICK 结论：{e2e} ms > 150 ⇒ 属「严重超限」，按第九条(二)不再安排复测，"
+                f"78.06 这条路判死；不必再跑优化组")
+        elif e2e > LIMIT:
+            log(f"[bench] QUICK 结论：{e2e} ms 落在 100–150 灰区 ⇒ 值得跑 full 找救法")
+        else:
+            log(f"[bench] QUICK 结论：{e2e} ms ≤100 ⇒ 现状就合规，直接出件")
+        return 0
 
     # ---- fp32 + compile ----
     try:

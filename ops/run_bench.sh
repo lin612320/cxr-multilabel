@@ -29,18 +29,18 @@ OUTJSON="$REPO/results/bench_speedup.json"
 mkdir -p "$REPO/results"
 log() { echo "$*" | tee -a "$SUMMARY"; }
 
-[ "${1:-}" = "--list" ] && {
+MODE="${1:-quick}"
+
+[ "$MODE" = "--list" ] && {
   echo "PRE : 备 100+5 张计时图 → 确认 7 员权重齐全"
-  echo "A   : 现状（Inferencer 默认）"
-  echo "B   : torch.compile(mode=reduce-overhead)，自动 CUDA Graph"
-  echo "C   : 4 条 CUDA stream 多流并发"
-  echo "D   : 编译 + 多流"
-  echo "每组都按官方口径 100 张 × batch=1 × 3 轮（含解码），并与 A 逐张比概率"
+  echo "quick : 只跑 A32_base（fp32 现状），约 3-5 分钟 —— 先判 78.06 是不是已经 >150ms"
+  echo "full  : 五组都跑（A32 / B32_compile / C32_multistream / A16 / B16），约 40-60 分钟"
+  echo "口径：100 张 × batch=1 × 3 轮，含解码+裁边+resize，逐张跑（不是 batch=100 摊薄）"
   exit 0
 }
 
 {
-  echo "########## bench_speedup $(date '+%F %T') ##########"
+  echo "########## bench_speedup $(date '+%F %T') mode=$MODE ##########"
   echo "REPO=$REPO PY=$CXR_PYTHON"
   echo "GPU: $(nvidia-smi --query-gpu=name,memory.total --format=csv,noheader 2>/dev/null | head -1)"
 } >> "$SUMMARY"
@@ -90,13 +90,19 @@ fi
 log "  pictures_100=$(ls -1 "$PICROOT/pictures_100" | wc -l)  pictures_5=$(ls -1 "$PICROOT/pictures_5" | wc -l)"
 
 # ---------- 跑 benchmark ----------
-log "===== 四组加速 benchmark（每组 100 张 × 3 轮，含解码）====="
+if [ "$MODE" = "quick" ]; then
+  log "===== QUICK：只测 A32_base（fp32 现状），判 78.06 是不是已经 >150ms ====="
+  EXTRA="--quick"
+else
+  log "===== FULL：五组（fp32 三组 + fp16 两组），每组 100 张 × 3 轮 ====="
+  EXTRA=""
+fi
 "$CXR_PYTHON" "$REPO/scripts/bench_speedup.py" \
     --model-dir "$MO" \
     --per-class-json "$REPO/ops/perclass_s04.json" \
     --pictures100 "$PICROOT/pictures_100" \
     --pictures5 "$PICROOT/pictures_5" \
-    --out "$OUTJSON" > "$REPO/results/bench_speedup.log" 2>&1
+    --out "$OUTJSON" $EXTRA > "$REPO/results/bench_speedup.log" 2>&1
 rc=$?
 log "  bench rc=$rc"
 grep -E "^\[bench\]" "$REPO/results/bench_speedup.log" | sed 's/^/    /' | tee -a "$SUMMARY"

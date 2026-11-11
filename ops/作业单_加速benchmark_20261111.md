@@ -76,7 +76,18 @@ results/bench_speedup.log
 results/bench_speedup.json（字节 + sha256）
 ```
 
-## 5. 红线
+## 5. 2026-11-11 修订（黄建豪提出的三处，全部成立，已改）
+
+| # | 问题 | 修法 |
+|---|---|---|
+| 1 | **门卫必 BLOCKED**：78.06 那件的 7 员在 `submit/model_s04`（s04 软链指向 results 下的 best.pth），不在 `submit/model`（那里是换 s04 之前的 k01 版） | `MO` 改为 `submit/model_s04`；门卫区分「缺文件」和「断链」，并把 `readlink -f` 的真实路径打出来 |
+| 2 | **口径致命**：上一版 `torch.stack(pre[s])` 把 100 张拼成 **batch=100** 再除以 100 —— 量的是吞吐，不是 batch=1；而这轮要验证的恰恰是 batch=1 的 launch/访存受限，那个数会**虚假达标** | 重写 `run_batch1()`：**逐张** 解码 → 裁边 → resize → 上卡 → batch=1 前向；计时区间覆盖 decode+preprocess+forward，除以 100；一致性也在 batch=1 逐张输出上比 |
+| 3 | JSON 缺成员 bytes/sha256 | `out` 增加 `member_meta`（含软链、真实路径、字节、sha256） |
+
+本地已验（不是只看代码）：用假 infer 跑 `run_batch1`（3 张真图、1 个假成员），
+`net` 收到的 batch 尺寸序列是 `[1, 1, 1]`、输出 `(3,10)` —— 确认真的是逐张 batch=1。
+
+## 6. 红线
 
 - ❌ 不改 `submit/model/` 任何权重、不改 `ops/perclass_s04.json`
 - ❌ 不用 `--draft` 或任何改变输入像素的手段（实测已否决：320 输入最大差 131 灰度级）

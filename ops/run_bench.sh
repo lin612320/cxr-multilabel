@@ -20,7 +20,9 @@ ENV_FILE="$REPO/experiments/batch_20261019_a/l2_paths.env"
 source "$ENV_FILE"
 : "${CXR_PYTHON:?}" "${CXR_DATA:?}"
 
-MO="$REPO/submit/model"
+# ⚠️ 2026-11-11 修：78.06 那件的 7 员在 submit/model_s04（s04 指向 results 下的 best.pth），
+#    不在 submit/model（那里是换 s04 之前的 k01 版）。上一版指错目录，门卫必 BLOCKED。
+MO="$REPO/submit/model_s04"
 PICROOT="$HOME/zwork/pics100"
 SUMMARY="$REPO/results/bench_speedup_summary.txt"
 OUTJSON="$REPO/results/bench_speedup.json"
@@ -52,11 +54,15 @@ d=json.load(open('$REPO/ops/perclass_s04.json',encoding='utf-8'))
 d=d.get('per_class_members') or d
 print(' '.join(sorted({m for v in d.values() for m in v})))
 "); do
-  if [ -s "$MO/$rid.pth" ]; then
-    log "  ✅ $rid.pth  $(stat -c%s "$MO/$rid.pth") B"
-  else
+  # -s 会跟随软链；断链时 -s 为假，所以这里分两句把「缺文件」和「断链」区分开
+  if [ ! -e "$MO/$rid.pth" ]; then
     log "  ❌ 缺 $MO/$rid.pth"
     MISS=$((MISS+1))
+  elif [ ! -s "$MO/$rid.pth" ]; then
+    log "  ❌ $MO/$rid.pth 是断链或空文件（readlink → $(readlink -f "$MO/$rid.pth" 2>/dev/null || echo 失败)）"
+    MISS=$((MISS+1))
+  else
+    log "  ✅ $rid.pth  $(stat -c%s "$MO/$rid.pth") B  → $(readlink -f "$MO/$rid.pth" 2>/dev/null)"
   fi
 done
 if [ "$MISS" -gt 0 ]; then

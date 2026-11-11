@@ -1,23 +1,29 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""7 员推理加速 benchmark（2026-11-11）。
+"""7 员推理加速 benchmark —— **真 batch=1 端到端**（2026-11-11 重写）。
 
-要回答一句话：**在不改权重、不改预测的前提下，78.06 那件（7 员）能不能从 149 ms 压到 ≤100 ms。**
+要回答：78.06 那件（7 员）能不能在不动权重、不动预测的前提下，从约 149 ms 压到 ≤100 ms。
+规则依据：《补充说明》第九条(二)(三) —— 100–150 ms 暂不认定、可限期优化后复测一次，
+且复测只允许优化「推理实现（精度、算子、量化、编译）」，不得换权重、不得改预测；
+允许 |Δp|≤1e-3 且不改变二值判定与排序。
 
-依据《补充说明》第九条(二)：100–150 ms 属「暂不认定，允许限期优化后复测一次」，
-且「复测仅允许优化推理实现（精度、算子、量化、编译），不得更换已提交模型权重或改变预测结果」。
-第九条(三)：复测允许 |Δp|≤1e-3 且不改变二值判定与排序。
+⚠️ 2026-11-11 重写原因（黄建豪指出，全部成立）：
+  上一版用 `torch.stack(pre[s])` 把 100 张拼成**一个 batch=100** 再前向、再除以 100 ——
+  量到的是吞吐，不是 batch=1 端到端；而本轮要验证的恰恰是「batch=1 时 launch/访存受限」，
+  那个数会给出**虚假的 ≤100 ms 达标**，不能作为复测证据。
+  另外上一版把 preprocess 放在计时区外、只把 load_gray 计入 decode，
+  也不符合官方口径「从读取图片文件到写出最终预测结果」。
+  现在：**每轮完整重跑 100 张，逐张 解码 → 裁边 → resize → 上卡 → batch=1 前向 → 概率**，
+  整段计时后除以 100；一致性也在 batch=1 的逐张输出上比。
 
-所以这里测四组，每组都按官方口径（100 张 × batch=1 × 连续 3 轮，含解码到出结果）：
-  A_base        现状（Inferencer 默认路径）
-  B_compile     torch.compile(mode="reduce-overhead")，该 mode 自动启用 CUDA Graph
-  C_multistream 4 条 CUDA stream 并发跑成员（不动权重）
-  D_compile_ms  B 基础上再多流（若 B 成功）
-
-一致性：B/C/D 的「每成员每图 10 类概率」与 A 逐张比对，打印 max|Δp| 与超容差张数。
+四组（每组都完整跑 100 张 × 3 轮）：
+  A_base        现状（Inferencer 默认路径，成员串行）
+  B_compile     torch.compile(mode="reduce-overhead")（自动 CUDA Graph）
+  C_multistream 4 条 CUDA stream：一张图内的成员分发到多流并发（权重不动）
+  D_compile_ms  B + C
 
 用法：
-  python scripts/bench_speedup.py --model-dir submit/model \
+  python scripts/bench_speedup.py --model-dir submit/model_s04 \
       --per-class-json ops/perclass_s04.json \
       --pictures100 ~/zwork/pics100/pictures_100 --pictures5 ~/zwork/pics100/pictures_5 \
       --out results/bench_speedup.json
@@ -25,6 +31,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 import time
@@ -53,80 +60,87 @@ def list_imgs(d: Path, n: int):
     return ps[:n]
 
 
-def preload(paths, infer, sizes):
-    """一张图只解码一次，再按各成员 size 预处理（与 predict.py 同口径）。"""
-    out = {s: [] for s in set(sizes.values())}
-    for p in paths:
-        arr = load_gray(p)
-        for s in out:
-            out[s].append(to_tensor_chw(preprocess_array(arr, s), infer.mean, infer.std))
-    return out
+def run_batch1(infer, paths, sizes, streams=None):
+    """完整跑一遍：逐张 解码+裁边+resize+上卡+batch=1 前向。返回 {rid: (N,10)}。
 
-
-def time_decode(paths, rounds=2):
-    t0 = time.perf_counter()
-    for _ in range(rounds):
-        for p in paths:
-            load_gray(p)
-    return (time.perf_counter() - t0) / (len(paths) * rounds) * 1000
-
-
-def run_all(infer, pre, sizes, streams=None):
-    out = {}
-    if streams:
-        for i, (rid, s) in enumerate(sizes.items()):
-            with torch.cuda.stream(streams[i % len(streams)]):
-                x = torch.stack(pre[s]).to(infer.device, non_blocking=True)
-                with torch.no_grad():
-                    y = infer.models[rid]["net"](x)
-                out[rid] = torch.softmax(y.float(), dim=1).cpu().numpy()
-        torch.cuda.synchronize()
-    else:
-        by = {}
-        for rid, s in sizes.items():
-            by.setdefault(s, []).append(rid)
-        for s, rids in by.items():
-            x = torch.stack(pre[s]).to(infer.device, non_blocking=True)
+    计时区间 = 这个函数的整体（官方口径：读图→出结果），由调用方包住。
+    """
+    rids = list(sizes)
+    out = {rid: np.zeros((len(paths), 10), dtype=np.float32) for rid in rids}
+    nst = len(streams) if streams else 0
+    for i, p in enumerate(paths):
+        arr = load_gray(p)                                   # 解码（计入）
+        chw = {}
+        for s in set(sizes.values()):
+            chw[s] = to_tensor_chw(preprocess_array(arr, s),  # 裁边+resize（计入）
+                                   infer.mean, infer.std)
+        if streams:                                          # 一张图内成员并发
+            for j, rid in enumerate(rids):
+                st = streams[j % nst]
+                with torch.cuda.stream(st):
+                    x = chw[sizes[rid]].unsqueeze(0).to(infer.device, non_blocking=True)
+                    with torch.no_grad():
+                        y = infer.models[rid]["net"](x)
+                    out[rid][i] = torch.softmax(y.float(), dim=1).cpu().numpy()[0]
+            for st in streams:
+                st.synchronize()
+        else:                                                # 成员串行
             for rid in rids:
+                x = chw[sizes[rid]].unsqueeze(0).to(infer.device, non_blocking=True)
                 with torch.no_grad():
                     y = infer.models[rid]["net"](x)
-                out[rid] = torch.softmax(y.float(), dim=1).cpu().numpy()
-            del x
+                out[rid][i] = torch.softmax(y.float(), dim=1).cpu().numpy()[0]
     return out
 
 
-def bench(tag, infer, pre100, pre5, sizes, dec_ms, ref, streams=None):
+def bench(tag, infer, p100, p5, sizes, ref, streams=None):
     try:
-        run_all(infer, pre5, sizes, streams)          # 预热（编译也发生在这里）
+        run_batch1(infer, p5, sizes, streams)                # 预热（compile 也发生在这）
         rounds, first = [], None
         for r in range(N_ROUNDS):
             t0 = time.perf_counter()
-            probs = run_all(infer, pre100, sizes, streams)
+            probs = run_batch1(infer, p100, sizes, streams)
             torch.cuda.synchronize()
-            rounds.append((time.perf_counter() - t0) / len(pre100[list(sizes.values())[0]]) * 1000)
+            rounds.append((time.perf_counter() - t0) / len(p100) * 1000.0)
             if r == 0:
                 first = probs
-        fwd = float(np.mean(rounds))
-        e2e = dec_ms + fwd
-        res = {"fwd_ms": round(fwd, 2), "decode_ms": round(dec_ms, 2),
-               "e2e_ms": round(e2e, 2), "rounds": [round(x, 2) for x in rounds],
+        e2e = float(np.mean(rounds))
+        res = {"e2e_ms_batch1": round(e2e, 2),
+               "rounds": [round(x, 2) for x in rounds],
                "pass_100ms": bool(e2e <= LIMIT)}
         if ref is not None:
             worst = max(float(np.abs(ref[k] - first[k]).max()) for k in first)
             nbad = sum(int((np.abs(ref[k] - first[k]) > TOL).any(axis=1).sum()) for k in first)
-            res.update({"max_dp": worst, "n_img_over_tol": int(nbad),
-                        "same_order": bool(np.all([np.array_equal(np.argsort(-ref[k], axis=1),
-                                                                 np.argsort(-first[k], axis=1))
-                                                  for k in first]))})
-        log(f"[bench] {tag:<14} 前向 {fwd:6.2f} + 解码 {dec_ms:5.2f} = 端到端 {e2e:6.2f} ms "
-            f"{'PASS' if e2e <= LIMIT else 'OVER'}"
+            same = bool(all(np.array_equal(np.argsort(-ref[k], axis=1),
+                                           np.argsort(-first[k], axis=1)) for k in first))
+            res.update({"max_dp": worst, "n_img_over_tol": int(nbad), "same_order": same})
+        log(f"[bench] {tag:<14} 端到端(batch=1) {e2e:7.2f} ms  "
+            f"{'PASS' if e2e <= LIMIT else 'OVER'}  轮次={res['rounds']}"
             + ("" if ref is None else
-               f"   max|Δp|={res['max_dp']:.2e} 超差张数={res['n_img_over_tol']} 排序同={res['same_order']}"))
+               f"  max|Δp|={res['max_dp']:.2e} 超差张数={res['n_img_over_tol']} 排序同={res['same_order']}"))
         return res
     except Exception as e:
         log(f"[bench] {tag} 失败：{type(e).__name__}: {e}")
         traceback.print_exc()
         return None
+
+
+def member_meta(mdir: Path, sizes: dict) -> dict:
+    """每个成员落盘文件的字节数与 sha256（任务书要求的返回物）。"""
+    meta = {}
+    for rid in sizes:
+        p = mdir / f"{rid}.pth"
+        if p.exists():                        # 注意软链：exists() 会跟随链接
+            real = p.resolve()
+            h = hashlib.sha256()
+            with open(real, "rb") as f:
+                for chunk in iter(lambda: f.read(1 << 20), b""):
+                    h.update(chunk)
+            meta[rid] = {"link": str(p), "real": str(real),
+                         "bytes": real.stat().st_size, "sha256": h.hexdigest()}
+        else:
+            meta[rid] = {"link": str(p), "missing": True}
+    return meta
 
 
 def main() -> int:
@@ -142,27 +156,24 @@ def main() -> int:
     per_class = load_per_class_json(a.per_class_json)
     infer = Inferencer(mdir, None, fp16=True, per_class=per_class).load(verbose=True)
     sizes = {rid: int(m["size"]) for rid, m in infer.models.items()}
-    log(f"[bench] 成员 {len(sizes)} 个  尺寸 {sorted(set(sizes.values()))}")
+    log(f"[bench] model_dir={mdir}  成员 {len(sizes)} 个  尺寸 {sorted(set(sizes.values()))}")
 
     p100 = list_imgs(Path(a.pictures100), 100)
     p5 = list_imgs(Path(a.pictures5), WARMUP)
-    pre100, pre5 = preload(p100, infer, sizes), preload(p5, infer, sizes)
-    dec_ms = time_decode(p100)
-    log(f"[bench] 解码 {dec_ms:.2f} ms/张（100 张 × 2 遍）")
+    log(f"[bench] 计时图 100={len(p100)} 预热={len(p5)}  口径=batch=1 逐张端到端（含解码/裁边/resize）")
 
-    res = {}
-    ref = None
-    r = bench("A_base", infer, pre100, pre5, sizes, dec_ms, None)
+    res, ref = {}, None
+    r = bench("A_base", infer, p100, p5, sizes, None)
     if r:
         res["A_base"] = r
-        ref = run_all(infer, pre100, sizes)
+        ref = run_batch1(infer, p100, sizes)
 
-    # B: compile(reduce-overhead) —— 自动 CUDA Graph
+    # B: torch.compile(reduce-overhead) —— 自动 CUDA Graph
     try:
         for rid in infer.models:
             infer.models[rid]["net"] = torch.compile(infer.models[rid]["net"],
                                                      mode="reduce-overhead", fullgraph=False)
-        r = bench("B_compile", infer, pre100, pre5, sizes, dec_ms, ref)
+        r = bench("B_compile", infer, p100, p5, sizes, ref)
         if r:
             res["B_compile"] = r
     except Exception as e:
@@ -171,7 +182,7 @@ def main() -> int:
     # C: 未编译 + 多流
     i2 = Inferencer(mdir, None, fp16=True, per_class=per_class).load(verbose=False)
     st = [torch.cuda.Stream() for _ in range(4)]
-    r = bench("C_multistream", i2, pre100, pre5, sizes, dec_ms, ref, streams=st)
+    r = bench("C_multistream", i2, p100, p5, sizes, ref, streams=st)
     if r:
         res["C_multistream"] = r
 
@@ -183,19 +194,22 @@ def main() -> int:
                 i3.models[rid]["net"] = torch.compile(i3.models[rid]["net"],
                                                       mode="reduce-overhead", fullgraph=False)
             st3 = [torch.cuda.Stream() for _ in range(4)]
-            r = bench("D_compile_ms", i3, pre100, pre5, sizes, dec_ms, ref, streams=st3)
+            r = bench("D_compile_ms", i3, p100, p5, sizes, ref, streams=st3)
             if r:
                 res["D_compile_ms"] = r
         except Exception as e:
             log(f"[bench] D 失败：{type(e).__name__}: {e}")
 
-    out = {"members": list(sizes), "n_img": len(p100), "tol": TOL, "limit_ms": LIMIT,
-           "results": res}
+    out = {"model_dir": str(mdir), "members": list(sizes), "n_img": len(p100),
+           "caliber": "batch=1 per-image end-to-end (decode+preprocess+forward), mean of 3 rounds",
+           "tol": TOL, "limit_ms": LIMIT,
+           "member_meta": member_meta(mdir, sizes), "results": res}
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
-    best = min((v["e2e_ms"] for v in res.values()), default=None)
-    log(f"[bench] 已写 {a.out}   最快端到端 = {best} ms")
-    log(f"[bench] 结论：{'有方案 ≤100ms' if best and best <= LIMIT else '没有任何方案 ≤100ms'}")
+    best = min((v["e2e_ms_batch1"] for v in res.values()), default=None)
+    log(f"[bench] 已写 {a.out}")
+    log(f"[bench] 结论：最快端到端(batch=1) = {best} ms；"
+        f"{'有方案 ≤100ms' if best and best <= LIMIT else '没有任何方案 ≤100ms'}")
     return 0
 
 

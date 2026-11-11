@@ -14,7 +14,8 @@
 #
 # 配方与 k04 逐字段相同，唯一变量：
 #   loss: bce            -> loss: asl
-#   pos_weight: auto     -> 删除（ASL 自己处理正负权重，再叠 pos_weight 会双重重加权）
+#   pos_weight: auto     -> 删除（注：asl 分支根本不读 pos_weight，所以删它是 no-op，
+#                                    纯为让 config 与「实际生效的项」一致，不改变任何数值）
 data_dir: /home/scc/pb24010438/projects/cxr-data/extracted
 cache_dir: /home/scc/pb24010438/projects/cxr-cache/v1_320
 
@@ -35,7 +36,10 @@ asl_clip: 0.05
 
 warmup_epochs: 2
 amp: true
-ema_decay: 0.999
+# ema_decay 故意**不设**（默认 0.0 = 关闭）。k04 是 2026-10-22 的冻结配置，
+# 而 EMA 功能 10-23 才进仓库，所以 k04 从来没有 EMA。若这里开 0.999，
+# 结果就变成「ASL + EMA」而非「ASL」，涨 0.007 时分不清是谁的功劳 ——
+# 而 EMA 的既定作用正是消掉 argmax 噪声带来的 +0.005~0.015 乐观偏差，与判据门槛同量级。
 
 seed: 42
 fold: 0

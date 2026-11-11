@@ -63,7 +63,15 @@ def list_imgs(d: Path, n: int):
 def run_batch1(infer, paths, sizes, streams=None):
     """完整跑一遍：逐张 解码+裁边+resize+上卡+batch=1 前向。返回 {rid: (N,10)}。
 
-    计时区间 = 这个函数的整体（官方口径：读图→出结果），由调用方包住。
+    ⚠️ 2026-11-11 第二次修（黄建豪重跑后四组全挂，`results={}`）：
+    上一版直接 `net(x)`，漏了两件事 ——
+      1) 没有 `x.half()`：模型在 `Inferencer.load()` 里已被 `model.half()`，输入却是 float32
+         ⇒ `RuntimeError: Input type (torch.cuda.FloatTensor) and weight type
+         (torch.cuda.HalfTensor) should be the same`。四组全死在这一句。
+      2) 用了 `softmax`：这是**多标签**任务，出件用的是 `sigmoid`。softmax 会强行让 10 类
+         概率和等于 1，概率全错（虽然不影响排序 AUC，但拿它当"预测没变"的证据是错的）。
+    现在**直接复用 `infer._forward_tensor()`** —— 那正是 predict.py / cost.py 走的同一条
+    推理函数（fp16 half + autocast + sigmoid），符合《补充说明》第九条(三)「同一推理函数」的要求。
     """
     rids = list(sizes)
     out = {rid: np.zeros((len(paths), 10), dtype=np.float32) for rid in rids}
@@ -71,25 +79,21 @@ def run_batch1(infer, paths, sizes, streams=None):
     for i, p in enumerate(paths):
         arr = load_gray(p)                                   # 解码（计入）
         chw = {}
-        for s in set(sizes.values()):
-            chw[s] = to_tensor_chw(preprocess_array(arr, s),  # 裁边+resize（计入）
-                                   infer.mean, infer.std)
+        for sz in set(sizes.values()):
+            chw[sz] = to_tensor_chw(preprocess_array(arr, sz),  # 裁边+resize（计入）
+                                    infer.mean, infer.std)
         if streams:                                          # 一张图内成员并发
             for j, rid in enumerate(rids):
                 st = streams[j % nst]
                 with torch.cuda.stream(st):
-                    x = chw[sizes[rid]].unsqueeze(0).to(infer.device, non_blocking=True)
-                    with torch.no_grad():
-                        y = infer.models[rid]["net"](x)
-                    out[rid][i] = torch.softmax(y.float(), dim=1).cpu().numpy()[0]
+                    out[rid][i] = infer._forward_tensor(chw[sizes[rid]].unsqueeze(0),
+                                                        infer.models[rid]["net"])[0]
             for st in streams:
                 st.synchronize()
         else:                                                # 成员串行
             for rid in rids:
-                x = chw[sizes[rid]].unsqueeze(0).to(infer.device, non_blocking=True)
-                with torch.no_grad():
-                    y = infer.models[rid]["net"](x)
-                out[rid][i] = torch.softmax(y.float(), dim=1).cpu().numpy()[0]
+                out[rid][i] = infer._forward_tensor(chw[sizes[rid]].unsqueeze(0),
+                                                    infer.models[rid]["net"])[0]
     return out
 
 

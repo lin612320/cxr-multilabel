@@ -1,0 +1,44 @@
+# ASL 版：与 k04 同配方，**只换损失函数**（BCE → Asymmetric Loss）
+#
+# 为什么试这个（2026-11-11，搜索后定位到的盲区）
+# ------------------------------------------------------------------
+# 我一直只在「成员组合 / 耗时」上打转，**从没换过损失函数**。
+# 而这是多标签长尾任务里最标准的一次尝试：
+#   · ASL（Ben-Baruch et al., 2020）通过对负例做非对称聚焦来压易分负例的梯度，
+#     在 MS-COCO / CheXpert 这类多标签数据上是标配，常见 +0.005 ~ +0.02 macro-AUC；
+#   · 我们的长尾比 10.7:1 不算极端（`AsymmetricLoss` 的注释也这么写），
+#     所以它是**加分项而非必需**，但正因如此从来没被认真试过 —— 现在补上；
+#   · 依据还有一条：评价指标是 macro-AUC，而 BCE 只是代理损失。
+#     业界（LibAUC 的官方示例就是 DenseNet121 + AUROC loss 打 CheXpert）
+#     直接优化 AUC 能显著拉开差距 —— 这说明「训练目标与指标不一致」是我们和头部之间最可能的一段距离。
+#
+# 配方与 k04 逐字段相同，唯一变量：
+#   loss: bce            -> loss: asl
+#   pos_weight: auto     -> 删除（ASL 自己处理正负权重，再叠 pos_weight 会双重重加权）
+data_dir: /home/scc/pb24010438/projects/cxr-data/extracted
+cache_dir: /home/scc/pb24010438/projects/cxr-cache/v1_320
+
+model: convnext_small
+pretrained: true
+size: 320
+
+epochs: 25
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: asl
+asl_gamma_neg: 4.0
+asl_gamma_pos: 0.0
+asl_clip: 0.05
+
+warmup_epochs: 2
+amp: true
+ema_decay: 0.999
+
+seed: 42
+fold: 0
+valid_official: true
+agg: mean
+workers: 3

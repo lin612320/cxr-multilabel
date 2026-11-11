@@ -1,0 +1,84 @@
+﻿# 作业单 · 加速 benchmark：7 员能否压到 ≤100 ms（2026-11-11）
+
+## 0. 命令
+
+```bash
+source ~/projects/cxr-multilabel/experiments/batch_20261019_a/l2_paths.env
+cd ~/projects/cxr-multilabel && git pull --ff-only
+
+bash -n ops/run_bench.sh
+
+sbatch -p Students --gres=gpu:A100:1 -c 4 --mem=16G --time=1:00:00 \
+  -J bench --chdir=/home/scc/pb24010438/projects/cxr-multilabel \
+  --wrap="bash ops/run_bench.sh"
+```
+
+一轮 30-45 分钟。**纯测量：不训练、不出件、不消耗提交次数。**
+
+## 1. 规则依据（这是整件事的前提）
+
+《补充说明》（2026-10-27）第九条：
+
+- **（二）**「单张平均耗时以主办方在指定硬件上复测的 3 轮均值为准，**不一刀切直接取消资格**……
+  平均耗时 ≤100ms 的，成绩正常认定；**100ms＜平均耗时≤150ms（明显超限）的，成绩暂不认定，
+  允许限期优化后复测一次，复测达标予以认定**……
+  **复测仅允许优化推理实现（精度、算子、量化、编译），不得更换已提交模型权重或改变预测结果**。」
+- **（三）**「复测时允许因精度优化导致的概率值变化在 **|Δp|≤1e-3** 且不改变二值判定和排序的前提下通过。」
+
+⇒ 编译、算子融合、多流调度都在允许范围内，前提是**输出不能变**（|Δp|≤1e-3、排序不变）。
+
+## 2. 要测什么
+
+78.06 那件 = 7 员，朴素实现约 **149 ms**（118.5 前向 + 30.6 解码），正落在灰区边缘。
+本机实测普遍比估算低（X5P 估 99.7 / 实测 83.49），所以**真实值必须先量出来**。
+
+四组，每组都按官方口径（100 张 × batch=1 × 连续 3 轮，含解码到出结果）：
+
+| 组 | 做法 | 预期 |
+|---|---|---|
+| **A_base** | Inferencer 默认路径（现状） | 约 149 ms（基准） |
+| **B_compile** | `torch.compile(mode="reduce-overhead")`（自动 CUDA Graph） | 1.5~2.5× |
+| **C_multistream** | 4 条 CUDA stream 并发跑成员，权重不动 | 前向 118→30~40 ms |
+| **D_compile_ms** | B + C | 叠乘 |
+
+**为什么有空间**：7 员串行前向 118.5 ms，平均每个 17 ms，而它们吃满 A100 只要 2~5 ms/张
+⇒ batch=1 时 GPU 利用率仅 15~25%，时间主要耗在 kernel launch 与访存等待上。
+
+## 3. 一致性必须一起带回
+
+每组都比对「每成员每图 10 类概率」与 A 的差：
+`max|Δp|`、超 1e-3 容差的张数、**排序是否完全相同**。
+
+判据：**端到端 ≤100 ms 且 max|Δp|≤1e-3 且排序不变** ⇒ 用那个实现重出一件同权重的件交上去
+（那就是合规且认定得住的 78 分）。否则四组都 >100 ms ⇒ 这条路判死，退回 5 员 77.32。
+
+## 4. 回传格式
+
+```
+## 前置
+7 个成员的 ✅ 清单（文件名 + 字节）；计时图 pictures_100 / pictures_5 张数
+
+## 计时（日志里 [bench] 开头的行原样贴）
+A_base       前向= 解码= 端到端= PASS/OVER
+B_compile    同上
+C_multistream 同上
+D_compile_ms 同上
+
+## 一致性
+每组相对 A：max|Δp|= 超 1e-3 张数= 排序同=
+
+## 结论行
+最快端到端 = ms ；有没有方案 ≤100ms =
+
+## 附
+results/bench_speedup_summary.txt 全文
+results/bench_speedup.log
+results/bench_speedup.json（字节 + sha256）
+```
+
+## 5. 红线
+
+- ❌ 不改 `submit/model/` 任何权重、不改 `ops/perclass_s04.json`
+- ❌ 不用 `--draft` 或任何改变输入像素的手段（实测已否决：320 输入最大差 131 灰度级）
+- ❌ 本轮不提交任何 csv
+- ⚠️ `torch.compile` 若编译失败/超时，把该组记失败跳过，继续跑其余组，不要卡住

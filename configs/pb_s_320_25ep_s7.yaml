@@ -1,0 +1,43 @@
+# 正例过采样 seed 7：与 seed42 只差 seed 一行（单 seed 不能下结论）
+#
+# 为什么这条在理论上成立，而 pos_weight 不成立（2026-11-11）
+# ----------------------------------------------------------
+# 评价指标是 macro-AUC，而 AUC 是**逐类排序指标**，对任何「逐类单调变换」免疫
+#   ⇒ pos_weight / logit adjustment / 阈值校准 全都改不动 AUC（数学上不可能）。
+#   但**改训练时的数据分布**会真的改变模型参数，AUC 会动。
+#   这是唯一还没试过的合法杠杆（规则第 4 条明文允许「过采样/欠采样」）。
+#
+# 动机：c1（心影增大）在 valid 上只有 24 个正例，训练集也就几百；
+#   batch=32 时平均摊不到 1 个正例，模型对它几乎没有梯度信号。
+#   把弱类正例在 batch 里的占比拉起来，直接对症。
+#
+# 与 k04 的差别：只多一行 resample: pos_balanced（以及配套 boost=1.0）。
+#   loss 仍是 bce、pos_weight 仍是 auto、agg mean、不设 ema_decay —— 变量只有采样一个。
+data_dir: /home/scc/pb24010438/projects/cxr-data/extracted
+cache_dir: /home/scc/pb24010438/projects/cxr-cache/v1_320
+
+model: convnext_small
+pretrained: true
+size: 320
+
+epochs: 25
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+# ---- 唯一的新变量：按类稀有度做正例过采样 ----
+resample: pos_balanced
+resample_boost: 1.0
+
+warmup_epochs: 2
+amp: true
+
+seed: 7
+fold: 0
+valid_official: true
+agg: mean
+workers: 3

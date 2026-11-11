@@ -1261,6 +1261,8 @@ def main() -> int:
     workers = int(cfg.get("workers", 8))
     bs = int(cfg.get("batch_size", 32))
     resample = str(cfg.get("resample") or "").strip()
+    # pos_balanced 的强度旋钮：boost=1.0 是「按稀有度线性加权」，>1 更激进
+    resample_boost = float(cfg.get("resample_boost", 1.0) or 1.0)
 
     # ---- 合规硬闸：test_matched 用测试集分布加权训练样本 ----
     # 官方答疑 #14：「测试集数据不允许以任何方式参与训练」。
@@ -1379,6 +1381,43 @@ def main() -> int:
         if study_equal:
             llog(f"    study_equal：loss 先按 study 内平均，再按 study 平均"
                  f"（每个 study 一票，与评测口径一致）")
+    elif resample == "pos_balanced":
+        # 2026-11-11 新增：**正例过采样**（按类稀有度给样本加权）。
+        #
+        # 为什么这条在理论上成立，而 pos_weight 不成立：
+        #   评价指标是 macro-AUC，AUC 是**逐类排序指标**，对任何「逐类单调变换」免疫
+        #   ⇒ pos_weight / logit adjustment / 阈值校准 全都改不动 AUC（数学上不可能）。
+        #   但**改训练时的数据分布**会真的改变模型参数，AUC 会动。这是唯一还没试过的
+        #   合法杠杆（规则第 4 条明文允许过采样）。
+        #
+        # 动机：c1（心影增大）在 valid 上只有 24 个正例，训练集也就几百；
+        #   batch=32 时平均摊不到 1 个正例，模型对它几乎没有梯度信号。
+        #   把弱类正例在 batch 里的占比拉起来，是直接对症的做法。
+        from torch.utils.data import WeightedRandomSampler
+        _Y = tr.labels.astype("float64")                 # (N, 10)
+        _freq = _Y.sum(axis=0)
+        _freq[_freq <= 0] = 1.0
+        _w = (_Y / _freq).max(axis=1)                    # 正类越稀有，该样本权重越大
+        _zero = _w <= 0
+        if _zero.any():
+            _w[_zero] = float(np.median(_w[~_zero])) if (~_zero).any() else 1.0
+        _w = _w / _w.mean()
+        if resample_boost != 1.0:
+            _w = np.power(_w, resample_boost)
+            _w = _w / _w.mean()
+        sampler = WeightedRandomSampler(
+            torch.as_tensor(_w, dtype=torch.double),
+            num_samples=len(tr), replacement=True)
+        tr_loader = DataLoader(tr, batch_size=bs, sampler=sampler,
+                               num_workers=workers,
+                               pin_memory=(device.type == "cuda"), drop_last=True,
+                               persistent_workers=workers > 0)
+        llog("")
+        llog(f"⚠️  resample=pos_balanced（正例过采样，boost={resample_boost}）")
+        llog(f"    每类正例数：" + " ".join(
+            f"c{i+1}={int(_Y[:, i].sum())}" for i in range(_Y.shape[1])))
+        llog(f"    样本权重 {_w.min():.3f} .. {_w.max():.3f}（均值归一化到 1）")
+        llog("    注意：改的是训练数据分布，不是逐类单调变换 —— 所以 AUC 会真的变")
     elif resample == "test_matched":
         from torch.utils.data import WeightedRandomSampler
         w_rs, cell_of_sample = compute_view_resample_weights(

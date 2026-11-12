@@ -25,6 +25,10 @@ source "$ENV_FILE"
 : "${CXR_PYTHON:?}" "${CXR_DATA:?}"
 
 MO="$REPO/submit/model"
+# s04 从来不在 submit/model 里（它在 model_s04 / model_x4 / zwork/m8）。
+# 规则禁止改 submit/model 里的权重，所以这里**另建软链目录**，权重本体一个字节都不动。
+MO7="$REPO/submit/model_m7"      # 7 员（78.06 那件）
+MO5="$REPO/submit/model_m5"      # 5 员（77.32 那件）
 T7="$REPO/ops/perclass_s04.json"       # 78.06 那件的逐类表（7 员，含 s04 + i05）
 T5="$REPO/ops/perclass_x5p.json"       # 77.32 那件的逐类表（5 员）
 OUT="$HOME/zwork/measure"
@@ -52,23 +56,60 @@ log() { echo "$*" | tee -a "$SUMMARY"; }
 } >> "$SUMMARY"
 mkdir -p "$OUT"
 
-# ---------- ① 前置：7 个成员在不在 ----------
-log "===== ① 前置：7 员权重 ====="
-"$CXR_PYTHON" - "$T7" <<'PY' > "$OUT/members7.txt" 2>&1
+# ---------- ① 前置：按成员名找权重，建真名软链目录 ----------
+log "===== ① 前置：7 员权重 + 建软链目录 ====="
+# s04 从来不在 submit/model 里，它在 model_s04 / model_x4 / zwork/m8。
+# 规则禁止改 submit/model 的权重，所以另建软链目录，权重本体一个字节不动。
+CANDIRS=("$REPO/submit/model" "$REPO/submit/model_s04" "$REPO/submit/model_x4"
+         "$REPO/submit/model_x5c" "$REPO/submit/model_mv" "$HOME/zwork/m8")
+
+members_of() {   # $1=逐类表 -> 打印成员并集
+  "$CXR_PYTHON" - "$1" <<'PY'
 import json, sys
 d = json.load(open(sys.argv[1], encoding="utf-8"))
 p = d.get("per_class_members") or d
-print(" ".join(sorted({m for v in p.values() for m in v})))
+for m in sorted({m for v in p.values() for m in v}):
+    print(m)
 PY
+}
+
+find_weight() {   # $1=rid -> 打印路径
+  local rid="$1" d hit
+  for d in "${CANDIRS[@]}"; do
+    if [ -s "$d/$rid.pth" ]; then echo "$d/$rid.pth"; return 0; fi
+  done
+  hit=$(find "$REPO/submit" "$HOME/zwork" -maxdepth 3 -name "$rid.pth" -size +1M 2>/dev/null | head -1)
+  if [ -n "$hit" ]; then echo "$hit"; return 0; fi
+  return 1
+}
+
+members_of "$T7" > "$OUT/members7.txt"
+members_of "$T5" > "$OUT/members5.txt"
+
 MISS=0
-for rid in $(cat "$OUT/members7.txt"); do
-  if [ -s "$MO/$rid.pth" ]; then
-    log "  ✅ $rid  $(stat -c%s "$MO/$rid.pth") B"
+while read -r rid; do
+  SRC=$(find_weight "$rid") || SRC=""
+  if [ -n "$SRC" ]; then
+    log "  ✅ $rid  ← $SRC  $(stat -c%s "$SRC") B"
   else
-    log "  ❌ 缺 $MO/$rid.pth"; MISS=$((MISS+1))
+    log "  ❌ 找不到 $rid.pth"; MISS=$((MISS+1))
   fi
-done
-[ "$MISS" -eq 0 ] || { log "[FATAL] 缺 $MISS 个权重，停止"; exit 3; }
+done < "$OUT/members7.txt"
+if [ "$MISS" -ne 0 ]; then log "[FATAL] 缺 $MISS 个权重，停止"; exit 3; fi
+
+build_dir() {   # $1=目标目录 $2=成员清单文件
+  local dst="$1" list="$2" rid src
+  rm -rf "$dst"; mkdir -p "$dst"
+  while read -r rid; do
+    src=$(find_weight "$rid") || src=""
+    if [ -z "$src" ]; then log "  ❌ $dst 找不到 $rid"; exit 4; fi
+    ln -sf "$src" "$dst/$rid.pth"
+  done < "$list"
+  cp -f "$MO/norm_stats.json" "$dst/" 2>/dev/null
+  log "  ✅ $dst 成员 $(ls -1 "$dst"/*.pth 2>/dev/null | wc -l) 个（软链，权重本体未动）"
+}
+build_dir "$MO7" "$OUT/members7.txt"
+build_dir "$MO5" "$OUT/members5.txt"
 
 # ---------- ② 找件：优先用现成的（按 sha 认） ----------
 log ""
@@ -92,6 +133,7 @@ else
   "$CXR_PYTHON" "$REPO/submit/code/predict.py" \
       --data-root "$CXR_DATA" --model-dir "$MO" --per-class-json "$T7" \
       --blend-w "$BLEND_W" --alpha "$ALPHA" --out "$CSV7" \
+      --model-dir "$MO7" \
       > "$REPO/results/measure_emit7.log" 2>&1
   if [ $? -ne 0 ]; then
     log "  ❌ 7 员出件失败，见 results/measure_emit7.log"
@@ -116,6 +158,7 @@ else
   "$CXR_PYTHON" "$REPO/submit/code/predict.py" \
       --data-root "$CXR_DATA" --model-dir "$MO" --per-class-json "$T5" \
       --blend-w "$BLEND_W" --alpha "$ALPHA" --out "$CSV5" \
+      --model-dir "$MO5" \
       > "$REPO/results/measure_emit5.log" 2>&1 || { log "  ❌ 5 员出件失败"; exit 5; }
   log "  emit_5.csv sha256=$(sha256sum "$CSV5" | awk '{print $1}')"
 fi
@@ -123,7 +166,7 @@ fi
 # ---------- ③ 体积硬门卫 ----------
 log ""
 log "===== ③ 体积硬门卫（只算 7 员并集，fp16 存储口径）====="
-"$CXR_PYTHON" - "$MO" "$T7" > "$REPO/results/measure_vol.log" 2>&1 <<'PY'
+"$CXR_PYTHON" - "$MO7" "$T7" > "$REPO/results/measure_vol.log" 2>&1 <<'PY'
 import json, sys
 from pathlib import Path
 import torch
@@ -151,10 +194,10 @@ log ""
 log "===== ④ 同窗口交替测（每次全新进程）====="
 for run in 1 2 3; do
   for tag in 7 5; do
-    if [ "$tag" = "7" ]; then CSV="$CSV7"; TB="$T7"; else CSV="$CSV5"; TB="$T5"; fi
+    if [ "$tag" = "7" ]; then CSV="$CSV7"; TB="$T7"; MD="$MO7"; else CSV="$CSV5"; TB="$T5"; MD="$MO5"; fi
     "$CXR_PYTHON" "$REPO/submit/code/cost.py" "$CSV" "$CXR_DATA" \
         "$PICROOT/pictures_100" "$PICROOT/pictures_5" \
-        --model-dir "$MO" --per-class-json "$TB" \
+        --model-dir "$MD" --per-class-json "$TB" \
         --blend-w "$BLEND_W" --alpha "$ALPHA" --skip-repro \
         > "$REPO/results/measure_cost_${tag}_run$run.log" 2>&1
     ROUNDS=$(grep -oE "第 [0-9] 轮 100 图均值 +[0-9.]+" "$REPO/results/measure_cost_${tag}_run$run.log" \

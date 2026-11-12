@@ -121,8 +121,8 @@ for f, src in ((PREDICT, src_p), (COST, src_c)):
     check(f"{f.name} 会回退到 model/per_class_members.json",
           "per_class_members.json" in src, "没找到默认表路径")
 for f, src in ((PREDICT, src_p), (COST, src_c)):
-    check(f"{f.name} 有 --accel 且默认 none",
-          '"--accel"' in src and 'default="none"' in src, "accel 没接上或默认不是 none")
+    check(f"{f.name} 有 --accel 且默认 graph（复测件靠它进 100ms）",
+          '"--accel"' in src and 'default="graph"' in src, "accel 没接上或默认不是 graph")
 check("utils.Inferencer 接受 accel（含 compile / stream 分支）",
       "accel" in UTILS.read_text(encoding="utf-8")
       and "torch.compile" in UTILS.read_text(encoding="utf-8")

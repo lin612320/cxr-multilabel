@@ -177,6 +177,45 @@ log "  cost rc=$?"
 grep -E "第 [0-9] 轮|每图 3 轮|上限|\[PASS\]|\[OVER\]|最大绝对差|\[OK\]|\[FAIL\]|COST SUMMARY" \
   "$REPO/results/mv_cost.log" | tail -14 | sed 's/^/    /' | tee -a "$SUMMARY"
 
+# ---- 硬门卫 1：耗时必须 <=100 ms，否则当场退出，不出件不交 ----
+MEAN=$(grep -oE "每图 3 轮均值后再对 100 张平均 = [0-9]+\.[0-9]+" "$REPO/results/mv_cost.log" \
+       | tail -1 | grep -oE "[0-9]+\.[0-9]+")
+if [ -z "${MEAN:-}" ]; then
+  log "  ❌ 没能从 cost 日志里解析出官方口径均值 ⇒ 视为未通过，停止"
+  exit 6
+fi
+if awk -v x="$MEAN" 'BEGIN{exit !(x <= 100)}'; then
+  log "  ✅ 硬门卫 1 通过：端到端 ${MEAN} ms ≤ 100 ms（余量 $(awk -v x="$MEAN" 'BEGIN{printf "%.2f", 100 - x}') ms）"
+else
+  log "  ❌ 硬门卫 1 失败：端到端 ${MEAN} ms > 100 ms ⇒ 不出件、不交"
+  exit 6
+fi
+
+# ---- 硬门卫 2：体积（fp16 存储口径）必须 <=500 MB ----
+"$CXR_PYTHON" - "$MO" > "$REPO/results/mv_vol.log" 2>&1 <<'PY'
+import sys
+from pathlib import Path
+import torch
+d = Path(sys.argv[1]); tot = 0.0
+for p in sorted(d.glob("*.pth")):
+    st = torch.load(p, map_location="cpu", weights_only=False)
+    sd = st.get("model", st)
+    n = sum(v.numel() for v in sd.values() if torch.is_tensor(v))
+    mb = n * 2 / 1e6
+    tot += mb
+    print(f"  {p.name:<50} {mb:8.2f} MB(fp16)")
+print(f"  fp16 合计 {tot:.2f} MB   {'<=500 OK' if tot <= 500 else '>500 OVER'}")
+print(f"VERDICT={'OK' if tot <= 500 else 'OVER'} MB={tot:.2f}")
+PY
+sed 's/^/    /' "$REPO/results/mv_vol.log" | tee -a "$SUMMARY"
+if grep -q "VERDICT=OK" "$REPO/results/mv_vol.log"; then
+  log "  ✅ 硬门卫 2 通过：fp16 体积 $(grep -oE 'MB=[0-9.]+' "$REPO/results/mv_vol.log" | cut -d= -f2) MB ≤ 500 MB"
+else
+  log "  ❌ 硬门卫 2 失败：fp16 体积超 500 MB ⇒ 不出件、不交"
+  exit 7
+fi
+log "  ⇒ 两个硬门卫全过，这件才允许提交（材料包装配时再按真实文件字节复核一次）"
+
 {
   echo ""
   echo "########## 结束 $(date '+%F %T') ##########"

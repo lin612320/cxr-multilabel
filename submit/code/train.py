@@ -1121,9 +1121,28 @@ def main() -> int:
         rest = {k: v for k, v in defaults.items() if k not in aug}
         if rest:
             llog("        其余取默认: " + "  ".join(f"{k}={v}" for k, v in rest.items()))
+    _add_valid = bool(cfg.get("add_valid_to_train", False))
+    if _add_valid and bool(cfg.get("valid_official", False)):
+        raise SystemExit(
+            "[FATAL] add_valid_to_train 与 valid_official 不能同时开：\n"
+            "  前者要求「官方验证集只当训练数据、绝不用来做选择」，\n"
+            "  后者恰恰是拿官方验证集做早停/选型 —— 两者语义冲突。")
     ds = build_datasets(cache_dir, data_dir, args.data_split,
-                        valid_official=bool(cfg.get("valid_official", False)), **ds_kwargs)
+                        valid_official=bool(cfg.get("valid_official", False)),
+                        add_valid_to_train=_add_valid, **ds_kwargs)
     tr, va = ds["train"], ds["valid"]
+    if _add_valid:
+        # 《规则》第 3 条：验证集可并入训练，但并入后不得再用于早停 / checkpoint
+        # 选择 / 任何阈值或超参调整。所以这里把监控集换成 train 内部的折，
+        # 训练脚本**再也拿不到官方验证集**，从实现上堵死「并入后继续用它选」。
+        llog("⚠️  训练集已并入官方验证集（规则第 3 条）")
+        llog(f"    额外 +{ds.get('added_images', 0):,} 图 / "
+             f"+{ds.get('added_studies', 0):,} study（官方 valid 全量）")
+        llog("    本轮不使用官方验证集做任何选择：不早停、不选 checkpoint、"
+             "不调阈值/超参；监控集 = train 内部折")
+        provenance.setdefault("data_split", {})["add_valid_to_train"] = True
+        provenance["data_split"]["added_studies"] = int(ds.get("added_studies", 0))
+        provenance["data_split"]["added_images"] = int(ds.get("added_images", 0))
 
     # ---- 备查材料：数据集指纹 ----
     # 全部 npy 有 3.4GB，逐字节哈希太贵；缓存的内容映射由 index.json / meta.json

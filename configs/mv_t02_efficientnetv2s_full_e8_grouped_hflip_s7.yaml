@@ -1,0 +1,49 @@
+# T02 · EfficientNetV2-S · 把训练拉长到 8 轮
+#
+# 与 t01 同一个问题、换一个架构再验一次：
+#   如果 e8 只在 convnext_tiny 上有效，那可能是架构特性；
+#   如果在 effv2s 上也有效，就是「全量数据 6 轮不够」这条通用结论。
+#
+# 基线 i05 = **0.8039**（batch_20261105_a 里唯一过 0.8011 的单模，官方 valid）。
+# 本批唯一变量 = epochs 6 → 8，种子保持 7。
+#
+# i05 的最佳 epoch 正好是第 6 轮（最后一个 epoch），所以它是"还在涨就被掐断"的典型，
+# 也是 e8 这条线最该验的一个点。
+#
+# ⚠️ valid_official: true —— 官方 valid 口径。
+
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: efficientnet_v2_s
+pretrained: true
+size: 320
+
+epochs: 8
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 7
+fold: 0
+agg: mean
+workers: 3
+
+# ---- 配方：h06（与 i05 完全一致）----
+grouped_batch: true
+hflip: 0.5
+
+# 本文件进入 git 后冻结。
+
+# 2026-11-12 生成：训练集并入官方验证集（《规则》第 3 条）。
+# 选择（成员表 / blend_w / alpha / 轮数）均在并入前定死，并入后不再用官方验证集做任何选择。
+add_valid_to_train: true
+valid_official: false

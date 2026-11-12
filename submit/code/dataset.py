@@ -371,6 +371,78 @@ class CXRDataset(Dataset):
 
 
 # --------------------------------------------------------------------------
+# 训练集合并（官方训练集 ∪ 官方验证集）
+# --------------------------------------------------------------------------
+
+class MergedDataset(Dataset):
+    """把多个 CXRDataset 合成一个训练集，供「并入官方验证集」用（规则第 3 条）。
+
+    为什么不直接用 torch.utils.data.ConcatDataset：
+    训练脚本读的是 CXRDataset 自己的 `study_idx / study_w / labels / views`
+    （study 等权、体位统计、正例计数都靠它们），ConcatDataset 只给 __getitem__，
+    那几个属性全丢 —— 会静默训出一个 study 不等权的模型。
+
+    合并规则：
+      * indices / labels / views 直接拼；
+      * study_idx 按各段 study 数**递增偏移**（前提是各段 study 集合不相交；
+        官方 train 与 valid 的受试者本来就不重叠，这里仍显式断言）；
+      * study_w 拼完后**重新归一化到均值 1**，否则段与段之间 study 权重尺度不一致；
+      * __getitem__ 原样转发，返回结构不变。
+    """
+
+    def __init__(self, parts: list) -> None:
+        super().__init__()
+        if not parts:
+            raise ValueError("MergedDataset 至少需要一段")
+        self.parts = list(parts)
+        self.cache = parts[0].cache
+        self.train = parts[0].train
+
+        seen: set[str] = set()
+        for p in parts:
+            dup = seen & set(p.study_list)
+            if dup:
+                raise ValueError(
+                    f"两段数据有重复 study，合并会重复计数：{sorted(dup)[:3]}…")
+            seen |= set(p.study_list)
+
+        self.indices: list[int] = []
+        self.labels = None
+        self.views = None
+        self.n_view_missing = 0
+        self.study_list: list[str] = []
+        idx_chunks = []
+        offset = 0
+        for p in parts:
+            self.indices.extend(p.indices)
+            idx_chunks.append(np.asarray(p.study_idx, dtype=np.int64) + offset)
+            offset += len(p.study_list)
+            self.study_list.extend(p.study_list)
+            self.n_view_missing += int(p.n_view_missing)
+            self.labels = (p.labels if self.labels is None
+                           else np.concatenate([self.labels, p.labels]))
+            self.views = (p.views if self.views is None
+                          else np.concatenate([self.views, p.views]))
+        self.study_idx = np.concatenate(idx_chunks).astype(np.int64).tolist()
+        # study 等权权重**必须重算**，不能把各段各自归一化的 study_w 拼起来：
+        # 每段内部的 study_w 都归一化到「本段均值 1」，两段尺度不一样，直接拼会让
+        # 段与段之间 study 的梯度贡献不同（单测实测差 0.25，等于差 17%）——
+        # 这正是这个类要修掉的静默偏差。
+        _sidx = np.asarray(self.study_idx, dtype=np.int64)
+        _cnt = np.bincount(_sidx, minlength=len(self.study_list)).astype(np.float64)
+        _w = 1.0 / _cnt[_sidx]
+        self.study_w = (_w / _w.mean()).astype(np.float32)
+        self._borders = np.cumsum([0] + [len(p) for p in parts])
+
+    def __len__(self) -> int:
+        return len(self.indices)
+
+    def __getitem__(self, k: int) -> dict:
+        j = int(np.searchsorted(self._borders, k, side="right") - 1)
+        return self.parts[j][k - int(self._borders[j])]
+
+
+# --------------------------------------------------------------------------
 # 便捷构造
 # --------------------------------------------------------------------------
 
@@ -380,11 +452,17 @@ def build_datasets(cache_dir: str | Path, data_dir: str | Path,
                    mean_override: float | None = None,
                    std_override: float | None = None,
                    aug: dict | None = None,
-                   with_view: bool = True) -> dict:
+                   with_view: bool = True,
+                   add_valid_to_train: bool = False) -> dict:
     """构造 {train, valid} 两个数据集。
 
     valid_official=False（默认）：用 splits/cv5.json 的第 fold 折做验证
     valid_official=True ：用官方 valid 做验证，训练集用全部 train
+    add_valid_to_train=True：**训练集 = 官方 train ∪ 官方 valid**，监控集换成
+        splits/cv5.json 第 fold 折（默认 fold0）在 train 内部的那一段。
+        依据：《规则》第 3 条允许验证集参与训练，但一经并入不得再用于早停、
+        checkpoint 选择或任何阈值/超参调整 —— 所以这里把监控集从官方 valid
+        换成 train 内部的折，**训练脚本无论如何都碰不到官方 valid**。
 
     mean_override / std_override：覆盖缓存统计出来的归一化参数。
     为什么需要：外部预训练模型可能要求自己的输入口径。最典型的是
@@ -427,6 +505,34 @@ def build_datasets(cache_dir: str | Path, data_dir: str | Path,
     if not folds_file:
         raise ValueError("非官方验证模式需要提供 folds_file")
     folds = json.loads(Path(folds_file).read_text(encoding="utf-8"))["folds"]
+
+    if add_valid_to_train:
+        mean, std = compute_stats(cache, "train")
+        if mean_override is not None:
+            mean = float(mean_override)
+        if std_override is not None:
+            std = float(std_override)
+        f = next(x for x in folds if x["fold"] == fold)
+        tr_main = CXRDataset(cache, "train", train_map, None, True,
+                             mean, std, aug, train_view)
+        tr_add = CXRDataset(cache, "valid", valid_map, None, True,
+                            mean, std, aug, valid_view)
+        va = CXRDataset(cache, "train", train_map, f["val_studies"], False,
+                        mean, std, None, train_view)
+        # ⚠️ 这里返回的 va 是 train 内部的 fold 折，而它**就在 tr_main 里**
+        # （训练集用 train 全量）。所以这个 valid 是**泄漏的**，只能当日志看，
+        # 绝不能用来选 best.pth / 早停 / 调参 —— 那样等于把训练集当验证集。
+        # 本轮训练脚本一率取**最后一轮**的 epoch_N.pth，不取 best.pth。
+        return {
+            "train": MergedDataset([tr_main, tr_add]),
+            "valid": va,
+            "monitor_leaky": True,
+            "cache": cache,
+            "fold": fold,
+            "add_valid_to_train": True,
+            "added_studies": len(tr_add.study_list),
+            "added_images": len(tr_add),
+        }
     f = next(x for x in folds if x["fold"] == fold)
     mean, std = compute_stats(cache, "train")
     if mean_override is not None:

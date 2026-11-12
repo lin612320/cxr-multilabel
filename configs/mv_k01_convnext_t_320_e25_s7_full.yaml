@@ -1,0 +1,46 @@
+# K1 · ConvNeXt-Tiny @320 e25 seed7（全量重训）
+#
+# 【核心实验：训练轮数 10 → 25】
+#
+# 为什么是这条：我们历史上所有 run 都只跑 10~14 轮，而训练集是 30,344 张图。
+# 10 轮对这个数据量明显偏短，这是整条流水线上最大的空白。
+# 而且代码里 lr 调度**本来就是 cosine + 线性 warmup**（src/train.py 的 lr_lambda
+# 就是 0.5*(1+cos(pi*prog))），所以本 run 不需要改任何代码，
+# 唯一变量就是 epochs：10 → 25。
+#
+# 干净对照：f01 是同一架构、同种子、同配方、10 轮的版本，官方 valid mean = 0.794103。
+#
+# 判据：mean 聚合 ≥ 0.7991（f01 + 0.005）算这条杠杆有效
+#       若 < 0.7941，说明 10 轮之后就是在过拟合，长训练这条路判死
+# 估计耗时：约 50 分钟（A100，10 轮时是 17.5 分钟）
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_320}
+
+model: convnext_tiny
+pretrained: true
+size: 320
+
+epochs: 25
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 2
+amp: true
+
+seed: 7
+fold: 0
+agg: max
+workers: 3
+
+# 本文件进入 git 后冻结。
+
+# 2026-11-12 生成：训练集并入官方验证集（《规则》第 3 条）。
+# 选择（成员表 / blend_w / alpha / 轮数）均在并入前定死，并入后不再用官方验证集做任何选择。
+add_valid_to_train: true
+valid_official: false

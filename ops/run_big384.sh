@@ -33,12 +33,39 @@ RUNS=(
   "b2_effv2m_384_e18_s42|$REPO/configs/big_ev2m384_18ep_s42.yaml"
 )
 
-[ "${1:-}" = "--list" ] && {
-  echo "两个大骨干 @384：convnext_base 20ep seed7 / efficientnet_v2_m 18ep seed42"
+# 账号 QOS 单作业上限 4 小时（qos_stu_default），所以这两个模型**必须拆成两个作业**。
+# 用法：
+#   bash ops/run_big384.sh --list
+#   bash ops/run_big384.sh --only b1    只训 convnext_base@384
+#   bash ops/run_big384.sh --only b2    只训 efficientnet_v2_m@384
+#   bash ops/run_big384.sh              两个都训（仅当你拿到 >4h 的 QOS 时）
+ONLY=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --only) ONLY="${2:-}"; shift 2 ;;
+    --list) ONLY="__LIST__"; shift ;;
+    *) shift ;;
+  esac
+done
+if [ "$ONLY" = "__LIST__" ]; then
+  echo "两个大骨干 @384：b1 convnext_base 20ep seed7 / b2 efficientnet_v2_m 18ep seed42"
   echo "变量只有 size 和 epochs；其余照抄 w02 配置"
-  echo "预计：建 384 缓存 20~30 min + 每个模型 1.5~2 h，合计 4~4.5 h"
+  echo "单个约 1.5~2 h（384 缓存已现成），必须拆成两个 4h 作业提交"
   exit 0
-}
+fi
+
+# 只保留 --only 指定的那个（空 = 全跑）
+if [ -n "$ONLY" ]; then
+  KEPT=()
+  for item in "${RUNS[@]}"; do
+    [ "${item%%|*}" = "$ONLY" ] || [ "${item%%_*}" = "$ONLY" ] && KEPT+=("$item")
+  done
+  if [ ${#KEPT[@]} -eq 0 ]; then
+    echo "[FATAL] --only $ONLY 没匹配到任何 run（可选 b1 / b2）" >&2
+    exit 2
+  fi
+  RUNS=("${KEPT[@]}")
+fi
 
 : > "$SUMMARY"
 {
@@ -115,8 +142,15 @@ for item in "${RUNS[@]}"; do
     tail -10 "$REPO/results/big384_$RID.log" | sed 's/^/    /' | tee -a "$SUMMARY"
     RES[$RID]="FAIL(rc=$RC)"; continue
   fi
-  if grep -qiE "nan|inf" "$REPO/results/big384_$RID.log"; then
-    log "  ❌ 日志出现 nan/inf"; RES[$RID]="FAIL(nan)"; continue
+  # 只认「指标=nan/inf」，不要把日志里 info / provenance 的字符串当成数值异常
+  # （2026-11-12：并入验证集那轮的 grep -qiE "nan|inf" 会误命中，这里改成精确匹配）
+  if grep -qiE "(train_loss|val_macro_auc|val_macro_f1|loss|lr)=[-+]?(nan|inf)" \
+       "$REPO/results/big384_$RID.log"; then
+    log "  ❌ 指标出现 nan/inf"
+    grep -iE "(train_loss|val_macro_auc|loss)=[-+]?(nan|inf)" "$REPO/results/big384_$RID.log" \
+      | head -3 | sed 's/^/    /' | tee -a "$SUMMARY"
+    RES[$RID]="FAIL(nan)"
+    continue
   fi
   BEST=$(grep -oE "最佳 epoch=[0-9]+" "$REPO/results/big384_$RID.log" | tail -1)
   MACRO=$(grep -oE "val_macro_auc=[0-9.]+" "$REPO/results/big384_$RID.log" | tail -1)
@@ -144,6 +178,7 @@ for item in "${RUNS[@]}"; do
   log "  $RID -> ${RES[$RID]:-MISSING}"
   case "${RES[$RID]:-}" in OK) NOK=$((NOK+1)) ;; esac
 done
+log "  本次实际执行 ${#RUNS[@]} 个（--only=${ONLY:-全部}）"
 log "  成功 $NOK / ${#RUNS[@]}"
 if [ "$NOK" -eq 0 ]; then
   log "  ❌ 两个都没成 ⇒ 这一维当场判死，回到并入验证集那一轮"

@@ -36,12 +36,13 @@ mkdir -p "$OUT" "$REPO/results"
 log() { echo "$*" | tee -a "$SUMMARY"; }
 
 : > "$SUMMARY"
+ACCEL_DEF=$(awk "/--accel/{print; exit}" "$REPO/submit/code/cost.py")
 {
   echo "########## 定稿三关（默认命令）$(date '+%F %T') ##########"
   echo "REPO=$REPO PY=$CXR_PYTHON"
   echo "GPU: $(nvidia-smi --query-gpu=name,memory.total --format=csv,noheader 2>/dev/null | head -1)"
   echo "git HEAD: $(cd "$REPO" && git rev-parse HEAD 2>/dev/null)"
-  echo "默认 accel：$(grep -oE '\-\-accel", default="[a-z]+"' "$REPO/submit/code/cost.py" | head -1)"
+  echo "默认 accel：$ACCEL_DEF"
 } >> "$SUMMARY"
 
 # ---------- ① 建 7 员目录 + 放默认逐类表 ----------

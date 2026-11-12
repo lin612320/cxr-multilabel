@@ -665,8 +665,12 @@ class Inferencer:
                             net(sx)
                     self._torch.cuda.synchronize()
                     g = self._torch.cuda.CUDAGraph()
-                    with self._torch.cuda.graph(g):
+                    # ⚠️ 2026-11-12 修：捕获必须包在 no_grad 里，否则录下来的输出
+                    # 张量带 requires_grad，读的时候 .numpy() 直接抛 RuntimeError
+                    # （七个图都捕获成功、却死在最后一步）。
+                    with self._torch.cuda.graph(g), self._torch.no_grad():
                         sy = net(sx)
+                    sy = sy.detach()
                     self._torch.cuda.synchronize()
                     self._graphs[id(net)] = (g, sx, sy)
                     if verbose:
@@ -743,7 +747,7 @@ class Inferencer:
             if xs_dev.shape == sx.shape:
                 sx.copy_(xs_dev)
                 g.replay()
-                return torch.sigmoid(sy.float().cpu()).numpy()
+                return torch.sigmoid(sy.detach().float().cpu()).numpy()
             xs = xs_dev
         xs = xs.to(self.device, non_blocking=True)
         if self.fp16:

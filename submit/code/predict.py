@@ -106,7 +106,8 @@ def run_predict(data_root: Path, model_dir: Path, out: Path,
                 per_class_json: Path | None = None,
                 blend_w: float = 1.0, alpha: float = 1.0,
                 best: dict[str, str] | None = None,
-                beta: float = 0.0, dump_probs: Path | None = None) -> int:
+                beta: float = 0.0, dump_probs: Path | None = None,
+                accel: str = "none") -> int:
     t0 = time.perf_counter()
     test_csv, img_dir = locate_layouts(data_root)
     log("=" * 78)
@@ -139,7 +140,7 @@ def run_predict(data_root: Path, model_dir: Path, out: Path,
         use = members or union_members()
     log(f"  成员 {len(use)} 个（逐类子集的并集）")
     infer = Inferencer(model_dir, use, fp16=fp16, per_class=per_class,
-                       draft_size=_DRAFT_SIZE).load(verbose=True)
+                       draft_size=_DRAFT_SIZE, accel=accel).load(verbose=True)
 
     # 拉平成一个图列表，同时记录每张图属于第几个 study
     flat: list[Path] = []
@@ -286,6 +287,9 @@ def main() -> int:
     ap.add_argument("--draft", type=int, default=0,
                     help="JPEG 按 1/4 尺度解码的目标边长（0=全解码，与历史件逐位一致）。"
                          "实测每张省 14.3 ms；**必须先做 4 位小数逐格比对**再用于出件")
+    ap.add_argument("--accel", default="none",
+                    choices=["none", "compile", "stream", "both"],
+                    help="推理实现加速（不改权重、不改预测），必须与 cost.py 同值")
     ap.add_argument("--verify-against", default=None,
                     help="与历史 submission.csv 做逐值复现校验")
     args = ap.parse_args()
@@ -309,7 +313,8 @@ def main() -> int:
                        best=(json.loads(Path(args.best_json).read_text(encoding="utf-8"))
                              if args.best_json else None),
                        beta=args.beta,
-                       dump_probs=Path(args.dump_probs) if args.dump_probs else None)
+                       dump_probs=Path(args.dump_probs) if args.dump_probs else None,
+                       accel=args.accel)
 
 
 if __name__ == "__main__":

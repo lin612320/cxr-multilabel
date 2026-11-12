@@ -257,7 +257,9 @@ def measure_latency(submission: str, data_root: str,
                     verify_full: bool = False,
                     per_class_json: str | None = None,
                     blend_w: float = 1.0, alpha: float = 1.0,
-                    beta: float = 0.0, best_json: str | None = None) -> int:
+                    beta: float = 0.0, best_json: str | None = None,
+                    accel: str = "none", skip_repro: bool = False,
+                    dump_probs: str | None = None) -> int:
     """官方入口：名字和参数顺序就是第 7 条要求的那五个位置。"""
     sub_csv = Path(submission)
     root = Path(data_root)
@@ -289,7 +291,7 @@ def measure_latency(submission: str, data_root: str,
         use = members or union_members()
     t_load = time.perf_counter()
     infer = Inferencer(mdir, use, fp16=fp16, per_class=per_class,
-                       draft_size=DRAFT_SIZE).load(verbose=True)
+                       draft_size=DRAFT_SIZE, accel=accel).load(verbose=True)
     log(f"  装载 {len(use)} 个成员耗时 {time.perf_counter() - t_load:.1f}s（不计入延迟）")
 
     # 每成员的单图前向成本，出问题时能立刻看出是谁贵
@@ -303,6 +305,11 @@ def measure_latency(submission: str, data_root: str,
     log("")
     per_image, per_round_mean, fused = measure(infer, paths100, paths5)
     mean_ms = float(per_image.mean())
+    if dump_probs:
+        # 第 1 轮的逐图逐类概率落盘：用来证明「换了实现没换预测」
+        np.savez(str(dump_probs), probs=fused[0].astype(np.float64),
+                 paths=np.array([str(x) for x in paths100]))
+        log(f"  逐图概率已落盘 {dump_probs}  shape={fused[0].shape}")
 
     log("")
     log("=" * 78)
@@ -320,11 +327,15 @@ def measure_latency(submission: str, data_root: str,
         "  [OVER] 超过延迟上限 —— 如实上报（第 11 条处罚清单不含延迟超限）")
 
     rc = 0
+    if skip_repro:
+        log("")
+        log("  ⚠️ --skip-repro：本轮只计时，不做复现校验（装配交付时必须去掉这个开关）")
     # 带后处理（blend≠1 或 α≠1 或 β≠0）的件，用「局部 100 张」永远比不对 ——
     # study 内的 mean/max 混合与患者平滑都需要完整 study。以前这个分支是「跳过」，
     # 结果默认命令下既没有复现证据、也没有假 PASS；现在改成**自动升级为全量复算**，
     # 让主办方按附录 A 的默认命令跑一次就能拿到最硬的一致性证据。
-    if verify_full or abs(blend_w - 1.0) > 1e-12 or abs(alpha - 1.0) > 1e-12 or beta != 0.0:
+    if not skip_repro and (verify_full or abs(blend_w - 1.0) > 1e-12
+                           or abs(alpha - 1.0) > 1e-12 or beta != 0.0):
         if not verify_full:
             log("")
             log(f"  ⚠️  本件带后处理（blend_w={blend_w} alpha={alpha} beta={beta}），"
@@ -334,7 +345,7 @@ def measure_latency(submission: str, data_root: str,
         rc = check_full(root, mdir, sub_csv, fp16, blend_w=blend_w,
                         alpha=alpha, beta=beta, best=best,
                         per_class_json=Path(per_class_json) if per_class_json else None)
-    else:
+    elif not skip_repro:
         rc = check_partial(fused[0], paths100, root, sub_csv)
 
     log("")
@@ -371,6 +382,15 @@ def main(argv: list[str] | None = None) -> int:
                          f"默认 {ALPHA} = 本材料包 submission.csv 出件时用的值")
     ap.add_argument("--beta", type=float, default=0.0, help="同 predict.py")
     ap.add_argument("--best-json", default=None, help="同 predict.py")
+    ap.add_argument("--accel", default="none",
+                    choices=["none", "compile", "stream", "both"],
+                    help="推理实现加速（不改权重、不改预测）：none 朴素 / "
+                         "compile torch.compile+CUDA Graph / stream 多流并发 / both 叠加。"
+                         "必须与 predict.py 同值")
+    ap.add_argument("--skip-repro", action="store_true",
+                    help="只计时、跳过复现校验（bench 用；交付件不许用）")
+    ap.add_argument("--dump-probs", default=None,
+                    help="把第 1 轮 100 图的逐图逐类概率落成 npz（比对实现用）")
     args = ap.parse_args(argv)
 
     # 逐类成员表：没显式给就取 model/per_class_members.json（材料包里随权重一起交付）。
@@ -390,7 +410,9 @@ def main(argv: list[str] | None = None) -> int:
                            fp16=args.fp16, verify_full=args.verify_full,
                            per_class_json=args.per_class_json,
                            blend_w=args.blend_w, alpha=args.alpha,
-                           beta=args.beta, best_json=args.best_json)
+                           beta=args.beta, best_json=args.best_json,
+                           accel=args.accel, skip_repro=args.skip_repro,
+                           dump_probs=args.dump_probs)
 
 
 if __name__ == "__main__":

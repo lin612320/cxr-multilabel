@@ -568,10 +568,22 @@ class Inferencer:
     def __init__(self, model_dir: str | Path, members: list[str] | None = None,
                  device: str | None = None, fp16: bool = False,
                  per_class: dict[str, list[str]] | None = None,
-                 draft_size: int | None = None):
+                 draft_size: int | None = None,
+                 accel: str = "none"):
         import torch
 
         self.model_dir = Path(model_dir)
+        # 推理实现层面的加速开关（**不改权重、不改预测**）：
+        #   none     朴素 eager（历史所有提交件都是这一档）
+        #   compile  torch.compile(mode="reduce-overhead") = CUDA Graph，抓整段 forward
+        #   stream   每个成员一条 CUDA stream 并发（batch=1 时 GPU 利用率只有 15~25%）
+        #   both     两者叠加（compile 失败或 cudagraph 与多流冲突时自动退回串行）
+        # 依据：7 员 batch=1 前向合计 118.5 ms，而 A100 满算力只需 2~5 ms/成员
+        # ⇒ 95% 以上是 kernel 启动 + Python 调度，不是算力。规则第九条(二)的复测
+        # 只允许改「精度/算子/量化/编译」，正是这一档。
+        self.accel = str(accel or "none").lower().strip()
+        self._streams: dict[str, object] = {}
+        self._stream_ok = True
         # JPEG 的 1/4 尺度解码目标边长（None = 全解码）。只影响耗时不改结构，
         # 由调用方显式传；不传就与历史件逐位一致。
         self.draft_size = int(draft_size) if draft_size else None
@@ -616,20 +628,42 @@ class Inferencer:
             model.to(self.device).eval()
             if self.fp16:
                 model.half()
+            if "compile" in self.accel:
+                # reduce-overhead 会启用 CUDA Graph：整段 forward 抓成一张图，一次性提交
+                # ⇒ 把那 95% 的启动/调度开销压掉。输入形状固定 (1,3,S,S)，dynamic=False。
+                # 编译失败**不许整轮挂掉**：记一行警告、该成员回退 eager，其余照跑。
+                try:
+                    model = self._torch.compile(model, mode="reduce-overhead",
+                                               dynamic=False)
+                    if verbose:
+                        log(f"  ⚡ {rid} 已 torch.compile(reduce-overhead)")
+                except Exception as exc:
+                    log(f"  ⚠️ {rid} torch.compile 失败，回退 eager："
+                        f"{type(exc).__name__}: {exc}")
             self.models[rid] = {"net": model, "size": size, "model": name,
                                 "epoch": state.get("epoch"),
                                 "val_macro_auc": state.get("macro_auc")}
             if verbose:
                 log(f"  ✅ {rid}  {name}@{size}  epoch={state.get('epoch')}")
+        if "stream" in self.accel and self.device.type == "cuda":
+            self._streams = {rid: self._torch.cuda.Stream() for rid in self.models}
         if verbose:
             log(f"  归一化 mean={self.mean:.6f} std={self.std:.6f}  "
-                f"device={self.device} fp16={self.fp16}")
+                f"device={self.device} fp16={self.fp16} accel={self.accel}")
         return self
 
     # ---- 预处理 ----
     def make_chw(self, path: str | Path, size: int):
-        return to_tensor_chw(preprocess_array(load_gray(path, self.draft_size), size),
-                             self.mean, self.std)
+        return self.make_chw_from(load_gray(path, self.draft_size), size)
+
+    def make_chw_from(self, gray: np.ndarray, size: int):
+        """从**已解码**的灰度图做裁边+缩放+归一化。
+
+        为什么单独拆出来：一张图可能同时喂给 320 和 224 两组成员（s04 是 224），
+        以前每个尺寸各调一次 `load_gray`，同一张 JPEG 解码两遍 —— 纯浪费。
+        现在解码一次、按尺寸各裁一次，**像素逐位不变**（preprocess_array 不改入参）。
+        """
+        return to_tensor_chw(preprocess_array(gray, size), self.mean, self.std)
 
     # ---- 单张 ----
     def predict_one_all(self, path: str | Path) -> dict[str, np.ndarray]:
@@ -639,16 +673,34 @@ class Inferencer:
         之前逐个成员各跑一遍预处理，等于同一张 JPEG 解码 N 遍 —— 既慢又不符合
         真实部署（线上服务不会为了第二个模型重新读盘）。第 7 条计的是「单图端到端」，
         所以这里省掉的是真实浪费，不是把成本藏到计时区间外：预处理仍在计时区间内。
+        accel 里带 stream 时，各成员在自己的 CUDA stream 上并发，返回前统一同步。
         """
         torch = self._torch
         by_size: dict[int, list[str]] = {}
         for rid, m in self.models.items():
             by_size.setdefault(int(m["size"]), []).append(rid)
+        gray = load_gray(path, self.draft_size)          # ← 只解码一次
         out: dict[str, np.ndarray] = {}
+        use_stream = bool(self._streams) and self._stream_ok
         for size, rids in by_size.items():
-            x = self.make_chw(path, size).unsqueeze(0)      # (1,3,S,S)
-            for rid in rids:
-                out[rid] = self._forward_tensor(x, self.models[rid]["net"])[0]
+            x = self.make_chw_from(gray, size).unsqueeze(0)      # (1,3,S,S)
+            if not use_stream:
+                for rid in rids:
+                    out[rid] = self._forward_tensor(x, self.models[rid]["net"])[0]
+                continue
+            try:
+                for rid in rids:
+                    with torch.cuda.stream(self._streams[rid]):
+                        out[rid] = self._forward_tensor(
+                            x, self.models[rid]["net"])[0]
+                torch.cuda.synchronize()
+            except Exception as exc:
+                # cudagraph 与多流冲突时不许整轮挂掉：关掉并发、退回串行、记一次警告
+                log(f"  ⚠️ 多流并发失败，本轮起回退串行：{type(exc).__name__}: {exc}")
+                self._stream_ok = False
+                torch.cuda.synchronize()
+                for rid in rids:
+                    out[rid] = self._forward_tensor(x, self.models[rid]["net"])[0]
         return out
 
     def _forward_tensor(self, xs, net) -> np.ndarray:

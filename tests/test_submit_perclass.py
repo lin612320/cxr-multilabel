@@ -120,6 +120,15 @@ src_c = COST.read_text(encoding="utf-8")
 for f, src in ((PREDICT, src_p), (COST, src_c)):
     check(f"{f.name} 会回退到 model/per_class_members.json",
           "per_class_members.json" in src, "没找到默认表路径")
+for f, src in ((PREDICT, src_p), (COST, src_c)):
+    check(f"{f.name} 有 --accel 且默认 none",
+          '"--accel"' in src and 'default="none"' in src, "accel 没接上或默认不是 none")
+check("utils.Inferencer 接受 accel（含 compile / stream 分支）",
+      "accel" in UTILS.read_text(encoding="utf-8")
+      and "torch.compile" in UTILS.read_text(encoding="utf-8")
+      and "cuda.Stream" in UTILS.read_text(encoding="utf-8"))
+check("decode-once：predict_one_all 只调一次 load_gray",
+      UTILS.read_text(encoding="utf-8").count("gray = load_gray(path, self.draft_size)") == 1)
 
 print("\n[5] 与历史 npz 的成员名对得上（防止拼错）")
 NPZ = ROOT / "tmp" / "fb_118a" / "server" / "npz" / "valid_plain.npz"

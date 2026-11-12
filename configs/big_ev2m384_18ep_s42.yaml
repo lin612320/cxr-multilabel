@@ -1,0 +1,35 @@
+# 大骨干 x 高分辨率 x 长训 —— 这一维从没跑过（历史上 base 只在 320 / 10 轮上跑过，
+# 然后就下了「容量过拟合」的结论，那个结论是短训 + 低分辨率下的假象）。
+# 与 w02 的唯一差别：size 320->384，epochs 10->18；batch/lr/wd/增广/种子全部照抄，
+# 这样涨了还是跌了都能归因到「分辨率与轮数」，不会和别的变量混。
+# 合规：torchvision ImageNet-1k 官方权重（非医学、BSD-3、非 gated）。
+# valid_official: true = 训练用全部 train，官方验证集只做监控并存 val_pred.npz
+# （此时验证集**尚未**并入训练，用它做选择是合规的；并入是下一轮的事）。
+
+data_dir: ${CXR_DATA}
+cache_dir: ${CXR_CACHE_384}
+
+model: efficientnet_v2_m
+pretrained: true
+size: 384
+
+epochs: 18
+batch_size: 32
+lr: 1.0e-4
+head_lr_mult: 10.0
+weight_decay: 1.0e-4
+
+loss: bce
+pos_weight: auto
+
+warmup_epochs: 1
+amp: true
+
+seed: 42
+fold: 0
+valid_official: true
+agg: mean
+workers: 3
+
+grouped_batch: true
+hflip: 0.5

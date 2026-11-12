@@ -10,9 +10,11 @@
 #
 # 四组，全部按 cost.py 官方口径（100 张 / batch=1 / 连续 3 轮 / 含解码与后处理）：
 #   none     朴素 eager（基线）
-#   compile  torch.compile(mode=reduce-overhead) = CUDA Graph
+#   graph    手工 CUDA Graph：录 eager kernel 重放，**不融合不换算法** ⇒ 应与 eager 逐位相同
+#   compile  torch.compile(mode=reduce-overhead)（会融合算子/换 kernel，实测 |Δp| 1.5e-3、排序变）
 #   stream   每成员一条 CUDA stream 并发
-#   both     两者叠加
+# 上一轮结论（157855）：compile 72.90 ms ≤100 ✅ 但 |Δp|=1.48e-3、8/10 类排序变 ⇒ 认定不了。
+# 本轮主目标是 graph 组：速度要 ≤100 且 |Δp|=0、排序逐类相同。
 #
 # 判据（脚本自己判，只有一条硬线）：
 #   任一组 ≤100 ms 且 与 eager 逐图 max|Δp| ≤1e-3 且逐类排序不变 ⇒ PASS，报出是哪个 accel
@@ -132,7 +134,7 @@ fi
 log ""
 log "===== ④ 四组计时（官方口径，100 张 × 3 轮）====="
 declare -A MS
-for mode in none compile stream both; do
+for mode in none graph compile stream; do
   log ""
   log "--- accel=$mode ---"
   "$CXR_PYTHON" "$REPO/submit/code/cost.py" "$CSV" "$CXR_DATA" \
@@ -169,7 +171,7 @@ if not ref_p.exists():
     raise SystemExit(6)
 ref = np.load(ref_p)["probs"]
 print(f"  参照 eager shape={ref.shape}")
-for mode in ("compile", "stream", "both"):
+for mode in ("graph", "compile", "stream"):
     p = d / f"probs_{mode}.npz"
     if not p.exists():
         print(f"  {mode:<8} 无落盘（该组失败）"); continue
@@ -192,6 +194,8 @@ for mode in compile both stream; do
   v="${MS[$mode]:-999}"
   if awk -v a="$v" -v b="$BESTMS" 'BEGIN{exit !(a < b)}'; then BEST="$mode"; BESTMS="$v"; fi
 done
+# 交付候选优先 graph：速度达标 + 数值一致才算数
+GMS="${MS[graph]:-999}"
 log "  基线 eager ${MS[none]:-NA} ms   最快组 accel=$BEST ${BESTMS} ms"
 if awk -v x="$BESTMS" 'BEGIN{exit !(x <= 100)}'; then
   if [ "$BEST" = "none" ]; then

@@ -577,6 +577,8 @@ class Inferencer:
         #   none     朴素 eager（历史所有提交件都是这一档）
         #   compile  torch.compile(mode="reduce-overhead") = CUDA Graph，抓整段 forward
         #   stream   每个成员一条 CUDA stream 并发（batch=1 时 GPU 利用率只有 15~25%）
+        #   graph    手工 CUDA Graph：把 eager 那串 kernel 录下来重放，**不融合不换算法**
+        #            ⇒ 与 eager 逐位相同，但启动开销被摊掉。这是复测条款九(三)唯一稳的形态
         #   both     两者叠加（compile 失败或 cudagraph 与多流冲突时自动退回串行）
         # 依据：7 员 batch=1 前向合计 118.5 ms，而 A100 满算力只需 2~5 ms/成员
         # ⇒ 95% 以上是 kernel 启动 + Python 调度，不是算力。规则第九条(二)的复测
@@ -584,6 +586,8 @@ class Inferencer:
         self.accel = str(accel or "none").lower().strip()
         self._streams: dict[str, object] = {}
         self._stream_ok = True
+        #: id(net) -> (CUDAGraph, 静态输入张量, 静态输出张量)
+        self._graphs: dict[int, tuple] = {}
         # JPEG 的 1/4 尺度解码目标边长（None = 全解码）。只影响耗时不改结构，
         # 由调用方显式传；不传就与历史件逐位一致。
         self.draft_size = int(draft_size) if draft_size else None
@@ -645,6 +649,31 @@ class Inferencer:
                                 "val_macro_auc": state.get("macro_auc")}
             if verbose:
                 log(f"  ✅ {rid}  {name}@{size}  epoch={state.get('epoch')}")
+        if "graph" in self.accel and self.device.type == "cuda":
+            # 手工 CUDA Graph：录 eager 前向的 kernel 序列再重放。
+            # 为什么不用 torch.compile：它會融合算子/换 kernel（实测 |Δp| 1.5e-3、
+            # 8 个类排序都变了），而《补充说明》九(三)要求复测件 |Δp|≤1e-3 且排序不变。
+            # 手工捕获只去掉启动开销，数学路径与原实现完全相同。
+            for rid, m in self.models.items():
+                net, size = m["net"], int(m["size"])
+                try:
+                    sx = self._torch.zeros(1, 3, size, size, device=self.device,
+                                           dtype=(self._torch.float16 if self.fp16
+                                                  else self._torch.float32))
+                    with self._torch.no_grad():
+                        for _ in range(3):
+                            net(sx)
+                    self._torch.cuda.synchronize()
+                    g = self._torch.cuda.CUDAGraph()
+                    with self._torch.cuda.graph(g):
+                        sy = net(sx)
+                    self._torch.cuda.synchronize()
+                    self._graphs[id(net)] = (g, sx, sy)
+                    if verbose:
+                        log(f"  ⚡ {rid} 已捕获 CUDA Graph（kernel 不融合，输出应与 eager 逐位相同）")
+                except Exception as exc:      # noqa: BLE001
+                    log(f"  ⚠️ {rid} CUDA Graph 捕获失败，回退 eager："
+                        f"{type(exc).__name__}: {exc}")
         if "stream" in self.accel and self.device.type == "cuda":
             self._streams = {rid: self._torch.cuda.Stream() for rid in self.models}
         if verbose:
@@ -706,6 +735,16 @@ class Inferencer:
     def _forward_tensor(self, xs, net) -> np.ndarray:
         """已预处理好的 (B,3,S,S) → sigmoid 概率 (B,10)。"""
         torch = self._torch
+        rec = self._graphs.get(id(net))
+        if rec is not None:
+            g, sx, sy = rec
+            # 只有 batch=1 且形状与捕获时一致才敢重放；否则退回 eager
+            xs_dev = xs.to(self.device, non_blocking=True)
+            if xs_dev.shape == sx.shape:
+                sx.copy_(xs_dev)
+                g.replay()
+                return torch.sigmoid(sy.float().cpu()).numpy()
+            xs = xs_dev
         xs = xs.to(self.device, non_blocking=True)
         if self.fp16:
             xs = xs.half()

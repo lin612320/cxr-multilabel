@@ -391,7 +391,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--beta", type=float, default=0.0, help="同 predict.py")
     ap.add_argument("--best-json", default=None, help="同 predict.py")
     ap.add_argument("--accel", default="none",
-                    choices=["none", "compile", "stream", "both"],
+                    choices=["none", "graph", "compile", "stream", "both"],
                     help="推理实现加速（不改权重、不改预测）：none 朴素 / "
                          "compile torch.compile+CUDA Graph / stream 多流并发 / both 叠加。"
                          "必须与 predict.py 同值")

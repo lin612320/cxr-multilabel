@@ -288,7 +288,7 @@ def main() -> int:
                     help="JPEG 按 1/4 尺度解码的目标边长（0=全解码，与历史件逐位一致）。"
                          "实测每张省 14.3 ms；**必须先做 4 位小数逐格比对**再用于出件")
     ap.add_argument("--accel", default="none",
-                    choices=["none", "compile", "stream", "both"],
+                    choices=["none", "graph", "compile", "stream", "both"],
                     help="推理实现加速（不改权重、不改预测），必须与 cost.py 同值")
     ap.add_argument("--verify-against", default=None,
                     help="与历史 submission.csv 做逐值复现校验")

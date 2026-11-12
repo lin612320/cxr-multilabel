@@ -41,18 +41,34 @@ from pathlib import Path
 import numpy as np
 
 _HERE = Path(__file__).resolve().parent
-if str(_HERE) not in sys.path:
-    sys.path.insert(0, str(_HERE))
+# 附录 A 要求 cost.py 放在材料包**根目录**，而 utils/model/dataset 在 code/ 下。
+# 所以两个位置都要进 sys.path：根目录（本文件在根）与根目录下的 code/。
+for _p in (_HERE / "code", _HERE):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
 
-from utils import (IMG_EXTS, NUM_CLASSES, Inferencer, agg_study_mean,  # noqa: E402
-                   fuse_per_class, index_images, load_per_class_json,
-                   locate_layouts, log, read_meta_csv, read_submission_csv,
-                   union_members)
+from utils import (ALPHA, BLEND_W, IMG_EXTS, NUM_CLASSES, Inferencer,  # noqa: E402
+                   agg_study_mean, fuse_per_class, index_images,
+                   load_per_class_json, locate_layouts, log, read_meta_csv,
+                   read_submission_csv, union_members)
 
 LIMIT_MS = 100.0        # 官方上限
 N_TIMED = 100           # 固定 100 张
 N_WARMUP = 5            # 固定 5 张
 N_ROUNDS = 3            # 连续 3 轮
+
+
+def default_model_dir() -> Path:
+    """权重目录默认值：先找本文件同级的 model/，再找上级的 model/。
+
+    为什么不能只写 `_HERE.parent / "model"`：附录 A 要求 cost.py 放在材料包**根目录**，
+    那时 `_HERE` 就是包根，`_HERE.parent` 会指到包外面去。仓库里 cost.py 在
+    `submit/code/`，权重在 `submit/model/`，两种布局都要能自动找到。
+    """
+    for cand in (_HERE / "model", _HERE.parent / "model"):
+        if cand.is_dir():
+            return cand
+    return _HERE.parent / "model"
 
 #: JPEG 1/4 尺度解码的目标边长，由 `--draft` 设置；None = 全解码。
 #: **必须与 predict.py 出件时的取值一致**，否则 cost.py 复算出的概率与 csv 对不上（门槛 4）。
@@ -245,7 +261,7 @@ def measure_latency(submission: str, data_root: str,
     """官方入口：名字和参数顺序就是第 7 条要求的那五个位置。"""
     sub_csv = Path(submission)
     root = Path(data_root)
-    mdir = Path(model_dir) if model_dir else (_HERE.parent / "model")
+    mdir = Path(model_dir) if model_dir else default_model_dir()
 
     log("=" * 78)
     log("COST — 单图端到端延迟（官方第 7 条口径）")
@@ -304,22 +320,20 @@ def measure_latency(submission: str, data_root: str,
         "  [OVER] 超过延迟上限 —— 如实上报（第 11 条处罚清单不含延迟超限）")
 
     rc = 0
-    if verify_full:
+    # 带后处理（blend≠1 或 α≠1 或 β≠0）的件，用「局部 100 张」永远比不对 ——
+    # study 内的 mean/max 混合与患者平滑都需要完整 study。以前这个分支是「跳过」，
+    # 结果默认命令下既没有复现证据、也没有假 PASS；现在改成**自动升级为全量复算**，
+    # 让主办方按附录 A 的默认命令跑一次就能拿到最硬的一致性证据。
+    if verify_full or abs(blend_w - 1.0) > 1e-12 or abs(alpha - 1.0) > 1e-12 or beta != 0.0:
+        if not verify_full:
+            log("")
+            log(f"  ⚠️  本件带后处理（blend_w={blend_w} alpha={alpha} beta={beta}），"
+                "局部复现口径不成立 ⇒ 自动改为全量复算")
         best = (json.loads(Path(best_json).read_text(encoding="utf-8"))
                 if best_json else None)
         rc = check_full(root, mdir, sub_csv, fp16, blend_w=blend_w,
                         alpha=alpha, beta=beta, best=best,
                         per_class_json=Path(per_class_json) if per_class_json else None)
-    elif blend_w != 1.0 or alpha != 1.0 or beta != 0.0:
-        # 局部复现做不到 study 内的 mean/max 混合与患者平滑（100 张图覆盖不了完整 study），
-        # 硬比只会得出假的 FAIL。带后处理的件必须走 --verify-full。
-        log("")
-        log("=" * 78)
-        log("REPRODUCE（局部）—— 跳过")
-        log("=" * 78)
-        log(f"  本次带后处理（blend_w={blend_w} alpha={alpha} beta={beta}），")
-        log("  局部复现只做「单图逐类融合 + study 平均」，口径不同，比了也是假 FAIL。")
-        log("  ⇒ 要复现证据请加 --verify-full（全量重算，走 predict.py 同一条流程）")
     else:
         rc = check_partial(fused[0], paths100, root, sub_csv)
 
@@ -349,13 +363,23 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--draft", type=int, default=0,
                     help="JPEG 1/4 尺度解码目标边长（0=全解码）。"
                          "**必须与 predict.py 出件时用的值完全一致**，否则 cost.py 与 csv 对不上")
-    ap.add_argument("--blend-w", type=float, default=1.0,
-                    help="与 predict.py 同名的后处理参数。**必须与出件时同值**，否则复现必然不一致")
-    ap.add_argument("--alpha", type=float, default=1.0,
-                    help="患者平滑系数，同 predict.py。带 α 的件必须配 --verify-full")
+    ap.add_argument("--blend-w", type=float, default=BLEND_W,
+                    help="与 predict.py 同名的后处理参数。**必须与出件时同值**，否则复现必然不一致。"
+                         f"默认 {BLEND_W} = 本材料包 submission.csv 出件时用的值")
+    ap.add_argument("--alpha", type=float, default=ALPHA,
+                    help="患者平滑系数，同 predict.py。带 α 的件必须配 --verify-full。"
+                         f"默认 {ALPHA} = 本材料包 submission.csv 出件时用的值")
     ap.add_argument("--beta", type=float, default=0.0, help="同 predict.py")
     ap.add_argument("--best-json", default=None, help="同 predict.py")
     args = ap.parse_args(argv)
+
+    # 逐类成员表：没显式给就取 model/per_class_members.json（材料包里随权重一起交付）。
+    # 不这样做的话，主办方按附录 A 的默认命令跑，会退回内置表 —— 那是另一份件。
+    if args.per_class_json is None:
+        _mdir = Path(args.model_dir) if args.model_dir else default_model_dir()
+        _cand = _mdir / "per_class_members.json"
+        if _cand.exists():
+            args.per_class_json = str(_cand)
 
     global DRAFT_SIZE
     DRAFT_SIZE = args.draft or None

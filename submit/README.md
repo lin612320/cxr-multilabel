@@ -1,102 +1,104 @@
-# 最终提交材料（2026 第八届全国高校计算机能力挑战赛 · 人工智能挑战赛）
+# 交付材料包说明（2026 第八届全国高校计算机能力挑战赛 · 人工智能挑战赛）
 
-胸部 X 光多标签分类（10 类，study 级 macro-AUC）。
+胸部 X 光多标签分类（CheXpert 10 类口径），主指标 Macro-AUC（**只算 c1–c9，c10 不参与
+评分**，官方问答 2026-11-11 确认）。多图 study 先按图平均，再按患者做固定系数加权平滑
+（α 在官方验证集上定死、测试时写死）。
+
+本材料包对应**线上展示分 77.32**（平台提交记录 **37766**，2026-11-11 00:18 提交），
+`submission.csv` 的 SHA-256 =
+`3332f14b8c9717068a6586a39ae91d72957c00241651f13309041883246d68eb`。
+
+---
 
 ## 1. 目录结构（对应官方附录 A）
 
 ```
-.
+队伍名_最终提交材料/
 ├── code/
-│   ├── train.py            训练入口（与线上真实训练同一份代码）
-│   ├── predict.py          从原始图片目录生成 submission.csv
+│   ├── predict.py          从原始图片目录重算 submission.csv（推理主入口）
+│   ├── utils.py            预处理 / 权重装载 / 逐类融合 / 患者平滑（唯一实现）
 │   ├── model.py            模型结构（推理侧唯一需要的结构代码）
-│   ├── utils.py            预处理 / 权重装载 / study 聚合 / CSV 读写
-│   ├── cost.py             单图端到端延迟计费（第 7 条）
-│   ├── requirements.txt    依赖清单
-│   ├── dataset.py          数据读取（predict/train 共用）
-│   ├── submission.py       提交文件写入与格式校验
-│   ├── calibrate.py        分体位子组评估
-│   ├── ssl_pretrain.py     成员 m02 的自监督预训练
-│   └── make_submission.py  工程内旧的提交入口（保留以便对照）
-├── model/
-│   ├── *.pth               7 个微调成员（fp32，合计 479.11 MB）
-│   ├── norm_stats.json     归一化统计量（mean=0.492905, std=0.293502）
-│   └── MANIFEST.md         权重 SHA-256 与体积清单（打包时生成）
-├── pretrain_model/         ImageNet-1k 预训练权重说明与下载校验方法
-├── licenses/
-│   ├── LICENSE_torchvision.txt   BSD-3-Clause 全文
-│   ├── NOTICE_imagenet1k.md      上游主数据集说明（规则第 1 条）
-│   └── PROVENANCE.md             逐项来源、成员表、未采用权重申报
-├── cost.py                 延迟计费（与 code/ 平级，符合附录 A）
-├── 模型核验材料与数据申明清单.xlsx   A1–A6
-└── submission.csv          历史最高分提交（77.51）
+│   ├── dataset.py          训练期数据读取（复现训练用）
+│   ├── train.py            训练入口（与线上真实训练同一份代码）
+│   ├── ssl_pretrain.py     成员 m02 的官方训练集自监督（补充说明四申报）
+│   └── requirements.txt    依赖清单
+├── model/                  推理**实际加载**的全部权重与配套文件
+│   ├── k01_convnext_t_320_e25_s7_full.pth
+│   ├── k04_convnext_s_320_e25_s42_full.pth
+│   ├── m02_convnext_t_ssl_320_e10_s42_full.pth
+│   ├── t02_efficientnetv2s_full_e8_grouped_hflip_s7.pth
+│   ├── w02_convnextbase_full_e10_grouped_hflip_s7.pth
+│   ├── norm_stats.json          归一化统计量（训练集统计量，非测试集）
+│   ├── per_class_members.json   逐类成员表（c1–c9 各自用哪几个成员）
+│   └── infer_config.json        后处理参数备份（blend_w / alpha，只供人读）
+├── pretrain_model/         ImageNet-1k 预训练权重来源说明（不放权重本体）
+├── licenses/               上游权重许可证全文
+├── cost.py                 延迟计费（官方第 7 条口径）
+├── 模型核验材料与数据申明清单.xlsx
+├── PROVENANCE.md           权重来源与合规溯源
+├── 文件清单.md             体积逐文件清单
+├── SHA256SUMS.txt          全部文件校验和
+└── submission.csv          本包对应的提交文件（线上 77.32）
 ```
 
-## 2. 三条复现命令
+## 2. 复现命令（附录 A 口径，**不需要任何额外参数**）
 
 ```bash
-pip install -r code/requirements.txt
+# 1) 从原始图片重算 submission.csv（应与包内 submission.csv 逐值一致）
+python code/predict.py --data-root <数据根> --model-dir model --out submission.csv
 
-# 2.1 生成提交（与 submission.csv 逐字节一致）
-python code/predict.py --data-root /path/to/cxr_first --model-dir model \
-    --out out.csv --verify-against submission.csv
-
-# 2.2 延迟计费（第 7 条口径：3 轮 × 100 图，batch=1 串行）
-python cost.py submission.csv /path/to/cxr_first pictures_100 pictures_5
-
-# 2.3 训练一个成员（示例 v02，其余成员同法换 config）
-python code/train.py --config configs/v02_efficientnetv2m_full_e6_grouped_hflip_s42.yaml \
-    --out results/repro/v02 --run-id repro_v02 --data-split splits/cv5.json
+# 2) 耗时 + 一致性（官方第 7 条：100 张 / batch=1 / 连续 3 轮 / 含读图解码与后处理）
+python cost.py submission.csv <数据根> pictures_100 pictures_5 --model-dir model
 ```
 
-`predict.py --verify-against` 会逐值比对并与参考文件对齐到 1e-6；
-`cost.py` 的计时口径、预热、轮次完全按第 7 条实现，且**只调用
-`utils.py` 里同一份推理逻辑**，另附 `--verify-full` 做全量复现校验。
+`predict.py` / `cost.py` 的 `--blend-w`（0.65）、`--alpha`（0.85）默认值**就是本件出件时
+用的值**；`--per-class-json` 未显式给出时自动读 `model/per_class_members.json`。
+所以上面两条命令不带任何后处理参数，也复现同一个结果。
 
-## 3. 模型与融合规则
+`cost.py` 检测到带后处理（α≠1）时会**自动升级为全量复算**：把整份 `submission.csv`
+重算一遍再逐值比对，而不是只比 100 张（局部口径对带患者平滑的件不成立）。
 
-7 个成员、5 种 backbone，全部 ImageNet-1k 预训练后在赛方数据上微调。
+## 3. 四个硬门槛的自测结果
 
-| 成员 | 结构 | 轮数 | 种子 |
-|---|---|---|---|
-| g04 | densenet201 | 10 | 42 |
-| i04 | efficientnet_v2_s | 6 | 42 |
-| k01 | convnext_tiny | 25 | 7 |
-| k04 | convnext_small | 25 | 42 |
-| m02 | convnext_tiny（赛方数据自监督初始化） | 10 | 42 |
-| t02 | efficientnet_v2_s | 8 | 7 |
-| v02 | efficientnet_v2_m | 6 | 42 |
+| # | 门槛 | 口径 | 自测值 | 结论 |
+|---|---|---|---|---|
+| 1 | 模型体积 ≤ 500 MB | 推理实际加载的权重+配套文件，解压后合计 | `model/` 实测 **426.33 MB** | ✅ |
+| 2 | 单图耗时 ≤ 100 ms | 100 张、batch=1、连续 3 轮、含解码与后处理 | **83.49 ms**（A100-SXM4-80GB 自测） | ✅ |
+| 3 | 可复现 | 由本包代码从原始图片重算，4 位小数逐值一致 | 全量重算与 `submission.csv` **最大绝对差 0.000e+00** | ✅ |
+| 4 | cost.py 一致 | cost.py 与 predict.py 同一推理函数，100 张逐张比对 | 同一 `Inferencer`；`--verify-full` 全量复算 **0 差异** | ✅ |
 
-融合方式：**逐类选择成员子集后取算术平均**；study 内多图取算术平均。
-逐类表见 `licenses/PROVENANCE.md` 第 2 节，代码常量在 `code/utils.py:PER_CLASS_MEMBERS`。
+**体积口径必须说清（2026-11-12 更正）**：规则第 8 条按「解压后实际加载的**文件字节**」算。
+本项目长期用「参数量 × 2 折算」的 fp16 估算值自评（406.34 MiB），而权重文件是 fp32 存的，
+5 个成员真实磁盘字节 = **852.67 MB**，会超限。因此本包 `model/` 里放的是
+**FP16 存储副本**（每个 tensor 转 half 后重存，合计 426.33 MB）；
+加载时 `load_state_dict` 自动升回 FP32 参与计算 ⇒ **存储 FP16 / 计算 FP32**（申报口径见清单 A6）。
+用 FP16 副本重算的概率与原 FP32 权重的差异在 1e-5 量级（4 位小数完全一致），
+出件结果不依赖它带来的任何分数变化。
 
-本地官方验证集（859 study）macro-AUC：
+## 4. 提交台账（同一账号的历史提交，全部如实列出）
 
-| 配置 | macro-AUC |
-|---|---|
-| 逐类融合（本提交） | 0.82208 |
-| 同 7 成员统一平均 | 0.81602 |
-| 最强单模 v01(convnext_base, e6, s42) | 0.80540 |
+| 记录号 | 时间 | 件 | 展示分 | 耗时 | 处理 |
+|---|---|---|---:|---:|---|
+| 35771 | 2026-11-08 00:33 | w02 集 + α0.85（7 员） | 77.89 | — | 已被更高分覆盖 |
+| 36361 | 2026-11-09 00:07 | 7 员 + blend0.65 + α0.85 | **78.06** | 149–165 ms | ❌ 超 150 ms，第九条(二)第三档：不予认定且不再安排复测 |
+| 37008 | 2026-11-10 00:00 | X6（4 员） | 评分错误 0.00 | — | 平台侧 Docker 容器创建失败（非文件问题；同一份 37018 正常出分） |
+| 37018 | 2026-11-10 00:02 | X6（4 员） | 77.14 | 88.73 ms | ✅ 认定得住 |
+| 37766 | 2026-11-11 00:18 | **X5P（5 员）＝ 本包** | **77.32** | **83.49 ms** | ✅ **认定得住，本包对应这一件** |
 
-## 4. 合规摘要（逐条对规则）
+另有 2026-11-06 的一次展示分 **78.08**（记录号 33886）。该件是在**成品 csv 上做增减**
+得到的，用本包代码从原始图片**无法复算**（门槛 3 不可能通过），故不作为本包的对应成绩；
+已按规则第 9 条申请撤销，避免材料包挂一份复现不出来的文件。
 
-- **第 1 条**：全部权重来自 torchvision ImageNet-1k，主数据集为通用自然图像；
-  BSD-3-Clause，非 NC、非 gated，公网可直接下载。
-- **第 2 条**：只在赛方数据上有监督微调；无外部医学数据参与预训练/续训/自监督/伪标签。
-  `m02` 的自监督预训练仅用赛方训练数据。
-- **第 3 条**：**未**将验证集并入训练（因此可合法用于 checkpoint 选择与阈值分析）。
-- **第 5 条**：测试集图像未进入任何训练环节，未使用测试集统计量/阈值/先验。
-- **第 6 条**：推理期参数冻结；最终提交**未使用 TTA**，使用 7 模型集成（规则明确允许）。
-- **第 8 条**：推理实际加载 479.11 MB（< 500 MB）。
-- **第 11 条**：探索阶段评估过的医学预训练权重全部未采用，逐项申报于
-  `licenses/PROVENANCE.md` 第 4 节（含一次已废弃的历史提交说明）。
+**为什么材料包不挂 78.06**：78.06 那件 7 个成员端到端 149–165 ms，按《补充说明》
+第九条(二)属「>150 ms ⇒ 不再复测、成绩直接不予认定」。它可复现，但认定不了；
+**认定得住的最好成绩是 77.32（83.49 ms）**，所以材料包按 77.32 定稿。
 
-## 5. 延迟实测
+## 5. 合规要点（详见 PROVENANCE.md 与申明清单）
 
-见 `cost.py` 输出。判定口径：100 张固定集合、batch=1 串行、3 轮、每图 3 次均值
-再对 100 张平均，上限 **100 ms/张**（主办方硬件）。
-
-当前 7 成员集成的单图延迟与上限的关系、以及「压到上限以内」的备选成员组合，
-记录在 `licenses/PROVENANCE.md` 与工程内 `reports/` 的实测表中。
-若主办方硬件为 T4 级别，7 成员集成会超限 —— 交付前需按实测结果替换为
-低延迟子集（`predict.py --members` 可直接切换，融合规则同步裁剪）。
+- 5 个成员的初始化权重**全部是 ImageNet-1k（通用自然图像）**，无一医学预训练；
+  `m02` 另在**官方训练集**上做过自监督（补充说明四允许，已申报）。
+- 未使用任何外部医学数据；未使用测试集图像/统计量/标签；未做测试时训练、跨样本自适应、
+  BN/LN/GN 统计量重估。
+- 推理期全部参数冻结、eval 模式；集成、逐类成员选择与患者平滑都是**固定参数的确定性运算**。
+- 探索阶段下载过 MoCo-CXR / torchxrayvision / BioViL 权重，**全部未进入交付包**，
+  已在 PROVENANCE.md 第 4 节逐项主动申报。

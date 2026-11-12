@@ -268,14 +268,14 @@ def main() -> int:
     ap.add_argument("--fp16", action="store_true",
                     help="半精度推理（需在申报表里写明推理精度）")
     ap.add_argument("--limit-studies", type=int, default=0, help="冒烟：只跑前 N 个 study")
-    ap.add_argument("--blend-w", type=float, default=1.0,
+    ap.add_argument("--blend-w", type=float, default=BLEND_W,
                     help="p = w·mean + (1−w)·max（成员等权之后这一层）。"
-                         f"**默认 1.0 = 纯 mean，与历史行为逐位一致**；"
-                         f"线上 77.90 那件用 {BLEND_W}")
-    ap.add_argument("--alpha", type=float, default=1.0,
+                         f"默认 {BLEND_W} = 本材料包 submission.csv 出件时用的值；"
+                         "传 1.0 = 纯 mean（历史行为）")
+    ap.add_argument("--alpha", type=float, default=ALPHA,
                     help="患者平滑 p' = α·p + (1−α)·同患者组均值(含自身)。"
-                         f"**默认 1.0 = 不平滑，与历史行为逐位一致**；"
-                         f"线上 77.90 那件用 {ALPHA}")
+                         f"默认 {ALPHA} = 本材料包 submission.csv 出件时用的值；"
+                         "传 1.0 = 不平滑（历史行为）")
     ap.add_argument("--beta", type=float, default=0.0,
                     help="把权重额外推向该类最强成员：p=(1−β)·base+β·best。默认 0.0 = 关闭。"
                          "需要同时给 --best-json")
@@ -289,6 +289,13 @@ def main() -> int:
     ap.add_argument("--verify-against", default=None,
                     help="与历史 submission.csv 做逐值复现校验")
     args = ap.parse_args()
+
+    # 逐类成员表：没显式给就取 model/per_class_members.json（材料包随权重一起交付）。
+    # 附录 A 的默认命令不带 --per-class-json，若在这里不接上，就会退回内置表 —— 那是另一份件。
+    if args.per_class_json is None:
+        _cand = Path(args.model_dir) / "per_class_members.json"
+        if _cand.exists():
+            args.per_class_json = str(_cand)
 
     global _DRAFT_SIZE
     _DRAFT_SIZE = args.draft or None

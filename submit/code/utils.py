@@ -40,52 +40,55 @@ BASE_COLUMNS = ["Subject_id", "Study_id", "Predict_class", "Probability"]
 # --------------------------------------------------------------------------
 # 最终集成：每类用哪几个成员
 # --------------------------------------------------------------------------
-# 来源：results/batch_20261107_a/_final/pick_report.json 的 per_class_members。
+# 来源：ops/perclass_x5p.json（X5P = 线上 77.32 那一件，提交记录 37766，
+# submission.csv sha256 3332f14b8c9717068a6586a39ae91d72957c00241651f13309041883246d68eb）。
 # 逐类独立选子集是合法的：官方 AUC 是「逐类算完再平均」，所以每一类都可以
-# 有自己的一组模型；约束只有「部署并集 ≤ 500MB」这一条（实际 412.91MB）。
+# 有自己的一组模型；约束只有「部署并集 ≤ 500MB」这一条。
 #
-# 分数记录（官方 valid 859 study macro-AUC）：
-#   并集 7 成员逐类融合 = 0.82208  ← 提交并被接受，线上 77.51
-#   同 7 成员统一平均     = 0.81602
-#   最强单模 v01(e6,s42)  = 0.80540
-# 部署成员表 —— 线上 77.71 那一版（w02 版），权威来源 ops/perclass_w02.json。
+# 体积口径（2026-11-12 更正，规则第 8 条按**解压后实际加载的文件字节**算）：
+#   5 成员 fp32 磁盘字节合计 852.66 MB —— ❌ 超 500 MB；
+#   交付包内放的是 **fp16 存储副本**（每成员 tensor 转 half 后重存），
+#   合计 426.33 MB ✅；加载时 load_state_dict 自动升回 fp32 计算。
+#   历史上的「406.34 MiB / 479.11 MB」都是 **按参数量 × 2 折算的估算值**，
+#   与磁盘真实字节不是一回事 —— 不再用那个口径自评。
 #
-# 2026-10-28 更正：本表长期停留在「线上 77.51」的 7 成员（含 v02/i04，缺 i05/w02），
-# 与 77.71 实际提交的成员集不一致 —— 用旧表跑 predict.py 复现会直接得到错的结果。
-# 现方案 7 成员并集 = g04/i05/k01/k04/m02/t02/w02，fp16 合计 479.11MB。
-# 改本表必须同步 ops/perclass_w02.json 与 submit/README.md，tests/test_submit_perclass.py 会把三者对上。
+# 分数记录（线上展示分，均为实测）：7 员 78.06（149–165 ms，认定不了）、
+#   X5P 5 员 77.32（83.49 ms ✅）、X6 4 员 77.14（88.73 ms ✅）。
+# 改本表必须同步 ops/perclass_x5p.json 与 tests/test_submit_perclass.py。
+#
+# 2026-11-12：本表已从「77.51/77.71 的 7 成员」整表换成交付件 X5P 的 5 成员。
+# 旧表留着只会让「主办方不带 --per-class-json 跑一次」直接得到另一份件 —— 必须换。
 PER_CLASS_MEMBERS: dict[str, list[str]] = {
     "c1": ["k01_convnext_t_320_e25_s7_full",
-          "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
-          "w02_convnextbase_full_e10_grouped_hflip_s7"],
-    "c2": ["g04_densenet201_320_e10_s42_full",
-          "i05_efficientnetv2s_full_e6_grouped_hflip_s7"],
-    "c3": ["g04_densenet201_320_e10_s42_full",
-          "k01_convnext_t_320_e25_s7_full",
-          "k04_convnext_s_320_e25_s42_full"],
+           "k04_convnext_s_320_e25_s42_full",
+           "t02_efficientnetv2s_full_e8_grouped_hflip_s7"],
+    "c2": ["k01_convnext_t_320_e25_s7_full",
+           "t02_efficientnetv2s_full_e8_grouped_hflip_s7"],
+    "c3": ["k01_convnext_t_320_e25_s7_full",
+           "k04_convnext_s_320_e25_s42_full",
+           "t02_efficientnetv2s_full_e8_grouped_hflip_s7"],
     "c4": ["k04_convnext_s_320_e25_s42_full",
-          "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
-          "w02_convnextbase_full_e10_grouped_hflip_s7"],
-    "c5": ["g04_densenet201_320_e10_s42_full",
-          "k01_convnext_t_320_e25_s7_full",
-          "m02_convnext_t_ssl_320_e10_s42_full",
-          "w02_convnextbase_full_e10_grouped_hflip_s7"],
-    "c6": ["k04_convnext_s_320_e25_s42_full",
-          "m02_convnext_t_ssl_320_e10_s42_full",
-          "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
-          "w02_convnextbase_full_e10_grouped_hflip_s7"],
-    "c7": ["g04_densenet201_320_e10_s42_full",
-          "m02_convnext_t_ssl_320_e10_s42_full",
-          "w02_convnextbase_full_e10_grouped_hflip_s7"],
-    "c8": ["i05_efficientnetv2s_full_e6_grouped_hflip_s7",
-          "k04_convnext_s_320_e25_s42_full",
-          "m02_convnext_t_ssl_320_e10_s42_full",
-          "t02_efficientnetv2s_full_e8_grouped_hflip_s7"],
-    "c9": ["g04_densenet201_320_e10_s42_full",
-          "w02_convnextbase_full_e10_grouped_hflip_s7"],
-    "c10": ["g04_densenet201_320_e10_s42_full",
-           "k01_convnext_t_320_e25_s7_full",
+           "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
            "w02_convnextbase_full_e10_grouped_hflip_s7"],
+    "c5": ["k04_convnext_s_320_e25_s42_full",
+           "w02_convnextbase_full_e10_grouped_hflip_s7"],
+    "c6": ["k04_convnext_s_320_e25_s42_full",
+           "w02_convnextbase_full_e10_grouped_hflip_s7"],
+    "c7": ["k04_convnext_s_320_e25_s42_full",
+           "m02_convnext_t_ssl_320_e10_s42_full",
+           "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+           "w02_convnextbase_full_e10_grouped_hflip_s7"],
+    "c8": ["m02_convnext_t_ssl_320_e10_s42_full",
+           "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+           "w02_convnextbase_full_e10_grouped_hflip_s7"],
+    "c9": ["k04_convnext_s_320_e25_s42_full",
+           "m02_convnext_t_ssl_320_e10_s42_full",
+           "w02_convnextbase_full_e10_grouped_hflip_s7"],
+    "c10": ["k01_convnext_t_320_e25_s7_full",
+            "k04_convnext_s_320_e25_s42_full",
+            "m02_convnext_t_ssl_320_e10_s42_full",
+            "t02_efficientnetv2s_full_e8_grouped_hflip_s7",
+            "w02_convnextbase_full_e10_grouped_hflip_s7"],
 }
 
 

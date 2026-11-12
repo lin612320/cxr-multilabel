@@ -306,10 +306,18 @@ def measure_latency(submission: str, data_root: str,
     per_image, per_round_mean, fused = measure(infer, paths100, paths5)
     mean_ms = float(per_image.mean())
     if dump_probs:
-        # 第 1 轮的逐图逐类概率落盘：用来证明「换了实现没换预测」
-        np.savez(str(dump_probs), probs=fused[0].astype(np.float64),
-                 paths=np.array([str(x) for x in paths100]))
-        log(f"  逐图概率已落盘 {dump_probs}  shape={fused[0].shape}")
+        # 第 1 轮的逐图逐类概率落盘：用来证明「换了实现没换预测」。
+        # ⚠️ 2026-11-12 修：fused[0] 是 **list**（每张图一个 10 维向量），
+        # 直接 .astype() 会 AttributeError，而这一行在「打印结果」之前，
+        # 于是四组计时全都跑完了却没打印出一个数。落盘是辅助功能，
+        # 绝不允许它影响计时结果的输出 —— 这里既改成 np.asarray，又包了 try。
+        try:
+            probs_arr = np.asarray(fused[0], dtype=np.float64)
+            np.savez(str(dump_probs), probs=probs_arr,
+                     paths=np.array([str(x) for x in paths100]))
+            log(f"  逐图概率已落盘 {dump_probs}  shape={probs_arr.shape}")
+        except Exception as exc:      # noqa: BLE001
+            log(f"  ⚠️ 概率落盘失败（不影响本次计时）：{type(exc).__name__}: {exc}")
 
     log("")
     log("=" * 78)

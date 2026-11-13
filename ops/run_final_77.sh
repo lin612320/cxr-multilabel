@@ -120,6 +120,16 @@ cp -f "$REPO/submit/licenses/LICENSE_torchvision.txt" "$STAGE/licenses/" 2>/dev/
 cp -f "$REPO/submit/licenses/NOTICE_imagenet1k.md" "$STAGE/licenses/" 2>/dev/null
 cp -f "$REPO/submit/licenses/PROVENANCE.md" "$STAGE/PROVENANCE.md" 2>/dev/null
 cp -f "$REPO/submit/pretrain_model/README.md" "$STAGE/pretrain_model/" 2>/dev/null
+# 答疑 17:47 明确：pretrain_model 需要上传，1.5G 以内必须全部随包。
+# 这些是 torchvision 官方 ImageNet-1k 预训练权重，**不参与推理、不计入 500MB**（答疑 16:19）。
+for d in "$HOME/.cache/torch/hub/checkpoints" "$HOME/.cache/torch/hub/checkpoints/"; do
+  if [ -d "$d" ]; then
+    find "$d" -maxdepth 1 -type f \( -name 'convnext_*.pth' -o -name 'efficientnet_v2_*.pth' -o -name 'densenet*.pth' -o -name 'maxvit*.pth' \) \
+      -exec cp -f {} "$STAGE/pretrain_model/" \; 2>/dev/null
+    break
+  fi
+done
+log "  pretrain_model/ 预训练权重 $(ls -1 "$STAGE/pretrain_model"/*.pth 2>/dev/null | wc -l) 个（不计入 500MB）"
 cp -f "$REPO/submit/README.md" "$STAGE/README.md" 2>/dev/null
 cp -f "$REPO/submit/模型核验材料与数据申明清单.xlsx" "$STAGE/" 2>/dev/null || log "  ⚠️ 缺清单 xlsx"
 rm -rf "$STAGE/code/__pycache__"

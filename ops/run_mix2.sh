@@ -119,6 +119,17 @@ def to_half(k, v):
         return v if v.dim() <= 1 else v.half()
     if code == "q3":      # 保守一点：dim<=2 且 numel<=100k 也保 fp32
         return v if (v.dim() <= 1 or (v.dim() == 2 and v.numel() <= 100_000)) else v.half()
+    if code == "q6":
+        # 关键：**depthwise 卷积保 fp32**（4 维且第 1 维为 1）。
+        # 为什么：q1/q3 把 depthwise 也转了 fp16，误差 5.4e-3；而 p2（连 depthwise 一起保）
+        # 只有 5.3e-4。depthwise 是逐通道运算、没有跨通道平均，权重舍入直接进输出。
+        # 这些张量总共只有几 MB，保 fp32 体积几乎不变。
+        dw = (v.dim() == 4 and v.shape[1] == 1)
+        keep = v.dim() <= 1 or dw or (v.dim() == 2 and v.numel() <= 100_000)
+        return v if keep else v.half()
+    if code == "q7":
+        # 对照：numel <= 50k 全维保 fp32（p2 的 10 万阈值减半，看体积能不能压下来）
+        return v if v.numel() <= 50_000 else v.half()
     return v
 st["model"] = {k: to_half(k, v) for k, v in sd.items()}
 torch.save(st, dst)
@@ -140,8 +151,8 @@ PY
 
 log ""
 log "===== ② 生成 q1 / q3 ====="
-build_policy q1 q1
-build_policy q3 q3
+build_policy q6 q6
+build_policy q7 q7
 
 # ---------- ③ 每个策略全量出件并两种口径比对 ----------
 compare_two() {   # $1=候选csv
@@ -163,7 +174,7 @@ print(f"    100 张：{len(ks_100)} 值  max|dp|={d1.max():.3e}  超1e-3={int((d
 PY
 }
 
-for tag in q1 q3; do
+for tag in q6 q7; do
   log ""
   log "--- 全量出件 + 比对：$tag ---"
   OUT="$WORK/emit_$tag.csv"

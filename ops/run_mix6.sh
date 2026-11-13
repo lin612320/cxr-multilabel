@@ -130,11 +130,11 @@ print(f"  {tag}: 全量 {len(ks)} 值 max={d.max():.3e} 超1e-3={int((d>1e-3).su
 PY
 }
 
-# ---------- 只保「SE / 分类头 / 归一化」小张量（q9 / q10），省体积又保数值 ----------
+# ---------- 只保「SE / 分类头 / 归一化」小张量（q9 / q10）----------
 log ""
-log "===== 定向保敏感受害张量：q9 / q10 ====="
+log "===== 定向保敏感张量：q9 / q10 ====="
 
-build_q() {   # $1=tag $2=policy
+build_q() {
   local tag="$1" pol="$2" dst="$WORK/$1" rid src
   rm -rf "$dst"; mkdir -p "$dst"
   while read -r rid; do
@@ -149,13 +149,11 @@ sd = st["model"]
 def keep_fp32(k, v):
     if not (torch.is_tensor(v) and v.is_floating_point()):
         return True
-    if v.numel() > 50_000:          # 大张量一律 fp16
+    if v.numel() > 50_000:
         return False
     kl = k.lower()
     if pol == "q9":
-        # 只保：SE 模块、分类头、归一化层（这三类逐通道/逐类运算，最怕舍入）
         return any(t in kl for t in ("se.", "classifier", "fc", "norm", "bn", "downsample"))
-    # q10：q9 再加常用别名 head / proj / gamma / beta
     return any(t in kl for t in ("se.", "classifier", "fc", "norm", "bn", "downsample",
                                  "head", "gamma", "beta"))
 st["model"] = {k: (v if keep_fp32(k, v) else v.half()) for k, v in sd.items()}

@@ -367,10 +367,14 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         description="单图端到端延迟计费（官方第 7 条）")
     # 前四个是官方规定的**位置参数**，顺序不能改
+    # 官方执行命令只有三个位置参数：submission.csv、pictures_100、pictures_5。
+    # 若给了第四个（data_root），按老形式兼容；否则 data_root 自行解析
+    # （公告：需要元数据随包上传、自行在 cost.py 里加载，不从输入参数传入）。
     ap.add_argument("submission", help="历史提交文件 submission.csv")
-    ap.add_argument("data_root", help="数据根目录（含 test.csv 与 test/）")
-    ap.add_argument("pictures_100", help="100 张计时图片目录")
-    ap.add_argument("pictures_5", help="5 张预热图片目录")
+    ap.add_argument("arg2", nargs="?", default=None,
+                    help="pictures_100 目录；若给了第四个位置参数则此处是 data_root")
+    ap.add_argument("arg3", nargs="?", default=None, help="pictures_5 目录（或 pictures_100）")
+    ap.add_argument("arg4", nargs="?", default=None, help="兼容四位参数时的 pictures_5")
     ap.add_argument("--model-dir", default=None, help="权重目录（默认 ../model）")
     ap.add_argument("--members", nargs="+", default=None)
     ap.add_argument("--fp16", action="store_true", help="半精度推理")
@@ -399,7 +403,28 @@ def main(argv: list[str] | None = None) -> int:
                     help="只计时、跳过复现校验（bench 用；交付件不许用）")
     ap.add_argument("--dump-probs", default=None,
                     help="把第 1 轮 100 图的逐图逐类概率落成 npz（比对实现用）")
-    args = ap.parse_args(argv)
+    _raw = ap.parse_args(argv)
+    # 兼容两种位置参数形式
+    if _raw.arg4 is not None:            # 四参数老形式
+        _data_root, _p100, _p5 = _raw.arg2, _raw.arg3, _raw.arg4
+    else:                                 # 官方三参数形式
+        _data_root = None
+        _p100, _p5 = _raw.arg2, _raw.arg3
+    # data_root 自行解析：环境变量优先，其次包内/工作目录附近的常见位置
+    if _data_root is None:
+        import os
+        for _c in (os.environ.get("CXR_DATA"), "data", "cxr_first", "../data",
+                   "/data", "/workspace/data"):
+            if _c and Path(_c).exists():
+                _data_root = _c
+                break
+    if _data_root is None:
+        log("  ⚠️ 未找到数据根目录：请设 CXR_DATA 环境变量，或用四参数兼容形式 "
+            "python cost.py submission.csv <data_root> pictures_100 pictures_5")
+    args = _raw
+    args.data_root = _data_root or "."
+    args.pictures_100 = _p100 or ""
+    args.pictures_5 = _p5 or ""
 
     # 逐类成员表：没显式给就取 model/per_class_members.json（材料包里随权重一起交付）。
     # 不这样做的话，主办方按附录 A 的默认命令跑，会退回内置表 —— 那是另一份件。

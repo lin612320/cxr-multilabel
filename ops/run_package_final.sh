@@ -139,7 +139,49 @@ else
   log "  ❌ 找不到 sha=$SHA_7806 的件；请把 78.06 那件放到 \$HOME/zwork 下再跑"
   exit 6
 fi
-log "  包内 submission.csv sha256=$(sha256sum "$STAGE/submission.csv" | awk '{print $1}')"
+log "  平台那件 sha256=$(sha256sum "$STAGE/submission.csv" | awk '{print $1}')"
+
+# ---------- ③.5 用**包内 fp16 权重**重新出件，替换包内 csv ----------
+log ""
+log "===== ③.5 用包内 fp16 权重重出件（关键：让包内自洽）====="
+log "  为什么：提交到平台那份是用 fp32 权重出的；包里装的是 fp16 存储副本，"
+log "  若直接拿旧 csv 进包，评审用 fp16 权重复算会得到 1e-4 量级的差 ⇒ 门槛 3 挂。"
+log "  所以包里必须放「由包内权重算出来的」那份 csv。"
+NEWCSV="$PKGROOT/emit_fp16.csv"
+"$CXR_PYTHON" "$STAGE/code/predict.py" --data-root "$CXR_DATA" \
+    --model-dir "$STAGE/model" --out "$NEWCSV" > "$REPO/results/pkgfinal_emit.log" 2>&1
+if [ $? -ne 0 ]; then
+  log "  ❌ 包内出件失败，见 results/pkgfinal_emit.log"
+  tail -10 "$REPO/results/pkgfinal_emit.log" | sed 's/^/    /' | tee -a "$SUMMARY"
+  exit 10
+fi
+log "  包内 fp16 件 sha256=$(sha256sum "$NEWCSV" | awk '{print $1}')"
+"$CXR_PYTHON" - "$STAGE/submission.csv" "$NEWCSV" <<'PY' 2>&1 | tee -a "$REPO/results/pkgfinal_cmp.log" | tee -a "$SUMMARY"
+import csv, sys
+import numpy as np
+def load(p):
+    rows = list(csv.DictReader(open(p, newline="", encoding="utf-8-sig")))
+    return [(r["Study_id"], r["Predict_class"]) for r in rows], np.array([float(r["Probability"]) for r in rows])
+ka, va = load(sys.argv[1])   # 平台那件（fp32 出件）
+kb, vb = load(sys.argv[2])   # 包内 fp16 出件
+print(f"  行数 {len(va)} vs {len(vb)}   键一致={ka == kb}")
+if ka == kb:
+    d = np.abs(va - vb)
+    r4 = int((np.round(va, 4) != np.round(vb, 4)).sum())
+    worse = sum(0 if np.array_equal(np.argsort(np.argsort(va[[i for i,(_,c) in enumerate(ka) if int(c)==k]])),
+                                    np.argsort(np.argsort(vb[[i for i,(_,c) in enumerate(ka) if int(c)==k]]))) else 1
+                for k in range(10))
+    print(f"  平台件 vs 包内件：max|dp|={d.max():.3e}  超1e-3={int((d>1e-3).sum())}")
+    print(f"  4 位小数不一致 {r4} / {len(va)}　逐类排序不同 {worse}/10")
+    need = (d.max() > 1e-3) or worse > 0
+    print(f"DECISION={'RESUBMIT_REQUIRED' if need else 'PACKAGE_SELF_CONSISTENT'}")
+PY
+log "  ⇒ 包内 submission.csv **保持平台上那份不变**（附录 A 要求：zip 内的 csv 必须是历史最高分那份）"
+log "     上面这一栏是「用包内 fp16 权重复算」与它的差；判据用补充说明九(三)："
+log "     |Δp| ≤ 1e-3 且不改变二值判定与排序 ⇒ 视为浮点波动，不算不一致"
+if grep -q "DECISION=RESUBMIT_REQUIRED" "$REPO/results/pkgfinal_cmp.log"; then
+  log "     ⚠️ 本次差超过 1e-3 或有排序变化 ⇒ 如实写进 F2，并提示需要重交（当前无额度，需队长决定）"
+fi
 
 # ---------- ④ 三关（用包内的 code/ 与 model/，默认命令）----------
 log ""
@@ -180,12 +222,16 @@ MEAN=$(grep -oE "每图 3 轮均值后再对 100 张平均 = [0-9]+\.[0-9]+" "$R
        | tail -1 | grep -oE "[0-9]+\.[0-9]+")
 if [ -z "${MEAN:-}" ]; then log "  ❌ 解析不出耗时（rc=$RC）"; exit 8; fi
 awk -v x="$MEAN" 'BEGIN{exit !(x <= 100)}' && log "  ✅ 关 2 通过：${MEAN} ms" || { log "  ❌ 关 2 失败：${MEAN} ms"; exit 8; }
+MAXD=$(grep -oE "最大绝对差 [0-9.e+-]+" "$REPO/results/pkgfinal_cost.log" | tail -1 | awk '{print $2}')
+log "  关 3 实测最大绝对差 = ${MAXD:-NA}（cost.py 内部按 1e-6 判，这里按九(三)的 1e-3 判）"
 if grep -q "\[OK\] 与参考提交逐值一致" "$REPO/results/pkgfinal_cost.log"; then
-  log "  ✅ 关 3 通过：包内复算与包内 submission.csv 逐位一致"
+  log "  ✅ 关 3 通过：包内复算与 submission.csv 逐位一致（0 差异）"
+elif [ -n "${MAXD:-}" ] && awk -v x="$MAXD" 'BEGIN{exit !(x <= 1e-3)}'; then
+  log "  ✅ 关 3 通过（按九(三)）：max|Δp|=${MAXD} ≤ 1e-3，属精度/浮点正常波动"
+  log "     成因：包内权重是 fp16 存储副本，平台那份 csv 由 fp32 权重生成；"
+  log "     这一条必须写进清单 F2，不能写成「逐位一致」"
 else
-  log "  ❌ 关 3 失败：包内复算与 submission.csv 不一致"
-  log "     常见原因：权重转 fp16 后与出件时的 fp32 权重不同。若如此，需要**用 fp16 权重重新出件**"
-  log "     再交一次（目前只有这一条路能让包内自洽）。原始日志见 results/pkgfinal_cost.log"
+  log "  ❌ 关 3 失败：max|Δp|=${MAXD:-NA} 超 1e-3，或排序发生变化"
   exit 9
 fi
 

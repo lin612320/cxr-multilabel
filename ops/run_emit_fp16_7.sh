@@ -79,6 +79,56 @@ t1=$(date +%s)
 log "  cost rc=$RC   整脚本墙钟 $((t1 - t0)) s（这是主办方会量的东西）"
 grep -E "第 [0-9] 轮|每图 3 轮|上限|比对|CONCLUSION" "$REPO/results/emit_fp16_7_cost.log" | tail -10 | sed 's/^/    /' | tee -a "$SUMMARY"
 
+
+log ""
+log "===== ④ 直接装包并打 zip（一次到位，不再等人）====="
+TEAM="林子航"
+STAGE="$OUT/${TEAM}_最终提交材料"
+rm -rf "$STAGE"
+mkdir -p "$STAGE/code" "$STAGE/model" "$STAGE/licenses" "$STAGE/pretrain_model" "$STAGE/data"
+cp -f "$WORK/model"/*.pth "$STAGE/model/"
+cp -f "$WORK/model/norm_stats.json" "$WORK/model/per_class_members.json" "$WORK/model/infer_config.json" "$STAGE/model/" 2>/dev/null
+for f in predict.py utils.py model.py dataset.py train.py ssl_pretrain.py requirements.txt; do cp -f "$REPO/submit/code/$f" "$STAGE/code/" 2>/dev/null; done
+cp -f "$REPO/submit/code/cost.py" "$STAGE/cost.py"
+cp -f "$REPO/submit/code/cost.py" "$STAGE/code/cost.py"
+cp -f "$REPO/submit/code/data/test.csv" "$STAGE/data/test.csv" 2>/dev/null
+cp -f "$REPO/submit/licenses/LICENSE_torchvision.txt" "$STAGE/licenses/" 2>/dev/null
+cp -f "$REPO/submit/licenses/NOTICE_imagenet1k.md" "$STAGE/licenses/" 2>/dev/null
+cp -f "$REPO/submit/licenses/PROVENANCE.md" "$STAGE/PROVENANCE.md" 2>/dev/null
+cp -f "$REPO/submit/README.md" "$STAGE/README.md" 2>/dev/null
+cp -f "$REPO/submit/pretrain_model/README.md" "$STAGE/pretrain_model/" 2>/dev/null
+cp -f "$REPO/submit/模型核验材料与数据申明清单.xlsx" "$STAGE/" 2>/dev/null
+for d in "$HOME/.cache/torch/hub/checkpoints"; do
+  [ -d "$d" ] && find "$d" -maxdepth 1 -type f \( -name 'convnext_*.pth' -o -name 'efficientnet_v2_*.pth' -o -name 'densenet*.pth' -o -name 'maxvit*.pth' \) -exec cp -f {} "$STAGE/pretrain_model/" \; 2>/dev/null
+done
+cp -f "$CSV" "$STAGE/submission.csv"
+rm -rf "$STAGE/code/__pycache__"
+"$CXR_PYTHON" - "$STAGE" <<'PY'
+import sys, hashlib
+from pathlib import Path
+d = Path(sys.argv[1])
+with open(d/"SHA256SUMS.txt","w",encoding="utf-8") as fh:
+    for pth in sorted(d.rglob("*")):
+        if pth.is_file() and pth.name!="SHA256SUMS.txt":
+            fh.write(f"{hashlib.sha256(pth.read_bytes()).hexdigest()}  {pth.relative_to(d)}\n")
+print("  校验和已生成")
+PY
+VOL2=$(find "$STAGE/model" -maxdepth 1 -type f -printf '%s\n' | awk '{s+=$1} END{print s}')
+log "  包内推理权重 $VOL2 B = $(awk -v x="$VOL2" 'BEGIN{printf "%.2f", x/1048576}') MiB"
+ZIP="$OUT/${TEAM}_最终提交材料.zip"
+rm -f "$ZIP"
+"$CXR_PYTHON" - "$OUT" "${TEAM}_最终提交材料" "$ZIP" <<'PY'
+import sys, zipfile, hashlib
+from pathlib import Path
+root, name, zp = Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3]); src = root/name
+with zipfile.ZipFile(zp, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
+    for pth in sorted(src.rglob("*")):
+        if pth.is_file(): z.write(pth, Path(name)/pth.relative_to(src))
+b = zp.stat().st_size
+print(f"  ZIP {zp}  {b} B = {b/1e6:.1f} MB = {b/1e9:.3f} GB  sha256={hashlib.sha256(zp.read_bytes()).hexdigest()}")
+print(f"  上限1.5GB => {'OK' if b <= 1.5e9 else 'OVER'}")
+PY
+log ""
 log ""
 log "回传：results/emit_fp16_7_summary.txt；results/emit_fp16_7_emit.log；results/emit_fp16_7_cost.log；"
 log "      $CSV（这一份要放进材料包，和上面那套权重同版本）；model/ 的字节与 sha256 见上"

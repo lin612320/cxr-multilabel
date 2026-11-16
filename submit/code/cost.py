@@ -56,12 +56,24 @@ def _resolve_meta(data_root: Path | None):
         cands += [data_root / "test.csv", data_root / "cxr_first" / "test.csv"]
     cands += [_HERE / "data" / "test.csv", _HERE / "test.csv"]
     for c in cands:
-        if c.exists():
-            try:
-                s_of, subj_of = read_meta_csv(c)
-                return c, s_of, subj_of
-            except Exception:            # noqa: BLE001
+        if not c.exists():
+            continue
+        try:
+            meta = read_meta_csv(c)          # list[dict]，字段 dicom/study/subject
+        except Exception:                     # noqa: BLE001
+            continue
+        study_of: dict[str, str] = {}
+        subject_of: dict[str, str] = {}
+        for r in meta:
+            # read_meta_csv 返回的是原始列名：Dicom_id / Subject_id / Study_id
+            sid = str(r.get("Study_id") or r.get("study") or "")
+            dic = str(r.get("Dicom_id") or r.get("dicom") or "")
+            if not sid or not dic:
                 continue
+            subject_of[sid] = str(r.get("Subject_id") or r.get("subject") or "")
+            study_of[dic] = sid
+        if study_of:
+            return c, study_of, subject_of
     return None, {}, {}
 
 
@@ -151,7 +163,9 @@ def main(argv: list[str] | None = None) -> int:
             log(f"  ⚠️ 读 submission.csv 失败：{exc}")
     by_study: dict[str, list[np.ndarray]] = {}
     for pth, fused in per_image:
-        sid = study_of.get(Path(pth).name)
+        # Dicom_id 无扩展名，图文件名有 → 两种都试
+        st = Path(pth)
+        sid = study_of.get(st.name) or study_of.get(st.stem)
         if sid is None:
             continue
         by_study.setdefault(str(sid), []).append(fused)

@@ -31,8 +31,9 @@ for _p in (_HERE / "code", _HERE):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
-from utils import (Inferencer, fuse_per_class, load_per_class_json, log,  # noqa: E402
-                   read_meta_csv, read_submission_csv, union_members)
+from utils import (ALPHA, Inferencer, load_per_class_json, log,  # noqa: E402
+                   postprocess_study, read_meta_csv, read_submission_csv,
+                   union_members)
 
 LIMIT_MS = 100.0
 N_TIMED = 100
@@ -125,7 +126,12 @@ def main(argv: list[str] | None = None) -> int:
         for pth in names100:
             t0 = time.perf_counter()
             per_member = infer.predict_one_all(pth)
-            fused = fuse_per_class(per_member, infer.per_class, blend_w=BLEND_W)
+            # 与 predict.py 完全同一条链路：postprocess_study 内部做 逐类融合 + blend + 患者平滑。
+            # 单图单 study 时患者平滑的中位数就是它自己，所以 alpha 不改变结果。
+            fused = postprocess_study(
+                {r: np.asarray(v, dtype=np.float64)[None, :] for r, v in per_member.items()},
+                np.zeros(1, dtype=np.int64), 1, infer.per_class, ["s0"],
+                w=BLEND_W, alpha=ALPHA)[0]
             t.append((time.perf_counter() - t0) * 1000.0)
             if r == 0:
                 per_image.append((str(pth), np.asarray(fused, dtype=np.float64)))

@@ -143,8 +143,9 @@ def main(argv: list[str] | None = None) -> int:
     sub_rows: dict[str, np.ndarray] = {}
     if sub.exists():
         try:
-            s_ids, _s_subj, s_prob = read_submission_csv(sub)
-            for sid, pr in zip(s_ids, s_prob):
+            # read_submission_csv 返回 (study_ids, probs[N,10])，只有两个值
+            s_ids, s_mat = read_submission_csv(sub)
+            for sid, pr in zip(s_ids, s_mat):
                 sub_rows[str(sid)] = np.asarray(pr, dtype=np.float64)
         except Exception as exc:                  # noqa: BLE001
             log(f"  ⚠️ 读 submission.csv 失败：{exc}")

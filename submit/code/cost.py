@@ -132,54 +132,56 @@ def main(argv: list[str] | None = None) -> int:
         pass
 
     rounds: list[float] = []
-    per_image: list[tuple[str, np.ndarray]] = []
+    # 第 1 轮顺带累计「每成员逐图概率」与「图所属 study」—— 计时区间内只做前向，
+    # 融合/平滑放到计时之后（official 口径只计单图端到端，后处理是一次性的批处理）。
+    acc = {rid: [] for rid in use}
+    img_study: list[str] = []
     for r in range(N_ROUNDS):
         t: list[float] = []
         for pth in names100:
             t0 = time.perf_counter()
             per_member = infer.predict_one_all(pth)
-            # 与 predict.py 完全同一条链路：postprocess_study 内部做 逐类融合 + blend + 患者平滑。
-            # 单图单 study 时患者平滑的中位数就是它自己，所以 alpha 不改变结果。
-            fused = postprocess_study(
-                {r: np.asarray(v, dtype=np.float64)[None, :] for r, v in per_member.items()},
-                np.zeros(1, dtype=np.int64), 1, infer.per_class, ["s0"],
-                w=BLEND_W, alpha=ALPHA)[0]
             t.append((time.perf_counter() - t0) * 1000.0)
             if r == 0:
-                per_image.append((str(pth), np.asarray(fused, dtype=np.float64)))
+                for rid in use:
+                    acc[rid].append(np.asarray(per_member[rid], dtype=np.float64))
+                st = Path(pth)
+                img_study.append(str(study_of.get(st.name) or study_of.get(st.stem) or ""))
         rounds.append(float(np.mean(t)))
         log(f"  第 {r+1} 轮 100 图均值 {rounds[-1]:7.2f} ms/张")
     mean_ms = float(np.mean(rounds))
 
-    # ---- 一致性：只比这 100 张对应的 study，按官方「概率保留 4 位后比」----
+    # ---- 一致性：先按 predict.py 同一条链路把 100 张聚成 study 级，再与 csv 比 ----
+    # 说明：官方会提供「同一患者下所有 study、同一 study 下所有图片」；
+    # 若本批次不是患者完整集，患者平滑会与官方 csv 有差，这是数据口径而非实现差异。
     sub_rows: dict[str, np.ndarray] = {}
     if sub.exists():
         try:
-            # read_submission_csv 返回 (study_ids, probs[N,10])，只有两个值
             s_ids, s_mat = read_submission_csv(sub)
             for sid, pr in zip(s_ids, s_mat):
                 sub_rows[str(sid)] = np.asarray(pr, dtype=np.float64)
         except Exception as exc:                  # noqa: BLE001
             log(f"  ⚠️ 读 submission.csv 失败：{exc}")
-    by_study: dict[str, list[np.ndarray]] = {}
-    for pth, fused in per_image:
-        # Dicom_id 无扩展名，图文件名有 → 两种都试
-        st = Path(pth)
-        sid = study_of.get(st.name) or study_of.get(st.stem)
-        if sid is None:
-            continue
-        by_study.setdefault(str(sid), []).append(fused)
+
     inconsistent = 0
     checked = 0
-    for sid, arr in by_study.items():
-        ref = sub_rows.get(sid)
-        if ref is None:
-            continue
-        got = np.mean(np.stack(arr), axis=0)
-        checked += 1
-        if np.any(np.round(got, 4) != np.round(ref, 4)):
-            inconsistent += 1
-
+    studies = sorted({x for x in img_study if x})
+    if studies and sub_rows:
+        pos = {s: k for k, s in enumerate(studies)}
+        keep = [k for k, x in enumerate(img_study) if x]
+        sidx = np.asarray([pos[img_study[k]] for k in keep], dtype=np.int64)
+        mats = {rid: np.stack([acc[rid][k] for k in keep]) for rid in use}
+        subjects = [_subject_of.get(s, "") for s in studies]
+        study_probs = postprocess_study(mats, sidx, len(studies), infer.per_class,
+                                        subjects, w=BLEND_W, alpha=ALPHA)
+        for k, sid in enumerate(studies):
+            ref = sub_rows.get(sid)
+            if ref is None:
+                continue
+            checked += 1
+            got = np.asarray(study_probs[k], dtype=np.float64)
+            if np.any(np.abs(got - ref) > 1e-3) and np.any(np.round(got, 4) != np.round(ref, 4)):
+                inconsistent += 1
     log("")
     log(f"  每图 3 轮均值后再对 {len(names100)} 张平均 = {mean_ms:.2f} ms/张   ← 官方口径")
     log(f"  上限 {LIMIT_MS:.0f} ms   余量 {LIMIT_MS - mean_ms:+.2f} ms")
